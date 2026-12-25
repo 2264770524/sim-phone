@@ -151,7 +151,7 @@
 
   M.registerSpecies('bakudog', {
     no: '005', name: '爆吉', alias: '爆豪吉娃娃', type: 'blast', kind: '奶白色的大耳吉娃娃',
-    battleImg: 'mha/bakudog.svg', pixelImg: 'mha/pixel/bakudog.svg', catchRate: 0.38, abilityKey: 'charge', owner: 'bakugo', likes: ['spicy'],
+    battleImg: 'mha/bakudog.svg?v=5', pixelImg: 'mha/pixel/bakudog.svg?v=5', catchRate: 0.38, abilityKey: 'charge', owner: 'bakugo', likes: ['spicy'],
     stats: { hp: 62, atk: 17, def: 11, spd: 18 },
     abilityName: '爆脾气', abilityDesc: '每次受到攻击或使用爆破技会叠 1 层蓄爆（最多 3 层）；满层后下一发爆破技会消耗层数并大幅增伤。',
     moves: ['blast_burst', 'dizzy_bite', 'double_pop', 'fuse'],
@@ -163,31 +163,31 @@
   });
   M.registerSpecies('chimi_deku', {
     no: '006', name: '麻chimi', alias: 'Midoriya Chimi', type: 'grass', kind: '穿绿色猫耳连体衣的小绿谷',
-    battleImg: 'mha/chimi_deku.svg', pixelImg: 'mha/pixel/chimi_deku.svg', catchRate: 0.46, abilityKey: 'inherit', owner: 'deku', likes: ['cutlet_rice'],
+    battleImg: 'mha/chimi_deku.svg?v=5', pixelImg: 'mha/pixel/chimi_deku.svg?v=5', catchRate: 0.46, abilityKey: 'inherit', owner: 'deku', likes: ['cutlet_rice'],
     stats: { hp: 72, atk: 14, def: 12, spd: 13 },
     abilityName: '笔记继承', abilityDesc: '队伍里有伙伴倒下时，会接住它最后一招并获得加攻；之后使用继承来的招式伤害更高。',
     moves: ['note_smash', 'wool_charge', 'vine_wrap', 'relay_leap'],
     learn: [[8, 'leaf_guard'], [12, 'root_bind'], [16, 'leap_kick']],
     habitat: { home: 12, street: 8, park: 32, lake: 20 },
-    intro: '一整只裹在绿色猫耳连体衣里的小绿谷，乱蓬蓬的绿发从帽檐下翘出来，圆眼睛、雀斑、小小的笑，坐下时像个会咕噜噜滚走的毛绒挂件。',
+    intro: '一整只裹在青绿色猫耳连体衣里的小绿谷，蓬松的深绿头发从帽檐下探出来，圆眼睛、小雀斑、腼腆的笑，短短的胳膊和腿，身后还翘着一条圆滚滚的小尾巴。',
     hints: ['孤山公园、西湖边', '清晨和白天更容易遇到'],
     chatLines: ['我、我会努力的！', '刚才那个对手，我记下来了。', '你走前面，我跟着你。', '唔……有点饿，想吃猪排饭。']
   });
   M.registerSpecies('chimi_bakugo', {
-    no: '007', name: '猴chimi', alias: 'Bakugo Chimi', type: 'blast', kind: '穿橙色小猴连体衣的小爆豪',
-    battleImg: 'mha/chimi_bakugo.svg', pixelImg: 'mha/pixel/chimi_bakugo.svg', catchRate: 0.40, abilityKey: 'charge', owner: 'bakugo', likes: ['spicy'],
+    no: '007', name: '猴chimi', alias: 'Bakugo Chimi', type: 'blast', kind: '穿橙色猫耳连体衣的小爆豪',
+    battleImg: 'mha/chimi_bakugo.svg?v=5', pixelImg: 'mha/pixel/chimi_bakugo.svg?v=5', catchRate: 0.40, abilityKey: 'charge', owner: 'bakugo', likes: ['spicy'],
     stats: { hp: 64, atk: 17, def: 10, spd: 17 },
     abilityName: '炸毛引信', abilityDesc: '每次受到攻击或使用爆破技会叠 1 层蓄爆（最多 3 层）；满层后下一发爆破技会消耗层数并大幅增伤。',
     moves: ['blast_burst', 'spicy_spark', 'double_pop', 'fuse'],
     learn: [[8, 'dizzy_bite'], [12, 'chain_bomb'], [16, 'big_bang']],
     habitat: { home: 18, street: 30, park: 10, lake: 8 },
-    intro: '橙色小猴连体衣裹得圆滚滚，圆耳朵贴在帽子两侧，金色刺猬头和红眼睛露在外面，嘴角往下撇着，身后还翘着一条卷卷的猴尾巴。',
+    intro: '橙色猫耳连体衣裹得圆滚滚，两只圆角猫耳立在帽顶两侧，金色刺猬头和红眼睛露在外面，嘴角往下撇着，身后还翘着一条圆滚滚的小尾巴。',
     hints: ['河坊街、家·小区', '夜里更容易遇到'],
     chatLines: ['哈？连体衣怎么了，很暖和啊。', '别揪我的尾巴，会炸。', '要打就打，别磨蹭。', '辣的东西才够劲。']
   });
   M.registerSpecies('chimi_shoto', {
     no: '008', name: '轰chimi', alias: 'Todoroki Chimi', type: 'ice', kind: '半白半红的猫耳连体衣小轰',
-    battleImg: 'mha/chimi_shoto.svg', pixelImg: 'mha/pixel/chimi_shoto.svg', catchRate: 0.38, abilityKey: 'form', owner: 'shoto', likes: ['soba'],
+    battleImg: 'mha/chimi_shoto.svg?v=5', pixelImg: 'mha/pixel/chimi_shoto.svg?v=5', catchRate: 0.38, abilityKey: 'form', owner: 'shoto', likes: ['soba'],
     stats: { hp: 66, atk: 15, def: 12, spd: 15 },
     abilityName: '半冷半燃', abilityDesc: '可在冷静/燃烧形态间切换：冷静形态更耐打、冰系技能更强；燃烧形态攻击更凶，但自己也会更脆。切换消耗一回合。',
     moves: ['ice_claw', 'flame_tail', 'frost_slide', 'breathe'],

@@ -23176,12 +23176,12 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
       kirishima_dog: '先冲上去再说，被夸就会尾巴停不下来。',
       bakudog: '个头小脾气大，叼着护手满屋跑。',
       chimi_deku: '圆滚滚一件连体衣，到哪儿都认真记笔记似的。',
-      chimi_bakugo: '被说像猴子会炸毛，卷尾巴却藏不住。',
+      chimi_bakugo: '被说像猴子会炸毛，帽子上明明是猫耳。',
       chimi_shoto: '半冷半热，连体衣两边的温度都不一样。'
     };
     const all = Object.keys(reg).filter((k) => reg[k] && reg[k].name).map((k) => {
       const x = reg[k];
-      return { sp: k, name: x.name, type: (window.MHA.types && window.MHA.types[x.type] && window.MHA.types[x.type].name) || x.type || '', emoji: emojiMap[k] || '🐾', line: lineMap[k] || x.intro || x.kind || '', img: x.img || ('mha/' + k + '.svg') };
+      return { sp: k, name: x.name, type: (window.MHA.types && window.MHA.types[x.type] && window.MHA.types[x.type].name) || x.type || '', emoji: emojiMap[k] || '🐾', line: lineMap[k] || x.intro || x.kind || '', img: x.battleImg || x.img || ('mha/' + k + '.svg') };
     });
     if (!all.length) all.push({ sp: 'dynamy', name: '爆炸蛋子', type: '爆破', emoji: '💥', line: '不服输。', img: 'mha/dynamy.svg' });
     const first = all[seed % all.length], second = all[(seed + 2) % all.length];
