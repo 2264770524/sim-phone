@@ -3577,8 +3577,21 @@
         let line = '';
         const baseTxt = a.kind === 'work' ? `你上次在${a.detail || '那边'}打工的事` : (a.kind === 'commission' ? '你上次交的那份稿子' : aftermathSpeakText(a.text, name));
         if (st === 0) {
+          const _clean = baseTxt.replace(/\s*·\s*¥\d+(\.\d+)?/g, '');
           if (a.kind === 'work') line = `我记得呀，${baseTxt}，后来还顺利吗？`;
           else if (a.kind === 'commission') line = `我还记得呢，${baseTxt}，对方后来满意吗？`;
+          else if (a.kind === 'meal') {
+            const _d = a.detail || '';
+            if (/咖啡/.test(_d) || /咖啡/.test(a.text)) line = /深夜/.test(a.text) ? '记得呀，你那天那么晚喝了咖啡，后来睡得还好吗？' : '记得呀，你那天喝了咖啡，提神了吧？';
+            else if (/做/.test(a.text)) line = '记得呀，你那天在家自己做了饭，听着就香。';
+            else if (/外卖/.test(a.text)) line = `记得呀，你那天点了外卖${_d ? '「' + _d + '」' : ''}，好吃吗？`;
+            else if (/买菜/.test(a.text)) line = '记得呀，你那天去菜场买了菜，后来做来吃了吗？';
+            else if (/便当/.test(a.text)) line = '记得呀，你装了便当带去上班。';
+            else line = `记得呀，你那天吃的${_d || '那顿'}，怎么样？`;
+          } else if (a.kind === 'place') line = `记得呀，你之前去了${a.detail || '那边'}，那边怎么样？`;
+          else if (a.kind === 'outing') line = `记得呀，${_clean}，听着挺有意思的。`;
+          else if (a.kind === 'health') line = `你之前${_clean}，现在好点了吗？`;
+          else if (a.kind === 'social') line = `记得呀，${_clean}。`;
           else if (a.tone === 'tense') line = `说起这个……${baseTxt}，我其实还有点介意。`;
           else if (a.tone === 'warm') line = `我记得呀，${baseTxt}。我一直记着呢。`;
           else line = `嗯，${baseTxt}，我还记得。`;
@@ -8054,9 +8067,9 @@
     return h;
   }
   function ensureBodyState() {
-    if (!state.body || typeof state.body !== 'object') state.body = { sleepDebt: 0, cold: 0, eyeDrops: 1, solution: 1, coldMeds: 1, lastSleepDay: '', lateNightCount: 0, wetUntil: 0 };
+    if (!state.body || typeof state.body !== 'object') state.body = { sleepDebt: 0, cold: 0, eyeDrops: 1, solution: 1, coldMeds: 1, lastSleepDay: '', lateNightCount: 0, wetUntil: 0, caffeineUntil: 0 };
     const b = state.body;
-    ['sleepDebt', 'cold', 'eyeDrops', 'solution', 'coldMeds', 'lateNightCount', 'wetUntil'].forEach(k => { if (typeof b[k] !== 'number') b[k] = k === 'eyeDrops' || k === 'solution' || k === 'coldMeds' ? 1 : 0; });
+    ['sleepDebt', 'cold', 'eyeDrops', 'solution', 'coldMeds', 'lateNightCount', 'wetUntil', 'caffeineUntil'].forEach(k => { if (typeof b[k] !== 'number') b[k] = k === 'eyeDrops' || k === 'solution' || k === 'coldMeds' ? 1 : 0; });
     b.sleepDebt = clamp(b.sleepDebt, 0, 5); b.cold = clamp(b.cold, 0, 3);
     if (typeof b.lastSleepDay !== 'string') b.lastSleepDay = '';
     if (typeof b.allNighterDay !== 'string') b.allNighterDay = '';
@@ -8108,12 +8121,15 @@
         <button type="button" data-home-act="weather">🌤️ 看天气预报</button>
       </div>
     </div>
-    <div id="rent-life-card"></div>
-    <div id="promise-card"></div>
-    <div id="favor-card"></div>
-    <div id="skill-card"></div>
-    <div id="community-card"></div>
-    <div id="room-care-card"></div>
+    <details class="life-fold life-home-more" id="life-home-more"${state.lifeHomeMoreOpen ? ' open' : ''}>
+      <summary>住、约定与身边的人</summary>
+      <div id="rent-life-card"></div>
+      <div id="promise-card"></div>
+      <div id="favor-card"></div>
+      <div id="skill-card"></div>
+      <div id="community-card"></div>
+      <div id="room-care-card"></div>
+    </details>
     <div class="home-card">
       <h4>🏠 冰箱与带饭 <span>${h.lunchbox ? '🍱 便当已装好，下一班带上' : (totalIng ? '现有 ' + totalIng + ' 份食材' : '冰箱空空的')}</span></h4>
       <div class="home-fridge">${ing}</div>
@@ -8158,7 +8174,7 @@
       state.money -= 25; addBill('买菜 · 楼下菜场', -25, '🥬');
       const kinds = ['egg', 'veg', 'meat', 'noodle'];
       kinds.sort(() => Math.random() - 0.5).slice(0, 2 + Math.floor(Math.random() * 2)).forEach(k => { h.fridge[k] = (h.fridge[k] || 0) + 1 + (Math.random() < 0.35 ? 1 : 0); });
-      addMemoryEvent('去楼下菜场买了菜，提回来一袋子');
+      lifeTrace('meal', '去楼下菜场买了菜 · ¥25', { money: 25, place: '楼下菜场', tags: ['买菜', '菜场', '做饭', '冰箱'], tone: 'neutral', weight: 1, detail: '买的菜', sourceKey: 'life:shop:grocery' });
       toast('买了菜放进冰箱，够做两顿', 1800);
     } else if (kind === 'cook') {
       if (total < 2) return toast('冰箱里的食材不够做一顿', 1600);
@@ -8167,39 +8183,40 @@
       state.stats.mood = clamp((state.stats.mood || 0) + 5, 0, 100);
       state.stats.energy = clamp((state.stats.energy || 0) + 6, 0, 100);
       advanceMinutes(35);
-      addMemoryEvent('在出租屋自己做了顿热饭');
+      lifeTrace('meal', '在家做了顿热饭', { place: '家', tags: ['做饭', '厨房', '吃饭', '在家'], tone: 'warm', weight: 1, detail: '自己做的热饭', sourceKey: 'life:meal:home' });
       h.roommateNote = pick(['你做饭的香味飘到客厅了，室友问你是不是放了葱。', '室友说今天厨房归你，记得关火。']);
       toast('🍳 做了顿热饭，饱腹 +45 · 心情 +5', 2000);
     } else if (kind === 'lunchbox') {
       if (total < 2) return toast('冰箱里的食材不够做便当', 1600);
       if (h.lunchbox) return toast('今天的便当已经装好了', 1500);
       consume(2); h.lunchbox = true; h.lunchboxDay = dayKey(state.clock);
-      addMemoryEvent('晚上多做了点饭菜，装成明天的便当');
+      lifeTrace('meal', '多做了点饭，装好了明天的便当', { place: '家', tags: ['便当', '带饭', '上班', '做饭'], tone: 'neutral', weight: 1, detail: '便当', sourceKey: 'life:meal:lunchbox' });
       toast('🍱 便当装好了，下一班带去能省一顿外卖', 2000);
     } else if (kind === 'eye') {
       if (b.eyeDrops <= 0) return toast('眼药水用完了，去补个护理包', 1600);
       b.eyeDrops -= 1;
       if (b.sleepDebt > 0) b.sleepDebt = Math.max(0, b.sleepDebt - 1);
       state.stats.mood = clamp((state.stats.mood || 0) + 2, 0, 100);
+      lifeTrace('health', '滴了眼药水，眼睛舒服了点', { place: '家', tags: ['眼睛', '眼药水', '熬夜'], tone: 'neutral', weight: 1, social: false });
       toast('💧 滴了眼药水，眼睛没那么干涩了', 1800);
     } else if (kind === 'coldmed') {
       if (b.cold <= 0) return toast('现在没有感冒，不用吃药', 1500);
       if (b.coldMeds <= 0) return toast('感冒药吃完了，去补个护理包', 1600);
       b.coldMeds -= 1; b.cold = 0;
       state.stats.energy = clamp((state.stats.energy || 0) + 8, 0, 100);
-      addMemoryEvent('吃了感冒药，鼻子终于通气了');
+      lifeTrace('health', '吃了感冒药，感冒好了些', { place: '家', tags: ['感冒', '吃药', '不舒服', '生病'], tone: 'neutral', weight: 1, detail: '感冒', sourceKey: 'life:health:coldmed' });
       toast('💊 吃了感冒药，感冒好了些', 1800);
     } else if (kind === 'care') {
       if (state.money < 35) return toast('余额不够买护理包', 1600);
       state.money -= 35; addBill('药房 · 护理包', -35, '🧴');
       b.eyeDrops += 1; b.solution += 1; b.coldMeds += 1;
-      addMemoryEvent('去药房补了眼药水、护理液和感冒药');
+      lifeTrace('health', '去药房补了护理包 · ¥35', { money: 35, place: '药房', tags: ['药房', '眼药水', '感冒药', '护理'], tone: 'neutral', weight: 1, social: false, sourceKey: 'life:health:care' });
       toast('🧴 护理包买回来了：眼药水、护理液、感冒药各 +1', 1900);
     } else if (kind === 'umbrella') {
       if (h.umbrella) return toast('包里已经有一把伞了', 1500);
       if (state.money < 18) return toast('余额不够买伞了', 1600);
       state.money -= 18; addBill('便利店 · 折叠伞', -18, '☂️'); h.umbrella = true;
-      addMemoryEvent('下雨前在便利店买了把折叠伞放包里');
+      lifeTrace('daily', '在便利店买了把折叠伞 · ¥18', { money: 18, place: '便利店', tags: ['下雨', '雨伞', '出门', '天气'], tone: 'neutral', weight: 1, detail: '买了把伞', sourceKey: 'life:umbrella' });
       toast('☂️ 买了一把折叠伞，以后下雨出门不会淋湿了', 2000);
     } else if (kind === 'weather') {
       openApp('weather'); return;
@@ -8240,8 +8257,10 @@
     const body = ensureBodyState();
     const sleepHour = new Date(state.clock).getHours();
     const allNighterSleep = sleepHour >= 3 && sleepHour < 7;
+    const caffeineTrouble = !!(body.caffeineUntil && state.clock < body.caffeineUntil && (sleepHour >= 20 || sleepHour < 2));
     if (sleepHour >= 1 && sleepHour < 6) { body.sleepDebt = clamp(body.sleepDebt + 1, 0, 5); body.lateNightCount = (body.lateNightCount || 0) + 1; }
     else if (sleepHour >= 22 || sleepHour < 1) body.sleepDebt = clamp(body.sleepDebt - 1, 0, 5);
+    if (caffeineTrouble) { body.sleepDebt = clamp(body.sleepDebt + 1, 0, 5); try { toast('☕ 晚上那杯咖啡劲还没过，躺下翻了好一会儿', 2200); } catch (e) {} }
     body.lastSleepDay = dayKey(state.clock);
     if (body.sleepDebt >= 3 && body.cold === 0 && Math.random() < 0.3) body.cold = 1;
     state.clock = targetClock;
@@ -8253,6 +8272,7 @@
       overlaps.forEach(o => recordMissedFestival(o.fest, o.dayTs, { silentToast: true }));
       toast(`睡过了${[...new Set(overlaps.map(o => o.fest.name))].join('、')}，家里留了消息`, 3000);
     }
+    lifeTrace('rest', `睡了一觉${body.sleepDebt >= 2 ? '，还是有点没缓过来' : ''}`, { place: '家', tags: ['睡觉', '作息', '熬夜'], tone: 'neutral', weight: 1, social: false, sourceKey: 'life:sleep' });
     saveState();
     setTimeout(() => {
       if (overlay) overlay.classList.remove('show');
@@ -8480,13 +8500,116 @@
       if (mk) { e.preventDefault(); doFestivalMakeup(Number(mk.getAttribute('data-fest-makeup'))); return; }
     });
   }
-  function lifeLogPush(text) {
+  function lifeKindOf(text) {
+    const t = String(text || '');
+    if (/外卖|吃饭|做饭|便当|咖啡|买菜|圣诞餐|大餐|吃了|煮|面/.test(t)) return 'meal';
+    if (/打工|兼职|班|工资|试工|同事/.test(t)) return 'work';
+    if (/同城|活动|搭子|去了|出门|散步|逛街|逛/.test(t)) return 'outing';
+    if (/打车|公交|地铁|单车|骑|司机/.test(t)) return 'transport';
+    if (/药|医院|感冒|门诊|生病|不舒服|护理/.test(t)) return 'health';
+    if (/睡|熬夜|休息|回笼觉/.test(t)) return 'rest';
+    if (/送|礼物|请客|人情|平安果|圣诞/.test(t)) return 'social';
+    if (/房租|缴费|水电|充值|到账|工资|退款|¥/.test(t)) return 'money';
+    return 'daily';
+  }
+  /* 统一生活流水：一个动作只写这里，账单/身体/地点/余波各自从这里接出去 */
+  function lifeLogPush(text, meta) {
     try {
+      const m = meta || {};
+      const ts = state.clock || Date.now();
+      const txt = String(text || '').slice(0, 60);
+      if (!txt) return null;
       if (!Array.isArray(state.lifeLog)) state.lifeLog = [];
-      state.lifeLog.push({ text: String(text || '').slice(0, 60), t: fmtHM(state.clock), ts: state.clock });
+      if (!Array.isArray(state.lifeFeed)) state.lifeFeed = [];
+      const lastFeed = state.lifeFeed[state.lifeFeed.length - 1];
+      const kind = m.kind || lifeKindOf(txt);
+      state.lifeLog.push({ text: txt, t: fmtHM(ts), ts });
       if (state.lifeLog.length > 12) state.lifeLog = state.lifeLog.slice(-12);
+      if (!(lastFeed && lastFeed.text === txt && Math.abs(ts - (lastFeed.ts || 0)) < 3 * 60000)) {
+        const entry = {
+          id: uid('lf'), ts, day: dayKey(ts), kind,
+          text: txt,
+          place: String(m.place || '').slice(0, 24),
+          money: Math.round((Number(m.money) || 0) * 100) / 100,
+          detail: String(m.detail || '').slice(0, 24),
+          tags: Array.isArray(m.tags) ? m.tags.map(x => String(x || '').trim()).filter(x => x.length >= 2).slice(0, 8) : []
+        };
+        state.lifeFeed.push(entry);
+        if (state.lifeFeed.length > 120) state.lifeFeed = state.lifeFeed.slice(-120);
+        renderLifeLog();
+        return entry;
+      }
       renderLifeLog();
+      return lastFeed;
+    } catch (e) { return null; }
+  }
+  /* 生活动作的统一出口：写统一流水，并把有意义的后果交给已有系统（余波记忆按话题出现，不主动发消息、不写常驻记忆） */
+  function lifeTrace(kind, text, opts) {
+    const o = opts || {};
+    const entry = lifeLogPush(text, Object.assign({}, o, { kind: kind || o.kind || 'daily' }));
+    try {
+      if (entry && o.social !== false) {
+        const tags = (Array.isArray(o.tags) ? o.tags : []).map(x => String(x || '').trim()).filter(x => x.length >= 2);
+        if (tags.length) {
+          const actors = Array.isArray(o.people) && o.people.length ? o.people : (o.withName ? [o.withName] : undefined);
+          addAftermath({
+            kind: o.aftermathKind || kind || 'daily',
+            text: String(text || '').slice(0, 80),
+            detail: o.detail || '',
+            tone: o.tone || 'neutral',
+            weight: Math.max(1, Math.min(4, Number(o.weight) || 1)),
+            tags: tags.slice(0, 8),
+            actors,
+            withName: o.withName || '',
+            sourceKey: o.sourceKey || ('life:' + (kind || 'daily'))
+          });
+        }
+      }
     } catch (e) {}
+    try { saveState(); } catch (e) {}
+    return entry;
+  }
+  function renderLifeNowCard() {
+    try {
+      const box = $('#life-now-card'); if (!box || !state || !state.stats) return;
+      const h = new Date(state.clock).getHours();
+      const st = state.stats;
+      const b = ensureBodyState(), hs = ensureHomeState();
+      const totalIng = Object.keys(HOME_ING_NAME).reduce((a, k) => a + (hs.fridge[k] || 0), 0);
+      const place = state.currentPlace || '家里';
+      const items = [];
+      const add = (label, desc, kind, primary) => { if (items.length < 3 && !items.some(x => x.kind === kind)) items.push({ label, desc, kind, primary: !!primary }); };
+      if ((st.hunger || 0) < 42) add('🍱 点外卖', '有点饿了 · 看看今天吃什么', 'food', true);
+      else if (h >= 6 && h < 9) add(totalIng >= 2 ? '🍳 做点早饭' : '🍜 点份早饭', totalIng >= 2 ? '冰箱里有食材' : '外卖送上门', totalIng >= 2 ? 'cook' : 'food', true);
+      else if (h >= 11 && h < 13) add('🍜 午饭', totalIng >= 2 ? '可以做 / 也可以点外卖' : '点外卖或去楼下吃', totalIng >= 2 ? 'cook' : 'food', true);
+      else if (h >= 17 && h < 19) add('🍚 晚饭', totalIng >= 2 ? '冰箱有菜，做一顿热饭' : '点个外卖或出去吃', totalIng >= 2 ? 'cook' : 'food', true);
+      if ((st.energy || 0) < 28 || b.sleepDebt >= 3) add('🛌 歇一会儿', '精力见底了 · 请半天假缓缓', 'rest', items.length === 0);
+      else if (h >= 23 || h < 6) add('😴 睡一觉', '睡到明早 07:30', 'sleep', items.length === 0);
+      if (b.cold > 0) add('💊 吃感冒药', '家里有药先吃上', b.coldMeds > 0 ? 'coldmed' : 'pharmacy', false);
+      if (items.length < 3 && h >= 13 && h < 22) add('👫 看看同城', '今天有没有想去的活动', 'city', items.length === 0);
+      if (items.length < 3) add('🚶 散会儿步', '透透气 · 约 40 分钟', 'walk', items.length === 0);
+      if (items.length < 3) add('☕ 来杯咖啡', '提提神 · ¥18', 'coffee', false);
+      if (items.length < 2) add('🗺️ 出去走走', '地图上看看附近', 'map', false);
+      const top = items.slice(0, 3);
+      box.innerHTML = `<div class="life-now-head"><h4>此刻</h4><span>${esc(fmtHM(state.clock))} · ${esc(place)}${hs.lunchbox ? ' · 便当已装好' : ''}</span></div>
+        <div class="life-now-grid">${top.map(x => `<button type="button" class="life-quick-btn${x.primary ? ' primary' : ''}" data-life-quick="${x.kind}"><b>${x.label}</b><span>${esc(x.desc)}</span></button>`).join('')}</div>`;
+    } catch (e) {}
+  }
+  function openLifeService(tab) {
+    openApp('services');
+    if (typeof setServicesTab === 'function') setServicesTab(tab || 'food');
+  }
+  function runLifeQuick(kind) {
+    if (!kind) return;
+    if (kind === 'food' || kind === 'rides' || kind === 'map' || kind === 'city') return openLifeService(kind);
+    if (kind === 'cook') return homeAction(Object.keys(ensureHomeState().fridge).reduce((a, k) => a + (ensureHomeState().fridge[k] || 0), 0) >= 2 ? 'cook' : 'buy');
+    if (kind === 'buy' || kind === 'rest' || kind === 'coldmed' || kind === 'lunchbox') return homeAction(kind);
+    if (kind === 'pharmacy') return healthAction('pharmacy');
+    if (kind === 'sleep') return doSleep();
+    if (kind === 'wait') return openWaitSheet();
+    if (kind === 'chat') return doAction('chat');
+    if (kind === 'jobs') return doAction('work');
+    if (['coffee', 'walk', 'sport', 'bath', 'play'].indexOf(kind) >= 0) return doAction(kind);
   }
   function renderLifeLog() {
     try {
@@ -8502,19 +8625,43 @@
           tip.textContent = parts.join(' · ');
         } catch (e) {}
       }
-      try { const fb = document.getElementById('life-fest-btn'); if (fb) { const f = festivalOfDay(state.clock); fb.style.display = f ? '' : 'none'; if (f) { const tt = fb.querySelector('.t'); const dd = fb.querySelector('.d'); const isXmas = f.id === 'xmas' || f.id === 'xmasEve'; if (tt) tt.textContent = isXmas ? (f.id === 'xmasEve' ? '🎄 平安夜' : '🎄 圣诞节') : ('🎉 ' + f.name + ' 限定活动'); if (dd) dd.textContent = isXmas ? ((function () { const ph = xmasTimePhase(); return ph ? ph.short + ' · 今晚想怎么过？' : '包个平安果、做顿热乎的，或者看看消息'; })()) : '今天有节日小游戏 · 答对得奖励'; } } } catch (e) {}
+      /* 自定义开局时，生活页里带角色名的地方跟着当前角色走，不写死默认角色 */
+      try {
+        const cn = (state.char && state.char.name) || '';
+        if (cn) {
+          const rt = $('#life-routine-title'); if (rt) rt.textContent = cn + '的今日作息';
+          const ra = $('#routine-now-avatar'); if (ra) ra.textContent = cn.slice(0, 1);
+          const ct = $('#life-chat-char-t'); if (ct) ct.textContent = '💬 找' + cn;
+        }
+      } catch (e) {}
+      try {
+        const md = $('#life-more-details');
+        if (md) { if (state.lifeMoreOpen && !md.dataset.synced) { md.open = true; md.dataset.synced = '1'; } else if (!md.dataset.synced) { md.open = !!state.lifeMoreOpen; md.dataset.synced = '1'; } }
+        const hm = $('#life-home-more');
+        if (hm && state.lifeHomeMoreOpen && !hm.open) hm.open = true;
+      } catch (e) {}
+      try { const fb = document.getElementById('life-fest-btn'); if (fb) { const f = festivalOfDay(state.clock); fb.style.display = f ? '' : 'none'; if (f) { const tt = fb.querySelector('.t'); const dd = fb.querySelector('.d'); const isXmas = f.id === 'xmas' || f.id === 'xmasEve'; if (tt) tt.textContent = isXmas ? (f.eve ? '🎄 平安夜' : '🎄 圣诞节') : (f.emoji || '🎉') + ' ' + f.name; if (dd) dd.textContent = isXmas ? '包个平安果、做顿热乎的，或者看看消息' : (f.short || '今天过节，生活页看看怎么过'); } } } catch (e) {}
+      renderLifeNowCard();
       const box = $('#life-log-list'); if (!box) return;
-      const list = (state.lifeLog || []).slice(-6).reverse();
+      const icons = { meal: '🍽️', work: '💼', outing: '🚶', transport: '🚕', health: '💊', rest: '😴', social: '💌', money: '💳', place: '📍', daily: '·' };
+      const feed = Array.isArray(state.lifeFeed) ? state.lifeFeed.slice(-6).reverse() : null;
+      const list = (feed && feed.length) ? feed.map(x => ({ text: (icons[x.kind] || '·') + ' ' + x.text + (x.money ? ' · ¥' + Math.abs(x.money).toFixed(0) : ''), t: fmtHM(x.ts || state.clock) }))
+        : (state.lifeLog || []).slice(-6).reverse().map(x => ({ text: x.text, t: x.t || '' }));
       box.innerHTML = list.length ? list.map(x => `<div style="display:flex;justify-content:space-between;gap:8px;padding:2px 0"><span>${esc(x.text)}</span><span style="opacity:.6;flex-shrink:0">${esc(x.t || '')}</span></div>`).join('') : '还没有记录。';
     } catch (e) {}
   }
   async function lifeNpcReact(kind, what) {
+    /* 旧版会立刻让角色发微信问一句，容易变成固定台词；改为写入生活流水与话题余波，聊到相关话题才会自然想起 */
     try {
-      try { npcNote(state.char.name, `玩家${what}`); } catch (e) {}
-      try { npcEvent({ type: 'life', where: '生活', actor: state.player.name || '玩家', text: what, witnesses: [state.char.name] }); } catch (e) {}
-      if (!(state.settings && state.settings.useLLM)) return;
-      const line = await npcThink(state.char.name, `玩家刚在生活里做了件事：${what}`, { user: '请以你的身份给玩家发一句微信（10~25字，口语，贴合你现在在做的事和心情，别用固定套话）。只输出这句话。', maxTokens: 50 });
-      if (line) { try { notifyCharBehavior(line, 1500); } catch (e) {} }
+      const map = {
+        cook: ['做饭', '厨房', '吃饭', '在家'], sport: ['运动', '跑步', '健身', '锻炼'],
+        bath: ['洗澡', '热水澡', '舒服'], play: ['追剧', '看剧', '游戏', '打游戏'],
+        coffee: ['咖啡', '提神', '熬夜'], walk: ['散步', '走路', '出门']
+      };
+      lifeTrace(kind === 'cook' ? 'meal' : 'daily', what || '在生活里做了点事', {
+        tags: map[kind] || ['生活'], tone: 'neutral', weight: 1,
+        sourceKey: 'life:react:' + (kind || 'daily')
+      });
     } catch (e) {}
   }
   const OUTING_PLACES = [
@@ -9537,28 +9684,25 @@
   function doAction(kind) {
     if (sleeping) return;
     switch (kind) {
-      case 'eat': {
-        if (state.money < 25) return toast('钱不够点外卖了，去打工吧');
-        state.money -= 25; addBill('外卖', -25, '🍱');
-        state.stats.hunger = clamp(state.stats.hunger + 35, 0, 100);
-        state.stats.mood = clamp(state.stats.mood + 3, 0, 100);
-        advanceMinutes(30);
-        if (Math.random() < 0.14) { state.stats.mood = clamp(state.stats.mood - 3, 0, 100); toast('外卖洒了一半……心情 -3', 1900); lifeLogPush('外卖洒了 · 饱腹 +35 · 心情 -3 · -¥25'); }
-        else { toast('吃饱啦，饱腹 +35'); lifeLogPush('点外卖 · 饱腹 +35 · 心情 +3 · -¥25'); }
-        break;
-      }
+      case 'eat': { openLifeService('food'); return; }
       case 'coffee': {
         if (state.money < 18) return toast('连咖啡都买不起了，去打工吧');
         state.money -= 18; addBill('咖啡', -18, '☕');
-        state.stats.energy = clamp(state.stats.energy + 22, 0, 100);
-        state.stats.mood = clamp(state.stats.mood + 2, 0, 100);
         advanceMinutes(15);
-        try {
-          const _h = new Date(state.clock).getHours();
-          if (_h >= 20 || _h < 5) { state.stats.energy = clamp(state.stats.energy - 15, 0, 100); toast('这么晚喝咖啡……精神了但有点心慌', 1900); lifeLogPush('深夜咖啡 · 精力 +7 · 可能睡不着 · -¥18'); }
-          else toast('咖啡下肚，精力 +22');
-        } catch (e) { toast('咖啡下肚，精力 +22'); }
-        lifeLogPush('喝咖啡 · 精力 +22 · 心情 +2 · -¥18'); break;
+        const _h = new Date(state.clock).getHours();
+        const _lateCoffee = _h >= 20 || _h < 5;
+        state.stats.mood = clamp(state.stats.mood + 2, 0, 100);
+        if (_lateCoffee) {
+          state.stats.energy = clamp(state.stats.energy + 7, 0, 100);
+          const _b = ensureBodyState(); _b.caffeineUntil = state.clock + 5 * 3600000;
+          toast('这么晚喝咖啡……精神了但有点心慌', 1900);
+          lifeTrace('meal', '深夜喝了杯咖啡 · ¥18', { money: 18, tags: ['咖啡', '熬夜', '失眠', '提神'], tone: 'neutral', weight: 1, detail: '深夜的咖啡', sourceKey: 'life:meal:coffee' });
+        } else {
+          state.stats.energy = clamp(state.stats.energy + 22, 0, 100);
+          toast('咖啡下肚，精力 +22');
+          lifeTrace('meal', '喝了杯咖啡 · ¥18', { money: 18, tags: ['咖啡', '提神', '下午茶'], tone: 'neutral', weight: 1, detail: '咖啡', sourceKey: 'life:meal:coffee' });
+        }
+        break;
       }
       case 'work': {
         openApp('jobs'); return;
@@ -9570,22 +9714,23 @@
         advanceMinutes(40);
         try {
           const _w = weatherNow(); const _rain = _w && _w.rain; const _h2 = new Date(state.clock).getHours();
-          if (_rain) { state.stats.mood = clamp(state.stats.mood - 4, 0, 100); lifeLogPush('冒雨散步 · 心情 -4 · 精力 -4 · 饱腹 -4'); toast('淋了点雨，心情没变好还降温了', 1900); if (Math.random() < 0.25) { state.lifeFlags = state.lifeFlags || {}; state.lifeFlags.sickDay = dayKey(state.clock); toast('好像有点着凉……', 1900); } }
-          else if (_h2 >= 21 || _h2 < 6) { lifeLogPush('夜路散步 · 心情 +8 · 精力 -4 · 饱腹 -4'); toast('夜风有点凉，散了会儿步，心情 +8', 1800); }
-          else { toast('散了会儿步，心情 +10'); lifeLogPush('散步 · 心情 +10 · 精力 -4 · 饱腹 -4'); }
-        } catch (e) { toast('散了会儿步，心情 +10'); lifeLogPush('散步 · 心情 +10 · 精力 -4 · 饱腹 -4'); }
+          if (_rain) { state.stats.mood = clamp(state.stats.mood - 4, 0, 100); lifeTrace('outing', '冒雨散了会儿步 · 心情 -4', { place: worldCity() || '附近', tags: ['散步', '下雨', '出门'], tone: 'tense', weight: 1, detail: '冒雨散步', sourceKey: 'life:walk' }); toast('淋了点雨，心情没变好还降温了', 1900); if (Math.random() < 0.25) { state.lifeFlags = state.lifeFlags || {}; state.lifeFlags.sickDay = dayKey(state.clock); toast('好像有点着凉……', 1900); } }
+          else if (_h2 >= 21 || _h2 < 6) { lifeTrace('outing', '夜里出去散了会儿步 · 心情 +8', { place: worldCity() || '附近', tags: ['散步', '夜路', '出门', '熬夜'], tone: 'neutral', weight: 1, detail: '夜路散步', sourceKey: 'life:walk' }); toast('夜风有点凉，散了会儿步，心情 +8', 1800); }
+          else { toast('散了会儿步，心情 +10'); lifeTrace('outing', '散了会儿步 · 心情 +10', { place: worldCity() || '附近', tags: ['散步', '走路', '出门'], tone: 'neutral', weight: 1, detail: '散步', sourceKey: 'life:walk' }); }
+        } catch (e) { toast('散了会儿步，心情 +10'); lifeTrace('outing', '散了会儿步 · 心情 +10', { place: worldCity() || '附近', tags: ['散步', '走路', '出门'], tone: 'neutral', weight: 1, detail: '散步', sourceKey: 'life:walk' }); }
         try {
           const _cands = [state.char && state.char.name].concat((state.contacts || []).filter(c => !c.isChar && c.group !== '家人').map(c => c.name)).filter(Boolean).filter(nm => { try { return npcAwakeNow(nm) && !npcBusyNow(nm); } catch (e) { return false; } });
           if (_cands.length && Math.random() < 0.35) {
             const who = pick(_cands);
-            lifeLogPush(`在${worldCity() || '附近'}偶遇了「${who}」`);
+            lifeTrace('social', `在${worldCity() || '附近'}偶遇了「${who}」`, { place: worldCity() || '附近', tags: ['偶遇', who, '朋友', '出门'], tone: 'warm', weight: 2, people: [who], withName: who, detail: who, sourceKey: 'life:encounter:' + who });
             try { npcNote(who, '玩家在街上偶遇了自己'); npcEvent({ type: 'meet', where: worldCity() || '街头', actor: who, text: '在街上偶遇了玩家', witnesses: [who] }); } catch (e) {}
             npcThink(who, '你在街上偶遇了玩家', { user: '请以你的身份写一句偶遇时说的话（10~25字，口语，符合你的性格与当下状态）。只输出这句话。', maxTokens: 50 }).then(line => { if (line) { try { toast(`${who}：${line}`, 2600); } catch (e) {} } }).catch(() => {});
           }
         } catch (e) {}
         break;
       }
-      case 'cook': {
+      case 'cook': { homeAction('cook'); return; }
+      case '_legacy_cook': {
         if (state.money < 6) return toast('连买菜的钱都不够了，去打工吧');
         state.money -= 6; addBill('买菜做饭', -6, '🥬');
         state.stats.hunger = clamp(state.stats.hunger + 34, 0, 100);
@@ -9613,24 +9758,21 @@
         state.stats.mood = clamp(state.stats.mood + 9, 0, 100);
         state.stats.hunger = clamp(state.stats.hunger - 8, 0, 100);
         advanceMinutes(45); toast('出了一身汗，心情 +9', 1800);
-        lifeLogPush('运动了一下 · 精力 -14 · 心情 +9 · 饱腹 -8');
-        lifeNpcReact('sport', '出去运动了一会儿'); break;
+        lifeTrace('daily', '运动了一下 · 心情 +9', { place: worldCity() || '附近', tags: ['运动', '跑步', '健身', '锻炼'], tone: 'neutral', weight: 1, detail: '运动', sourceKey: 'life:sport' }); break;
       }
       case 'bath': {
         state.stats.energy = clamp(state.stats.energy + 10, 0, 100);
         state.stats.mood = clamp(state.stats.mood + 5, 0, 100);
         advanceMinutes(20); toast('冲了个热水澡，舒服多了', 1700);
-        lifeLogPush('洗了个热水澡 · 精力 +10 · 心情 +5');
-        lifeNpcReact('bath', '洗了个热水澡'); break;
+        lifeTrace('rest', '洗了个热水澡 · 精力 +10', { place: '家', tags: ['洗澡', '热水澡', '舒服'], tone: 'warm', weight: 1, social: false, sourceKey: 'life:bath' }); break;
       }
       case 'play': {
         state.stats.mood = clamp(state.stats.mood + 7, 0, 100);
         state.stats.energy = clamp(state.stats.energy - 3, 0, 100);
         advanceMinutes(40); toast('追了会儿剧，心情 +7', 1700);
-        lifeLogPush('追剧打游戏 · 心情 +7 · 精力 -3');
-        lifeNpcReact('play', '窝着追剧打游戏'); break;
+        lifeTrace('rest', '窝着追剧打游戏 · 心情 +7', { place: '家', tags: ['追剧', '看剧', '游戏', '打游戏'], tone: 'neutral', weight: 1, social: false, sourceKey: 'life:play' }); break;
       }
-      case 'outing': { openOutingSheet(); return; }
+      case 'outing': { openLifeService('map'); return; }
       case 'festival': { openFestivalGame(); return; }
       case 'charge': {
         state.charging = !state.charging;
@@ -9642,10 +9784,6 @@
       case 'wait': openWaitSheet(); return;
       case 'chat': openApp('wechat'); showWxChat(); return;
     }
-    const _what = { eat: '点了外卖', coffee: '喝了咖啡', walk: '出去散了会儿步', work: '去兼职打工了' }[kind];
-    if (_what && Math.random() < 0.7) { try { lifeNpcReact(kind, _what); } catch (e) {} }
-    if (kind === 'eat' && Math.random() < 0.4) { try { notifyContact('c_mom', '又点外卖啦？少吃点油，有空自己做点。', 1600); } catch (e) {} }
-    if (kind === 'work' && Math.random() < 0.3) { try { notifyContact('c_dad', '工作再忙也要注意身体，别硬撑。', 2400); } catch (e) {} }
     try { renderLifeLog(); } catch (e) {}
     renderAlipay(); updateClockUI(); updateStatsUI(); renderWxList(); saveState();
   }
@@ -13901,6 +14039,21 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
 
     // life
     $$('.life-btn').forEach(btn => btn.addEventListener('click', () => doAction(btn.dataset.action)));
+    const lifeRoot = $('#app-life');
+    if (lifeRoot) lifeRoot.addEventListener('click', (e) => {
+      const svcBtn = e.target.closest('[data-life-svc]');
+      if (svcBtn) { e.preventDefault(); openLifeService(svcBtn.dataset.lifeSvc); return; }
+      const quickBtn = e.target.closest('[data-life-quick]');
+      if (quickBtn) { e.preventDefault(); runLifeQuick(quickBtn.dataset.lifeQuick); return; }
+    });
+    const svcBack = $('#services-back-btn');
+    if (svcBack) svcBack.addEventListener('click', () => openApp('life'));
+    document.addEventListener('toggle', (e) => {
+      const t = e.target;
+      if (!t || !t.id) return;
+      if (t.id === 'life-more-details') { state.lifeMoreOpen = !!t.open; try { saveState(); } catch (err) {} }
+      if (t.id === 'life-home-more') { state.lifeHomeMoreOpen = !!t.open; try { saveState(); } catch (err) {} }
+    }, true);
     // clock / alarm / calendar
     $$('[data-clocktab]').forEach(b => b.addEventListener('click', () => {
       $$('[data-clocktab]').forEach(x => x.classList.toggle('active', x === b));
@@ -15244,12 +15397,11 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     updateStatsUI(); saveState(); if (typeof renderDynamicIsland === 'function') renderDynamicIsland();
     if (currentApp === 'services') renderServices();
     toast(`🛵 外卖到了：${o.name}，饱腹 +${it.hunger}`, 2600);
-    addMemoryEvent(`点了外卖：${o.name}`);
+    lifeTrace('meal', `点了外卖：${o.name}`, { money: Number(o.paid) || 0, place: '外卖', tags: ['外卖', '吃饭', '饿了', o.name], tone: 'neutral', weight: 1, detail: o.name, sourceKey: 'life:meal:food' });
     if (!state.poweredOff && Math.random() < 0.6 && typeof showIncomingCall === 'function') {
       const rd = o.rider || {};
       setTimeout(() => { if (state.poweredOff) return; const ov = document.getElementById('ic-overlay'); if (ov && ov.classList.contains('hidden')) showIncomingCall({ name: (rd.name || '骑手') + '（外卖骑手）', tag: '外卖骑手 · ' + o.name + ' 订单来电', tagCls: 'food', avatar: '🛵', sub: (rd.phone || '138****0000') + ' · ' + (rd.rating ? '评分 ' + rd.rating : '平台认证骑手'), say: pick(['您好，您的外卖到了，放门口还是给您送上去？', '你好，我到楼下了，这会儿方便下来拿吗？']) }); }, 1500);
     }
-    if (Math.random() < 0.3) setTimeout(() => { if (state.openingDone && !activitySleeping()) { pushAssistant(pick(['你点外卖啦？吃的什么好东西，给我看看。', '闻到香味了（不是），记得趁热吃呀。', '又点外卖呀，偶尔也自己做点嘛～'])); toast(`${state.char.name} 发来了一条消息`, 2000); } }, delayMs(2000, 4000));
   }
   function cancelFoodOrder(id) {
     const o = (state.foodOrders || []).find(x => x.id === id);
@@ -15283,6 +15435,7 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     if (state.trips.length > 15) state.trips = state.trips.slice(0, 15);
     renderServices(); updateStatsUI(); saveState(); if (typeof renderDynamicIsland === 'function') renderDynamicIsland();
     toast(`已叫车去 ${p.name} · ${xmasDay ? xmasLabel + ' +¥4 · ' : ''}${rain ? '雨天 +¥4 · ' : ''}${trR.label ? trR.label + ' +¥' + trR.fare + ' · ' : ''}${driver.plate} 接单`, 2400);
+    lifeTrace('transport', `叫了辆车去${p.name} · ¥${price}`, { money: price, place: p.name, tags: ['打车', '出门'], tone: 'neutral', weight: 1, social: false, detail: p.name, sourceKey: 'life:ride' });
     setTimeout(() => arriveTrip(trip.id), etaMs);
   }
   function cancelTrip(id) {
@@ -15315,13 +15468,12 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
       photoMsg = ' 还顺手拍了张照，存进相册了。';
       renderGallery();
     }
-    addMemoryEvent(`打车去了${p.name}`);
+    lifeTrace('transport', `打车到了${p.name}`, { place: p.name, tags: ['打车', '出门'], tone: 'neutral', weight: 1, social: false, detail: p.name, sourceKey: 'life:arrive' });
     if (typeof onArrivePlace === 'function') onArrivePlace(p.id, { silent: true, render: currentApp === 'services' });
     updateStatsUI(); renderAlipay(); saveState();
     if (currentApp === 'services') renderServices();
     toast(`到了：${p.name} · 心情 +${p.mood}${photoMsg}`, 3000);
     if (state.placeMeet) setTimeout(() => { if (state.placeMeet) toast(`👀 你在这儿遇到了 ${state.placeMeet.name}，去地图页看看`, 3000); }, 3400);
-    if (Math.random() < 0.45) notifyCharBehavior(pick([`去${p.name}啦？那边现在人多不多，拍张照给我看看。`, `出门走走挺好的，${p.name}风大，注意别着凉。`, `到了${p.name}就好好玩，别一直低头看手机。`]), 1200);
   }
   function checkFoodOrders() {
     (state.foodOrders || []).forEach(o => { if (o.status !== 'done' && o.status !== 'cancelled' && state.clock >= (o.readyAt || 0)) deliverFoodOrder(o.id); });
@@ -18319,7 +18471,6 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     { id: 'jobs', name: '兼职', icon: '#ic-jobs' },
     { id: 'bank', name: '银行卡', icon: '#ic-bank' },
     { id: 'huajia', name: '画加', icon: '#ic-huajia', storeOnly: true },
-    { id: 'services', name: '生活服务', icon: '#ic-services' },
     { id: 'store', name: '应用商店', icon: '#ic-store' },
     { id: 'browser', name: '浏览器', icon: '#ic-browser' },
     { id: 'files', name: '文件', icon: '#ic-files' },
@@ -20783,7 +20934,8 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
       }
       state.placeLog.unshift({ id: uid('pl'), placeId, name: state.currentPlace, day: dayKey(state.clock), time: fmtHM(state.clock), ts: state.clock });
       if (state.placeLog.length > 30) state.placeLog = state.placeLog.slice(0, 30);
-      addMemoryEvent(`去了${state.currentPlace}${state.placeMeet ? '，在那儿遇到了' + state.placeMeet.name : ''}`);
+      const _ptags = ['出门', '去' + state.currentPlace, state.currentPlace].concat(state.placeMeet ? ['遇到', state.placeMeet.name] : []).filter(x => x && x.length >= 2);
+      lifeTrace('place', `去了${state.currentPlace}${state.placeMeet ? '，在那儿遇到了' + state.placeMeet.name : ''}`, { place: state.currentPlace, tags: _ptags, tone: state.placeMeet ? 'warm' : 'neutral', weight: state.placeMeet ? 2 : 1, detail: state.currentPlace, sourceKey: 'life:place:' + placeId + ':' + dayKey(state.clock) });
     }
     try { if (typeof round4OnPlaceArrive === 'function') round4OnPlaceArrive(placeId); } catch (e) {}
     if (window.__placeOfflineInit && typeof onPlaceArrivalHook === 'function') onPlaceArrivalHook(placeId, prevPlaceId);
@@ -22327,7 +22479,7 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
       return;
     }
     state.city.joined.push(id);
-    addMemoryEvent(`报名了同城活动「${a.title}」（${a.when} · ${a.place}）`);
+    lifeTrace('outing', `报名了同城活动「${a.title}」`, { place: a.place, tags: ['同城', '活动', a.title, a.place], tone: 'neutral', weight: 1, social: false, detail: a.title, sourceKey: 'life:signup:' + a.id });
     saveState(); renderCityPage();
     toast(`已报名「${a.title}」 · ${a.tip}`, 3000);
   }
@@ -22347,6 +22499,7 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
       if (!cc || cc.status !== 'pending') return;
       cc.status = 'accepted';
       cc.msgs.push({ role: 'them', text: b.greet, time: fmtHM(state.clock), ts: state.clock });
+      try { lifeTrace('social', `和搭子${b.name}约上了「${b.activity}」`, { tags: ['搭子', '同城', '约', b.name, b.activity], tone: 'warm', weight: 2, detail: b.name, sourceKey: 'life:buddy:' + b.id }); } catch (e) {}
       saveState();
       toast(`${b.name} 通过了你的搭子邀请：${b.greet.slice(0, 18)}…`, 2600);
       if (currentApp === 'services' && servicesTab === 'city') { try { renderCityPage(); } catch (e) {} }
@@ -22948,7 +23101,8 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     o.status = 'done';
     state.stats.mood = clamp((state.stats.mood || 0) + 2, 0, 100);
     if (['cafe', 'store', 'street', 'bookstore'].includes(o.placeId)) state.stats.hunger = clamp((state.stats.hunger || 0) + 6, 0, 100);
-    addMemoryEvent(`在${(PLACE_DEFS[o.placeId] && PLACE_DEFS[o.placeId].name) || '店里'}取走了${o.name}`);
+    const _pname = (PLACE_DEFS[o.placeId] && PLACE_DEFS[o.placeId].name) || '店里';
+    lifeTrace('meal', `在${_pname}取了${o.name}`, { money: Number(o.price) || 0, place: _pname, tags: ['到店', _pname, '吃', o.name], tone: 'neutral', weight: 1, social: false, detail: o.name, sourceKey: 'life:placefood:' + o.placeId });
     try { updateStatsUI(); } catch (e) {}
     saveState();
     if (currentApp === 'services' && servicesTab === 'map') { try { renderServices(); } catch (e) {} }
@@ -28812,6 +28966,7 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     jobs.history.unshift(rec);
     if (jobs.history.length > 30) jobs.history.length = 30;
     addMemoryEvent((trial ? '去' + job.place + '试工' : '在' + job.place + '做了' + job.name) + '，这班工资¥' + pay + '（待发）' + (s.world ? '，店里' + s.world.label : ''));
+    lifeTrace('work', (trial ? '去' + job.place + '试工' : '在' + job.place + '做了一班' + job.name) + ' · 待发 ¥' + pay, { money: pay, place: job.place, tags: ['打工', '兼职', '上班', '同事', job.name, job.place], tone: (early || s.mistakes > 2) ? 'tense' : 'warm', weight: early ? 2 : 3, social: false, detail: job.place, sourceKey: 'life:work:' + job.id });
     try {
       const _wtxt = trial ? `你去${job.place}试工做${job.name}` : `你在${job.place}做了一班${job.name}`;
       addAftermath({ kind: 'work', text: _wtxt + (early ? '，没做满就走了' : (s.mistakes > 2 ? '，中间出了点小差错' : '，顺顺当当收了工')), detail: job.place, tone: (early || s.mistakes > 2) ? 'tense' : 'warm', withName: col.name, actors: [col.name, c.manager.name], weight: early ? 2 : 3, tags: [job.name, job.place, '打工', '上班', '同事'].concat(rumorTagsFromText(_wtxt, '')), sourceKey: 'work:' + job.id + ':' + dayKey(state.clock) });
@@ -29552,14 +29707,14 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
       else if (b.cold === 1) { b.cold = 0; b.coldSince = 0; b.warnedHeavy = false; toast('💊 吃了药，鼻子通气了，感冒好了', 2200); }
       else { b.coldMeds = (b.coldMeds || 0) + 2; toast('💊 家里备了点感冒药，放着安心', 1900); }
       b.coldMeds = Math.max(1, b.coldMeds || 0);
-      addMemoryEvent('去药店买了感冒药');
+      lifeTrace('health', '去药店买了感冒药 · ¥28', { money: 28, place: '药店', tags: ['买药', '感冒', '不舒服', '药店'], tone: 'neutral', weight: 1, detail: '感冒药', sourceKey: 'life:health:pharmacy' });
     } else if (kind === 'clinic') {
       if (state.money < 55) return toast('余额不够挂号了', 1600);
       state.money -= 55; addBill('医院 · 门诊挂号', -55, '🏥'); advanceMinutes(95);
       b.cold = 0; b.coldSince = 0; b.warnedHeavy = false; b.sleepDebt = Math.max(0, b.sleepDebt - 1);
       state.stats.energy = clamp((state.stats.energy || 0) + 15, 0, 100);
       state.stats.mood = clamp((state.stats.mood || 0) + 3, 0, 100);
-      addMemoryEvent('去医院挂了门诊，排队排了很久，拿了药回来');
+      lifeTrace('health', '去医院挂了门诊，排队排了很久 · ¥55', { money: 55, place: '医院', tags: ['医院', '看病', '感冒', '不舒服', '挂号'], tone: 'neutral', weight: 2, detail: '门诊', sourceKey: 'life:health:clinic' });
       pushPhoneNotif('life', '医院', '从医院回来了，医生让多喝水多休息。感冒彻底好了，睡眠债也缓了一点。', '生活');
       toast('🏥 从医院回来了，人轻松多了', 2300);
     } else if (kind === 'rest') {
@@ -29569,7 +29724,7 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
       state.stats.hunger = clamp((state.stats.hunger || 0) - 10, 0, 100);
       b.sleepDebt = Math.max(0, b.sleepDebt - 1);
       h.roommateNote = '你今天请了半天假，客厅很安静，睡了个昏天黑地的回笼觉。';
-      addMemoryEvent('太累了，请了半天假在出租屋休息');
+      lifeTrace('rest', '太累了，请了半天假在出租屋睡了个回笼觉', { place: '家', tags: ['休息', '累', '回笼觉', '请假'], tone: 'neutral', weight: 1, detail: '回笼觉', sourceKey: 'life:rest:home' });
       toast('🛌 睡了两个多小时的回笼觉，精力回来了些', 2300);
     } else return;
     updateStatsUI(); if (typeof renderAlipay === 'function') renderAlipay(); renderHomeLife(); saveState();
@@ -30024,10 +30179,9 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     state.stats.hunger = clamp((state.stats.hunger || 0) - 8, 0, 100);
     state.stats.mood = clamp((state.stats.mood || 0) + 8, 0, 100);
     state.city.doneEvents.push(ev.id); if (state.city.doneEvents.length > 60) state.city.doneEvents = state.city.doneEvents.slice(-60);
-    const p = archivePhoto({ svg: makeMomentSvg(ev.title, ev.emoji, ev.grad[0], ev.grad[1], ev.place), title: ev.title, prompt: '同城活动', loc: '杭州 · ' + ev.place, source: '同城活动' });
-    addMemoryEvent(`去参加了「${ev.title}」（${ev.place}）`);
+    const p = archivePhoto({ svg: makeMomentSvg(ev.title, ev.emoji, ev.grad[0], ev.grad[1], ev.place), title: ev.title, prompt: '同城活动', loc: (worldCity() || '本地') + ' · ' + ev.place, source: '同城活动' });
+    lifeTrace('outing', `去参加了「${ev.title}」（${ev.place}）`, { money: ev.fee || 0, place: ev.place, tags: ['同城', '活动', ev.title, ev.place, '出门'], tone: 'warm', weight: 2, detail: ev.title, sourceKey: 'life:event:' + ev.id });
     pushPhoneNotif('life', '同城活动', `去过了「${ev.title}」，拍了一张照片收进相册。`, '生活');
-    try { if (Math.random() < 0.45) notifyCharBehavior(pick([`看到你去${ev.place}了，怎么样，好玩吗？`, `「${ev.title}」听着就有意思，下次叫上我呀。`]), 1800); } catch (e) {}
     renderCityPage(); updateStatsUI(); if (typeof renderAlipay === 'function') renderAlipay(); saveState();
     toast(`${ev.emoji} 去了「${ev.title}」，心情 +8 · 照片收进相册了`, 2800);
   }
@@ -33317,7 +33471,7 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     checkOfflineWorld, forceOfflineReturn, showWorldBrief, closeWorldBrief, renderWorldBrief, worldBriefEntryHtml, placeOfflineTick, placeSvcHtml, onPlaceArrivalHook, connectPlaceWifi, openPlaceMenu, buyPlaceItem, pickupPlaceOrder, openPlaceMemberQr, openPlaceShareSheet, sharePlaceTo, stopLocationShare, openPlaceLocker, openParcel, updateSharedLocation,
     openGroupJielongSheet, openGroupPaySheet, createGroupJielong, createGroupPayment, groupPaymentRemind, groupPaymentMarkPaid, groupJielongJoin, groupJielongClose, clearPhoneCache, ensureFileCache, cacheFmt, syncRainCity, isRainingNow,
     renderJobs, jbStartJob, jbChooseOption, jbChoosePay, jbChooseChange, jbCompleteCurrent, jbSortAnswer, jbScanItem, jbStoryChoose, jbStoryNext, jbFinishShift, jbTick, getJobSession: () => jobSession, JB_JOBS, jbOpenPrep, jbOpenApply, jbApplyAnswer, jbScheduleAction, jbPublishWork, jbAddRegularFriend, jbInboxAction, jbWageAdvance, jbBorrowFriend, jbWorldOf, jbWorldAfterShift, jbEnsureSchedule, jbGoodsAction, jbRegularLine, jbRegularRespond, jbPeople, jbColleague, jbAdvancePeopleAfterShift, renderBank, bankMove, ensureBankState, jbMaybePayday, jbRentInfo, jbRegular, jbRegularDef,
-    renderHomeLife, homeAction, ensureHomeState, ensureBodyState, ensurePasses, bodyPenaltyInfo, homeDailyEvents, pushPhoneNotif, renderShade, updateLockNotif, jbOpenSlip, jbLongMemoryDaily, orderFood, bankUpcomingBills, bankPassAction, phoneBillsReminder, jbHolidayToday, jbCommuteOptions, doSleep, openXmasHub, openXmasGame, xmasStart, xmasInvite, xmasEchoAdd, xmasEchoLine, isXmasDay, xmasWrapOpen, xmasWrapSwitch, xmasWrapSticker, xmasAppleSvg, xmasAppleKeep, xmasDinnerRoute, xmasLuyeDinner, xmasTakeoutOn, XMAS_STICKERS, XMAS_TAKEOUT,
+    lifeTrace, lifeLogPush, renderLifeNowCard, runLifeQuick, openLifeService, renderHomeLife, homeAction, ensureHomeState, ensureBodyState, ensurePasses, bodyPenaltyInfo, homeDailyEvents, pushPhoneNotif, renderShade, updateLockNotif, jbOpenSlip, jbLongMemoryDaily, orderFood, bankUpcomingBills, bankPassAction, phoneBillsReminder, jbHolidayToday, jbCommuteOptions, doSleep, openXmasHub, openXmasGame, xmasStart, xmasInvite, xmasEchoAdd, xmasEchoLine, isXmasDay, xmasWrapOpen, xmasWrapSwitch, xmasWrapSticker, xmasAppleSvg, xmasAppleKeep, xmasDinnerRoute, xmasLuyeDinner, xmasTakeoutOn, XMAS_STICKERS, XMAS_TAKEOUT,
     weatherNow, seasonOf, weatherTempAt, renderWeather, weatherOutingCheck, weatherJobMod,
     ensureRentLife, rentLifeDaily, rentLifeAction, renderRentLifeCard, rentDaysLeft, rentMovesForState, rentLandlordContact,
     contactRoutine, contactAwake, contactBusyNow, contactReplyDelay, customPersonaKind, customContactRelKind, customStoryLocalDef, customStoryPickTarget, startCustomStory, customStoryFireBeat, customStoryPromptFor, customStoryLLMDef, applyCustomNetLexicon, customAlgoTopic, fanNoteTag,

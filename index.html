@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>小手机 · 模拟人生</title>
-<link rel="stylesheet" href="app.css?v=46478ca3">
+<link rel="stylesheet" href="app.css?v=af1d0f8e">
 </head>
 <body>
 <!-- ============ SVG ICON SYMBOLS ============ -->
@@ -973,45 +973,55 @@
         <div class="life-stat"><div class="lbl">😊 心情</div><div class="big" data-val="mood">74</div><div class="bar"><i id="bar-mood-2"></i></div></div>
         <div class="life-stat"><div class="lbl">🍚 饱腹</div><div class="big" data-val="hunger">68</div><div class="bar"><i id="bar-hunger-2"></i></div></div>
       </div>
-      <div class="life-actions">
-        <button class="life-btn" data-action="eat"><span class="t">🍱 点外卖</span><span class="d">-¥25 · 饱腹 +35 · 心情 +3</span></button>
-        <button class="life-btn" data-action="coffee"><span class="t">☕ 喝咖啡</span><span class="d">-¥18 · 精力 +22 · 心情 +2</span></button>
-        <button class="life-btn" data-action="work"><span class="t">💼 找兼职</span><span class="d">奶茶店、咖啡店、仓库分拣…按时结算</span></button>
-        <button class="life-btn" data-action="walk"><span class="t">🚶 散步</span><span class="d">心情 +10 · 精力 -4 · 40 分钟</span></button>
-        <button class="life-btn" data-action="outing"><span class="t">🚪 出门逛逛</span><span class="d">选地点 · 可能遇到熟人 · 约 40 分钟</span></button>
-        <button class="life-btn" data-action="festival" id="life-fest-btn" style="display:none"><span class="t">🎄 圣诞夜</span><span class="d">包个平安果、做顿热乎的，或者看看消息</span></button>
-        <button class="life-btn" data-action="cook"><span class="t">🍳 自己做饭</span><span class="d">-¥6 · 饱腹 +34 · 心情 +4 · 30 分钟</span></button>
-        <button class="life-btn" data-action="sport"><span class="t">🏃 运动</span><span class="d">精力 -14 · 心情 +9 · 饱腹 -8 · 45 分钟</span></button>
-        <button class="life-btn" data-action="bath"><span class="t">🚿 洗个热水澡</span><span class="d">精力 +10 · 心情 +5 · 20 分钟</span></button>
-        <button class="life-btn" data-action="play"><span class="t">🎮 追剧 / 打游戏</span><span class="d">心情 +7 · 精力 -3 · 40 分钟</span></button>
-        <button class="life-btn" data-action="sleep"><span class="t">😴 睡一觉</span><span class="d">睡到明早 07:30 · 精力回满</span></button>
-        <button class="life-btn" data-action="wait"><span class="t">⏳ 等到某个时间</span><span class="d">主动快进 · 节日会拦下 · 可能错过约定</span></button>
-        <button class="life-btn" data-action="charge" id="life-charge-btn"><span class="t" id="life-charge-t">🔌 给手机充电</span><span class="d" id="life-charge-d">插上充电线 · 电量会自己慢慢充满</span></button>
-        <button class="life-btn" data-action="chat"><span class="t">💬 找小柚</span><span class="d">打开微信和 AI 角色聊天</span></button>
+      <div id="life-now-card" class="routine-card life-now-card"></div>
+      <button class="life-btn" data-action="festival" id="life-fest-btn" style="display:none;margin-top:10px;width:100%;box-sizing:border-box"><span class="t">🎄 圣诞夜</span><span class="d">包个平安果、做顿热乎的，或者看看消息</span></button>
+      <div id="life-service-shortcut" class="routine-card">
+        <h4>生活服务 <span>外卖 · 打车 · 地图 · 同城</span></h4>
+        <div class="life-svc-grid">
+          <button class="life-svc-btn" type="button" data-life-svc="food"><b>🍜 外卖</b><span>点餐 · 看骑手到哪了</span></button>
+          <button class="life-svc-btn" type="button" data-life-svc="rides"><b>🚕 打车</b><span>叫车 · 去城里别处</span></button>
+          <button class="life-svc-btn" type="button" data-life-svc="map"><b>🗺️ 地图</b><span>到店 · 附近逛逛</span></button>
+          <button class="life-svc-btn" type="button" data-life-svc="city"><b>👫 同城</b><span>活动 · 找搭子</span></button>
+        </div>
       </div>
-      <div id="life-log-card" class="routine-card"><h4>最近状态变化</h4><div id="life-log-list" class="home-note">还没有记录。</div></div>
+      <div id="life-log-card" class="routine-card"><h4>最近生活 <span>做了什么都记在这一本</span></h4><div id="life-log-list" class="home-note">还没有记录。</div></div>
       <div id="home-life-card"></div>
       <div id="festival-makeup-card"></div>
-      <div class="routine-card">
-        <h4>小柚的今日作息</h4>
-        <div class="routine-now">
-          <div class="avatar" style="background:linear-gradient(135deg,#ff9ab5,#ff5c8a)">柚</div>
-          <div><div class="rn" id="routine-now-label">正在画画</div><div class="rs" id="routine-now-hint">工作时段 · 回复可能会慢一点</div></div>
+      <details class="life-fold" id="life-more-details">
+        <summary>更多日常与计划</summary>
+        <div class="life-actions" id="life-more-actions">
+          <button class="life-btn" data-action="coffee"><span class="t">☕ 喝咖啡</span><span class="d">-¥18 · 精力 +22 · 深夜喝可能睡不着</span></button>
+          <button class="life-btn" data-action="work"><span class="t">💼 找兼职</span><span class="d">奶茶店、咖啡店、仓库分拣…按时结算</span></button>
+          <button class="life-btn" data-action="walk"><span class="t">🚶 散步</span><span class="d">心情 +10 · 精力 -4 · 40 分钟</span></button>
+          <button class="life-btn" data-action="sport"><span class="t">🏃 运动</span><span class="d">精力 -14 · 心情 +9 · 饱腹 -8 · 45 分钟</span></button>
+          <button class="life-btn" data-action="bath"><span class="t">🚿 洗个热水澡</span><span class="d">精力 +10 · 心情 +5 · 20 分钟</span></button>
+          <button class="life-btn" data-action="play"><span class="t">🎮 追剧 / 打游戏</span><span class="d">心情 +7 · 精力 -3 · 40 分钟</span></button>
+          <button class="life-btn" data-action="sleep"><span class="t">😴 睡一觉</span><span class="d">睡到明早 07:30 · 精力回满</span></button>
+          <button class="life-btn" data-action="wait"><span class="t">⏳ 等到某个时间</span><span class="d">主动快进 · 节日会拦下 · 可能错过约定</span></button>
+          <button class="life-btn" data-action="charge" id="life-charge-btn"><span class="t" id="life-charge-t">🔌 给手机充电</span><span class="d" id="life-charge-d">插上充电线 · 电量会自己慢慢充满</span></button>
+          <button class="life-btn" data-action="chat"><span class="t" id="life-chat-char-t">💬 找小柚</span><span class="d">打开微信和 AI 角色聊天</span></button>
         </div>
-        <div id="routine-list"></div>
-      </div>
-      <div class="routine-card">
-        <h4>约稿板</h4>
-        <div id="commission-board"></div>
-      </div>
-      <div class="routine-card">
-        <h4>今日待办</h4>
-        <div id="todo-list"></div>
-        <div class="todo-input-row">
-          <input id="todo-input" type="text" maxlength="40" placeholder="添加一条待办...">
-          <button id="todo-add">添加</button>
+        <div class="routine-card" style="box-shadow:none;padding:12px 0 4px">
+          <h4 id="life-routine-title">今日作息</h4>
+          <div class="routine-now">
+            <div class="avatar" id="routine-now-avatar" style="background:linear-gradient(135deg,#ff9ab5,#ff5c8a)">柚</div>
+            <div><div class="rn" id="routine-now-label">正在画画</div><div class="rs" id="routine-now-hint">工作时段 · 回复可能会慢一点</div></div>
+          </div>
+          <div id="routine-list"></div>
         </div>
-      </div>
+        <div class="routine-card" style="box-shadow:none;padding:12px 0 4px" id="life-commission-card">
+          <h4>约稿板</h4>
+          <div id="commission-board"></div>
+        </div>
+        <div class="routine-card" style="box-shadow:none;padding:12px 0 4px">
+          <h4>今日待办</h4>
+          <div id="todo-list"></div>
+          <div class="todo-input-row">
+            <input id="todo-input" type="text" maxlength="40" placeholder="添加一条待办...">
+            <button id="todo-add">添加</button>
+          </div>
+        </div>
+      </details>
       <div class="life-tip">时间按真实流速往前走；想跳过一段时间可以主动快进。快进会被节日、消息和约好的事拦下，也可能留下错过和补过的痕迹。</div>
     </div>
   </section>
@@ -1354,8 +1364,8 @@
   <!-- ============ SETTINGS ============ -->
   <section class="app" id="app-services">
     <div class="app-header" style="background:linear-gradient(135deg,#0ea5e9,#2563eb)">
-      <button class="hbtn" data-close>←</button>
-      <div class="title">生活服务</div>
+      <button class="hbtn" id="services-back-btn" type="button">←</button>
+      <div class="title">生活 · 服务</div>
       <button class="hbtn" style="opacity:0">·</button>
     </div>
     <div class="app-body" style="background:#f2f4f7;padding:0 0 40px">
@@ -2225,6 +2235,6 @@
   <div id="toast"></div>
 </div>
 
-<script src="app.js?v=66bb579e"></script>
+<script src="app.js?v=d7b211d5"></script>
 </body>
 </html>
