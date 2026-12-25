@@ -12943,6 +12943,7 @@
   function resetGame() {
     if (!confirm('确定要重置所有存档吗？角色、聊天、余额和账单都会恢复初始状态。')) return;
     try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+    try { if (typeof closeNpcPhone === 'function') closeNpcPhone(); } catch (e) {}
     closeAllApps();
     closeLifeEvent();
     recentApps = [];
@@ -13924,6 +13925,7 @@
     toast('欢迎回来～', 1400);
   }
   function lockPhone() {
+    try { if (typeof closeNpcPhone === 'function') closeNpcPhone(); } catch (e) {}
     closeAllApps();
     toggleShade(false);
     const lock = $('#lockscreen');
@@ -22225,6 +22227,1074 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
       hideOnboard();
     });
   }
+
+  /* ================= 看别人的手机：NPC 手机内容（本地兜底 + 可选 AI） ================= */
+  const NPC_PHONE_VER = 1;
+  const NPC_PHONE_GRADS = [
+    'radial-gradient(circle at 80% 12%, rgba(255,120,170,.42), transparent 52%), linear-gradient(165deg,#1c2044,#111427 58%,#2a1637)',
+    'radial-gradient(circle at 18% 16%, rgba(56,189,248,.36), transparent 50%), linear-gradient(165deg,#0f2740,#0d1626 58%,#152a3d)',
+    'radial-gradient(circle at 80% 18%, rgba(251,191,36,.34), transparent 50%), linear-gradient(165deg,#2a2316,#17130e 58%,#2b1d12)',
+    'radial-gradient(circle at 18% 18%, rgba(167,139,250,.4), transparent 52%), linear-gradient(165deg,#231c44,#121126 58%,#2a1634)',
+    'radial-gradient(circle at 82% 15%, rgba(52,211,153,.3), transparent 50%), linear-gradient(165deg,#102a29,#0e1a1c 58%,#13272a)',
+    'radial-gradient(circle at 20% 14%, rgba(244,114,182,.36), transparent 52%), linear-gradient(165deg,#31172a,#180f1d 58%,#2d162a)'
+  ];
+  const NPC_PHONE_HOME_APPS = [
+    { id: 'gallery', name: '相册', icon: '#ic-gallery' },
+    { id: 'sms', name: '短信', icon: '#ic-sms' },
+    { id: 'phone', name: '电话', icon: '#ic-phone' },
+    { id: 'weather', name: '天气', icon: '#ic-weather' },
+    { id: 'memo', name: '备忘录', icon: '#ic-memo' },
+    { id: 'browser', name: '浏览器', icon: '#ic-browser' },
+    { id: 'douyin', name: '抖音', icon: '#ic-douyin' },
+    { id: 'music', name: '音乐', icon: '#ic-music' }
+  ];
+  const NPC_PHONE_DOCK = [
+    { id: 'wechat', name: '微信', icon: '#ic-wechat' },
+    { id: 'weibo', name: '微博', icon: '#ic-weibo' },
+    { id: 'xhs', name: '小红书', icon: '#ic-xhs' },
+    { id: 'alipay', name: '支付宝', icon: '#ic-alipay' }
+  ];
+  const NPC_PHONE_APP_META = {
+    wechat: { name: '微信', icon: '#ic-wechat', header: '#07c160', bg: '#f2f3f5' },
+    weibo: { name: '微博', icon: '#ic-weibo', header: 'linear-gradient(135deg,#ffa53c,#ff5a3c)', bg: '#f5f6f8' },
+    xhs: { name: '小红书', icon: '#ic-xhs', header: '#ff2442', bg: '#f5f6f8' },
+    alipay: { name: '支付宝', icon: '#ic-alipay', header: '#1677ff', bg: '#f2f4f7' },
+    gallery: { name: '相册', icon: '#ic-gallery', header: 'linear-gradient(135deg,#455a64,#263238)', bg: '#f5f5f5' },
+    memo: { name: '备忘录', icon: '#ic-memo', header: 'linear-gradient(135deg,#fbbf24,#d97706)', bg: '#fffdf5' },
+    browser: { name: '浏览器', icon: '#ic-browser', header: 'linear-gradient(135deg,#6366f1,#0ea5e9)', bg: '#f2f5fb' },
+    douyin: { name: '抖音', icon: '#ic-douyin', header: '#0b0b0f', bg: '#0b0b0f' },
+    music: { name: '音乐', icon: '#ic-music', header: 'linear-gradient(135deg,#fb7185,#db2777)', bg: '#fff7fa' },
+    sms: { name: '短信', icon: '#ic-sms', header: '#0d9488', bg: '#f1f7f6' },
+    phone: { name: '电话', icon: '#ic-phone', header: 'linear-gradient(135deg,#34d399,#059669)', bg: '#f1f7f4' },
+    weather: { name: '天气', icon: '#ic-weather', header: 'linear-gradient(135deg,#42a5f5,#1565c0)', bg: 'linear-gradient(180deg,#1e88e5,#64b5f6 45%,#e3f2fd)' }
+  };
+  const NPC_PHONE_CONTENT = {
+    art: {
+      widgets: ['{act}，桌上那杯热的还没喝完', '今天把窗帘拉开了一点，光刚好落在画纸上', '想把手里这张收个尾，然后早点睡', '没出门，外面的风声比平时安静'],
+      moments: [['把昨天没画完的那张补了几笔，先这样吧。', '🎨'], ['天色暗得越来越早了，适合开一盏小灯慢慢画。', '🌇'], ['热可可续上第二杯。', '☕'], ['桌上太乱，收拾了十分钟，又乱了。', '🪴'], ['今天听到一首很安静的歌，画着画着就单曲循环了。', '🎧']],
+      weibo: [['改到第三版，终于听到一句「有点感觉了」。', '🎨'], ['画画最大的敌人不是没有灵感，是坐不住。', '🖌️'], ['风从窗缝里进来，画纸边角一直翘。', '🌬️'], ['今天没干什么大事，但把想画的那一小块颜色画出来了。', '🌇']],
+      xhs: [
+        { t: '冬天在家画画的桌面角落', b: '把桌灯调到偏暖的色温，旁边放一杯热的，能坐很久。今天把常用的几支笔也整理了一下，桌面终于空出一块地方。', e: '🪑' },
+        { t: '最近爱用的三个配色', b: '一个偏灰的蓝，一个带橘的棕，还有一个很淡的米白。放在一起不抢，画傍晚和室内都很稳。', e: '🎨' },
+        { t: '接稿人的摸鱼小零食', b: '不用开火，热水冲一杯就能续命。缺点是很容易一喝就忘记时间。', e: '🍫' }
+      ],
+      douyin: [['凌晨两点，画手还在和颜色较劲', '第三遍了，这次真的最后一次', '🎨'], ['把灰扑扑的屋子重新收拾了一遍', '收拾完只想躺着', '🛋️'], ['第一次尝试做热可可', '棉花糖放多了，甜到发懵', '☕']],
+      gallery: [['🎨', '画到一半的草稿', '桌灯下'], ['☕', '今天的热可可', '杯子边'], ['🌇', '窗外傍晚', '阳台'], ['📓', '摊开的速写本', '书桌'], ['🐈', '楼下偶遇的小猫', '小区门口'], ['🧣', '晒到太阳的围巾', '椅背上']],
+      memo: [['这周的稿子', '1. 先把主图收尾\n2. 补两个配色版本\n3. 导出前检查一遍尺寸\n4. 记得备份'], ['想试的新画法', '先铺一层很淡的底色，再慢慢叠。别一开始就把颜色画死。'], ['收工之后', '买牛奶、取快递、给绿植浇水。\n晚上不能再拖到两点了。']],
+      browser: [
+        { i: '🔎', t: '偏暖的室内光怎么调', s: '搜索', b: '挑了几页讲色温和窗光的文章，记下了「窗边加一盏暖灯，不要直接打亮画面」。', tm: '今天 10:24' },
+        { i: '🎨', t: '接稿报价怎么算', s: '收藏', b: '看了看别人按工时和商用范围报价的方式，心里大概有了个数。', tm: '昨天' },
+        { i: '🥘', t: '一个人的快手晚饭', s: '搜索', b: '收藏了两个不用洗很多锅的做法，材料都很好买。', tm: '昨天' }
+      ],
+      sms: [['快递柜', '您的包裹已放入小区快递柜，取件码 7341，请尽快取走。', '📦'], ['营业厅', '您本月套餐流量已使用 80%，剩余流量可结转至下月。', '📶'], ['房东', '这个月水电费抄表了，晚点把明细发你。', '🏠']]
+    },
+    work: {
+      widgets: ['{act}，脑子已经在想晚饭吃什么', '今天的事一件接一件，刚坐下来喘口气', '希望今天能准点走', '通勤路上把耳机戴上了，世界安静一点'],
+      moments: [['今天的地铁挤到怀疑人生。', '🚇'], ['午饭随便吃的，但居然还不错。', '🍱'], ['电脑右下角的时间怎么走得这么慢。', '💻'], ['下班路上看见一只很胖的猫，心情突然好了。', '🐈'], ['周末只想睡到自然醒。', '🛌']],
+      weibo: [['今天开完会，脑子里只剩下「再改一版」。', '💻'], ['上班的意义大概是等下班。', '🌙'], ['楼下便利店的热饮换新了，勉强给工作日加点糖。', '☕'], ['今天终于把拖了三天的那件事做完了。', '✅']],
+      xhs: [
+        { t: '打工人冬天不点外卖的午饭', b: '前一晚多煮一点饭，早上装进饭盒，中午热一下就能吃。省钱倒是其次，主要是不用纠结吃什么。', e: '🍱' },
+        { t: '办公室续命热饮', b: '热牛奶加一点点可可粉，便宜又好喝。下午三点来一杯，至少能撑到下班。', e: '☕' },
+        { t: '通勤包里常备的几样小东西', b: '纸巾、润唇膏、充电线、一把折叠伞。都不占地方，但少一样就会很麻烦。', e: '🎒' }
+      ],
+      douyin: [['当代打工人下班瞬间', '电脑一合，灵魂归位', '💻'], ['今天午饭吃什么', '纠结了二十分钟，最后还是点了常吃的那家', '🍱'], ['通勤路上的晚霞', '加班也有一点补偿', '🌇']],
+      gallery: [['🌇', '下班路上的晚霞', '天桥上'], ['🍱', '今天的午饭', '工位'], ['💻', '还没关的电脑', '办公室'], ['☕', '下午的热饮', '楼下便利店'], ['🌧️', '窗上的雨', '会议室'], ['🐈', '路边的猫', '小区']],
+      memo: [['本周待办', '1. 周报不能拖到最后一天\n2. 把报销单交上去\n3. 周五前回完那几封邮件\n4. 周末去剪头发'], ['想买的东西', '厚一点的居家袜、保温杯垫、换一个手机壳。等发工资再看。'], ['这段时间想改的习惯', '睡前少刷一会儿手机。\n先从把充电线放到客厅开始。']],
+      browser: [
+        { i: '🔎', t: '总犯困是怎么回事', s: '搜索', b: '看了几页都在说别熬夜、中午眯二十分钟、少喝太甜的饮料，感觉在说我。', tm: '今天 14:02' },
+        { i: '🚄', t: '周末周边短途', s: '搜索', b: '收藏了两个车程不到一小时的地方，有温泉和一条老街。', tm: '昨天' },
+        { i: '🍲', t: '电饭煲懒人菜谱', s: '收藏', b: '把菜和米一起丢进去的那种，周五晚上可以试试。', tm: '前天' }
+      ],
+      sms: [['快递柜', '您的包裹已放入快递柜，取件码 2208，今天 21:00 前取件。', '📦'], ['营业厅', '您本月套餐流量已使用 90%，剩余流量可结转至下月。', '📶'], ['外卖平台', '您有一张满减券将在今晚到期，下单时可使用。', '🥡']]
+    },
+    study: {
+      widgets: ['{act}，课本摊了一桌还没收', '今天要抓紧把作业写完', '刚在食堂吃完饭，准备去图书馆', '明明没干什么，怎么一下午就过去了'],
+      moments: [['图书馆的窗边永远抢不到。', '📚'], ['今天的食堂阿姨手没抖。', '🍚'], ['作业写到一半，开始研究桌面壁纸换哪张。', '📝'], ['宿舍楼下的猫又胖了一圈。', '🐈'], ['明天一定早点起。', '⏰']],
+      weibo: [['课堂上老师说「这个很简单」，我就知道要糟。', '📖'], ['图书馆待到闭馆，效率最高的居然是最后二十分钟。', '📚'], ['写完一页作业的成就感，只够支撑我玩十分钟手机。', '📝'], ['今天的晚霞从教学楼看特别好看。', '🌇']],
+      xhs: [
+        { t: '期末前自救的一天', b: '早上先把最不想做的那科看了二十分钟，后面反而没那么抗拒。下午去图书馆，手机开专注模式，效率确实高一点。', e: '📚' },
+        { t: '宿舍桌子收纳小办法', b: '把常用的书竖着放，零碎东西全塞进一个盒子里，桌面一下就空了。', e: '🗂️' },
+        { t: '便宜又顶饿的早餐', b: '食堂的馒头加一杯豆浆，赶早课的时候最方便，路上就能吃完。', e: '🥟' }
+      ],
+      douyin: [['图书馆闭馆前的最后一刻', '整层楼的人同时开始收拾书包', '📚'], ['宿舍夜谈会实录', '聊到一点，第二天全员迟到', '🌙'], ['今天食堂吃什么', '手抖的阿姨今天格外温柔', '🍚']],
+      gallery: [['📚', '摊开的课本', '图书馆'], ['🌇', '教学楼的晚霞', '窗边'], ['🐈', '楼下的猫', '宿舍楼下'], ['🍜', '今晚的晚饭', '食堂'], ['📝', '写满的草稿纸', '书桌'], ['🌧️', '下雨的操场', '走廊']],
+      memo: [['最近要交的东西', '1. 周三前交作业\n2. 下周有小测\n3. 实验报告别忘写名字\n4. 图书馆的书该还了'], ['想看的书', '一本短篇集，一本讲植物的。等考完试再说。'], ['这周的小目标', '十二点前上床。\n至少做到三天。']],
+      browser: [
+        { i: '🔎', t: '文献综述怎么写', s: '搜索', b: '看了几篇经验贴，先把题目拆小，再按时间顺序整理，不要一上来就写。', tm: '今天 15:12' },
+        { i: '📚', t: '图书馆座位预约', s: '收藏', b: '明天早上七点放号，靠窗的位置要抢。', tm: '昨天' },
+        { i: '🛒', t: '便宜好用的台灯', s: '搜索', b: '收藏了两款，都是暖光、能调亮度，宿舍桌子上放得下。', tm: '前天' }
+      ],
+      sms: [['快递柜', '您的包裹已放入快递柜，取件码 5162，请及时取走。', '📦'], ['营业厅', '您本月套餐流量已使用 76%，请注意使用。', '📶'], ['教务通知', '选课结果已公布，请登录教务系统查看。', '📢']]
+    },
+    food: {
+      widgets: ['{act}，手上还带着一点{goods}的味道', '今天店里比预想忙，刚坐下', '刚把明天的备料清单列完', '希望晚一点别再来一波客人'],
+      moments: [['今天出杯的手感还不错，没有翻车。', '🥤'], ['忙起来连水都忘了喝，闲下来才发现嗓子干。', '🫗'], ['客人说今天的新品不错，偷偷开心了一下。', '🥰'], ['收工后的店门口，风终于凉快一点了。', '🌙'], ['明天要早点起来备货。', '⏰']],
+      weibo: [['今天店里忙到脚不沾地，但把最后一个客人送走的时候还挺有成就感。', '🥤'], ['研究了一下午新口味，喝到最后已经尝不出味道了。', '🧪'], ['有些人点单说「随便」，是最难做的那种随便。', '😮‍💨'], ['收工，今天也平安过去了。', '🌙']],
+      xhs: [
+        { t: '店里新出的一杯热饮', b: '试了好几次，最后把糖度降了一点，热的时候喝起来更顺。上面撒了一点肉桂粉，不喜欢的可以不加。', e: '☕' },
+        { t: '小店备料的小经验', b: '能前一天准备的都提前弄好，第二天开门才不会手忙脚乱。尤其是忙的那几个小时，顺手太重要了。', e: '🧺' },
+        { t: '收工之后的员工餐', b: '把当天没卖完的小料煮一锅，简单但很满足。吃完把台面擦干净，才算真正下班。', e: '🍜' }
+      ],
+      douyin: [['第一视角做一杯热饮', '看着简单，手一抖糖就多了', '🥤'], ['小店最忙的一个下午', '脑子：下一杯是什么来着', '😵‍💫'], ['收工后的店门口', '灯关掉的一瞬间最轻松', '🌙']],
+      gallery: [['🥤', '今天的新品', '操作台'], ['☕', '试喝的小杯', '吧台'], ['🧾', '今天的订单', '收银台'], ['🌙', '收工后的门口', '店门口'], ['🧺', '备好的料', '后厨'], ['🐈', '门口常来的猫', '台阶上']],
+      memo: [['明天备料', '1. 先把冰箱里剩下的清点一遍\n2. 缺的两样上午去补\n3. 新品的比例再试一次\n4. 容器要记得消毒'], ['想改的菜单', '把步骤太复杂的那款换掉，换成出杯快一点的。忙的时候真的来不及。'], ['这个月的小账', '原料比上个月多花了一点，下周得注意别浪费。']],
+      browser: [
+        { i: '🔎', t: '热饮怎么保温更久', s: '搜索', b: '看了几个方法：出杯前温杯、杯盖压紧、不要提前加冰。记下来明天试。', tm: '今天 09:40' },
+        { i: '🚚', t: '一次性杯盖批发', s: '收藏', b: '对比了几家，评价差不多的那家价格更合适，但要整箱买。', tm: '昨天' },
+        { i: '🥛', t: '牛奶开盖后能放多久', s: '搜索', b: '结论都差不多：冷藏、尽快用完、有异味就倒掉。店里的还是得勤进少囤。', tm: '前天' }
+      ],
+      sms: [['供货商', '明天早上七点左右到货，清单我发你微信了。', '🚚'], ['营业厅', '您本月套餐流量已使用 65%，剩余流量可结转至下月。', '📶'], ['外卖平台', '您有一笔本周账单待查看，点击进入商家后台。', '📊']]
+    },
+    shop: {
+      widgets: ['{act}，刚清点完今天的{goods}', '今天{goods}卖得比预想快', '店里刚空下来，坐着歇一会儿', '明天得早点去补{goods}'],
+      moments: [['今天有个客人一下子买了不少，开心。', '🛍️'], ['把货架重新摆了一遍，顺眼多了。', '🧺'], ['记账的时候发现零零碎碎花得还挺多。', '🧾'], ['门口的风有点冷，店里灯开着就很舒服。', '🏮'], ['今天终于把拖了好几天的账对清了。', '✅']],
+      weibo: [['今天把店里重新收拾了一遍，看着清爽，人也跟着松快。', '🧹'], ['做小生意就是，忙的时候盼闲，闲下来又担心。', '🧾'], ['有个老顾客每次来都会聊两句，今天还带了朋友过来。', '🥰'], ['今天收工不算晚。', '🌙']],
+      xhs: [
+        { t: '小店日常：重新摆了一遍货架', b: '把最常有人问的东西放在顺手的位置，旁边留一点空，不堆满。看起来简单，客人也更容易找到。', e: '🧺' },
+        { t: '开店以后才明白的小事', b: '灯要够亮，门口要干净，常来的客人喜欢什么要记住。剩下的就是慢慢熬。', e: '🏮' },
+        { t: '今天收工后的一点点心', b: '把剩下的边角料带回家，路上买杯热的。钱赚得不多，但今天也认真过了。', e: '🍪' }
+      ],
+      douyin: [['小店老板的一天', '从开门到关门，脚没停过', '🏪'], ['今天来了一批新货', '拆箱的时候最开心', '📦'], ['街角的小店晚上也很好看', '灯亮着就有人愿意进来', '🏮']],
+      gallery: [['🏪', '店门口', '早晨'], ['📦', '刚到的货', '门口'], ['🧾', '今天的账本', '收银台'], ['🌙', '收工熄灯', '店里'], ['🐈', '常来蹭暖气的猫', '门口'], ['🪴', '柜台上的绿植', '收银台']],
+      memo: [['明天要做的事', '1. 上午去补{goods}\n2. 把昨天的账记完\n3. 联系供货商确认下一批\n4. 门口的地垫该洗了'], ['常来的客人', '有位阿姨每周都来，喜欢稍微便宜一点的那种。下次可以给她留一点。'], ['这个月的开销', '进货占了大头，其他能省的就省一点。']],
+      browser: [
+        { i: '🔎', t: '小店怎么留住老顾客', s: '搜索', b: '看了几篇都在说要记住熟客的偏好，东西不用最便宜，但要让人舒服。', tm: '今天 11:20' },
+        { i: '📦', t: '进货怎么比较价格', s: '收藏', b: '不要只看单价，还要算运费和损耗。小批量先试，别一下压太多。', tm: '昨天' },
+        { i: '🧾', t: '简单记账模板', s: '搜索', b: '下载了一个很简单的表格，每天记收入和支出，月底就能看出钱去哪了。', tm: '前天' }
+      ],
+      sms: [['供货商', '明天那批{goods}会在早上送到，您那边准备好收货。', '🚚'], ['营业厅', '您本月套餐流量已使用 70%，剩余流量可结转至下月。', '📶'], ['市场通知', '本周市场例行检查，请提前整理好店门口堆放物。', '📢']]
+    },
+    elder: {
+      widgets: ['{act}。今天太阳不错', '刚把家里收拾了一圈，坐下来歇会儿', '晚上准备早点做饭', '天气凉，出门多穿了一件'],
+      moments: [['把阳台的花搬进来晒了晒。', '🪴'], ['今天菜市场挺新鲜，买了不少。', '🥬'], ['电视里又在重播老剧，还是看得很认真。', '📺'], ['孩子还没回消息，估计在忙。', '📱'], ['晚上想熬个热汤。', '🍲']],
+      weibo: [['今天的天气适合晒被子。', '☀️'], ['菜市场买了点新鲜菜，回来慢慢弄。', '🥬'], ['人上了点年纪，睡得早就醒得早。', '🌅'], ['晚上炖了汤，屋里都是热的。', '🍲']],
+      xhs: [
+        { t: '冬天煮一锅萝卜汤', b: '萝卜切大块，放两片姜，慢慢炖到软。出锅前放一点盐就够了，喝完身上暖暖的。', e: '🍲' },
+        { t: '阳台的花过冬', b: '天冷了就搬进屋里靠窗放，少浇一点水。等太阳好的中午再开窗通风。', e: '🪴' },
+        { t: '菜市场挑菜的小窍门', b: '叶子挺、根部新鲜的更嫩。不要一次买太多，吃新鲜的才好。', e: '🥬' }
+      ],
+      douyin: [['今天教大家炖一锅萝卜汤', '简单，暖胃', '🍲'], ['阳台的花又冒新芽了', '每天看看心情都好', '🪴'], ['早晨的菜市场', '热闹得很', '🥬']],
+      gallery: [['🪴', '阳台的花', '阳台'], ['🍲', '今天的汤', '厨房'], ['🥬', '刚买的菜', '菜市场'], ['☀️', '窗边的太阳', '客厅'], ['🐈', '楼下的小猫', '院子里'], ['📺', '正在播的电视剧', '客厅']],
+      memo: [['要买的东西', '盐、酱油、鸡蛋、洗衣液。\n记得顺便把快递取了。'], ['孩子喜欢吃的', '炖排骨、清炒青菜，还有上次说好吃的那个饼。'], ['这周的安排', '周三去趟菜市场，周五和老朋友见一面。']],
+      browser: [
+        { i: '🔎', t: '冬天膝盖怕冷怎么办', s: '搜索', b: '看了几篇，都说注意保暖、别久坐，晚上可以用热水泡脚。', tm: '今天 09:30' },
+        { i: '🍲', t: '萝卜汤怎么炖更入味', s: '收藏', b: '先焯一下，再和姜一起慢慢炖，最后放盐。', tm: '昨天' },
+        { i: '🪴', t: '花谢了要剪吗', s: '搜索', b: '把开败的花剪掉，能省点养分，下一季还可能再开。', tm: '前天' }
+      ],
+      sms: [['快递柜', '您的包裹已放入快递柜，取件码 3086，请及时取走。', '📦'], ['社区通知', '近期降温明显，请注意添衣保暖，外出注意路滑。', '📢'], ['菜店', '您预订的菜已经留好了，今天下午来取就可以。', '🥬']]
+    },
+    home: {
+      widgets: ['{act}，今天没什么急事', '在家里待着，时间过得挺快', '刚才把房间简单收拾了一下', '准备晚点出去走走，透透气'],
+      moments: [['今天在家把柜子整理了一遍，翻出好多旧东西。', '📦'], ['外面的风有一点凉。', '🌬️'], ['晚上随便煮了点吃的，意外还不错。', '🍜'], ['剧看到一半，舍不得往下看。', '📺'], ['今天睡了个很长的午觉。', '🛌']],
+      weibo: [['整理房间的时候翻到以前的东西，站那看了半天。', '📦'], ['今天没出门，但过得也不算虚度。', '🏠'], ['晚上这顿随便煮的，还挺好吃。', '🍜'], ['风挺大，适合把窗关好待着。', '🌬️']],
+      xhs: [
+        { t: '一个人的简单晚饭', b: '先把饭煮上，再炒一个菜。不用太复杂，热乎的就行。吃完洗碗，一天就算结束了。', e: '🍜' },
+        { t: '把房间收拾干净的小顺序', b: '先扔垃圾，再收桌面，最后拖地。不要一上来就整理衣服，很容易整理到一半放弃。', e: '🧹' },
+        { t: '最近在看的剧', b: '节奏不快，但看着很舒服。适合吃饭的时候放一集。', e: '📺' }
+      ],
+      douyin: [['一个人住的下班日常', '安静，但也不坏', '🏠'], ['整理房间翻出的旧东西', '每一样都想丢，每一样都没丢', '📦'], ['今天的晚饭', '简单弄一下', '🍜']],
+      gallery: [['🌇', '窗外的傍晚', '窗边'], ['🍜', '今天的晚饭', '桌子'], ['📦', '翻出来的旧东西', '柜子边'], ['🌿', '窗台的绿植', '窗台'], ['🛌', '刚换的床单', '卧室'], ['🐈', '路过的猫', '楼下']],
+      memo: [['最近要做的事', '1. 交一下快到期的账单\n2. 把房间里的旧东西清一清\n3. 周末出去走走'], ['想买的东西', '一双舒服的室内鞋、一个新的水杯。旧的还能用，不急。'], ['今天记一笔', '把拖延了很久的那件小事做了，心情轻了一点。']],
+      browser: [
+        { i: '🔎', t: '附近有什么好逛的', s: '搜索', b: '收藏了两条路线，一条是公园，一条是老街，都不太远。', tm: '今天 12:10' },
+        { i: '🎒', t: '周末短途要带什么', s: '收藏', b: '轻便的包、充电宝、雨伞，还有一件薄外套。', tm: '昨天' },
+        { i: '🧹', t: '房间潮湿怎么处理', s: '搜索', b: '白天开窗通风，天气好的时候把被子拿出去晒，别把湿衣服闷在室内。', tm: '前天' }
+      ],
+      sms: [['快递柜', '您的包裹已放入快递柜，取件码 6129，请及时取走。', '📦'], ['营业厅', '您本月套餐流量已使用 72%，剩余流量可结转至下月。', '📶'], ['社区通知', '近期降温，外出请注意保暖。', '📢']]
+    }
+  };
+  const NPC_PHONE_CHAT_SCRIPTS = {
+    art: [
+      [['them', '老师，下午那版草稿我看了，整体可以，就是颜色能不能再暖一点？'], ['me', '可以，我把窗边那块再压一点橘色。'], ['them', '好，那今晚八点前能给我一版吗？'], ['me', '八点有点赶，九点前吧，我先把手里这张收个尾。'], ['them', '行，九点前发我就好，辛苦了！'], ['me', '嗯，我尽量不再拖。']],
+      [['them', '你今天出门了吗，还是又窝在画室里？'], ['me', '没出门，刚把窗帘拉开，光线还不错。'], ['them', '我在楼下买热可可，要不要给你带一杯？'], ['me', '要，少糖，谢谢。'], ['them', '行，十分钟到。'], ['me', '我把桌上那堆纸收一下。']],
+      [['them', '这个月水电抄表了，晚点把明细发你。'], ['me', '好的阿姨，麻烦您了。'], ['them', '阳台窗户晚上记得关，这两天降温。'], ['me', '好，我睡前关。'], ['them', '嗯，别又画到半夜。']]
+    ],
+    work: [
+      [['them', '下午那个会你准备得怎么样了？'], ['me', '还差两页，我中午赶一下。'], ['them', '组长说可能要提前到两点。'], ['me', '啊？那我得先把外卖点了。'], ['them', '哈哈哈你先吃，我帮你顶着。'], ['me', '救命，回来请你喝咖啡。']],
+      [['them', '下班没？'], ['me', '还没，今天又要晚一点。'], ['them', '又加班啊，那你晚饭吃了吗？'], ['me', '刚啃了个面包，回去再随便弄点。'], ['them', '行，别太晚，路上注意。'], ['me', '知道啦。']],
+      [['them', '周末回来吃饭吗？'], ['me', '看情况，周六可能要加半天班。'], ['them', '那我周六晚上多做两个菜，你尽量回来。'], ['me', '好，能走开我就回。']]
+    ],
+    study: [
+      [['them', '你回宿舍吗，帮我带瓶水。'], ['me', '好，还要别的吗？'], ['them', '不用了，谢谢！'], ['me', '马上到，楼下见。']],
+      [['them', '今天布置的那个作业你写到哪了？'], ['me', '刚开个头，第二题有点懵。'], ['them', '我也不会，晚上一起去图书馆吗？'], ['me', '行，七点食堂见。']],
+      [['them', '最近课多不多，钱够花吗？'], ['me', '够的，这两天没乱买。'], ['them', '那记得好好吃饭，别老点外卖。'], ['me', '知道啦，周末给你打电话。']]
+    ],
+    food: [
+      [['them', '明天那批{goods}到得早，六点半左右。'], ['me', '好，我早点过去开门。'], ['them', '老样子，挑新鲜一点的。'], ['me', '嗯，到了我拍给你看。']],
+      [['them', '老板，明天我下午两点来可以吗？'], ['me', '可以，下午订单会多一点。'], ['them', '好，那我早点过去准备。'], ['me', '嗯，先把吧台收拾一下。']],
+      [['them', '你们家今天那个新品还有吗？'], ['me', '还有，热的，刚做出来。'], ['them', '那给我留一杯，我半小时后到。'], ['me', '好，给你留着。']]
+    ],
+    shop: [
+      [['them', '明天那批{goods}会早点送到。'], ['me', '好，我提前去店里等。'], ['them', '这次质量看着不错。'], ['me', '那就好，到了我清点一下。']],
+      [['them', '老板，明天我下午来可以吗？'], ['me', '可以，下午可能会忙一点。'], ['them', '好，我提前过去。'], ['me', '嗯，到了先把货架理一下。']],
+      [['them', '上次你推荐的那个还有吗？'], ['me', '有的，给你留着。'], ['them', '那我下班过来拿。'], ['me', '行，不着急。']]
+    ],
+    elder: [
+      [['them', '今天菜市场那家挺新鲜，你去看了吗？'], ['me', '我刚买了点，回来炖个汤。'], ['them', '那正好，晚上来我家喝汤。'], ['me', '好，我带点水果过去。']],
+      [['them', '今天降温了，你出门记得加衣服。'], ['me', '知道，我穿得够厚。'], ['them', '周末我回来看看你。'], ['me', '行，回来前说一声，我多准备点菜。']],
+      [['them', '下午老地方晒太阳不？'], ['me', '去，两点左右到。'], ['them', '我把棋带上。'], ['me', '行，别迟到。']]
+    ],
+    home: [
+      [['them', '今天怎么样，忙不忙？'], ['me', '还好，刚把手头的事弄完。'], ['them', '那晚上出来走走？'], ['me', '可以，七点楼下见。']],
+      [['them', '你上次说的那个东西我看了。'], ['me', '怎么样，还行吗？'], ['them', '挺好的，就是有点小贵。'], ['me', '那再等等，过两天说不定有活动。']],
+      [['them', '吃饭了吗？'], ['me', '刚吃了。'], ['them', '吃的什么？'], ['me', '随便煮了点，还挺舒服。']]
+    ]
+  };
+  const NPC_PHONE_PEOPLE = {
+    art: [{ name: '阿禾', role: '画手朋友' }, { name: '林编辑', role: '约稿编辑' }, { name: '房东', role: '房东' }],
+    work: [{ name: '小周', role: '同事' }, { name: '阿哲', role: '大学室友' }, { name: '家人', role: '家人' }],
+    study: [{ name: '阿禾', role: '室友' }, { name: '小林', role: '同班同学' }, { name: '家人', role: '家人' }],
+    food: [{ name: '小满', role: '店里兼职' }, { name: '王姐', role: '供货商' }, { name: '老陈', role: '熟客' }],
+    shop: [{ name: '小满', role: '店里兼职' }, { name: '王姐', role: '供货商' }, { name: '老陈', role: '熟客' }],
+    elder: [{ name: '老邻居', role: '邻居' }, { name: '家人', role: '家人' }, { name: '老友', role: '老朋友' }],
+    home: [{ name: '阿哲', role: '老朋友' }, { name: '小周', role: '朋友' }, { name: '家人', role: '家人' }]
+  };
+  const NPC_PHONE_SIGNATURES = {
+    art: ['画得慢，但会画完', '晚风、速写本和一杯热的', '今天也在和颜色较劲', '接稿中，消息看到会回'],
+    work: ['上班是为了下班', '今天也在努力做个正常人', '忙完这阵就好了（大概）', '周末请来得快一点'],
+    study: ['作业和头发总得保住一个', '今天也在图书馆占座', '考完试再说', '慢慢来，比较快'],
+    food: ['今日份热饮已出炉', '店小，心不空', '认真做每一杯', '打烊后请勿敲门'],
+    shop: ['小店慢慢开', '今天也认真看店', '常来坐坐', '灯亮着，人就还在'],
+    elder: ['把日子过成一束花', '平安顺遂，慢慢生活', '今天也要好好吃饭', '天气凉了，记得添衣'],
+    home: ['按自己的节奏来', '普通的一天也值得记下', '慢慢生活', '今天也还不错']
+  };
+  const NPC_PHONE_BILLS = {
+    art: [['📦', '画材店', '-48.00'], ['☕', '热可可', '-22.00'], ['🛒', '便利店', '-15.60'], ['📱', '话费充值', '-50.00']],
+    work: [['🍱', '午饭外卖', '-26.80'], ['🚇', '地铁出行', '-6.00'], ['☕', '楼下咖啡', '-18.00'], ['🛒', '便利店', '-12.50']],
+    study: [['🍚', '食堂午饭', '-14.00'], ['📚', '二手书', '-28.00'], ['🖊️', '文具店', '-9.90'], ['🧋', '奶茶', '-16.00']],
+    food: [['🥛', '鲜奶采购', '-36.00'], ['🧋', '试喝杯', '-0.00'], ['🛒', '便利店', '-21.50'], ['🚚', '配送费', '-8.00']],
+    shop: [['📦', '补货一批', '-86.00'], ['🛒', '日用品', '-32.40'], ['💡', '店里灯泡', '-18.00'], ['🧾', '包装袋', '-25.00']],
+    elder: [['🥬', '菜市场', '-34.50'], ['🍲', '调料', '-12.00'], ['💊', '药店', '-28.00'], ['🚌', '公交出行', '-2.00']],
+    home: [['🛒', '超市', '-42.30'], ['🍜', '晚饭', '-22.00'], ['📦', '取快递', '-0.00'], ['🧹', '日用品', '-19.90']]
+  };
+  let npcPhoneState = null;
+  let npcPhoneReq = 0;
+  let npcPhoneClockTimer = null;
+
+  function npcPhoneClean(v, max) {
+    let s = (v === null || v === undefined) ? '' : String(v);
+    s = s.replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim();
+    if (max && s.length > max) s = s.slice(0, max);
+    return s;
+  }
+  function npcPhoneTpl(s, vars) {
+    return String(s || '').replace(/\{(\w+)\}/g, (m, k) => (vars && vars[k] !== undefined && vars[k] !== null) ? String(vars[k]) : '');
+  }
+  function npcPhoneListTime(ts, now) {
+    const d = new Date(ts), n = new Date(now || state.clock);
+    if (d.toDateString() === n.toDateString()) return fmtHM(ts);
+    return fmtWhen(ts);
+  }
+  function npcPhoneDateLabel(ts, now) {
+    const d = new Date(ts), n = new Date(now || state.clock);
+    if (d.toDateString() === n.toDateString()) return '今天';
+    const y = new Date(n.getTime() - 86400000);
+    if (d.toDateString() === y.toDateString()) return '昨天';
+    return (d.getMonth() + 1) + '月' + d.getDate() + '日';
+  }
+  function npcPhoneProfile(name) {
+    const contacts = state.contacts || [];
+    const c = contacts.find(x => x.name === name) || (state.char && state.char.name === name ? { name, relation: state.char.relation || '', persona: state.char.persona || '', note: state.char.note || '', color: '#ff7aa2', avatar: (name || '?').slice(0, 1) } : null);
+    const isChar = !!(state.char && state.char.name === name);
+    const txt = [name, c && c.relation, c && c.persona, c && c.note, isChar ? state.char.persona : '', isChar ? state.char.desc : '', isChar ? state.char.relation : ''].filter(Boolean).join(' ');
+    const flags = {
+      art: /画|插画|设计|美术|稿|颜料|速写/.test(txt),
+      food: /咖啡|奶茶|甜品|做饭|美食|餐|烘焙|饮品|餐馆|饭店|小吃/.test(txt),
+      flower: /花店|花艺|鲜花|花房/.test(txt),
+      study: /学生|上课|大学|读研|论文|宿舍|作业|考试|高中|雄英|美院/.test(txt),
+      code: /程序|代码|bug|IT|工程师|开发/.test(txt),
+      shop: /店主|老板|开店|生意|顾客|经营|门店|摆摊/.test(txt),
+      elder: /妈妈|母亲|爸爸|父亲|阿姨|叔叔|奶奶|爷爷|外婆|外公|长辈|退休|房东|老师/.test(txt),
+      pet: /猫|狗|宠物/.test(txt),
+      music: /音乐|乐队|吉他|唱歌/.test(txt),
+      photo: /摄影|拍照|相机/.test(txt),
+      book: /书|阅读|文学|历史/.test(txt),
+      night: /熬夜|夜猫|晚睡|失眠/.test(txt)
+    };
+    const cls = npcIncomeClass(name);
+    let cat = 'home';
+    if ((cls === 'freelance' || cls === 'other') && flags.art) cat = 'art';
+    else if (cls === 'student' || (cls === 'other' && flags.study)) cat = 'study';
+    else if (cls === 'elder') cat = 'elder';
+    else if (cls === 'business' || flags.shop) cat = flags.food ? 'food' : 'shop';
+    else if (cls === 'worker' || cls === 'freelance' || flags.code) cat = 'work';
+    if (cls === 'business' && flags.flower) cat = 'shop';
+    const goods = flags.flower ? '花' : (flags.food ? '原料' : '货');
+    return { name, contact: c, isChar, cls, cat, flags, txt, goods, style: (function () { try { return npcStyleOf(name); } catch (e) { return ''; } })() };
+  }
+  function npcPhonePeople(name, prof) {
+    const playerName = state.player && state.player.name ? state.player.name : '';
+    const out = [];
+    const seen = {};
+    const add = (p) => {
+      if (!p || !p.name) return;
+      const nm = String(p.name).trim();
+      if (!nm || nm === name || nm === playerName || nm === '我' || nm === '玩家' || seen[nm]) return;
+      seen[nm] = 1; out.push({ name: nm, role: p.role || '朋友' });
+    };
+    if (prof.isChar) {
+      const cs = state.contacts || [];
+      const cm = cs.find(x => x.id === 'c_chenmo'), sq = cs.find(x => x.id === 'c_suqing'), ly = cs.find(x => x.id === 'c_luye');
+      if (cm && sq && ly) { add({ name: cm.name, role: '大学室友' }); add({ name: sq.name, role: '前同事' }); add({ name: ly.name, role: '发小 · 咖啡店店主' }); }
+      else {
+        /* 自定义开局：优先用玩家自己认识的朋友 / 群友，别把默认世界的熟人塞进 TA 的手机 */
+        cs.filter(x => x && !x.isChar && /^c_(fr|grp)_/.test(String(x.id || ''))).slice(0, 2)
+          .forEach(x => add({ name: x.name, role: x.relation || '朋友' }));
+      }
+    }
+    const base = NPC_PHONE_PEOPLE[prof.cat] || NPC_PHONE_PEOPLE.home;
+    base.forEach(p => add(p));
+    // 如果和本体重名，用通用角色补位
+    const fillers = [{ name: '老同学', role: '老同学' }, { name: '邻居', role: '邻居' }, { name: '朋友', role: '朋友' }];
+    fillers.forEach(p => { if (out.length < 3) add(p); });
+    return out.slice(0, 3);
+  }
+  function npcPhonePlayerThread(name) {
+    const isChar = !!(state.char && state.char.name === name);
+    const c = (state.contacts || []).find(x => x.name === name);
+    let raw = [];
+    if (isChar) raw = Array.isArray(state.chat) ? state.chat : [];
+    else if (c) raw = (state.contactChats && state.contactChats[c.id]) || [];
+    const msgs = [];
+    raw.forEach(m => {
+      if (!m || (m.role !== 'user' && m.role !== 'assistant')) return;
+      if (m.deleted || m.recalled) return;
+      const text = npcPhoneClean(m.text, 140);
+      if (!text) return;
+      const time = npcPhoneClean(m.time, 10) || (m.ts ? fmtHM(m.ts) : '');
+      msgs.push({ from: m.role === 'user' ? 'them' : 'me', text, time });
+    });
+    const tail = msgs.slice(-6);
+    if (!tail.length) return null;
+    const pn = (state.player && state.player.name) ? String(state.player.name).trim() : '你';
+    const title = (pn && pn !== name) ? pn : '你';
+    const last = tail[tail.length - 1];
+    return {
+      name: title, role: '你', avatar: title.slice(0, 1), color: avatarBg(title),
+      unread: 0, time: last.time || '', last: last.text, messages: tail, pinned: true
+    };
+  }
+  function npcPhoneTake(arr, n, seed, offset) {
+    const out = Array.isArray(arr) ? arr.slice() : [];
+    if (!out.length) return [];
+    const start = (Math.abs(Number(seed) || 0) + (offset || 0)) % out.length;
+    const res = [];
+    for (let i = 0; i < Math.min(n, out.length); i++) res.push(out[(start + i) % out.length]);
+    return res;
+  }
+  function npcPhoneMakeLocal(name) {
+    const prof = npcPhoneProfile(name);
+    const c = prof.contact || {};
+    let ctx = null; try { ctx = buildNpcContext(name); } catch (e) {}
+    const now = state.clock;
+    const pool = NPC_PHONE_CONTENT[prof.cat] || NPC_PHONE_CONTENT.home;
+    const activity = (ctx && ctx.activity) || (function () { try { return npcActivityOf(name); } catch (e) { return '在忙自己的事'; } })() || '在忙自己的事';
+    const schedule = (ctx && ctx.schedule) || (function () { try { return npcScheduleOf(name); } catch (e) { return '今天没什么特别安排'; } })() || '今天没什么特别安排';
+    const mood = (ctx && ctx.mood) || (function () { try { return npcMoodLabel(name); } catch (e) { return '平静'; } })() || '平静';
+    const city = (ctx && ctx.city) || worldCity();
+    const trait = (function () { try { return npcTraitsOf(name); } catch (e) { return {}; } })() || {};
+    const wallet = (function () { try { return npcGiftEnsureWallet(name); } catch (e) { return null; } })() || { balance: 880 };
+    const goods = prof.goods || '货';
+    const vars = { name, city, act: activity, sch: schedule, mood, like: trait.likes || '热饮', taboo: trait.taboo || '香菜', goods };
+    const tpl = s => npcPhoneTpl(s, vars);
+    const seed = fanHash('npccontent:' + name + ':' + dayKey(now));
+    const av = (c.avatar && String(c.avatar).slice(0, 2)) || String(name || '?').slice(0, 1);
+    const sigs = NPC_PHONE_SIGNATURES[prof.cat] || NPC_PHONE_SIGNATURES.home;
+    const themeIdx = fanHash('npctheme:' + name) % NPC_PHONE_GRADS.length;
+
+    /* 微信聊天：2~3 个联系人（玩家那条在展示时另外置顶拼接） */
+    const people = npcPhonePeople(name, prof);
+    const hasPlayerThread = !!npcPhonePlayerThread(name);
+    const scripts = NPC_PHONE_CHAT_SCRIPTS[prof.cat] || NPC_PHONE_CHAT_SCRIPTS.home;
+    const chatCount = hasPlayerThread ? 2 : 3;
+    const chats = [];
+    for (let i = 0; i < chatCount && i < people.length; i++) {
+      const p = people[i];
+      const script = scripts[(seed + i) % scripts.length];
+      const endAgo = 12 + i * 41 + (seed % 23);
+      const msgs = script.map((m, j) => {
+        const ago = endAgo + (script.length - 1 - j) * (4 + ((seed + j) % 4));
+        const ts = now - Math.max(1, ago) * 60000;
+        return { from: m[0] === 'me' ? 'me' : 'them', text: tpl(m[1]), time: fmtHM(ts), ts };
+      });
+      const last = msgs[msgs.length - 1];
+      const unread = last.from === 'them' ? (i === 0 ? 1 : ((seed + i) % 2)) : 0;
+      chats.push({
+        name: p.name, role: p.role, avatar: p.name.slice(0, 1), color: avatarBg(p.name),
+        unread, time: npcPhoneListTime(last.ts, now), last: last.text,
+        messages: msgs.map(m => ({ from: m.from, text: m.text, time: m.time }))
+      });
+    }
+
+    /* 朋友圈 / 微博 / 小红书 / 抖音 / 相册 */
+    const moments = npcPhoneTake(pool.moments, 3, seed, 3).map((m, i) => {
+      const agoMin = [36, 60 * 6 + 18, 60 * 26 + 42][i] || 60 * 30;
+      return { text: tpl(m[0]), emoji: m[1], time: fmtWhen(now - agoMin * 60000), likes: 3 + ((seed + i * 7) % 26) };
+    });
+    const weibo = npcPhoneTake(pool.weibo, 3, seed, 13).map((w, i) => {
+      const ts = now - ([52, 60 * 4 + 20, 60 * 19 + 5][i] || 3600) * 60000;
+      return { text: tpl(w[0]), emoji: w[1], time: fmtWhen(ts), likes: 5 + ((seed + i * 11) % 86), comments: 1 + ((seed + i * 3) % 16) };
+    });
+    const xhs = npcPhoneTake(pool.xhs, 3, seed, 17).map((x, i) => {
+      const ts = now - ([85, 60 * 8 + 30, 60 * 30 + 10][i] || 3600) * 60000;
+      return { title: tpl(x.t), text: tpl(x.b), emoji: x.e || '📌', time: fmtWhen(ts), likes: 22 + ((seed + i * 13) % 240), saves: 4 + ((seed + i * 5) % 48) };
+    });
+    const dyNames = (typeof NET_RANDOM !== 'undefined' && NET_RANDOM.names && NET_RANDOM.names.douyin) ? NET_RANDOM.names.douyin : ['路过的小林', '今天吃啥呢', '晚风散步者'];
+    const douyin = npcPhoneTake(pool.douyin, 3, seed, 23).map((d, i) => ({
+      title: tpl(d[0]), caption: tpl(d[1]), emoji: d[2] || '🎬',
+      author: '@' + dyNames[(seed + i * 3) % dyNames.length],
+      likes: (0.4 + ((seed + i * 17) % 88) / 10).toFixed(1) + '万', comments: 20 + ((seed + i * 9) % 380)
+    }));
+    const gallery = npcPhoneTake(pool.gallery, 6, seed, 5).map((g, i) => ({
+      emoji: g[0], caption: tpl(g[1]), place: tpl(g[2]),
+      time: i === 0 ? '今天' : i < 3 ? '昨天' : '这周'
+    }));
+    const memo = npcPhoneTake(pool.memo, 3, seed, 9).map((m, i) => ({
+      title: tpl(m[0]), text: tpl(m[1]),
+      time: i === 0 ? ('今天 ' + fmtHM(now - 47 * 60000)) : i === 1 ? '昨天' : npcPhoneDateLabel(now - 4 * 86400000, now)
+    }));
+    const browser = npcPhoneTake(pool.browser, 3, seed, 11).map((b, i) => ({
+      icon: b.i || '🔎', title: tpl(b.t), site: tpl(b.s), summary: tpl(b.b),
+      time: b.tm || (i === 0 ? '今天' : i === 1 ? '昨天' : '前天')
+    }));
+    const sms = (pool.sms || []).slice(0, 3).map((s, i) => ({
+      from: tpl(s[0]), text: tpl(s[1]), emoji: s[2] || '💬',
+      time: fmtWhen(now - ([18, 60 * 5 + 12, 60 * 22][i] || 3600) * 60000),
+      unread: i === 0
+    }));
+    const billPool = NPC_PHONE_BILLS[prof.cat] || NPC_PHONE_BILLS.home;
+    const bills = npcPhoneTake(billPool, 4, seed, 7).map((b, i) => {
+      const ts = now - ([42, 60 * 4 + 10, 60 * 9 + 35, 60 * 27][i] || 3600) * 60000;
+      return { emoji: b[0], title: b[1], amount: b[2], time: fmtWhen(ts) };
+    });
+    const calls = people.slice(0, 3).map((p, i) => ({
+      name: p.name, avatar: p.name.slice(0, 1), color: avatarBg(p.name),
+      status: i === 0 ? '呼出 · 通话 2 分 14 秒' : (i === 1 ? '未接来电' : '已接来电 · 通话 48 秒'),
+      time: fmtWhen(now - ([55, 60 * 5 + 20, 60 * 28 + 15][i] || 3600) * 60000)
+    }));
+    let weather = null;
+    try {
+      const w = weatherNow();
+      const hours = [];
+      for (let k = 0; k < 5; k++) {
+        const hh = (w.h + k) % 24;
+        hours.push({ h: pad(hh) + ':00', temp: Math.round(w.temp + (k === 0 ? 0 : (k % 2 ? 1 : -1) + k * 0.3)), cond: w.cond });
+      }
+      weather = { city: city, temp: w.temp, cond: w.cond, hi: w.hi, lo: w.lo, feels: w.feels, tip: w.tip, hours };
+    } catch (e) { weather = { city: city, temp: 12, cond: '⛅ 多云', hi: 15, lo: 5, feels: 10, tip: '早晚温差大，出门带件外套。', hours: [] }; }
+    let songs = [];
+    try {
+      const baseSongs = (typeof xmasMusicOn === 'function' && xmasMusicOn() && typeof XMAS_SONGS !== 'undefined') ? XMAS_SONGS.concat(MUSIC_SONGS) : MUSIC_SONGS;
+      songs = npcPhoneTake(baseSongs, 4, seed, 3).map(s => ({ title: s.title, artist: s.artist, emoji: s.emoji, note: s.mood, dur: s.dur, grad: s.grad }));
+    } catch (e) { songs = []; }
+
+    const data = {
+      v: NPC_PHONE_VER, day: dayKey(now),
+      owner: {
+        name, avatar: av, color: c.color || avatarBg(name),
+        gradIdx: themeIdx, signature: sigs[Math.abs(seed) % sigs.length],
+        activity, schedule, mood, city, widgetLine: tpl(pool.widgets[Math.abs(seed) % pool.widgets.length])
+      },
+      wechat: { chats, moments },
+      gallery, memo, browser, weibo, xhs, douyin,
+      alipay: { balance: Math.max(0, Number(wallet.balance) || 0), bills },
+      music: songs, sms, calls, weather, notifs: []
+    };
+    data.notifs = npcPhoneNotifsFromData(data);
+    return data;
+  }
+  function npcPhoneNotifsFromData(data) {
+    const out = [];
+    const chats = (data.wechat && data.wechat.chats) || [];
+    const c0 = chats.find(c => c && !c.pinned && c.last);
+    if (c0) out.push({ app: '微信', appKey: 'wechat', from: c0.name, text: c0.last, time: c0.time || fmtHM(state.clock) });
+    const sm = (data.sms || []).find(s => s && s.text);
+    if (sm) out.push({ app: '短信', appKey: 'sms', from: sm.from, text: sm.text, time: fmtHM(state.clock - 12 * 60000) });
+    if (data.xhs && data.xhs[0]) out.push({ app: '小红书', appKey: 'xhs', from: '小红书', text: '你赞过的笔记有更新：' + String(data.xhs[0].title || '').slice(0, 24), time: fmtHM(state.clock - 30 * 60000) });
+    else if (data.alipay && data.alipay.bills && data.alipay.bills[0]) out.push({ app: '支付宝', appKey: 'alipay', from: '支付宝', text: '昨日账单已出：' + data.alipay.bills[0].title + ' ' + data.alipay.bills[0].amount, time: fmtHM(state.clock - 40 * 60000) });
+    return out.slice(0, 3);
+  }
+  const NPC_PHONE_APP_KEYS = {
+    '微信': 'wechat', wechat: 'wechat', '短信': 'sms', sms: 'sms', '小红书': 'xhs', xhs: 'xhs',
+    '微博': 'weibo', weibo: 'weibo', '支付宝': 'alipay', alipay: 'alipay', '抖音': 'douyin', douyin: 'douyin',
+    '电话': 'phone', phone: 'phone', '相册': 'gallery', gallery: 'gallery', '备忘录': 'memo', memo: 'memo',
+    '音乐': 'music', music: 'music', '天气': 'weather', weather: 'weather'
+  };
+  function npcPhoneEmoji(v, fb) {
+    const s = npcPhoneClean(v, 12);
+    if (!s) return fb || '📌';
+    const arr = Array.from(s).filter(ch => !/[\u4e00-\u9fa5A-Za-z0-9]/.test(ch));
+    return arr.length ? arr.slice(0, 2).join('') : s.slice(0, 1);
+  }
+  function npcPhoneMulti(v, max) {
+    let s = (v === null || v === undefined) ? '' : String(v);
+    s = s.replace(/\r\n?/g, '\n').replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, ' ').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+    if (max && s.length > max) s = s.slice(0, max);
+    return s;
+  }
+  async function npcPhoneLLM(name) {
+    if (!state.settings || !state.settings.useLLM) return null;
+    const prof = npcPhoneProfile(name);
+    let ctx = null; try { ctx = buildNpcContext(name); } catch (e) {}
+    const people = npcPhonePeople(name, prof).map(p => p.name + '（' + p.role + '）').join('、');
+    const act = (ctx && ctx.activity) || '在忙自己的事';
+    const sch = (ctx && ctx.schedule) || '今天没什么特别安排';
+    const mood = (ctx && ctx.mood) || '平静';
+    const base = (ctx && ctx.text) ? ctx.text : ('你是「' + name + '」。');
+    const sys = base + '\n\n当前场景：有人正在看你自己的手机。请按你的真实生活和性格，补全这部手机里本来就有的内容。只输出一个 JSON 对象，不要 markdown、不要解释、不要写「好的」或任何多余文字。\n'
+      + '规则：\n'
+      + '1. chats 里 me 是' + name + '本人，them 是对方；只写和这些人的聊天：' + (people || '身边的人') + '。不要写和玩家的聊天（那条会另外显示）。不要写群聊。\n'
+      + '2. 每个聊天 4~6 条消息，像真实微信一样短、口语、有来有回，不要长篇大论，不要每句都抒情。\n'
+      + '3. 内容围绕今天：' + sch + '；此刻：' + act + '；心情：' + mood + '。\n'
+      + '4. 文案要具体、生活化，可以写工作/学习/店里的琐事，也可以有很小的情绪，但不要狗血、不要突然表白、不要提「AI」「模拟」「玩家查看」。\n'
+      + '5. 不得编造真实明星、现实新闻、真实公司/银行/账号；金额只写小额日常消费；emoji 用 1 个。\n'
+      + '6. 返回字段格式（全部必填）：\n'
+      + '{"signature":"微信签名，20字内","widgetLine":"桌面上的一句今日状态，24字内","notifs":[{"app":"微信","from":"昵称","text":"通知内容","time":"14:02"}],"chats":[{"name":"联系人","role":"关系","time":"14:02","unread":1,"messages":[{"from":"them","text":"...","time":"13:58"},{"from":"me","text":"...","time":"13:59"}]}],"moments":[{"text":"...","emoji":"🎨","time":"2小时前","likes":8}],"gallery":[{"emoji":"☕","caption":"...","place":"...","time":"今天"}],"memo":[{"title":"...","text":"...","time":"今天"}],"browser":[{"icon":"🔎","title":"...","site":"搜索/收藏","summary":"...","time":"今天 10:20"}],"weibo":[{"text":"...","emoji":"🌇","time":"3小时前","likes":12,"comments":2}],"xhs":[{"title":"...","text":"...","emoji":"☕","time":"昨天","likes":36,"saves":9}],"douyin":[{"title":"...","caption":"...","emoji":"🎬","author":"@网名","likes":"1.2万","comments":128}],"alipayBills":[{"title":"...","amount":"-16.00","time":"今天 12:10","emoji":"🧋"}],"sms":[{"from":"...","text":"...","time":"10:24","unread":true}]}\n'
+      + '数量：notifs 3条，chats 2个（每个4~6句），moments 3条，gallery 5条，memo 2~3条，browser 3条，weibo 2~3条，xhs 2~3条，douyin 2~3条，alipayBills 3~4条，sms 2~3条。';
+    const req = llmComplete(sys, '只输出 JSON。为「' + name + '」生成现在这部手机里的内容。', 2300);
+    const timeout = new Promise((_, reject) => setTimeout(() => reject(new Error('npcPhone timeout')), 15000));
+    const raw = await Promise.race([req, timeout]);
+    const data = parseJsonLoose(raw);
+    return (data && typeof data === 'object' && !Array.isArray(data)) ? data : null;
+  }
+  function npcPhoneNormalize(raw, local, name) {
+    const out = clone(local);
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+    let used = 0;
+    const playerName = (state.player && state.player.name) ? String(state.player.name).trim() : '';
+    if (typeof raw.signature === 'string' && npcPhoneClean(raw.signature, 30)) { out.owner.signature = npcPhoneClean(raw.signature, 30); used++; }
+    if (typeof raw.widgetLine === 'string' && npcPhoneClean(raw.widgetLine, 40)) { out.owner.widgetLine = npcPhoneClean(raw.widgetLine, 40); used++; }
+    if (Array.isArray(raw.chats)) {
+      const chats = [];
+      const seen = {};
+      for (let i = 0; i < raw.chats.length && chats.length < 3; i++) {
+        const c = raw.chats[i]; if (!c || typeof c !== 'object') continue;
+        const nm = npcPhoneClean(c.name, 12);
+        if (!nm || nm === name || nm === playerName || nm === '我' || nm === '玩家' || seen[nm]) continue;
+        const msgs = [];
+        if (Array.isArray(c.messages)) {
+          for (let j = 0; j < c.messages.length && msgs.length < 8; j++) {
+            const m = c.messages[j]; if (!m || typeof m !== 'object') continue;
+            const text = npcPhoneClean(m.text, 140); if (!text) continue;
+            msgs.push({ from: m.from === 'me' ? 'me' : 'them', text, time: npcPhoneClean(m.time, 10) });
+          }
+        }
+        if (msgs.length < 2) continue;
+        const tail = msgs.slice(-6);
+        const last = tail[tail.length - 1];
+        seen[nm] = 1;
+        chats.push({
+          name: nm, role: npcPhoneClean(c.role, 14) || '微信好友', avatar: nm.slice(0, 1), color: avatarBg(nm),
+          unread: clamp(parseInt(c.unread, 10) || 0, 0, 9), time: npcPhoneClean(c.time, 14) || last.time || '',
+          last: npcPhoneClean(c.last, 60) || last.text, messages: tail
+        });
+      }
+      if (chats.length) {
+        const fallback = (local.wechat && local.wechat.chats) || [];
+        fallback.forEach(fc => { if (chats.length < 2 && fc && !seen[fc.name]) { chats.push(clone(fc)); seen[fc.name] = 1; } });
+        out.wechat.chats = chats; used++;
+      }
+    }
+    if (Array.isArray(raw.moments)) {
+      const arr = [];
+      for (let i = 0; i < raw.moments.length && arr.length < 4; i++) {
+        const m = raw.moments[i]; if (!m || typeof m !== 'object') continue;
+        const text = npcPhoneClean(m.text, 140); if (!text) continue;
+        arr.push({ text, emoji: npcPhoneEmoji(m.emoji, ['🎨', '🌇', '☕', '✨'][i % 4]), time: npcPhoneClean(m.time, 12) || '刚刚', likes: clamp(parseInt(m.likes, 10) || 0, 0, 999) });
+      }
+      if (arr.length) { out.wechat.moments = arr; used++; }
+    }
+    if (Array.isArray(raw.gallery)) {
+      const arr = [];
+      for (let i = 0; i < raw.gallery.length && arr.length < 6; i++) {
+        const g = raw.gallery[i]; if (!g || typeof g !== 'object') continue;
+        const caption = npcPhoneClean(g.caption, 36); if (!caption) continue;
+        arr.push({ emoji: npcPhoneEmoji(g.emoji, ['📷', '🌇', '☕', '🌿', '🐈', '📓'][i % 6]), caption, place: npcPhoneClean(g.place, 16) || '相册', time: npcPhoneClean(g.time, 12) || '最近' });
+      }
+      if (arr.length) { out.gallery = arr; used++; }
+    }
+    if (Array.isArray(raw.memo)) {
+      const arr = [];
+      for (let i = 0; i < raw.memo.length && arr.length < 3; i++) {
+        const m = raw.memo[i]; if (!m || typeof m !== 'object') continue;
+        const title = npcPhoneClean(m.title, 24), text = npcPhoneMulti(m.text, 500);
+        if (!title && !text) continue;
+        arr.push({ title: title || '备忘', text: text || '（没有写正文）', time: npcPhoneClean(m.time, 12) || '最近' });
+      }
+      if (arr.length) { out.memo = arr; used++; }
+    }
+    if (Array.isArray(raw.browser)) {
+      const arr = [];
+      for (let i = 0; i < raw.browser.length && arr.length < 3; i++) {
+        const b = raw.browser[i]; if (!b || typeof b !== 'object') continue;
+        const title = npcPhoneClean(b.title, 40); if (!title) continue;
+        arr.push({ icon: npcPhoneEmoji(b.icon, '🔎'), title, site: npcPhoneClean(b.site, 12) || '浏览', summary: npcPhoneClean(b.summary, 220) || '只看了一会儿，没有留下更多记录。', time: npcPhoneClean(b.time, 14) || '最近' });
+      }
+      if (arr.length) { out.browser = arr; used++; }
+    }
+    if (Array.isArray(raw.weibo)) {
+      const arr = [];
+      for (let i = 0; i < raw.weibo.length && arr.length < 4; i++) {
+        const w = raw.weibo[i]; if (!w || typeof w !== 'object') continue;
+        const text = npcPhoneClean(w.text, 200); if (!text) continue;
+        arr.push({ text, emoji: npcPhoneEmoji(w.emoji, '🌇'), time: npcPhoneClean(w.time, 12) || '刚刚', likes: clamp(parseInt(w.likes, 10) || 0, 0, 9999), comments: clamp(parseInt(w.comments, 10) || 0, 0, 999) });
+      }
+      if (arr.length) { out.weibo = arr; used++; }
+    }
+    if (Array.isArray(raw.xhs)) {
+      const arr = [];
+      for (let i = 0; i < raw.xhs.length && arr.length < 4; i++) {
+        const x = raw.xhs[i]; if (!x || typeof x !== 'object') continue;
+        const title = npcPhoneClean(x.title, 36), text = npcPhoneMulti(x.text, 500);
+        if (!title && !text) continue;
+        arr.push({ title: title || '一条笔记', text: text || '（正文很短）', emoji: npcPhoneEmoji(x.emoji, '📌'), time: npcPhoneClean(x.time, 12) || '最近', likes: clamp(parseInt(x.likes, 10) || 0, 0, 99999), saves: clamp(parseInt(x.saves, 10) || 0, 0, 9999) });
+      }
+      if (arr.length) { out.xhs = arr; used++; }
+    }
+    if (Array.isArray(raw.douyin)) {
+      const arr = [];
+      for (let i = 0; i < raw.douyin.length && arr.length < 4; i++) {
+        const d = raw.douyin[i]; if (!d || typeof d !== 'object') continue;
+        const title = npcPhoneClean(d.title, 60); if (!title) continue;
+        let author = npcPhoneClean(d.author, 20) || '@路过的人';
+        if (author.charAt(0) !== '@') author = '@' + author;
+        arr.push({ title, caption: npcPhoneClean(d.caption, 120), emoji: npcPhoneEmoji(d.emoji, '🎬'), author, likes: npcPhoneClean(d.likes, 12) || '1.2万', comments: clamp(parseInt(d.comments, 10) || 0, 0, 99999) });
+      }
+      if (arr.length) { out.douyin = arr; used++; }
+    }
+    if (Array.isArray(raw.alipayBills)) {
+      const arr = [];
+      for (let i = 0; i < raw.alipayBills.length && arr.length < 5; i++) {
+        const b = raw.alipayBills[i]; if (!b || typeof b !== 'object') continue;
+        const title = npcPhoneClean(b.title, 20), amount = npcPhoneClean(b.amount, 12);
+        if (!title || !/^[+-]?\d{1,5}(\.\d{1,2})?$/.test(amount)) continue;
+        arr.push({ emoji: npcPhoneEmoji(b.emoji, '🧾'), title, amount, time: npcPhoneClean(b.time, 14) || '今天' });
+      }
+      if (arr.length) { out.alipay.bills = arr; used++; }
+    }
+    if (Array.isArray(raw.sms)) {
+      const arr = [];
+      for (let i = 0; i < raw.sms.length && arr.length < 3; i++) {
+        const s = raw.sms[i]; if (!s || typeof s !== 'object') continue;
+        const from = npcPhoneClean(s.from, 14), text = npcPhoneClean(s.text, 120);
+        if (!from || !text) continue;
+        arr.push({ from, text, emoji: npcPhoneEmoji(s.emoji, '💬'), time: npcPhoneClean(s.time, 14) || '刚刚', unread: !!s.unread });
+      }
+      if (arr.length) { out.sms = arr; used++; }
+    }
+    if (Array.isArray(raw.notifs)) {
+      const arr = [];
+      for (let i = 0; i < raw.notifs.length && arr.length < 3; i++) {
+        const n = raw.notifs[i]; if (!n || typeof n !== 'object') continue;
+        const app = npcPhoneClean(n.app, 8), from = npcPhoneClean(n.from, 14), text = npcPhoneClean(n.text, 90);
+        if (!text) continue;
+        const appKey = NPC_PHONE_APP_KEYS[n.appKey] || NPC_PHONE_APP_KEYS[app] || '';
+        arr.push({ app: app || (NPC_PHONE_APP_META[appKey] && NPC_PHONE_APP_META[appKey].name) || '通知', appKey, from: from || '通知', text, time: npcPhoneClean(n.time, 10) || fmtHM(state.clock) });
+      }
+      if (arr.length >= 2) { out.notifs = arr; used++; }
+    }
+    if (out.notifs.length < 2) out.notifs = npcPhoneNotifsFromData(out);
+    if (!used) return clone(local);
+    return out;
+  }
+  function npcPhoneCacheGet(name) {
+    try {
+      const box = state.npcPhones && state.npcPhones[name];
+      if (!box || box.v !== NPC_PHONE_VER || box.day !== dayKey(state.clock) || !box.data) return null;
+      const wantLLM = !!(state.settings && state.settings.useLLM);
+      if (wantLLM && box.source !== 'llm') {
+        if (box.ts && (Date.now() - Number(box.ts)) < 8 * 60 * 1000) return box;
+        return null;
+      }
+      return box;
+    } catch (e) { return null; }
+  }
+  function npcPhoneCacheSet(name, data, source) {
+    try {
+      if (!state.npcPhones || typeof state.npcPhones !== 'object') state.npcPhones = {};
+      state.npcPhones[name] = { v: NPC_PHONE_VER, day: dayKey(state.clock), ts: Date.now(), source: source || 'local', data };
+      const keys = Object.keys(state.npcPhones);
+      if (keys.length > 8) {
+        keys.sort((a, b) => (state.npcPhones[a].ts || 0) - (state.npcPhones[b].ts || 0));
+        keys.slice(0, keys.length - 8).forEach(k => { delete state.npcPhones[k]; });
+      }
+      saveState();
+    } catch (e) {}
+  }
+  function npcPhoneViewData(name, base) {
+    const d = clone(base);
+    try {
+      const p = npcPhonePlayerThread(name);
+      if (p) {
+        const chats = ((d.wechat && d.wechat.chats) || []).filter(c => c && !c.pinned && c.name !== p.name);
+        d.wechat.chats = [p].concat(chats);
+      }
+    } catch (e) {}
+    return d;
+  }
+  const NPC_PHONE_COVER_GRADS = [
+    'linear-gradient(135deg,#fda4af,#f472b6)', 'linear-gradient(135deg,#fcd34d,#fb923c)', 'linear-gradient(135deg,#a1c4fd,#818cf8)',
+    'linear-gradient(135deg,#86efac,#34d399)', 'linear-gradient(135deg,#fdba74,#fb7185)', 'linear-gradient(135deg,#c4b5fd,#a78bfa)',
+    'linear-gradient(135deg,#7dd3fc,#38bdf8)', 'linear-gradient(135deg,#fde68a,#f59e0b)', 'linear-gradient(135deg,#f9a8d4,#c084fc)'
+  ];
+  function npcPhoneCover(name, i) {
+    const idx = Math.abs(fanHash('npcpcover:' + name + ':' + (i || 0))) % NPC_PHONE_COVER_GRADS.length;
+    return NPC_PHONE_COVER_GRADS[idx];
+  }
+  function npcPhoneNotifMeta(n) {
+    const key = (n && n.appKey) || NPC_PHONE_APP_KEYS[n && n.app] || '';
+    const map = {
+      wechat: ['微', 'linear-gradient(135deg,#34d399,#059669)'], sms: ['信', '#0d9488'], xhs: ['红', '#ff2442'],
+      alipay: ['支', '#1677ff'], weibo: ['博', 'linear-gradient(135deg,#ffa53c,#ff5a3c)'], phone: ['☎', '#059669'],
+      douyin: ['抖', '#111827'], gallery: ['📷', '#455a64'], memo: ['📝', '#d97706'], music: ['♫', '#db2777'], weather: ['☁', '#1565c0']
+    };
+    return map[key] || [String((n && n.app) || '通').slice(0, 1), '#64748b'];
+  }
+  function npcPhoneChrome(data) {
+    const o = data.owner;
+    const bat = 42 + (Math.abs(fanHash('npcpbat:' + o.name)) % 48);
+    const shortName = o.name.length > 5 ? o.name.slice(0, 5) + '…' : o.name;
+    return `<div class="npc-statusbar"><span class="npc-sb-time">${fmtHM(state.clock)}</span><div class="sb-right"><div class="signal"><i></i><i></i><i></i><i></i></div><span style="font-size:12px;font-weight:600">5G</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M2 8.5a15 15 0 0 1 20 0"/><path d="M5.5 12a10 10 0 0 1 13 0"/><path d="M9 15.5a5 5 0 0 1 6 0"/><circle cx="12" cy="19.2" r="1.1" fill="currentColor" stroke="none"/></svg><div class="battery"><i style="width:${bat}%"></i></div><span style="font-size:12px">${bat}%</span></div></div>
+    <button id="npc-phone-exit" data-npc-action="exit" title="返回我的手机">${esc(shortName)}的手机 ↩</button>`;
+  }
+  function npcPhoneLoadingHtml() {
+    const s = npcPhoneState; const d = s.localData || npcPhoneMakeLocal(s.name); const o = d.owner;
+    const grad = NPC_PHONE_GRADS[(o.gradIdx || 0) % NPC_PHONE_GRADS.length];
+    return npcPhoneChrome(d) + `<div class="npc-phone-loading" style="background:${grad}">
+      <div class="npc-load-avatar" style="background:${o.color || avatarBg(o.name)}">${esc(o.avatar || o.name.slice(0, 1))}</div>
+      <div class="npc-load-title">正在打开 ${esc(o.name)} 的手机…</div>
+      <div class="npc-load-sub">TA 手机里的内容正在按 TA 的生活整理</div>
+      <div class="npc-load-dots"><i></i><i></i><i></i></div>
+    </div>`;
+  }
+  function npcPhoneLockHtml(data) {
+    const o = data.owner;
+    const grad = NPC_PHONE_GRADS[(o.gradIdx || 0) % NPC_PHONE_GRADS.length];
+    const notifs = (data.notifs && data.notifs.length) ? data.notifs : npcPhoneNotifsFromData(data);
+    return `<div class="npc-lock" data-npc-action="unlock" style="background:${grad}">
+      <div class="lock-time npc-lock-time">${fmtHM(state.clock)}</div>
+      <div class="lock-date npc-lock-date">${esc(fmtYMD(new Date(state.clock)))}</div>
+      <div class="npc-lock-owner"><span class="avatar" style="width:26px;height:26px;border-radius:8px;font-size:12px;background:${o.color || avatarBg(o.name)}">${esc(o.avatar || o.name.slice(0, 1))}</span>${esc(o.name)} 的手机</div>
+      <div class="npc-lock-notifs">${notifs.map(n => { const m = npcPhoneNotifMeta(n); return `<div class="lock-notif npc-lock-notif" data-npc-action="locknotif" data-app="${esc(n.appKey || '')}"><div class="avatar" style="background:${m[1]}">${esc(m[0])}</div><div style="flex:1;min-width:0"><div class="nt">${esc(n.from || n.app)} · ${esc(n.app || '通知')}</div><div class="nb">${esc(n.text || '')}</div></div><span class="npc-lock-ntime">${esc(n.time || '')}</span></div>`; }).join('')}</div>
+      <div class="lock-hint">上滑或点屏幕任意处查看 TA 的手机</div>
+      <button id="npc-unlock-btn" data-npc-action="unlock">查看手机</button>
+    </div>`;
+  }
+  function npcPhoneHomeHtml(s, data) {
+    const o = data.owner;
+    const grad = NPC_PHONE_GRADS[(o.gradIdx || 0) % NPC_PHONE_GRADS.length];
+    const chats = (data.wechat && data.wechat.chats) || [];
+    const unreadWx = chats.filter(c => c && !c.pinned).reduce((a, b) => a + (Number(b.unread) || 0), 0);
+    const unreadSms = (data.sms || []).filter(x => x && x.unread).length;
+    const unreadXhs = 1;
+    const badge = id => {
+      const n = id === 'wechat' ? unreadWx : id === 'sms' ? unreadSms : id === 'xhs' ? unreadXhs : 0;
+      return n > 0 ? `<span class="badge">${n > 99 ? '99+' : n}</span>` : '';
+    };
+    const homeApps = NPC_PHONE_HOME_APPS.map(a => `<button class="app-icon" data-npc-action="openapp" data-app="${a.id}">${badge(a.id)}<span class="ico"><svg><use href="${a.icon}"/></svg></span><span class="name">${esc(a.name)}</span></button>`).join('');
+    const dockApps = NPC_PHONE_DOCK.map(a => `<button class="app-icon" data-npc-action="openapp" data-app="${a.id}">${badge(a.id)}<span class="ico"><svg><use href="${a.icon}"/></svg></span><span class="name">${esc(a.name)}</span></button>`).join('');
+    const balance = Math.max(0, Number(data.alipay && data.alipay.balance) || 0);
+    return `<div class="npc-home" style="background:${grad}">
+      <div class="npc-home-scroll">
+        <section class="widget npc-widget">
+          <div class="w-top">
+            <div><div class="w-date npc-home-date">${esc(fmtYMD(new Date(state.clock)))}</div><div class="w-time npc-home-time">${fmtHM(state.clock)}</div></div>
+            <div class="w-money"><div class="num">¥${balance.toFixed(2)}</div><div class="lbl">TA 的零钱</div></div>
+          </div>
+          <div class="w-relation">${esc(o.activity)} · ${esc(o.mood)}</div>
+          <div class="npc-widget-line">${esc(o.widgetLine)}</div>
+          <div class="npc-widget-sub">今天：${esc(o.schedule)}</div>
+        </section>
+        <div class="app-grid npc-app-grid">${homeApps}</div>
+        <div class="npc-home-note">这是 ${esc(o.name)} 的手机 · 只能看看，不能替 TA 操作</div>
+      </div>
+      <div class="dock">${dockApps}</div>
+    </div>`;
+  }
+  function npcPhoneShell(s, title, body, opts) {
+    const o = opts || {};
+    const metaKey = o.meta || s.app;
+    const meta = NPC_PHONE_APP_META[metaKey] || NPC_PHONE_APP_META.wechat;
+    return `<section class="app open npc-app npc-app-anim" id="npc-app" data-npc-app="${esc(metaKey)}">
+      <div class="app-header" style="background:${meta.header};color:#fff">
+        <button class="hbtn" data-npc-action="${o.back || 'home'}">←</button>
+        <div class="title">${esc(title)}</div>
+        <button class="hbtn" style="opacity:0;pointer-events:none">·</button>
+      </div>
+      <div class="app-body" style="${o.bodyStyle || ('background:' + meta.bg + ';')}">${body}</div>
+      ${o.footer || ''}
+    </section>`;
+  }
+  function npcPhoneWechatHtml(s, data) {
+    const o = data.owner;
+    const chats = (data.wechat && data.wechat.chats) || [];
+    const moments = (data.wechat && data.wechat.moments) || [];
+    if (s.sub && s.sub.type === 'chat') {
+      const th = chats[s.sub.idx] || chats[0];
+      if (!th) return npcPhoneShell(s, '微信', '<div class="npc-empty">没有这段聊天</div>', { back: 'subback' });
+      const avMe = `<div class="avatar msg-av" style="background:${o.color || avatarBg(o.name)}">${esc(o.avatar || o.name.slice(0, 1))}</div>`;
+      const avThem = `<div class="avatar msg-av" style="background:${th.color || avatarBg(th.name)}">${esc(th.avatar || th.name.slice(0, 1))}</div>`;
+      const msgs = (th.messages || []).map(m => `<div class="msg ${m.from === 'me' ? 'me' : 'them'}">${m.from === 'me' ? avMe : avThem}<div class="msg-col"><div class="bubble">${esc(m.text)}</div>${m.time ? `<div class="msg-time">${esc(m.time)}</div>` : ''}</div></div>`).join('');
+      const body = `<div class="npc-chat-wrap"><div class="wx-messages npc-chat-msgs">${msgs}</div><div class="npc-readonly-bar">这是 ${esc(o.name)} 的手机 · 只能看看，不能替 TA 回消息</div></div>`;
+      return npcPhoneShell(s, th.name, body, { back: 'subback', bodyStyle: 'padding:0;background:#ededed;display:flex;flex-direction:column;overflow:hidden;' });
+    }
+    const tab = s.wxTab || 'chats';
+    let body = '';
+    if (tab === 'chats') {
+      const rows = chats.map((c, i) => `<div class="list-row npc-wx-row" data-npc-action="chat" data-idx="${i}">
+        <div class="avatar" style="background:${c.color || avatarBg(c.name)}">${esc(c.avatar || c.name.slice(0, 1))}</div>
+        <div class="rt"><div class="npc-wx-name">${esc(c.name)}${c.pinned ? '<span class="npc-pin-tag">置顶</span>' : ''}</div><div class="npc-wx-role">${esc(c.role || '')}</div><div class="npc-wx-prev">${esc(c.last || '')}</div></div>
+        <div class="npc-wx-right"><span class="npc-wx-time">${esc(c.time || '')}</span>${c.unread ? `<span class="npc-unread">${c.unread}</span>` : ''}</div>
+      </div>`).join('');
+      body = `<div class="npc-wx-page"><div class="npc-searchbar">🔍 搜索聊天记录</div>${rows ? `<div class="list-card">${rows}</div>` : '<div class="npc-empty">还没有聊天</div>'}</div>`;
+    } else if (tab === 'contacts') {
+      const seed = fanHash('npccontent:' + o.name + ':' + data.day);
+      const wxid = 'wxid_' + Math.abs(fanHash('wxid:' + o.name)).toString(36).slice(0, 8);
+      const rows = chats.map(c => `<div class="list-row npc-static-row"><div class="avatar" style="background:${c.color || avatarBg(c.name)}">${esc(c.avatar || c.name.slice(0, 1))}</div><div class="rt">${esc(c.name)}<span style="display:block;font-size:11px;color:#9aa0a6;font-weight:400">${esc(c.role || '')}</span></div></div>`).join('');
+      body = `<div class="npc-wx-page"><div class="list-card" style="padding:16px;display:flex;align-items:center;gap:12px"><div class="avatar" style="width:54px;height:54px;font-size:23px;background:${o.color || avatarBg(o.name)}">${esc(o.avatar || o.name.slice(0, 1))}</div><div style="flex:1;min-width:0"><div style="font-size:17px;font-weight:700;color:#111">${esc(o.name)}</div><div style="font-size:12px;color:#9aa0a6;margin-top:3px">微信号：${esc(wxid)}</div><div style="font-size:12px;color:#7a8089;margin-top:4px">${esc(o.signature)}</div></div></div><div class="section-title">常联系的人</div><div class="list-card">${rows}</div></div>`;
+    } else {
+      body = `<div class="npc-wx-page" style="padding:0 0 14px"><div class="npc-moments-cover" style="background:${NPC_PHONE_GRADS[(o.gradIdx || 0) % NPC_PHONE_GRADS.length]}"><div class="npc-moments-me"><div class="avatar" style="width:58px;height:58px;border-radius:12px;font-size:23px;background:${o.color || avatarBg(o.name)}">${esc(o.avatar || o.name.slice(0, 1))}</div><div><div class="npc-mm-name">${esc(o.name)}</div><div class="npc-mm-sig">${esc(o.signature)}</div></div></div></div><div style="background:#fff">${moments.map((m, i) => `<div class="moment npc-moment"><div class="avatar" style="background:${o.color || avatarBg(o.name)}">${esc(o.avatar || o.name.slice(0, 1))}</div><div class="mbody"><div class="mname">${esc(o.name)}</div><div class="mtext">${esc(m.text || '')}</div><div class="mimg" style="background:${npcPhoneCover(o.name, i + 2)}">${esc(m.emoji || '✨')}</div><div class="mfoot"><span>${esc(m.time || '')}</span><span class="mlikes">♡ ${Number(m.likes) || 0}</span></div></div></div>`).join('')}</div></div>`;
+    }
+    const tabs = [['chats', '微信', '#i-msg'], ['contacts', '通讯录', '#i-contacts'], ['moments', '朋友圈', '#i-compass']];
+    const footer = `<div class="tabbar" style="--tab-active:#07c160">${tabs.map(t => `<button class="${tab === t[0] ? 'active' : ''}" data-npc-action="wxtab" data-tab="${t[0]}"><svg class="ticon"><use href="${t[2]}"/></svg><span>${t[1]}</span></button>`).join('')}</div>`;
+    return npcPhoneShell(s, '微信', body, { footer, bodyStyle: 'padding:0;background:#f2f3f5;display:flex;flex-direction:column;overflow:hidden;' });
+  }
+  function npcPhoneGalleryHtml(s, data) {
+    const o = data.owner, arr = data.gallery || [];
+    if (s.sub && s.sub.type === 'photo') {
+      const g = arr[s.sub.idx] || arr[0];
+      if (!g) return npcPhoneShell(s, '相册', '<div class="npc-empty">没有照片</div>', { back: 'subback' });
+      const body = `<div class="npc-photo-full"><div class="npc-photo-full-img" style="background:${npcPhoneCover(o.name, s.sub.idx + 4)}">${esc(g.emoji)}</div><div class="npc-photo-meta"><div class="npc-photo-cap">${esc(g.caption)}</div><div class="npc-photo-sub">${esc(g.place)} · ${esc(g.time)}</div></div></div>`;
+      return npcPhoneShell(s, '照片', body, { back: 'subback', bodyStyle: 'background:#111;padding:12px;' });
+    }
+    const cells = arr.map((g, i) => `<button class="npc-photo-cell" data-npc-action="photo" data-idx="${i}" style="background:${npcPhoneCover(o.name, i + 4)}"><span class="npc-photo-emoji">${esc(g.emoji)}</span><span class="npc-photo-shade"></span><span class="npc-photo-caption">${esc(g.caption)}</span></button>`).join('');
+    return npcPhoneShell(s, '相册', `<div class="npc-photo-grid">${cells}</div><div class="npc-gallery-tip">这些是 ${esc(o.name)} 相册里的最近照片</div>`, { bodyStyle: 'background:#f5f5f5;padding:10px;' });
+  }
+  function npcPhoneMemoHtml(s, data) {
+    const o = data.owner, arr = data.memo || [];
+    if (s.sub && s.sub.type === 'memo') {
+      const m = arr[s.sub.idx] || arr[0];
+      if (!m) return npcPhoneShell(s, '备忘录', '<div class="npc-empty">没有这条备忘录</div>', { back: 'subback' });
+      const body = `<div class="npc-note-view"><div class="npc-note-time">${esc(m.time)}</div><div class="npc-note-title">${esc(m.title)}</div><div class="npc-note-body">${esc(m.text)}</div></div>`;
+      return npcPhoneShell(s, m.title, body, { back: 'subback', bodyStyle: 'background:#fffdf5;padding:16px;' });
+    }
+    const rows = arr.map((m, i) => `<div class="list-row npc-note-row" data-npc-action="memo" data-idx="${i}"><div class="ri" style="background:#fef3c7">📝</div><div class="rt"><div class="npc-note-row-t">${esc(m.title)}</div><div class="npc-note-row-p">${esc(String(m.text || '').replace(/\n/g, ' '))}</div></div><span class="rs">${esc(m.time)}</span></div>`).join('');
+    return npcPhoneShell(s, '备忘录', `<div class="section-title">${esc(o.name)} 的备忘录</div><div class="list-card">${rows || '<div class="npc-empty">还没有记录</div>'}</div>`, { bodyStyle: 'background:#fffdf5;padding:12px;' });
+  }
+  function npcPhoneBrowserHtml(s, data) {
+    const o = data.owner, arr = data.browser || [];
+    if (s.sub && s.sub.type === 'browser') {
+      const b = arr[s.sub.idx] || arr[0];
+      if (!b) return npcPhoneShell(s, '浏览器', '<div class="npc-empty">没有这条记录</div>', { back: 'subback' });
+      const body = `<div class="npc-br-page"><div class="npc-br-site">${esc(b.site)} · ${esc(b.time)}</div><div class="npc-br-title">${esc(b.title)}</div><div class="npc-br-line"></div><div class="npc-br-body">${esc(b.summary)}</div><div class="npc-br-foot">— 来自 TA 手机里的浏览缓存</div></div>`;
+      return npcPhoneShell(s, '网页', body, { back: 'subback', bodyStyle: 'background:#f2f5fb;padding:14px;' });
+    }
+    const rows = arr.map((b, i) => `<div class="list-row npc-br-row" data-npc-action="browser" data-idx="${i}"><div class="ri" style="background:#e0e7ff">${esc(b.icon || '🔎')}</div><div class="rt"><div class="npc-br-row-t">${esc(b.title)}</div><div class="npc-br-row-s">${esc(b.site)} · ${esc(b.time)}</div></div><span class="arrow">›</span></div>`).join('');
+    return npcPhoneShell(s, '浏览器', `<div class="npc-searchbar">🔍 搜索或输入网址</div><div class="section-title">TA 最近看过</div><div class="list-card">${rows || '<div class="npc-empty">没有浏览记录</div>'}</div>`, { bodyStyle: 'background:#f2f5fb;padding:12px;' });
+  }
+  function npcPhoneWeiboHtml(s, data) {
+    const o = data.owner, arr = data.weibo || [];
+    const feed = arr.map((w, i) => `<article class="npc-wb-card"><div class="npc-wb-head"><div class="avatar" style="background:${o.color || avatarBg(o.name)}">${esc(o.avatar || o.name.slice(0, 1))}</div><div><div class="npc-wb-author">${esc(o.name)}</div><div class="npc-wb-meta">${esc(w.time || '')} · 来自 TA 的手机</div></div></div><div class="npc-wb-text">${esc(w.text || '')}</div><div class="npc-wb-img" style="background:${npcPhoneCover(o.name, i + 11)}">${esc(w.emoji || '🌇')}</div><div class="npc-wb-actions"><span>转发</span><span>💬 ${Number(w.comments) || 0}</span><span>♡ ${Number(w.likes) || 0}</span></div></article>`).join('');
+    return npcPhoneShell(s, '微博', `<div class="npc-wb-feed">${feed || '<div class="npc-empty">还没有发过微博</div>'}</div>`, { bodyStyle: 'background:#f5f6f8;padding:10px;' });
+  }
+  function npcPhoneXhsHtml(s, data) {
+    const o = data.owner, arr = data.xhs || [];
+    if (s.sub && s.sub.type === 'xhs') {
+      const x = arr[s.sub.idx] || arr[0];
+      if (!x) return npcPhoneShell(s, '小红书', '<div class="npc-empty">没有这篇笔记</div>', { back: 'subback' });
+      const body = `<div class="npc-xhs-detail"><div class="npc-xhs-detail-cover" style="background:${npcPhoneCover(o.name, s.sub.idx + 8)}">${esc(x.emoji || '📌')}</div><div class="npc-xhs-detail-title">${esc(x.title)}</div><div class="npc-xhs-detail-meta"><span class="avatar" style="width:28px;height:28px;border-radius:50%;font-size:12px;background:${o.color || avatarBg(o.name)}">${esc(o.avatar || o.name.slice(0, 1))}</span>${esc(o.name)} · ${esc(x.time || '')}</div><div class="npc-xhs-detail-body">${esc(x.text || '')}</div><div class="npc-xhs-detail-foot">♡ ${Number(x.likes) || 0} · ☆ ${Number(x.saves) || 0}</div></div>`;
+      return npcPhoneShell(s, '笔记', body, { back: 'subback', bodyStyle: 'background:#fff;padding:14px;' });
+    }
+    const cards = arr.map((x, i) => `<button class="npc-xhs-card" data-npc-action="xhs" data-idx="${i}"><div class="npc-xhs-cover" style="background:${npcPhoneCover(o.name, i + 8)}">${esc(x.emoji || '📌')}</div><div class="npc-xhs-title">${esc(x.title)}</div><div class="npc-xhs-meta"><span>${esc(o.name)}</span><span>♡ ${Number(x.likes) || 0}</span></div></button>`).join('');
+    return npcPhoneShell(s, '小红书', `<div class="npc-xhs-grid">${cards}</div>`, { bodyStyle: 'background:#f5f6f8;padding:8px;' });
+  }
+  function npcPhoneDouyinHtml(s, data) {
+    const o = data.owner, arr = data.douyin || [];
+    const cards = arr.map((d, i) => `<div class="npc-dy-card"><div class="npc-dy-cover" style="background:${npcPhoneCover(o.name, i + 15)}"><span class="npc-dy-emoji">${esc(d.emoji || '🎬')}</span><span class="npc-dy-play">▶</span><div class="npc-dy-overlay"><div class="npc-dy-author">${esc(d.author || '@路过的人')}</div><div class="npc-dy-title">${esc(d.title || '')}</div><div class="npc-dy-cap">${esc(d.caption || '')}</div><div class="npc-dy-meta">♡ ${esc(String(d.likes || '0'))} · 评论 ${Number(d.comments) || 0}</div></div></div></div>`).join('');
+    return npcPhoneShell(s, '抖音', `<div class="npc-dy-feed">${cards || '<div class="npc-empty" style="color:#aaa">还没有刷到什么</div>'}</div>`, { bodyStyle: 'padding:0;background:#000;' });
+  }
+  function npcPhoneAlipayHtml(s, data) {
+    const al = data.alipay || { balance: 0, bills: [] };
+    const balance = Math.max(0, Number(al.balance) || 0);
+    const bills = al.bills || [];
+    let spent = 0;
+    bills.forEach(b => { const n = parseFloat(String(b.amount || '').replace(/[^\d.\-]/g, '')); if (isFinite(n) && n < 0) spent += Math.abs(n); });
+    const rows = bills.map(b => `<div class="list-row npc-static-row"><div class="ri" style="background:#e8f1ff">${esc(b.emoji || '🧾')}</div><div class="rt">${esc(b.title)}<span style="display:block;font-size:11px;color:#9aa0a6;font-weight:400">${esc(b.time || '')}</span></div><div class="npc-ali-amt ${String(b.amount || '').startsWith('+') ? 'plus' : ''}">${esc(b.amount || '')}</div></div>`).join('');
+    const body = `<div class="npc-ali-card"><div class="npc-ali-label">TA 的零钱（只看，不能动）</div><div class="npc-ali-amount">¥${balance.toFixed(2)}</div><div class="npc-ali-sub">余额会跟着 TA 自己的花销变化</div></div><div class="npc-ali-row"><div><div class="npc-ali-k">近期支出</div><div class="npc-ali-v">¥${spent.toFixed(2)}</div></div><div><div class="npc-ali-k">最近账单</div><div class="npc-ali-v">${bills.length} 笔</div></div></div><div class="section-title">最近账单</div><div class="list-card">${rows || '<div class="npc-empty">还没有账单</div>'}</div>`;
+    return npcPhoneShell(s, '支付宝', body, { bodyStyle: 'background:#f2f4f7;padding:12px;' });
+  }
+  function npcPhoneMusicHtml(s, data) {
+    const songs = data.music || [];
+    const first = songs[0];
+    const body = `<div class="npc-mu-hero"><div class="npc-mu-note">TA 最近在听</div><div class="npc-mu-now">${first ? esc(first.title) : '最近没怎么听歌'}</div><div class="npc-mu-sub">${first ? esc(first.artist + ' · ' + (first.note || '')) : '耳机放在包里，还没拿出来'}</div></div><div class="section-title">最近播放</div><div class="list-card">${songs.map((sg, i) => `<div class="list-row npc-static-row"><div class="avatar" style="background:${sg.grad || npcPhoneCover(s.name, i + 2)}">${esc(sg.emoji || '🎧')}</div><div class="rt">${esc(sg.title)}<span style="display:block;font-size:11px;color:#9aa0a6;font-weight:400">${esc(sg.artist)} · ${esc(sg.note || '')}</span></div><span class="rs">${esc(sg.dur || '')}</span></div>`).join('') || '<div class="npc-empty">没有播放记录</div>'}</div>`;
+    return npcPhoneShell(s, '音乐', body, { bodyStyle: 'background:#fff7fa;padding:12px;' });
+  }
+  function npcPhoneSmsHtml(s, data) {
+    const arr = data.sms || [];
+    if (s.sub && s.sub.type === 'sms') {
+      const sm = arr[s.sub.idx] || arr[0];
+      if (!sm) return npcPhoneShell(s, '短信', '<div class="npc-empty">没有这条短信</div>', { back: 'subback', meta: 'sms' });
+      const body = `<div class="npc-sms-thread"><div class="npc-sms-head"><span class="avatar" style="width:38px;height:38px;border-radius:10px;font-size:17px;background:#0d9488">${esc(sm.emoji || '💬')}</span><div><b>${esc(sm.from)}</b><div style="font-size:11.5px;color:#6b7280;margin-top:2px">${esc(sm.time || '')}</div></div></div><div class="msg them" style="max-width:100%"><div class="msg-col" style="max-width:100%"><div class="bubble">${esc(sm.text || '')}</div></div></div><div class="npc-readonly-bar">只能看看，不能替 TA 回短信</div></div>`;
+      return npcPhoneShell(s, sm.from, body, { back: 'subback', meta: 'sms', bodyStyle: 'background:#f1f7f6;padding:12px;display:flex;flex-direction:column;' });
+    }
+    const rows = arr.map((sm, i) => `<div class="list-row npc-sms-row" data-npc-action="sms" data-idx="${i}"><div class="ri" style="background:${sm.unread ? '#ccfbf1' : '#eef2f2'}">${esc(sm.emoji || '💬')}</div><div class="rt"><div class="npc-sms-from">${esc(sm.from)}${sm.unread ? '<span class="npc-sms-dot"></span>' : ''}</div><div class="npc-sms-prev">${esc(sm.text || '')}</div></div><span class="rs">${esc(sm.time || '')}</span></div>`).join('');
+    return npcPhoneShell(s, '短信', `<div class="section-title">${esc(data.owner.name)} 的短信</div><div class="list-card">${rows || '<div class="npc-empty">没有短信</div>'}</div>`, { bodyStyle: 'background:#f1f7f6;padding:12px;' });
+  }
+  function npcPhonePhoneHtml(s, data) {
+    const arr = data.calls || [];
+    const rows = arr.map(c => `<div class="list-row npc-static-row"><div class="avatar" style="background:${c.color || avatarBg(c.name)}">${esc(c.avatar || c.name.slice(0, 1))}</div><div class="rt">${esc(c.name)}<span style="display:block;font-size:11px;color:#9aa0a6;font-weight:400">${esc(c.status || '')}</span></div><span class="rs">${esc(c.time || '')}</span></div>`).join('');
+    return npcPhoneShell(s, '最近通话', `<div class="section-title">${esc(data.owner.name)} 的通话记录</div><div class="list-card">${rows || '<div class="npc-empty">最近没有通话</div>'}</div>`, { bodyStyle: 'background:#f1f7f4;padding:12px;' });
+  }
+  function npcPhoneWeatherHtml(s, data) {
+    const w = data.weather || { city: data.owner.city, temp: 12, cond: '⛅ 多云', hi: 15, lo: 5, feels: 10, tip: '早晚温差大，出门带件外套。', hours: [] };
+    const hours = (w.hours || []).map(h => `<div><b>${esc(h.h)}</b><span>${esc(String(h.temp))}°</span></div>`).join('');
+    const body = `<div class="npc-weather"><div class="npc-w-city">${esc(w.city || data.owner.city)} · 此刻</div><div class="npc-w-temp">${esc(String(w.temp))}°</div><div class="npc-w-cond">${esc(w.cond || '')}</div><div class="npc-w-hilo">最高 ${esc(String(w.hi))}° · 最低 ${esc(String(w.lo))}° · 体感 ${esc(String(w.feels))}°</div><div class="npc-w-tip">${esc(w.tip || '')}</div>${hours ? `<div class="npc-w-hours">${hours}</div>` : ''}</div>`;
+    return npcPhoneShell(s, '天气', body, { bodyStyle: 'background:linear-gradient(180deg,#1e88e5,#64b5f6 45%,#e3f2fd);padding:16px;color:#fff;' });
+  }
+  function npcPhoneAppHtml(s, data) {
+    switch (s.app) {
+      case 'wechat': return npcPhoneWechatHtml(s, data);
+      case 'gallery': return npcPhoneGalleryHtml(s, data);
+      case 'memo': return npcPhoneMemoHtml(s, data);
+      case 'browser': return npcPhoneBrowserHtml(s, data);
+      case 'weibo': return npcPhoneWeiboHtml(s, data);
+      case 'xhs': return npcPhoneXhsHtml(s, data);
+      case 'douyin': return npcPhoneDouyinHtml(s, data);
+      case 'alipay': return npcPhoneAlipayHtml(s, data);
+      case 'music': return npcPhoneMusicHtml(s, data);
+      case 'sms': return npcPhoneSmsHtml(s, data);
+      case 'phone': return npcPhonePhoneHtml(s, data);
+      case 'weather': return npcPhoneWeatherHtml(s, data);
+      default: return '';
+    }
+  }
+  function npcPhoneRender() {
+    const layer = $('#npc-phone-layer'); if (!layer || !npcPhoneState) return;
+    const s = npcPhoneState;
+    if (s.loading) { layer.innerHTML = npcPhoneLoadingHtml(); return; }
+    const data = s.viewData || npcPhoneViewData(s.name, s.data);
+    s.viewData = data;
+    let html = npcPhoneChrome(data);
+    if (!s.unlocked) html += npcPhoneLockHtml(data);
+    else {
+      html += npcPhoneHomeHtml(s, data);
+      if (s.app) html += npcPhoneAppHtml(s, data);
+    }
+    layer.innerHTML = html;
+  }
+  function npcPhoneUpdateClockDom() {
+    if (!npcPhoneState || npcPhoneState.loading) return;
+    const layer = $('#npc-phone-layer'); if (!layer) return;
+    const t = fmtHM(state.clock), dt = fmtYMD(new Date(state.clock));
+    $$('.npc-sb-time', layer).forEach(el => { el.textContent = t; });
+    const lt = $('.npc-lock-time', layer); if (lt) lt.textContent = t;
+    const ld = $('.npc-lock-date', layer); if (ld) ld.textContent = dt;
+    const ht = $('.npc-home-time', layer); if (ht) ht.textContent = t;
+    const hd = $('.npc-home-date', layer); if (hd) hd.textContent = dt;
+  }
+  function npcPhoneActivate(s) {
+    npcPhoneState = s;
+    const layer = $('#npc-phone-layer'); if (!layer) return;
+    try { const bn = $('#banner'); if (bn) bn.classList.remove('show'); const ts = $('#toast'); if (ts) ts.classList.remove('show'); } catch (e) {}
+    layer.classList.remove('hidden');
+    npcPhoneRender();
+    if (npcPhoneClockTimer) clearInterval(npcPhoneClockTimer);
+    npcPhoneClockTimer = setInterval(npcPhoneUpdateClockDom, 1000);
+  }
+  async function openNpcPhoneFor(c) {
+    if (!c || !c.name) return;
+    const name = c.name;
+    const req = ++npcPhoneReq;
+    const cached = npcPhoneCacheGet(name);
+    if (cached) {
+      npcPhoneActivate({ name, contact: c, unlocked: false, app: null, sub: null, wxTab: 'chats', loading: false, data: cached.data, viewData: npcPhoneViewData(name, cached.data) });
+      return;
+    }
+    const localData = npcPhoneMakeLocal(name);
+    const wantLLM = !!(state.settings && state.settings.useLLM);
+    if (!wantLLM) {
+      npcPhoneCacheSet(name, localData, 'local');
+      npcPhoneActivate({ name, contact: c, unlocked: false, app: null, sub: null, wxTab: 'chats', loading: false, data: localData, viewData: npcPhoneViewData(name, localData) });
+      return;
+    }
+    npcPhoneActivate({ name, contact: c, unlocked: false, app: null, sub: null, wxTab: 'chats', loading: true, data: null, viewData: null, localData });
+    let raw = null, generated = null;
+    try { raw = await npcPhoneLLM(name); } catch (e) { console.warn('[npcphone] AI 生成失败，使用本地内容', e); }
+    if (req !== npcPhoneReq || !npcPhoneState || npcPhoneState.name !== name) return;
+    if (raw) { try { generated = npcPhoneNormalize(raw, localData, name); } catch (e) { console.warn('[npcphone] AI 内容整理失败，使用本地内容', e); } }
+    const data = generated || localData;
+    const source = generated ? 'llm' : 'local';
+    npcPhoneCacheSet(name, data, source);
+    if (!npcPhoneState || npcPhoneState.name !== name || !npcPhoneState.loading) return;
+    npcPhoneState.loading = false;
+    npcPhoneState.data = data;
+    npcPhoneState.viewData = npcPhoneViewData(name, data);
+    delete npcPhoneState.localData;
+    npcPhoneRender();
+  }
+  function closeNpcPhone() {
+    npcPhoneReq++;
+    if (npcPhoneClockTimer) { clearInterval(npcPhoneClockTimer); npcPhoneClockTimer = null; }
+    npcPhoneState = null;
+    const layer = $('#npc-phone-layer');
+    if (layer) { layer.classList.add('hidden'); layer.innerHTML = ''; }
+  }
+  function npcPhoneAction(act, el) {
+    const s = npcPhoneState; if (!s) return;
+    if (act === 'exit') { closeNpcPhone(); return; }
+    if (s.loading) return;
+    if (act === 'unlock') { s.unlocked = true; npcPhoneRender(); return; }
+    if (act === 'locknotif') {
+      s.unlocked = true;
+      const app = el.dataset.app || '';
+      if (app && NPC_PHONE_APP_META[app]) { s.app = app; s.sub = null; s.wxTab = 'chats'; }
+      npcPhoneRender(); return;
+    }
+    if (act === 'openapp') {
+      const app = el.dataset.app || '';
+      if (!NPC_PHONE_APP_META[app]) return;
+      s.unlocked = true; s.app = app; s.sub = null; s.wxTab = 'chats';
+      npcPhoneRender(); return;
+    }
+    if (act === 'home') { s.app = null; s.sub = null; npcPhoneRender(); return; }
+    if (!s.app) return;
+    if (act === 'subback') { s.sub = null; npcPhoneRender(); return; }
+    if (act === 'wxtab') { s.wxTab = el.dataset.tab || 'chats'; s.sub = null; npcPhoneRender(); return; }
+    const idx = parseInt(el.dataset.idx || '0', 10) || 0;
+    if (act === 'chat') { s.sub = { type: 'chat', idx }; npcPhoneRender(); return; }
+    if (act === 'photo') { s.sub = { type: 'photo', idx }; npcPhoneRender(); return; }
+    if (act === 'memo') { s.sub = { type: 'memo', idx }; npcPhoneRender(); return; }
+    if (act === 'browser') { s.sub = { type: 'browser', idx }; npcPhoneRender(); return; }
+    if (act === 'xhs') { s.sub = { type: 'xhs', idx }; npcPhoneRender(); return; }
+    if (act === 'sms') { s.sub = { type: 'sms', idx }; npcPhoneRender(); return; }
+  }
+  function npcPhoneBind() {
+    const layer = $('#npc-phone-layer');
+    if (layer && !layer.dataset.npcBound) {
+      layer.dataset.npcBound = '1';
+      layer.addEventListener('click', e => {
+        const el = e.target.closest('[data-npc-action]');
+        if (!el || !layer.contains(el)) return;
+        e.preventDefault();
+        npcPhoneAction(el.getAttribute('data-npc-action'), el);
+      });
+    }
+    const btn = $('#wx-card-phone');
+    if (btn && !btn.dataset.npcBound) {
+      btn.dataset.npcBound = '1';
+      btn.addEventListener('click', e => {
+        e.preventDefault();
+        const c = (state.contacts || []).find(x => x.id === currentContactId);
+        if (c) openNpcPhoneFor(c);
+        else toast('先打开一张名片');
+      });
+    }
+    if (!window.__npcPhoneEscBound) {
+      window.__npcPhoneEscBound = 1;
+      document.addEventListener('keydown', e => { if (e.key === 'Escape' && npcPhoneState) closeNpcPhone(); });
+    }
+  }
+  npcPhoneBind();
 
   lastRoutineKey = routineKey(state.clock);
   calMonthDate = new Date(state.clock);
