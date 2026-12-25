@@ -175,7 +175,7 @@
   });
   M.registerSpecies('chimi_bakugo', {
     no: '007', name: '猴chimi', alias: 'Bakugo Chimi', type: 'blast', kind: '穿橙色猫耳连体衣的小爆豪',
-    battleImg: 'mha/chimi_bakugo.svg?v=6', pixelImg: 'mha/pixel/chimi_bakugo.svg?v=6', catchRate: 0.40, abilityKey: 'charge', owner: 'bakugo', likes: ['spicy'],
+    battleImg: 'mha/chimi_bakugo.svg?v=7', pixelImg: 'mha/pixel/chimi_bakugo.svg?v=7', catchRate: 0.40, abilityKey: 'charge', owner: 'bakugo', likes: ['spicy'],
     stats: { hp: 64, atk: 17, def: 10, spd: 17 },
     abilityName: '炸毛引信', abilityDesc: '每次受到攻击或使用爆破技会叠 1 层蓄爆（最多 3 层）；满层后下一发爆破技会消耗层数并大幅增伤。',
     moves: ['blast_burst', 'spicy_spark', 'double_pop', 'fuse'],
