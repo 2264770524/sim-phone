@@ -328,6 +328,7 @@
     otherChat: { day: '', n: 0, jealousAt: 0 },
     story: null, storyLastStart: 0, storyCooldownUntil: 0, storyUsed: [], storyEnded: null,
     customStory: null, customStoryLastStart: 0, customStoryCooldownUntil: 0, customStoryUsed: [], customStoryEnded: null, customStoryStarting: false,
+    cityPack: null, rumors: [], aftermaths: [], npcCircles: [], rumorDmDay: '', circleDay: '', npcRelTickDay: '',
     groupAmbientDay: {}, charLastRecall: 0, pendingMissedCall: false,
     commission: null, commissionOffers: [], rent: { lastMonth: '', remindMonth: '', debt: 0 },
     huajia: { threads: [], lastNew: '' },
@@ -737,6 +738,15 @@
       const _plain = { breakfast: '早。', lunch: '中午了，记得吃饭。', dinner: '下班了，吃晚饭了吗？', free: '忙完了，现在有空。', wash: '准备睡了，你也早点休息。' }[r.key];
       if (_plain) out = Object.assign({}, out, { proactive: _plain });
     }
+    try {
+      if (state && state.world && out && (out.key === 'work' || out.key === 'drawing')) {
+        out = Object.assign({}, out, {
+          label: out.key === 'work' ? '做稿' : '忙手上的活',
+          status: out.key === 'work' ? '正在做稿' : '正在忙手上的活',
+          proactive: out.key === 'work' ? '忙完手头这点就来找你。' : '上午有点忙，晚点找你。'
+        });
+      }
+    } catch (e) {}
     return out;
   }
   function routineKey(ts) { return dayKey(ts) + '|' + getRoutine(ts).key; }
@@ -998,6 +1008,12 @@
       if (!Array.isArray(merged.storyUsed)) merged.storyUsed = [];
       if (!Array.isArray(merged.customStoryUsed)) merged.customStoryUsed = [];
       if (typeof merged.customStoryStarting !== 'boolean') merged.customStoryStarting = false;
+      if (!Array.isArray(merged.rumors)) merged.rumors = [];
+      if (!Array.isArray(merged.aftermaths)) merged.aftermaths = [];
+      if (!Array.isArray(merged.npcCircles)) merged.npcCircles = [];
+      if (typeof merged.rumorDmDay !== 'string') merged.rumorDmDay = '';
+      if (typeof merged.circleDay !== 'string') merged.circleDay = '';
+      if (typeof merged.npcRelTickDay !== 'string') merged.npcRelTickDay = '';
       if (!Array.isArray(merged.commissionOffers)) merged.commissionOffers = [];
       if (!merged.rent || typeof merged.rent !== 'object') merged.rent = { lastMonth: '', remindMonth: '', debt: 0 };
       if (!merged.huajia || typeof merged.huajia !== 'object') merged.huajia = { threads: [], lastNew: '' };
@@ -3055,6 +3071,9 @@
       try { const tr = npcTraitsOf(name); if (tr.likes) t += `喜欢：${tr.likes}；忌口/不喜欢：${tr.taboo}；生日：${tr.birthday}。`; const _relT = npcRelationToPlayer(name); if (tr.secret) t += _relT >= 60 ? `你心里的秘密（关系够深才会在合适时机透露，别主动硬说）：${tr.secret}。` : '你心里有个秘密，和对方还不太熟，现在不会说。'; } catch (e) {}
       if (cx.intent) t += `最近心里装着的事：${cx.intent}。`;
       if (cx.schedule) t += `今天要做的事：${cx.schedule}。`;
+      try { const _cp = cityPackPromptForLLM(); if (_cp) t += _cp; } catch (e) {}
+      try { const _rm = rumorPromptFor(name); if (_rm) t += _rm; } catch (e) {}
+      try { const _am = aftermathPromptFor(name); if (_am) t += _am; } catch (e) {}
       try {
         const mm = npcMoodOf(name);
         if (mm < 40) t += '（心情不太好：少用「～」、话更短、少用 emoji，别装开心。）';
@@ -3258,7 +3277,8 @@
         const r = npcRelOf(a, b);
         if (r.mem.length || r.score >= 55 || r.score <= 35) lines.push(`${a}↔${b}：${r.score}分（${npcRelLabel(r.score)}）${r.mem.length ? '；' + r.mem.slice(-2).map(m => m.text).join('；') : ''}`);
       }
-      return lines.slice(0, 12).join('\n');
+      try { if (focus) { const cb = npcCircleBrief(focus); if (cb) lines.push(cb); } } catch (e) {}
+      return lines.slice(0, 13).join('\n');
     } catch (e) { return ''; }
   }
   function npcKnowsPerson(a, b) {
@@ -3373,6 +3393,542 @@
         npcNote(fromName, `玩家夸了${nm}${o.via ? '（' + o.via + '）' : ''}，心里有点在意`, '自己');
         if (j >= 40) npcFireJealousy(fromName, nm);
       });
+    } catch (e) {}
+  }
+
+
+  /* ---------- 关系网：玩家分享 → 传闻传播 → 小圈子 → 事件余波（记忆会淡、会记岔） ---------- */
+  function ensureSocialWeb() {
+    if (!Array.isArray(state.rumors)) state.rumors = [];
+    if (!Array.isArray(state.aftermaths)) state.aftermaths = [];
+    if (!Array.isArray(state.npcCircles)) state.npcCircles = [];
+    if (typeof state.rumorDmDay !== 'string') state.rumorDmDay = '';
+    if (typeof state.circleDay !== 'string') state.circleDay = '';
+    return { rumors: state.rumors, aftermaths: state.aftermaths };
+  }
+  function socialNameExists(name) {
+    const nm = String(name || '').trim(); if (!nm) return false;
+    if (state.char && state.char.name === nm) return true;
+    return (state.contacts || []).some(c => c && !c.isChar && c.name === nm);
+  }
+  function socialNpcNames(exclude) {
+    const out = [];
+    if (state.char && state.char.name && state.char.name !== exclude) out.push(state.char.name);
+    (state.contacts || []).forEach(c => { if (c && c.name && !c.isChar && c.name !== exclude && out.indexOf(c.name) < 0) out.push(c.name); });
+    return out;
+  }
+  function socialAwake(name) {
+    try {
+      const h = new Date(state.clock).getHours();
+      if (h < 7 || h >= 23) return false;
+      if (name === state.char.name) { try { return !activitySleeping(); } catch (e) { return true; } }
+      const c = contactByName(name);
+      if (c) { try { return contactAwake(c, h); } catch (e) { return true; } }
+    } catch (e) {}
+    return true;
+  }
+  function socialPlaceForCircle(seed) {
+    try {
+      if (state && state.cityPack) {
+        const p = state.cityPack, opts = [p.cafe.name, p.street.name, p.park.name, p.studio.name, p.book.name].filter(Boolean);
+        if (opts.length) return opts[fanHash(String(seed || '')) % opts.length];
+      }
+      const opts2 = ['cafe', 'gushan', 'street', 'bookstore', 'studio'].map(k => (typeof PLACE_DEFS !== 'undefined' && PLACE_DEFS[k] && PLACE_DEFS[k].name) || '').filter(Boolean);
+      if (opts2.length) return opts2[fanHash(String(seed || '')) % opts2.length];
+    } catch (e) {}
+    return '附近的小店';
+  }
+
+  /* ----- 事件余波 ----- */
+  function aftermathStage(a, name) {
+    if (!a || !name || !a.knownBy || !a.knownBy[name]) return 3;
+    const w = Number(a.weight) || 2;
+    const days = Math.max(0, (state.clock - (a.ts || state.clock)) / DAY_MS);
+    const t = w >= 4 ? [5, 10, 22] : (w >= 3 ? [3, 7, 15] : [1.5, 4, 9]);
+    if (days < t[0]) return 0;
+    if (days < t[1]) return 1;
+    if (days < t[2]) return 2;
+    return 3;
+  }
+  function buildAftermathVariants(a) {
+    const who = a.withName || '对方', arr = [];
+    if (a.kind === 'favor') arr.push(`你好像帮过${who}一个忙，具体是什么记不太清了`);
+    if (a.kind === 'promise') arr.push(`你当时好像答应过${who}一件事，后来到底办没办成你有点说不准`);
+    if (a.kind === 'promise_broken') arr.push(`你和${who}之间好像因为一件没做到的事闹过一点别扭`);
+    if (a.kind === 'promise_kept') arr.push(`你好像兑现过答应${who}的一件事，具体细节记不真了`);
+    if (a.kind === 'work') arr.push(`你好像去${a.detail || '附近'}打过工，累不累记不太清了`);
+    if (a.kind === 'commission') arr.push('你好像交过一份稿子，对方满不满意你记不真切了');
+    if (a.kind === 'care') arr.push(`${who}不太顺的时候你好像陪过一阵，具体说了什么忘了`);
+    arr.push('你记得好像有过这么回事，但细节已经和当时不太一样了');
+    return arr;
+  }
+  function aftermathSpeakText(txt, name) {
+    let out = String(txt || '').replace(/[。！!.]+$/, '');
+    if (name) out = out.split(name).join('我');
+    out = out.replace(/TA/g, '我').replace(/我我/g, '我');
+    return out;
+  }
+  function aftermathVariant(a, name) {
+    const vs = Array.isArray(a.variants) && a.variants.length ? a.variants : buildAftermathVariants(a);
+    return aftermathSpeakText(vs[fanHash(String(a.id || '') + '|' + String(name || '')) % vs.length], name);
+  }
+  function addAftermath(o) {
+    try {
+      if (!state || !o) return null;
+      ensureSocialWeb();
+      const text = String(o.text || '').trim().replace(/\s+/g, ' ').slice(0, 80);
+      if (!text) return null;
+      const dk = dayKey(state.clock), src = String(o.sourceKey || o.kind || '');
+      const dup = state.aftermaths.find(a => (src && a.sourceKey === src && a.day === dk) || (a.text === text && state.clock - (a.ts || 0) < 12 * 3600000));
+      if (dup) return dup;
+      const actors = Array.from(new Set((Array.isArray(o.actors) ? o.actors : [o.actors]).map(x => String(x || '').trim()).filter(Boolean))).slice(0, 6);
+      const withName = String(o.withName || actors[0] || '').trim();
+      const cast = actors.slice(); if (withName && cast.indexOf(withName) < 0) cast.push(withName);
+      const knownBy = {};
+      cast.forEach(nm => { if (nm && nm !== state.player.name && socialNameExists(nm)) knownBy[nm] = { day: dk, ts: state.clock, lastMentionAt: 0, lastPromptAt: 0 }; });
+      if (!Object.keys(knownBy).length && state.char && state.char.name) knownBy[state.char.name] = { day: dk, ts: state.clock, lastMentionAt: 0, lastPromptAt: 0 };
+      if (!Object.keys(knownBy).length) return null;
+      const tone = ['warm', 'tense', 'neutral', 'funny'].indexOf(o.tone) >= 0 ? o.tone : 'neutral';
+      const a = {
+        id: uid('aft'), kind: String(o.kind || 'event'), text, detail: String(o.detail || '').slice(0, 40), tone,
+        actors: cast, withName, tags: Array.isArray(o.tags) ? o.tags.filter(Boolean).map(x => String(x).slice(0, 8)).slice(0, 8) : [],
+        weight: Math.max(1, Math.min(5, Number(o.weight) || 2)), day: dk, ts: state.clock,
+        mentionCount: 0, lastMentionAt: 0, sourceKey: src, knownBy, variants: [], spreadSeeded: false, faded: false
+      };
+      a.variants = buildAftermathVariants(a);
+      state.aftermaths.unshift(a);
+      if (state.aftermaths.length > 28) state.aftermaths.length = 28;
+      saveState();
+      return a;
+    } catch (e) { return null; }
+  }
+  function aftermathPromptFor(name) {
+    try {
+      ensureSocialWeb();
+      const now = state.clock, lines = [];
+      for (const a of state.aftermaths) {
+        const kb = a.knownBy && a.knownBy[name]; if (!kb) continue;
+        if (now - (a.ts || 0) > 24 * DAY_MS) continue;
+        if (kb.lastPromptAt && now - kb.lastPromptAt < 6 * 3600000) continue;
+        const st = aftermathStage(a, name);
+        if (st >= 3) continue;
+        const tag = st === 0 ? '记得比较清楚' : st === 1 ? '有点模糊了' : '记岔了，和当时不太一样';
+        const txt = st === 0 ? a.text : (st === 1 ? `大意是：${a.text}（细节记不太清）` : aftermathVariant(a, name));
+        lines.push(`· [${tag}] ${txt}`);
+        kb.lastPromptAt = now;
+        if (lines.length >= 2) break;
+      }
+      if (!lines.length) return '';
+      saveState();
+      return `\n你记得的旧事（只在话题相关时自然带一句，别主动翻旧账、别每条都提；记不清的就说得含糊，甚至可以记岔）：\n${lines.join('\n')}`;
+    } catch (e) { return ''; }
+  }
+  function aftermathTopicHit(a, text) {
+    const t = String(text || ''); if (!t) return false;
+    const stop = ['周末', '明天', '今天', '后天', '一起', '对方', '时候', '这个', '那个', '上次', '后来', '事情', '我们', '你们', '自己'];
+    const hit = (a.tags || []).some(tag => {
+      const tg = String(tag || ''); if (tg.length < 2) return false;
+      if (t.indexOf(tg) >= 0 || (tg.length > 6 && t.indexOf(tg.slice(0, 6)) >= 0)) return true;
+      for (let i = 0; i + 2 <= tg.length; i++) {
+        const bg = tg.slice(i, i + 2);
+        if (bg.length === 2 && stop.indexOf(bg) < 0 && t.indexOf(bg) >= 0) return true;
+      }
+      return false;
+    });
+    if (hit) return true;
+    if (a.withName && a.withName.length >= 2 && t.indexOf(a.withName) >= 0 && /上次|那件事|之前|后来|还记得|怎么样|还好吗|后来呢|那天/.test(t)) return true;
+    return false;
+  }
+  function aftermathLocalLine(name, text) {
+    try {
+      ensureSocialWeb();
+      const t = String(text || '');
+      const cand = state.aftermaths.filter(a => a.knownBy && a.knownBy[name] && state.clock - (a.ts || 0) < 20 * DAY_MS);
+      for (const a of cand) {
+        if (!aftermathTopicHit(a, t)) continue;
+        const kb = a.knownBy[name];
+        if (kb.lastMentionAt && state.clock - kb.lastMentionAt < 8 * 3600000) continue;
+        const st = aftermathStage(a, name);
+        let line = '';
+        const baseTxt = a.kind === 'work' ? `你上次在${a.detail || '那边'}打工的事` : (a.kind === 'commission' ? '你上次交的那份稿子' : aftermathSpeakText(a.text, name));
+        if (st === 0) {
+          if (a.kind === 'work') line = `我记得呀，${baseTxt}，后来还顺利吗？`;
+          else if (a.kind === 'commission') line = `我还记得呢，${baseTxt}，对方后来满意吗？`;
+          else if (a.tone === 'tense') line = `说起这个……${baseTxt}，我其实还有点介意。`;
+          else if (a.tone === 'warm') line = `我记得呀，${baseTxt}。我一直记着呢。`;
+          else line = `嗯，${baseTxt}，我还记得。`;
+        } else if (st === 1) {
+          line = `好像是有那么回事，${baseTxt}……具体细节我有点记不清了。`;
+        } else if (st === 2) {
+          line = `我记得好像不是那样吧，${aftermathVariant(a, name)}。`;
+        } else {
+          line = `你这么说我好像只剩点模糊印象了，想不真切。`;
+        }
+        kb.lastMentionAt = state.clock; a.lastMentionAt = state.clock; a.mentionCount = (a.mentionCount || 0) + 1;
+        saveState();
+        return line;
+      }
+    } catch (e) {}
+    return '';
+  }
+  function noteCareAftermath(text, from) {
+    try {
+      const ct = String(text || '');
+      if (ct.length < 4 || !/累|辛苦|吃饭|吃了吗|睡|休息|别熬|抱|陪|没事|加油|心疼|帮|买|药|看医生|盖|暖|注意|喝|想你|慢慢来|不急|重要/.test(ct)) return;
+      const nm = from === 'char' ? (state.char && state.char.name) : String(from || '');
+      if (!nm || !socialNameExists(nm)) return;
+      addAftermath({ kind: 'care', text: `${nm}不太顺的时候你认真关心过TA`, detail: ct.slice(0, 16), tone: 'warm', withName: nm, actors: [nm], weight: 3, tags: ['关心', '累', '辛苦', '陪', '休息', '还好吗'], sourceKey: 'care:' + nm + ':' + dayKey(state.clock) });
+    } catch (e) {}
+  }
+  function notePromiseAftermath(p, outcome) {
+    try {
+      if (!p) return;
+      const nm = p.withName || ''; if (!socialNameExists(nm)) return;
+      const _ptags = rumorTagsFromText(String(p.title || ''), '').concat([String(p.title || '').slice(0, 8)]);
+      if (outcome === 'kept') addAftermath({ kind: 'promise_kept', text: `你兑现了答应${nm}的事（${String(p.title || '').slice(0, 16)}）`, detail: p.title || '', tone: 'warm', withName: nm, actors: [nm], weight: 4, tags: ['答应', '约定', '说到做到', nm].concat(p.kind === 'meet' ? ['见面'] : [], _ptags), sourceKey: 'promise_kept:' + String(p.id || '') });
+      else if (outcome === 'broken') addAftermath({ kind: 'promise_broken', text: `你答应${nm}的事（${String(p.title || '').slice(0, 16)}）没做到`, detail: p.title || '', tone: 'tense', withName: nm, actors: [nm], weight: 4, tags: ['答应', '约定', '失约', '没做到', nm].concat(p.kind === 'meet' ? ['见面'] : [], _ptags), sourceKey: 'promise_broken:' + String(p.id || '') });
+      else if (outcome === 'made') {
+        const where = p.placeName ? `在${p.placeName}` : '';
+        addAftermath({ kind: p.kind === 'meet' ? 'meet' : 'promise', text: p.kind === 'meet' ? `你和${nm}约好${where}见面` : `你答应${nm}：${String(p.title || '').slice(0, 26)}`, detail: p.placeName || p.title || '', tone: 'neutral', withName: nm, actors: [nm], weight: 3, tags: ['答应', '约定', nm, p.placeName || '', p.kind === 'meet' ? '见面' : ''].concat(_ptags), sourceKey: 'promise:' + String(p.id || '') });
+      }
+    } catch (e) {}
+  }
+  function aftermathTick() {
+    try {
+      ensureSocialWeb();
+      const dk = dayKey(state.clock);
+      state.aftermaths.forEach(a => {
+        const days = (state.clock - (a.ts || state.clock)) / DAY_MS;
+        if (days > 18 && (Number(a.weight) || 2) <= 2) a.faded = true;
+        if (!a.spreadSeeded && days >= 1 && (Number(a.weight) || 2) >= 3 && a.tone !== 'neutral' && socialNameExists(a.withName) && a.withName !== state.player.name) {
+          if (Math.random() < 0.22) {
+            const detail = String(a.text || '').replace(/^你/, state.player.name || '你');
+            const r = addRumor({ subject: state.player.name || '你', subjectIsPlayer: true, detail, tone: a.tone, origin: a.withName, tags: a.tags, sourceAftermath: a.id });
+            if (r) a.spreadSeeded = true;
+          }
+        }
+      });
+      saveState();
+    } catch (e) {}
+  }
+
+  /* ----- 传闻 ----- */
+  function buildRumorDistorted(detail, subject, tone, id) {
+    const s = String(detail || '');
+    if (/喜欢|暗恋|对象|恋爱|相亲/.test(s)) return `听说${subject}好像喜欢上谁了，对方还不是咱们这个圈子的`;
+    if (/换工作|辞职|离职|面试|跳槽/.test(s)) return `听说${subject}要换工作了，好像是跟原来那边闹得不太愉快`;
+    if (/搬家|搬走|退租|房租/.test(s)) return `听说${subject}要搬走了，说是这边住不下去了`;
+    if (/借钱|欠钱|欠|借了|手头紧/.test(s)) return `听说${subject}最近手头很紧，到处找人借钱`;
+    if (/生病|住院|感冒|发烧|不舒服/.test(s)) return `听说${subject}身体不太好，好像还挺严重的`;
+    if (/分手|吵架|闹翻|绝交/.test(s)) return `听说${subject}最近跟人闹掰了，具体因为什么没人说得清`;
+    if (/考试|考研|考公|升职|加薪|面试/.test(s)) return `听说${subject}最近压力特别大，结果好像不太顺利`;
+    if (/请|送|礼物|咖啡|奶茶|帮|照顾/.test(s)) return `听说${subject}最近对谁特别大方，好像有什么别的心思`;
+    if (/旅行|旅游|出去玩|离开/.test(s)) return `听说${subject}打算出去一阵子，好像短期不回来了`;
+    const pool = tone === 'tense'
+      ? [`听说${subject}最近跟人闹了点不愉快，具体跟谁没人敢说`, `听说${subject}最近出了点事，好像还牵扯到别人`]
+      : (tone === 'warm'
+        ? [`听说${subject}最近有件好事，具体是什么还不肯说`, `听说${subject}最近心情不错，好像有什么喜事`]
+        : [`听说${subject}最近神神秘秘的，好像在忙什么大事`, `听说${subject}最近有点不对劲，具体没人说清`]);
+    return pool[fanHash(String(id || '') + '|' + s) % pool.length];
+  }
+  function rumorVersionText(r, ver) {
+    if (!r) return '';
+    if (ver === 'exact') return r.detail || '';
+    if (ver === 'vague') return r.vague || r.detail || '';
+    return r.distorted || r.detail || '';
+  }
+  function rumorVersionLabel(ver) { return ver === 'exact' ? '原话' : ver === 'vague' ? '记不太清' : '传岔了'; }
+  function addRumor(o) {
+    try {
+      if (!state || !o) return null;
+      ensureSocialWeb();
+      const detail = String(o.detail || '').trim().replace(/\s+/g, ' ').slice(0, 80);
+      if (detail.length < 4) return null;
+      const origin = String(o.origin || '').trim();
+      if (!origin || origin === state.player.name || !socialNameExists(origin)) return null;
+      const subject = String(o.subject || state.player.name || '你').slice(0, 20);
+      const dk = dayKey(state.clock);
+      const dup = state.rumors.find(r => (o.sourceAftermath && r.sourceAftermath === o.sourceAftermath) || (r.detail === detail && r.subject === subject && state.clock - (r.ts || 0) < 2 * DAY_MS));
+      if (dup) {
+        if (!dup.knownBy[origin]) dup.knownBy[origin] = { version: 'exact', day: dk, ts: state.clock, via: 'player', lastMentionAt: 0, lastPromptAt: 0 };
+        saveState(); return dup;
+      }
+      let tone = ['warm', 'tense', 'neutral', 'funny'].indexOf(o.tone) >= 0 ? o.tone : '';
+      if (!tone) tone = /讨厌|烦|吵|借钱|欠|生气|难过|生病|分手|辞|搬|没做到|吵架/.test(detail) ? 'tense' : (/喜欢|开心|好|不错|夸|升职|考上|请|送|帮/.test(detail) ? 'warm' : 'neutral');
+      const r = {
+        id: uid('rumor'), subject, detail, tone, origin, subjectIsPlayer: !!o.subjectIsPlayer || subject === state.player.name,
+        createdAt: state.clock, ts: state.clock, day: dk, knownBy: {}, shareCount: 0, lastSpreadDay: '', mentionCount: 0,
+        tags: Array.isArray(o.tags) ? o.tags.filter(Boolean).map(x => String(x).slice(0, 8)).slice(0, 8) : [],
+        sourceAftermath: o.sourceAftermath || ''
+      };
+      r.vague = detail.length > 12 ? detail.slice(0, Math.max(9, Math.floor(detail.length * 0.5))) + '……具体我也没太听清' : detail;
+      r.distorted = buildRumorDistorted(detail, subject, tone, r.id);
+      r.knownBy[origin] = { version: 'exact', day: dk, ts: state.clock, via: 'player', lastMentionAt: 0, lastPromptAt: 0 };
+      state.rumors.unshift(r);
+      if (state.rumors.length > 24) state.rumors.length = 24;
+      saveState();
+      return r;
+    } catch (e) { return null; }
+  }
+  function rumorTagsFromText(text, subject) {
+    const t = String(text || ''), out = [];
+    if (subject) out.push(subject);
+    ['工作', '换工作', '辞职', '面试', '加班', '搬家', '租房', '房租', '借钱', '还钱', '欠', '生病', '医院', '感冒', '发烧', '考试', '考研', '恋爱', '对象', '分手', '吵架', '喜欢', '暗恋', '咖啡', '奶茶', '吃饭', '回老家', '出去玩', '礼物', '生日', '工资', '奖金', '升职', '画画', '稿子', '打工', '朋友', '家里'].forEach(w => { if (t.indexOf(w) >= 0) out.push(w); });
+    socialNpcNames().forEach(n => { if (n.length >= 2 && t.indexOf(n) >= 0) out.push(n); });
+    return Array.from(new Set(out)).slice(0, 8);
+  }
+  function notePlayerShare(fromName, text, opts) {
+    try {
+      if (!fromName || !socialNameExists(fromName)) return null;
+      let raw = String(text || '').trim().replace(/\s+/g, ' ');
+      if (raw.length < 6 || raw.length > 160) return null;
+      if (/^\[.+\]$/.test(raw) || /^https?:\/\//i.test(raw)) return null;
+      if (/别告诉|不要告诉|别说出去|保密|别往外说|别跟.{0,5}说/.test(raw)) return null;
+      if (/[？?]$/.test(raw) && raw.length < 18) return null;
+      const player = state.player.name || '我';
+      const clean0 = raw.replace(/^(跟你说个事|跟你说|悄悄说|偷偷说|其实|话说|对了|那个|诶)[，,、：:\s]*/, '').replace(/\s+/g, ' ').slice(0, 68);
+      if (clean0.length < 6) return null;
+      const otherNames = socialNpcNames(fromName).filter(n => n !== fromName && n.length >= 2 && clean0.indexOf(n) >= 0);
+      const hasSelf = /我/.test(clean0);
+      const selfDisc = /(我(最近|其实|准备|打算|要|想|在|刚|已经|马上|快|今天|明天|周末|下周|下个月))|换工作|辞职|搬家|面试|考研|考试|谈恋爱|对象|分手|生病|住院|攒钱|借钱|欠|租房|买房|学车|减肥|健身|报名|出国|回老家/.test(clean0);
+      let subject = '', detail = '';
+      if (otherNames.length) {
+        subject = otherNames[0];
+        detail = clean0.replace(/我/g, player);
+        if (detail.indexOf(subject) < 0 && detail.indexOf(player) < 0) detail = `${player}说${detail}`;
+      } else if (hasSelf && selfDisc) {
+        subject = player;
+        detail = clean0.replace(/我/g, player);
+        if (detail.indexOf(player) < 0) detail = `${player}${detail}`;
+      } else return null;
+      const tone = /讨厌|烦死|烦人|生气|吵架|分手|借|欠|生病|住院|没做到|讨厌|垃圾|坏话|滚|委屈|难过|失眠/.test(clean0) ? 'tense'
+        : (/喜欢|开心|夸|很好|厉害|感谢|谢谢|不错|升职|考上|中奖|请客|礼物|涨工资/.test(clean0) ? 'warm' : 'neutral');
+      const tags = rumorTagsFromText(clean0, subject);
+      const r = addRumor({ subject, subjectIsPlayer: subject === player, detail, tone, origin: fromName, tags });
+      if (r) { try { addMemoryEvent(`和${fromName}私下聊到了${subject === player ? '自己的事' : subject}`); } catch (e) {} }
+      return r;
+    } catch (e) { return null; }
+  }
+  function rumorTopicHit(r, t) {
+    if (!r || !t) return false;
+    if (r.subject && r.subject !== state.player.name && r.subject.length >= 2 && t.indexOf(r.subject) >= 0) return true;
+    if ((r.tags || []).some(x => x && String(x).length >= 2 && t.indexOf(String(x).slice(0, 5)) >= 0)) return true;
+    if (r.subject === state.player.name && /听说|真的假的|谁说的|传开|怎么回事|是不是真的/.test(t)) return true;
+    if (/听说|真的假的|谁说的|有什么八卦|最近有什么新鲜事/.test(t)) return true;
+    return false;
+  }
+  function rumorPromptFor(name) {
+    try {
+      ensureSocialWeb();
+      const now = state.clock, lines = [];
+      state.rumors.forEach(r => {
+        if (!r || !r.knownBy || !r.knownBy[name]) return;
+        if (now - (r.ts || 0) > 20 * DAY_MS) return;
+        const k = r.knownBy[name];
+        if (k.lastPromptAt && now - k.lastPromptAt < 6 * 3600000) return;
+        const ver = k.version || 'exact';
+        const txt = rumorVersionText(r, ver);
+        let src = '';
+        if (k.via === 'player') src = '这是对方亲口跟你说的';
+        else if (k.via) src = `你是听${k.via}说的`;
+        else src = `最早是从${r.origin || '别人'}那里传出来的`;
+        const trust = ver === 'distorted' ? '你其实也只听了大概，不确定对不对，甚至可能记岔了' : (ver === 'vague' ? '你记得不太全' : '');
+        if (lines.length < 3) {
+          lines.push(`· 关于「${r.subject}」：${txt}（${src}${trust ? '；' + trust : ''}）`);
+          k.lastPromptAt = now;
+        }
+      });
+      if (!lines.length) return '';
+      saveState();
+      return `\n你从别人那里听来的传闻（这些是你确实听人说的，不算偷偷看到玩家和别人私聊；不一定全是真的，只在聊到相关的人或事时自然带一句，别主动反复提，也别直接说“我知道了一个传闻”）：\n${lines.join('\n')}`;
+    } catch (e) { return ''; }
+  }
+  function rumorLocalLine(name, text) {
+    try {
+      ensureSocialWeb();
+      const t = String(text || ''), now = state.clock;
+      const list = state.rumors.filter(r => r && r.knownBy && r.knownBy[name] && now - (r.ts || 0) < 20 * DAY_MS && rumorTopicHit(r, t));
+      if (!list.length) return '';
+      const r = list[0], k = r.knownBy[name];
+      if (k.lastMentionAt && now - k.lastMentionAt < 8 * 3600000) return '';
+      const ver = k.version || 'exact', src = k.via === 'player' ? '' : (k.via || r.origin || '别人');
+      let line = '';
+      const dbody = String(r.distorted || '').replace(/^听说/, '');
+      if (name === r.subject && ver !== 'exact') {
+        line = ver === 'vague' ? `等等，我怎么好像听${src || '人'}说……${r.vague}？` : `等等，我怎么听${src || '人'}说……${dbody}？这谁传的呀。`;
+      } else if (ver === 'exact') {
+        if (k.via === 'player') line = `你之前不是跟我说过嘛，${r.detail}。我记着呢。`;
+        else line = `听${src || '人'}说，${r.detail}。${r.tone === 'tense' ? '我也不知道该不该当真。' : ''}`;
+      } else if (ver === 'vague') {
+        line = `我好像听${src || '人'}提过一嘴，${r.vague}。记不太清了。`;
+      } else {
+        line = `我听${src || '人'}说，${dbody}。${fanHash(r.id + '|' + name) % 2 ? '不知道是不是真的。' : '你听过这说法吗？'}`;
+      }
+      k.lastMentionAt = now; r.lastMentionAt = now; r.mentionCount = (r.mentionCount || 0) + 1;
+      saveState();
+      return line;
+    } catch (e) { return ''; }
+  }
+  function spreadRumorsDaily(dk) {
+    try {
+      ensureSocialWeb();
+      const names = socialNpcNames();
+      if (names.length < 2) return 0;
+      const hour = new Date(state.clock).getHours();
+      let spreadCount = 0;
+      for (const r of state.rumors) {
+        if (!r || !r.knownBy || r.lastSpreadDay === dk) continue;
+        if (state.clock - (r.ts || 0) > 16 * DAY_MS) continue;
+        if (Object.keys(r.knownBy).length >= Math.min(names.length, 7)) continue;
+        const chance = r.tone === 'tense' ? 0.78 : (r.tone === 'neutral' ? 0.55 : 0.62);
+        if (Math.random() > chance) continue;
+        const knowers = Object.keys(r.knownBy).filter(n => socialNameExists(n) && n !== r.subject);
+        const listeners = names.filter(n => !r.knownBy[n] && n !== r.subject);
+        if (!knowers.length || !listeners.length) continue;
+        let best = null, bestScore = 0;
+        for (const a of knowers) for (const b of listeners) {
+          if (a === b) continue;
+          let sc = 0, knowsPair = false;
+          try { sc = Number(npcRelOf(a, b).score) || 0; knowsPair = npcKnowsPerson(a, b); } catch (e) {}
+          if (!knowsPair) continue;
+          try { const ca = contactByName(a), cb = contactByName(b); if (ca && cb && ca.group && ca.group === cb.group) sc += 12; } catch (e) {}
+          if (sc > bestScore) { bestScore = sc; best = { a, b }; }
+        }
+        if (!best || bestScore < 46) continue;
+        const from = best.a, to = best.b;
+        const fromVer = r.knownBy[from].version || 'exact';
+        const rr = fanHash(r.id + '|' + dk + '|' + from + '>' + to) % 100;
+        let ver = 'exact';
+        if (fromVer === 'exact') ver = rr < 46 ? 'exact' : (rr < 78 ? 'vague' : 'distorted');
+        else if (fromVer === 'vague') ver = rr < 28 ? 'vague' : 'distorted';
+        else ver = rr < 12 ? 'vague' : 'distorted';
+        r.knownBy[to] = { version: ver, day: dk, ts: state.clock, via: from, lastMentionAt: 0, lastPromptAt: 0 };
+        r.shareCount = (r.shareCount || 0) + 1; r.lastSpreadDay = dk; r.lastSpreadAt = state.clock;
+        try { addNpcMemory(from, to, `${from}跟${to}提起了${r.subject}的事（${rumorVersionLabel(ver)}）`); npcRelBump(from, to, 1); } catch (e) {}
+        try { npcNote(to, rumorVersionText(r, ver), from); } catch (e) {}
+        try {
+          if (r.tone === 'tense') {
+            if (r.subjectIsPlayer) npcBumpRelation(to, -1);
+            else if (socialNameExists(r.subject)) npcRelBump(to, r.subject, -1);
+          }
+        } catch (e) {}
+        spreadCount++;
+        try {
+          if (state.rumorDmDay !== dk && hour >= 8 && hour < 22 && to !== from && socialAwake(to)) {
+            const dmChance = r.tone === 'tense' ? 0.46 : 0.28;
+            if (Math.random() < dmChance) {
+              let line = '';
+              const verTxt = rumorVersionText(r, ver);
+              if (to === r.subject) line = `我刚听${from}说……${verTxt}。这是真的？谁传出来的呀。`;
+              else if (r.subjectIsPlayer) line = `刚听${from}说${verTxt}……是真的吗？`;
+              else line = `刚听${from}提起${r.subject}：${verTxt}。你之前知道吗？`;
+              npcSendPrivate(to, line);
+              state.rumorDmDay = dk;
+            }
+          }
+        } catch (e) {}
+        if (spreadCount >= 2) break;
+      }
+      if (spreadCount) saveState();
+      return spreadCount;
+    } catch (e) { return 0; }
+  }
+
+  /* ----- 联系人小圈子 ----- */
+  function refreshNpcCircles() {
+    try {
+      ensureSocialWeb();
+      const charName = state.char && state.char.name;
+      /* 家人不参与同辈小圈子，免得出现“妈妈、老周几个”这种怪组合 */
+      const famNames = new Set((state.contacts || []).filter(c => c && (c.group === '家人' || String(c.id || '').indexOf('c_fam_') === 0)).map(c => c.name).filter(Boolean));
+      const contacts = socialNpcNames().filter(n => n !== charName && !famNames.has(n));
+      /* 先只在联系人之间连边，避免“角色”把家人和朋友的圈子串成一锅粥 */
+      const parent = {};
+      contacts.forEach(n => { parent[n] = n; });
+      const find = x => { while (parent[x] !== x) { parent[x] = parent[parent[x]]; x = parent[x]; } return x; };
+      const uni = (a, b) => { const ra = find(a), rb = find(b); if (ra !== rb) parent[rb] = ra; };
+      for (let i = 0; i < contacts.length; i++) for (let j = i + 1; j < contacts.length; j++) {
+        const a = contacts[i], b = contacts[j];
+        let knows = false, score = 0;
+        try { knows = npcKnowsPerson(a, b); score = Number(npcRelOf(a, b).score) || 0; } catch (e) {}
+        if (knows && score >= 58) uni(a, b);
+      }
+      const rawGroups = {};
+      contacts.forEach(n => { const r = find(n); (rawGroups[r] = rawGroups[r] || []).push(n); });
+      const comps = Object.keys(rawGroups).map(k => rawGroups[k]).filter(m => m.length >= 2);
+      /* 角色只加入跟自己最亲近的那一个联系人小圈子，不把所有熟人硬凑在一起 */
+      if (charName && comps.length) {
+        let best = -1, bestScore = -1;
+        comps.forEach((m, i) => {
+          let sc = 0;
+          m.forEach(n => { try { sc += Number(npcRelOf(charName, n).score) || 0; } catch (e) { sc += 50; } });
+          const avg = sc / m.length;
+          const knows = m.some(n => { try { return npcKnowsPerson(charName, n); } catch (e) { return true; } });
+          if (knows && avg >= 55 && avg > bestScore) { bestScore = avg; best = i; }
+        });
+        if (best >= 0) comps[best] = comps[best].concat([charName]);
+      }
+      const oldMap = {};
+      (state.npcCircles || []).forEach(c => { if (c && c.id) oldMap[c.id] = c; });
+      const circles = [];
+      comps.forEach(mem => {
+        if (mem.length < 3) return;
+        const sorted = mem.slice().sort();
+        const id = 'circle_' + fanHash(sorted.join('|')).toString(36);
+        const old = oldMap[id] || {};
+        const others = mem.filter(x => x !== charName);
+        const nm = others.length >= 2 ? others.slice(0, 2).join('、') + '几个' : mem.slice(0, 2).join('、') + '几个';
+        circles.push({ id, members: mem, name: nm, formedAt: old.formedAt || state.clock, lastActAt: old.lastActAt || 0 });
+      });
+      state.npcCircles = circles;
+      return circles;
+    } catch (e) { return []; }
+  }
+  function npcCircleBrief(name) {
+    try {
+      ensureSocialWeb();
+      const c = (state.npcCircles || []).find(x => x && x.members && x.members.indexOf(name) >= 0);
+      if (!c) return '';
+      const others = c.members.filter(x => x !== name);
+      if (!others.length) return '';
+      return `你和${others.slice(0, 3).join('、')}常来常往，算是一个小圈子。`;
+    } catch (e) { return ''; }
+  }
+  function circleDailyTick(dk) {
+    try {
+      ensureSocialWeb();
+      const circles = refreshNpcCircles();
+      if (!circles.length) { saveState(); return; }
+      if (state.circleDay === dk) return;
+      state.circleDay = dk;
+      if (Math.random() > 0.38) { saveState(); return; }
+      const c = circles[fanHash(dk + '|circle') % circles.length];
+      const mem = c.members || []; if (mem.length < 3) { saveState(); return; }
+      const place = socialPlaceForCircle(c.id + dk);
+      const lead = mem[0], rest = mem.slice(1, 3);
+      const txt = `${lead}、${rest.join('、')}几个约着去了${place}`;
+      try { npcEvent({ type: 'public', where: place, actor: lead, text: txt, witnesses: mem.slice() }); } catch (e) {}
+      try { addNpcMemory(lead, rest[0], `几个熟人一起去${place}坐了坐`); if (rest[1]) addNpcMemory(rest[0], rest[1], `在${place}碰了头，聊得挺轻松`); } catch (e) {}
+      try { npcRelBump(lead, rest[0], 1); if (rest[1]) npcRelBump(lead, rest[1], 1); } catch (e) {}
+      try {
+        if (!Array.isArray(state.moments)) state.moments = [];
+        const post = { author: lead, avatar: lead.slice(0, 1), color: '#60a5fa', text: `今天和${rest.join('、')}在${place}碰了个头，随便聊了聊，挺放松的。`, time: fmtHM(state.clock), ts: state.clock, image: null, likes: 2 + (fanHash(dk + lead) % 5), liked: false, comments: [{ author: rest[0], text: '下次还约！', time: fmtHM(state.clock), ts: state.clock }] };
+        state.moments.unshift(post);
+        if (state.moments.length > 80) state.moments.length = 80;
+        state.badges.moments = (state.badges.moments || 0) + 1;
+        c.lastActAt = state.clock;
+        try { renderMoments(); renderBadges(); } catch (e) {}
+      } catch (e) {}
+      saveState();
+    } catch (e) {}
+  }
+  function socialDailyTick(dk) {
+    try {
+      if (!state.openingDone) return;
+      ensureSocialWeb();
+      aftermathTick();
+      spreadRumorsDaily(dk);
+      circleDailyTick(dk);
     } catch (e) {}
   }
 
@@ -3532,6 +4088,7 @@
       const dk = dayKey(state.clock);
       if (state.npcRelTickDay === dk) return;
       state.npcRelTickDay = dk;
+      try { socialDailyTick(dk); } catch (e) {}
       const names = [];
       if (state.char && state.char.name) names.push(state.char.name);
       (state.contacts || []).filter(c => !c.isChar).forEach(c => { if (c.name && names.indexOf(c.name) < 0) names.push(c.name); });
@@ -3700,6 +4257,9 @@
     if (pendingWake) lines.push('补充（最重要）：你昨晚睡着了，现在是刚醒来才看到玩家昨晚发来的消息。回复第一句必须先自然地提到「昨晚睡着了 / 刚醒 / 才看到」之类的话，然后再回应玩家昨晚说的内容；不要再说晚安或让对方去睡觉。');
     const _npcRelChar = npcRelBrief(state.char && state.char.name);
     if (_npcRelChar) lines.push('你和身边这些人的关系与记忆（你可以知道，但别直接报分数，也别一次全说出来，合适才自然带一句）：\n' + _npcRelChar);
+    try { const _cpChar = cityPackPromptForLLM(); if (_cpChar) lines.push(_cpChar); } catch (e) {}
+    try { const _rmChar = rumorPromptFor(state.char.name); if (_rmChar) lines.push(_rmChar); } catch (e) {}
+    try { const _amChar = aftermathPromptFor(state.char.name); if (_amChar) lines.push(_amChar); } catch (e) {}
     if (lateMin >= 150) lines.push(`补充：他隔了大约 ${Math.round(lateMin / 60)} 个小时才回你。你心里是在意的，第一句可以自然带一点情绪（失落、撒娇或者小小地抱怨一句，别发火也别阴阳怪气），然后再接着聊他说的内容。`);
     try {
       const _lu = (state.chat || []).filter(m => m.role === 'user').slice(-1)[0]; const _rc = npcRecall(state.char.name, _lu ? _lu.text : ''); if (_rc) lines.push(_rc);
@@ -3939,6 +4499,7 @@
       return pick(['收到啦，谢谢你。', '谢啦，回头我请你。']);
     }
     if (isApology(t)) return pick(['……好吧，这次就算了。', '嗯，我没生气了。', '知道了，下不为例。', '其实我也没真生气。']);
+    try { const _rlc = rumorLocalLine(c.name, t) || aftermathLocalLine(c.name, t); if (_rlc) return _rlc; } catch (e) {}
     if (/吃|饭|外卖|饿/.test(t)) return pick(['吃过了，你也别忘了吃。', '别老凑合，记得按时吃饭。', '我这边也准备吃了。']);
     if (/累|困|睡|晚安/.test(t)) return pick(['那你早点歇着。', '别太累，身体要紧。', '困了就睡会儿，晚安。']);
     if (/谢谢|麻烦/.test(t)) return pick(['客气什么。', '小事。', '不用谢。']);
@@ -3972,6 +4533,7 @@
       return fl || pick(['没干嘛，歇着呢。', '在发呆，你呢？']);
     }
     if (r.mode === 'busy') return pick(['在忙点事，晚点细聊。', '手上还有事，等我一下下。']);
+    try { const _rlch = rumorLocalLine(state.char.name, t) || aftermathLocalLine(state.char.name, t); if (_rlch) return _rlch; } catch (e) {}
     if (/饿|吃|饭|外卖|面/.test(t)) return pick(['去吃啊，别饿着自己。', '我也正准备吃呢。', '记得吃点热的，别凑合。']);
     if (/累|困|睡|晚安/.test(t)) return pick(['累了就歇会儿。', '困了就早点睡，别硬撑。', '晚安，明天见。']);
     if (/想你|喜欢|爱|抱|亲|贴贴/.test(t)) return state.char.relation >= 60 ? pick(['……突然这么说，我会害羞的。', '我也想你。', '那你可要说话算话。']) : pick(['唔……你这么说我有点不知道怎么接。', '真的吗？那我记住了。', '嘿嘿。']);
@@ -4206,6 +4768,7 @@
       ur.upset = Math.max(0, ur.upset - 45);
     }
     keepMemoryFrom(text);
+    try { notePlayerShare(state.char.name, text); } catch (e) {}
     try { if (typeof promiseFromChat === 'function') promiseFromChat({ id: 'c_char', name: state.char.name, isChar: true }, text); } catch (e) {}
     capturePlayerFacts(text);
     noteStoryCare(text, 'char');
@@ -4934,6 +5497,7 @@
     try { if (typeof meetFromChat === 'function') __meetMade = meetFromChat(c, text); } catch (e) {}
     if (!__meetMade) { try { if (typeof promiseFromChat === 'function') promiseFromChat(c, text); } catch (e) {} }
     scheduleMentionRelay(c, text);
+    try { notePlayerShare(c.name, text); } catch (e) {}
     if (state.conflict && state.conflict.day === dayKey(state.clock) && !state.conflict.winner && (c.id === state.conflict.a || c.id === state.conflict.b)) {
       const cf = state.conflict;
       cf.winner = c.id;
@@ -9154,6 +9718,7 @@
     try { creatorPortfolioAdd({ name: cm.title, emoji: '📝', source: 'commission', client: cm.from, price: pay, rating: 5, skillExp: 10 }); } catch (e) {}
     state.stats.mood = clamp(state.stats.mood + 5, 0, 100);
     addMemoryEvent(`接了约稿「${cm.title}」，收到稿费 ¥${pay}`);
+    try { addAftermath({ kind: 'commission', text: `你交了约稿「${cm.title}」${late ? '，晚了几天' : ''}`, detail: cm.title, tone: late ? 'tense' : 'warm', withName: cm.from, actors: [cm.from], weight: 3, tags: ['稿子', '约稿', '交稿', cm.title].concat(rumorTagsFromText(cm.title, '')), sourceKey: 'commission:' + cm.title + ':' + dayKey(state.clock) }); } catch (e) {}
     if (/陆野|野咖啡/.test(cm.from)) notifyContact('c_luye', '稿子收到，画得真好！回头请你喝咖啡。', 1600);
     else if (Math.random() < 0.5) notifyCharBehavior('听说你接的稿子交了？真棒，晚上奖励自己吃点好的。', 1600);
     state.commission = null;
@@ -11090,6 +11655,7 @@
   }
   /* 玩家有没有把这件事放在心上 */
   function noteStoryCare(text, from) {
+    try { noteCareAftermath(text, from); } catch (e) {}
     if (state && state.world) {
       const cs = state.customStory;
       if (!cs || !cs.key) return;
@@ -17534,15 +18100,29 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     try { added = await generateWeiboBatchViaLLM(); }
     catch (e) { console.warn('[weibo] LLM batch failed:', e); }
     if (!added) {
-      const pool = [
+      let pool = null;
+      if (state && state.world) {
+        const p = currentCityPack();
+        if (p) {
+          pool = [
+            [`周末${p.street.name}有夜市加场，摊位比平时多两排。`, '🏮'],
+            [`${p.park.name}这几天落叶正好，下午去散步的人不少。`, '🌿'],
+            [`${p.cafe.name}换季菜单上了${p.cafeMenu[0]}，路过的人都在拍。`, '☕'],
+            [`${p.studio.name}办了个小型手作展，主理人说还缺投稿。`, '🎨'],
+            [`傍晚的${p.river.name.split(' · ').pop()}风挺舒服，走一圈刚刚好。`, '🌇'],
+            [`${p.areaName}附近新开的${p.foods[0]}店在排队，有人试过了吗？`, '🍢']
+          ];
+        }
+      }
+      if (!pool) pool = [
         ['冬天最幸福的事，就是窝在被子里看一部老电影。', '🎬'],
         ['下班的路上看到很漂亮的晚霞，今天也算值得了。', '🌇'],
         ['新买的马克杯到了，喝水都变开心了。', '☕'],
         ['周末打算去西湖边走走，有人一起吗？', '🌿']
       ];
       for (let k = 0; k < 4; k++) {
-        const t = pick(pool), img = pick(WB_IMAGES);
-        state.weibo.push({ author: pick(['城市晚报', '打工人日常', ...(state.contacts || []).map(c => c.name)]), avatar: '网', color: avatarBg('网友'), text: t[0], time: fmtHM(state.clock), ts: state.clock, likes: Math.floor(Math.random() * 5000) + 50, liked: false, comments: [], reposts: Math.floor(Math.random() * 9), image: { grad: img.grad, emoji: img.emoji } });
+        const t = pool[k % pool.length], img = pick(WB_IMAGES);
+        state.weibo.push({ author: pick((state && state.world) ? ['城市晚报', '本地生活号', (state.char && state.char.name) || '城市晚报', '今夜散步', ...(state.contacts || []).filter(c => !c.isChar).slice(0, 2).map(c => c.name)] : ['城市晚报', '打工人日常', ...(state.contacts || []).map(c => c.name)]), avatar: '网', color: avatarBg('网友'), text: t[0], time: fmtHM(state.clock), ts: state.clock, likes: Math.floor(Math.random() * 5000) + 50, liked: false, comments: [], reposts: Math.floor(Math.random() * 9), image: { grad: img.grad, emoji: img.emoji } });
       }
       added = 4;
     }
@@ -18189,10 +18769,12 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
       const mo = new Date(state.clock).getMonth() + 1;
       if (state.cityEvent && state.cityEvent.day === dk && state.cityEvent.city === city) return state.cityEvent;
       const h = Math.abs(fanHash('cityev:' + city + dk));
-      let title = CITY_EVENT_POOL[h % CITY_EVENT_POOL.length];
+      let pool = CITY_EVENT_POOL, isPack = false;
+      try { if (state && state.world && state.cityPack && Array.isArray(state.cityPack.news) && state.cityPack.news.length) { pool = state.cityPack.news; isPack = true; } } catch (e) {}
+      let title = pool[h % pool.length];
       let extra = '';
       let country = '';
-      try { const cb = cityBriefOf(city); if (cb) country = cb.split('·')[0]; } catch (e) {}
+      try { if (isPack && state.cityPack.style === 'japanese') country = '日本'; else { const cb = cityBriefOf(city); if (cb) country = cb.split('·')[0]; } } catch (e) {}
       if (mo === 12) extra = '街上已经挂起圣诞装饰，各家店在做年末活动。';
       else if (mo === 1 || mo === 2) extra = '快到新年了，商场和车站人多起来。';
       else if (mo === 4 && /日本/.test(country)) extra = '樱花开了，公园里全是拍照的人。';
@@ -18260,6 +18842,13 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
   function cityBriefOf(city) {
     try {
       const c = String(city || '').trim(); if (!c) return '';
+      try { if (state && state.cityPack && String(state.cityPack.city || '') === c && state.cityPack.brief) return state.cityPack.brief; } catch (e) {}
+      try {
+        if (state && state.world && String(state.world.city || '') === c) {
+          const _p = buildCustomCityPack({ city: c, home: state.world.home, worldview: state.world.worldview, identity: state.player && state.player.identity, job: state.player && state.player.job });
+          if (_p && _p.brief) return _p.brief;
+        }
+      } catch (e) {}
       for (const cn of Object.keys(WORLD_CITY_DATA)) {
         const d = WORLD_CITY_DATA[cn];
         if (d.cities[c]) return `${cn}·${c}：${d.cities[c]}`;
@@ -18741,13 +19330,15 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     fresh.account = { wbFans: 0, xhsFans: 0, dyFans: 0, blocked: [] };
     fresh.creator = null;
     fresh.world = { city: g.city || '北京', home: g.home || '', worldview: String(g.worldview || ''), groupNames: { family: g.familyGroupName || '', friends: g.friendsGroupName || '' } };
+    try { fresh.cityPack = buildCustomCityPack({ city: fresh.world.city, home: fresh.world.home, worldview: fresh.world.worldview, identity: g.playerIdentity, job: g.playerJob, name: g.playerName }); } catch (e) { fresh.cityPack = null; }
+    try { fresh.rumors = []; fresh.aftermaths = []; fresh.npcCircles = []; } catch (e) {}
     applyCustomNetLexicon(fresh.world.city);
-    try { applyCustomPlaceLexicon(fresh.world.city, fresh.world.home); } catch (e) {}
-    try { applyCustomCityLexicon(fresh.world.city); } catch (e) {}
-    try { applyCustomMusicLexicon(g.charName); } catch (e) {}
-    try { applyCustomJobLexicon(); } catch (e) {}
-    try { applyCustomCommissionLexicon(); } catch (e) {}
-    try { applyCustomHuajiaLexicon(); } catch (e) {}
+    try { applyCustomPlaceLexicon(fresh.world.city, fresh.world.home, fresh.cityPack); } catch (e) {}
+    try { applyCustomCityLexicon(fresh.world.city, fresh.cityPack); } catch (e) {}
+    try { applyCustomMusicLexicon(g.charName, fresh.cityPack); } catch (e) {}
+    try { applyCustomJobLexicon(fresh.cityPack); } catch (e) {}
+    try { applyCustomCommissionLexicon(fresh.cityPack); } catch (e) {}
+    try { applyCustomHuajiaLexicon(fresh.cityPack); } catch (e) {}
     renameCharContent(fresh, '小柚', g.charName);
     fresh.openingDone = true;
     fresh.player = {
@@ -18827,6 +19418,11 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     } catch (e) {}
     fresh.notes = [];
     fresh.hot = [];
+    try {
+      if (fresh.cityPack && Array.isArray(fresh.cityPack.news) && fresh.cityPack.news.length) {
+        fresh.hot = fresh.cityPack.news.slice(0, 6).map((title, i) => ({ rank: i + 1, title, heat: (Math.floor(40 + Math.random() * 900) + 80) + '万', tag: i === 0 ? '沸' : (i < 3 ? '热' : '') }));
+      }
+    } catch (e) {}
     fresh.contactChats = {};
     fresh.music = { cur: null, playing: false, shared: [], charSong: '', lastDaily: '' };
     try { fresh.browser = { tabs: [{ id: 'tab_1', title: '新标签页', url: 'sim://home', hist: ['sim://home'], hi: 0 }], active: 'tab_1', seq: 2, history: [], bookmarks: [], incognito: false, searchCache: {}, searchHistory: [], articles: {}, video: null, bbsExtra: {} }; } catch (e) {}
@@ -28190,6 +28786,10 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     jobs.history.unshift(rec);
     if (jobs.history.length > 30) jobs.history.length = 30;
     addMemoryEvent((trial ? '去' + job.place + '试工' : '在' + job.place + '做了' + job.name) + '，这班工资¥' + pay + '（待发）' + (s.world ? '，店里' + s.world.label : ''));
+    try {
+      const _wtxt = trial ? `你去${job.place}试工做${job.name}` : `你在${job.place}做了一班${job.name}`;
+      addAftermath({ kind: 'work', text: _wtxt + (early ? '，没做满就走了' : (s.mistakes > 2 ? '，中间出了点小差错' : '，顺顺当当收了工')), detail: job.place, tone: (early || s.mistakes > 2) ? 'tense' : 'warm', withName: col.name, actors: [col.name, c.manager.name], weight: early ? 2 : 3, tags: [job.name, job.place, '打工', '上班', '同事'].concat(rumorTagsFromText(_wtxt, '')), sourceKey: 'work:' + job.id + ':' + dayKey(state.clock) });
+    } catch (e) {}
     try { if (Math.random() < 0.45) notifyCharBehavior(pick(['今天也去兼职啦？别太累。', '打工辛苦啦，回来记得吃点热的。', '看你这么努力，我都想给你留杯奶茶了。']), 2200); } catch (e) {}
     const r = { jobId: job.id, pay, base, tenurePay, trainerBonus, rankPay, careerEvent, holidayBonus, holidayToday, tenureShifts, lunchbox: hadLunch, slip, crewBonus, managerBonus, commission, tips: s.tips, perfect, penalty, latePenalty, expGain, levelBefore: 1 + Math.floor(beforeExp / 100), levelAfter: 1 + Math.floor((beforeExp + expGain) / 100), early: !!early, served: s.served, total: s.total, mistakes: s.mistakes, challengeLabel: s.challenge ? s.challenge.label : '', challengeDone, challengeBonus, late: !!s.late, shiftTitle: s.shiftTitle || '标准班', commute: s.commute || null, crewTier: tierBefore, colleagueName: col.name, colleagueEmoji: col.emoji, colleagueLine, managerName: career.manager.name, managerEmoji: career.manager.emoji, managerLine, perk, payday: payday.label, pending: true, trial, trialPass, scheduleBonus, coverBonus, coverShift: !!s.coverShift, scheduled: !!s.scheduleId, world: s.world || null, gossip: crew.gossip, ally: crew.ally, workPhoto, regular: { visits: reg.visits, trust: reg.trust, friend: reg.friend, line: reg.line, name: regularDef.name, emoji: regularDef.emoji, trait: regularDef.trait }, story: regStory };
     const worldChange = jbWorldAfterShift(job.id);
@@ -28799,6 +29399,7 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     try { pushPhoneNotif('life', '记下了一个约定', `${it.withName ? '和' + it.withName + '：' : ''}${it.title} · ${promiseTimeLabel(it.dueTs)}`, '生活'); } catch (e) {}
     try { if (typeof renderPromiseCard === 'function') renderPromiseCard(); } catch (e) {}
     saveState();
+    try { notePromiseAftermath(it, 'made'); } catch (e) {}
     return it;
   }
   function promiseParseDue(text) {
@@ -28860,11 +29461,13 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     if (k === 'keep') {
       p.status = 'kept'; p.doneTs = state.clock;
       state.stats.mood = clamp((state.stats.mood || 0) + 3, 0, 100);
+      try { notePromiseAftermath(p, 'kept'); } catch (e) {}
       if (c) { const R = relOf(c.id); R.upset = Math.max(0, (R.upset || 0) - 10); bumpRel(c.id, 2); pushContactMsg(c.id, { role: 'assistant', text: pick(['你真的记得呀，谢谢～', '嗯！我就知道你会做到的。', '太好了，这件事我挺在意的。']), time: fmtHM(state.clock), ts: state.clock }, { incoming: true }); }
       addMemoryEvent(`兑现了约定：${p.title}`);
       toast('✅ 约定兑现了' + (p.withName ? '，' + p.withName + '挺开心' : ''), 2200);
     } else {
       p.status = 'broken'; p.doneTs = state.clock;
+      try { notePromiseAftermath(p, 'broken'); } catch (e) {}
       if (c) { const R = relOf(c.id); R.upset = Math.min(100, (R.upset || 0) + 17); bumpRel(c.id, -1); pushContactMsg(c.id, { role: 'assistant', text: pick(['……算了，我知道你忙。', '你上次也是这么说的。', '嗯，没事，我自己来吧。']), time: fmtHM(state.clock), ts: state.clock }, { incoming: true }); }
       state.stats.mood = clamp((state.stats.mood || 0) - 2, 0, 100);
       addMemoryEvent(`没做到答应${p.withName || '别人'}的事：${p.title}`);
@@ -28880,6 +29483,7 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
       if (p.kind === 'meet') return;
       if (now > p.dueTs + 24 * 3600000) {
         p.status = 'broken'; p.doneTs = now;
+        try { notePromiseAftermath(p, 'broken'); } catch (e) {}
         const c = contactById(p.withId) || contactByName(p.withName);
         if (c) { const R = relOf(c.id); R.upset = Math.min(100, (R.upset || 0) + 14); bumpRel(c.id, -1); pushContactMsg(c.id, { role: 'assistant', text: pick([`你之前答应的「${String(p.title).slice(0, 16)}」……是不是忘了？`, '我等了挺久的，你没做到的话我也不会一直提。']), time: fmtHM(now), ts: now }, { incoming: true }); }
         addMemoryEvent(`忘了和${p.withName || '别人'}的约定：${p.title}`);
@@ -29591,6 +30195,7 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     if (!p || p.status !== 'open') return;
     const now = state.clock, late = Math.round((now - p.dueTs) / 60000);
     p.status = 'kept'; p.doneTs = now; p.met = true; p.lateMin = late;
+    try { notePromiseAftermath(p, 'kept'); } catch (e) {}
     const c = r2contact(p.withId); const withName = p.withName || (c && c.name) || '对方';
     apptAdjust(c, -32);
     if (late > 15) { addMemoryEvent(`迟到了 ${late} 分钟才见到${withName}，在${p.placeName}`); }
@@ -29695,7 +30300,19 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     const list = ensureFavors();
     const f = { id: r2id('fv'), withId, withName, dir, what, amount: amount || 18, unit: unit || '份', ts: state.clock, settled: false, day: dayKey(state.clock) };
     list.unshift(f); if (list.length > 30) state.favors = list.slice(0, 30);
-    saveState(); return f;
+    saveState();
+    try {
+      const w = String(what || '');
+      let txt = '';
+      if (dir === 'i_owe') txt = `你向${withName}${w}`;
+      else if (/^给/.test(w)) txt = `你${w}（${withName}收下了）`;
+      else if (/咖啡|奶茶|饮|喝/.test(w)) txt = `你请${withName}喝了${w}`;
+      else if (/饭|吃|餐/.test(w)) txt = `你请${withName}吃了${w}`;
+      else if (/画|小像|图/.test(w)) txt = `你给${withName}画了${w}`;
+      else txt = `你给${withName}${w}`;
+      addAftermath({ kind: 'favor', text: txt, detail: w, tone: 'warm', withName, actors: [withName], weight: 3, tags: ['人情', '请', '帮', '借', w].concat(rumorTagsFromText(txt, '')), sourceKey: 'favor:' + f.id });
+    } catch (e) {}
+    return f;
   }
   function renderFavorCard() {
     const box = document.getElementById('favor-card'); if (!box) return;
@@ -30711,136 +31328,395 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
   const REGULAR_DEFS_ORIG = JSON.parse(JSON.stringify(REGULAR_DEFS));
 
   /* ===== 自定义开局的世界资料替换：地点、到店服务、常客、打车/见面/同城搭子全部改成玩家自己的世界 ===== */
-  function applyCustomPlaceLexicon(city, homeName) {
+  /* ===== 自定义城市生活包：按城市 / 世界观 / 玩家身份生成一套稳定、可复用的本地生活资料 ===== */
+  const CITY_FLAVOR_MAP = {
+    '成都': { river: '锦江边 · 合江亭步道', park: '人民公园', street: '玉林路小吃街', cafe: '巷口盖碗咖啡', book: '宽窄旧书铺', store: '玉林便利店', studio: '蓝顶手作间', air: '空气里飘着火锅底料和桂花混在一起的味道', foods: ['冰粉', '锅盔', '冒菜', '糖油果子'], cafeMenu: ['桂花盖碗拿铁', '冰粉美式', '红糖锅盔'] },
+    '重庆': { river: '嘉陵江边步道', park: '鹅岭公园', street: '山城步道老街', cafe: '坡坡上的咖啡馆', book: '梯坎旧书店', store: '临江便利店', studio: '黄桷坪手作间', air: '坡坡坎坎间飘着小面红油的香气', foods: ['重庆小面', '酸辣粉', '山城汤圆', '烤脑花'], cafeMenu: ['雾都冰美式', '桂花醪糟拿铁', '红糖糍粑'] },
+    '北京': { river: '亮马河边步道', park: '地坛公园', street: '什刹海老街', cafe: '胡同口咖啡', book: '胡同深巷书店', store: '便民小卖部', studio: '东城手作间', air: '胡同里传来自行车铃和糖炒栗子的甜香', foods: ['糖葫芦', '驴打滚', '炸酱面', '焦圈'], cafeMenu: ['胡同拿铁', '酸梅汤美式', '豌豆黄'] },
+    '上海': { river: '苏州河畔步道', park: '复兴公园', street: '愚园路老街', cafe: '弄堂咖啡', book: '福州路旧书铺', store: '弄口便利店', studio: '田子坊手作间', air: '梧桐树影落在弄堂口，咖啡香混着刚出炉的点心味', foods: ['生煎', '葱油拌面', '粢饭团', '排骨年糕'], cafeMenu: ['海盐拿铁', '桂花冷萃', '蝴蝶酥'] },
+    '广州': { river: '珠江边步道', park: '越秀公园', street: '西关老街', cafe: '骑楼咖啡馆', book: '北京路旧书铺', store: '街坊便利店', studio: '小洲手作间', air: '骑楼底下飘着煲汤和肠粉的香气', foods: ['肠粉', '艇仔粥', '叉烧包', '双皮奶'], cafeMenu: ['陈皮拿铁', '冻柠美式', '椰汁糕'] },
+    '深圳': { river: '深圳湾步道', park: '莲花山公园', street: '南头古城老街', cafe: '城中村咖啡馆', book: '华侨城旧书铺', store: '科技园便利店', studio: '南头手作间', air: '海风穿过高楼，楼下糖水铺的灯总是亮着', foods: ['潮汕粿条', '肠粉', '糖水', '椰子鸡'], cafeMenu: ['椰子拿铁', '手冲冷萃', '杨枝甘露'] },
+    '杭州': { river: '运河边步道', park: '朝晖公园', street: '桥西历史街区', cafe: '桥西咖啡馆', book: '运河旧书铺', store: '街口便利店', studio: '转塘手作间', air: '运河边有桂花和潮湿青石板的清新味道', foods: ['片儿川', '葱包桧', '定胜糕', '桂花糕'], cafeMenu: ['桂花拿铁', '龙井冷萃', '藕粉糕'] },
+    '武汉': { river: '长江江滩步道', park: '中山公园', street: '户部巷小吃街', cafe: '江汉路咖啡馆', book: '昙华林旧书铺', store: '街角便利店', studio: '昙华林手作间', air: '江风里混着热干面的芝麻香', foods: ['热干面', '豆皮', '面窝', '糊米酒'], cafeMenu: ['蛋酒拿铁', '桂花美式', '糯米包油条'] },
+    '西安': { river: '曲江池边步道', park: '兴庆宫公园', street: '回民街老街', cafe: '城墙根咖啡馆', book: '书院门旧书铺', store: '巷口便利店', studio: '大华手作间', air: '城墙根的暮色里飘着肉夹馍和桂花糕的香味', foods: ['肉夹馍', '凉皮', '甑糕', '羊肉泡馍'], cafeMenu: ['稠酒拿铁', '酸梅汤美式', '桂花甑糕'] },
+    '南京': { river: '秦淮河边步道', park: '玄武湖公园', street: '老门东老街', cafe: '颐和路咖啡馆', book: '金陵旧书铺', store: '巷口便利店', studio: '老门东手作间', air: '梧桐影子落在青砖墙上，空气里有桂花藕的甜味', foods: ['鸭血粉丝汤', '汤包', '梅花糕', '盐水鸭'], cafeMenu: ['桂花糖芋苗拿铁', '雨花茶冷萃', '梅花糕'] },
+    '苏州': { river: '平江路河边步道', park: '桂花公园', street: '观前老街', cafe: '双塔咖啡馆', book: '平江旧书铺', store: '巷口便利店', studio: '桃花坞手作间', air: '小桥底下摇橹声慢慢过去，巷子里飘着糖粥的甜香', foods: ['苏式汤面', '生煎', '糖粥', '桂花糕'], cafeMenu: ['碧螺春拿铁', '桂花酿美式', '海棠糕'] },
+    '长沙': { river: '湘江边步道', park: '烈士公园', street: '坡子街老街', cafe: '太平街咖啡馆', book: '定王台旧书铺', store: '巷口便利店', studio: '后湖手作间', air: '夜宵摊的烟火气从街口一路飘过来', foods: ['臭豆腐', '糖油粑粑', '口味虾', '米粉'], cafeMenu: ['桂花拿铁', '茶香美式', '糖油粑粑'] },
+    '郑州': { river: '贾鲁河边步道', park: '人民公园', street: '德化老街', cafe: '二七咖啡馆', book: '书城旧书铺', store: '巷口便利店', studio: '瑞光手作间', air: '老街的胡辣汤铺天没亮就排起了队', foods: ['烩面', '胡辣汤', '蒸饺', '烧饼'], cafeMenu: ['红枣拿铁', '冻干柠檬茶', '枣花酥'] },
+    '青岛': { river: '栈桥海边步道', park: '中山公园', street: '劈柴院老街', cafe: '大学路咖啡馆', book: '海大旧书铺', store: '巷口便利店', studio: '纺织谷手作间', air: '海风吹过来，带着烤鱿鱼和麦芽的香气', foods: ['烤鱿鱼', '鲅鱼水饺', '海菜凉粉', '海鲜焖子'], cafeMenu: ['海盐拿铁', '原浆风味冷萃', '烤鱿鱼小串'] },
+    '厦门': { river: '环岛路边步道', park: '中山公园', street: '沙坡尾老街', cafe: '沙坡尾咖啡馆', book: '思明旧书铺', store: '巷口便利店', studio: '曾厝垵手作间', air: '海风里有沙茶酱和花生汤的香气', foods: ['沙茶面', '土笋冻', '海蛎煎', '花生汤'], cafeMenu: ['沙茶拿铁', '海盐美式', '花生汤'] },
+    '天津': { river: '海河边步道', park: '水上公园', street: '五大道老街', cafe: '五大道咖啡馆', book: '南开旧书铺', store: '巷口便利店', studio: '意风区手作间', air: '清晨街口飘着煎饼果子的面香', foods: ['煎饼果子', '锅巴菜', '麻花', '炸糕'], cafeMenu: ['麻酱拿铁', '桂花美式', '炸糕'] },
+    '昆明': { river: '滇池边步道', park: '翠湖公园', street: '昆明老街', cafe: '翠湖咖啡馆', book: '文化巷旧书铺', store: '巷口便利店', studio: '文林街手作间', air: '四季如春的风里有鲜花饼的甜香', foods: ['过桥米线', '烤饵块', '鲜花饼', '豆花米线'], cafeMenu: ['玫瑰拿铁', '普洱冷萃', '鲜花饼'] },
+    '哈尔滨': { river: '松花江边步道', park: '江畔公园', street: '中央大街老街', cafe: '中央大街咖啡馆', book: '道外旧书铺', store: '巷口便利店', studio: '哈西手作间', air: '冷风里飘着烤红肠和列巴的麦香', foods: ['红肠', '锅包肉', '老冰棍', '列巴'], cafeMenu: ['秋林风味拿铁', '热可可', '列巴'] },
+    '沈阳': { river: '浑河边步道', park: '北陵公园', street: '中街老街', cafe: '中街咖啡馆', book: '铁西旧书铺', store: '巷口便利店', studio: '1905手作间', air: '街口烤鸡架的香味能飘出半条街', foods: ['烤鸡架', '烤冷面', '饺子', '白糖糕'], cafeMenu: ['鸡架风味拿铁', '冻梨美式', '白糖糕'] },
+    '大连': { river: '星海广场海边步道', park: '劳动公园', street: '俄罗斯风情街', cafe: '南山咖啡馆', book: '天津街旧书铺', store: '巷口便利店', studio: '十五库手作间', air: '海鸥掠过广场，风里有海菜和烤鱿鱼的味道', foods: ['海凉粉', '烤鱿鱼', '海鲜焖子', '鲅鱼饺子'], cafeMenu: ['海盐拿铁', '海风冷萃', '烤鱿鱼串'] }
+  };
+  function cityIdentityKind(identity, job) {
+    const s = String(identity || '') + ' ' + String(job || '');
+    if (/学生|大学|高中|考研|在读|读书|学校|上课/.test(s)) return 'student';
+    if (/插画|原画|美术|设计|画|创作|自由职业|摄影|音乐|写作|文案|手作|手工/.test(s)) return 'creative';
+    if (/护士|医生|医护|药师|医院/.test(s)) return 'medical';
+    if (/咖啡|奶茶|店员|服务员|收银|餐饮|便利店|前台|服务业/.test(s)) return 'service';
+    if (/夜班|主播|酒吧|代驾/.test(s)) return 'night';
+    if (/骑手|外卖|快递|司机|跑单/.test(s)) return 'gig';
+    if (/上班|职员|运营|文员|行政|销售|客服|会计|程序|开发|工程师|白领|坐班/.test(s)) return 'office';
+    return 'local';
+  }
+  function cityIdentityLabel(kind) {
+    return ({ student: '学生', creative: '做创作的人', office: '上班族', service: '做服务业的人', medical: '医护', night: '夜里忙的人', gig: '跑单的人', local: '在这里生活的人' })[kind] || '在这里生活的人';
+  }
+  function cityHomeArea(home, city) {
+    const h = String(home || '').trim();
+    const m = h.match(/^(.{1,12}?)(?:的|里|附近)/);
+    if (m && m[1]) return m[1];
+    if (h.length <= 10 && h) return h;
+    return city + '市区';
+  }
+  function cityWorldStyle(city, worldview) {
+    const s = String(city || '') + ' ' + String(worldview || '');
+    if (/西幻|魔法|中世纪|城堡|王国|精灵|骑士|剑与魔法|龙与地下城/.test(s)) return 'fantasy';
+    if (/古风|古代|王朝|江湖|仙侠|修真|宫廷|武侠|长安|临安/.test(s)) return 'ancient';
+    if (/赛博|未来|科幻|星际|太空|机甲|废土/.test(s)) return 'scifi';
+    if (/日本|日系|东京|大阪|京都|樱花|二次元|动漫|雄英/.test(s)) return 'japanese';
+    return 'modern';
+  }
+  function buildCustomCityPack(g) {
+    const info = g || {};
+    const city = String(info.city || '北京').trim() || '北京';
+    const home = String(info.home || '').trim();
+    const worldview = String(info.worldview || '').trim();
+    const identity = String(info.identity || '') + ' ' + String(info.job || '');
+    const kind = cityIdentityKind(info.identity, info.job);
+    const style = cityWorldStyle(city, worldview);
+    const h = customHash([city, worldview, info.identity || '', info.job || '', info.name || '', home].join('|'));
+    const pickH = (arr, salt) => arr[(h + (salt || 0) * 7 + String(salt || '').length) % arr.length];
+    const ownerPool = ['周姐', '老唐', '林叔', '许哥', '陈姨', '顾姐', '方叔', '杜姐', '梁叔', '秦姨', '何叔', '白姐', '宋叔', '韩姐', '魏叔', '程姨'];
+    const hostPool = ['阿树', '小禾', '阿宁', '木木', '七喜', '小乔', '小舟', '小棠', '阿青', '小川', '阿栎', '小槿', '阿澄', '小榆'];
+    const fl = CITY_FLAVOR_MAP[city];
+    let p;
+    if (fl) {
+      p = {
+        city, home, worldview, style, kind, identityLabel: cityIdentityLabel(kind), areaName: cityHomeArea(home, city),
+        river: { name: fl.river, desc: `水面上有风，傍晚的光落在水面上。${fl.air}。沿河走一段，什么也不想也行。` },
+        park: { name: fl.park, desc: `石板路上落了一层叶子，走上去沙沙响。远处有人打太极，长椅空着大半。${fl.air}。` },
+        street: { name: fl.street, desc: `街两边开着各式小店，${fl.air}。` },
+        cafe: { name: fl.cafe, desc: `门口的风铃响了一下，吧台后面飘来${fl.cafeMenu[0]}的香气。靠窗的位置晒得到一小块太阳。`, specialty: fl.cafeMenu[0] },
+        book: { name: fl.book, desc: '旧书和纸张的味道混在一起，角落的小板凳被磨得发亮。' },
+        store: { name: fl.store, desc: '24 小时亮着的白灯，关东煮冒着热气，冰柜嗡嗡响。' },
+        studio: { name: fl.studio, desc: '桌上摆着纸笔和手工材料，墙上贴着大家的作品。' },
+        foods: fl.foods.slice(), cafeMenu: fl.cafeMenu.slice(), air: fl.air
+      };
+    } else {
+      const riverHead = pickH(['滨河', '南岸', '北岸', '江畔', '柳岸', '石桥', '月牙', '清溪'], 1);
+      const riverTail = pickH(['步道', '亲水栈道', '河堤公园', '沿河小径'], 2);
+      const parkHead = pickH(['中心', '市民', '梧桐', '南门', '望江', '白鹭', '朝阳', '青禾'], 3);
+      const streetHead = pickH(['南门', '北门', '东关', '西巷', '桥头', '旧城', '和平', '兴隆'], 4);
+      const cafeHead = pickH(['转角', '晚风', '南窗', '半坡', '慢半拍', '街角', '檐下', '浮岛'], 5);
+      const bookHead = pickH(['街边', '纸页', '半旧', '巷口', '墨香', '槐树下', '南窗', '一页'], 6);
+      const storeHead = pickH(['巷口', '邻里', '转角', '24小时', '街坊', '小满仓'], 7).replace(/小满仓/g, '街坊小仓');
+      const studioHead = pickH(['社区', '共享', '街边', '小山', '麦芽', '青藤', '桥下', '南巷'], 8);
+      const foodPool = ['锅盔', '凉粉', '炸串', '烤红薯', '酸辣粉', '小笼包', '糖水', '煎饼', '卷饼', '冰粉', '炒面', '卤味', '豆花', '烧麦', '糍粑', '酥饼'];
+      const foods = [];
+      for (let i = 0; i < 4; i++) { const x = foodPool[(h + i * 5 + 3) % foodPool.length]; if (foods.indexOf(x) < 0) foods.push(x); }
+      while (foods.length < 4) foods.push(foodPool[(h + foods.length * 3) % foodPool.length] === foods[foods.length - 1] ? '热汤面' : foodPool[(h + foods.length * 3) % foodPool.length]);
+      const cafeMenu = [pickH(['桂花', '海盐', '焦糖', '陈皮', '椰香', '红枣', '玫瑰', '黑糖'], 11) + '拿铁', pickH(['桂花', '青提', '柠檬', '西柚', '乌龙', '青梅'], 12) + '冷萃', pickH(['红糖', '枣泥', '桂花', '豆沙', '奶酥', '芝麻'], 13) + '小点'];
+      p = {
+        city, home, worldview, style, kind, identityLabel: cityIdentityLabel(kind), areaName: cityHomeArea(home, city),
+        river: { name: `${city} · ${riverHead}${riverTail}`, desc: `水面上有风，傍晚的光落在水面上。${worldview ? worldview.slice(0, 24) + '。' : ''}沿河走一段，什么也不想也行。` },
+        park: { name: parkHead + '公园', desc: '石板路上落了一层叶子，走上去沙沙响。远处有人打太极，长椅空着大半。' },
+        street: { name: streetHead + (pickH(['老街', '小吃街', '市集'], 15)), desc: `街两边开着各式小店，空气里是${foods[0]}和热茶混在一起的味道。` },
+        cafe: { name: cafeHead + '咖啡馆', desc: `门口的风铃响了一下，吧台后面飘来${cafeMenu[0]}的香气。靠窗的位置晒得到一小块太阳。`, specialty: cafeMenu[0] },
+        book: { name: bookHead + (pickH(['旧书铺', '书店', '书摊'], 16)), desc: '旧书和纸张的味道混在一起，角落的小板凳被磨得发亮。' },
+        store: { name: storeHead + '便利店', desc: '24 小时亮着的白灯，关东煮冒着热气，冰柜嗡嗡响。' },
+        studio: { name: studioHead + (pickH(['手作间', '手作工坊', '创作间'], 17)), desc: '桌上摆着纸笔和手工材料，墙上贴着大家的作品。' },
+        foods, cafeMenu, air: `街巷里是${foods[0]}和热茶混在一起的味道`
+      };
+    }
+    if (style === 'japanese') {
+      p.river = { name: city + ' · 川边步道', desc: '傍晚能听到电车站的广播，河面被夕阳染成橘色。沿着堤岸走，偶尔有骑车的人经过。' };
+      p.park = { name: '樱坂公园', desc: '坡道两旁种着樱花树，春天落了一地花瓣。长椅上有附近学校的学生在吃便当。' };
+      p.street = { name: '站前商店街', desc: '窄窄的商店街里挤着喫茶店、旧书店和章鱼烧摊，招牌一块挨着一块。' };
+      p.cafe = { name: '喫茶 小町', desc: '木门推开时风铃响了一声，吧台后面飘来抹茶和烤吐司的味道。', specialty: '抹茶拿铁' };
+      p.book = { name: '月见旧书堂', desc: '旧书和纸张的味道混在一起，角落里摆着一只招财猫。' };
+      p.store = { name: '24小时便利屋', desc: '白灯亮得发冷，饭团和热饮柜排得整整齐齐。' };
+      p.studio = { name: '手作工房 日和', desc: '桌上摆着布料、纸样和手工材料，墙上贴着大家的作品。' };
+      p.foods = ['饭团', '鲷鱼烧', '章鱼烧', '抹茶大福']; p.cafeMenu = ['抹茶拿铁', '焙茶拿铁', '红豆吐司']; p.air = '傍晚能听到电车站的广播，巷子里飘着饭团和海苔的味道';
+    } else if (style === 'ancient') {
+      p.river = { name: city + ' · 城西长堤', desc: '长堤上柳枝垂到水面，傍晚有挑担的人从石桥上慢慢走过。' };
+      p.park = { name: '东门园', desc: '园子里古树遮阴，石桌上摆着没收的棋盘，远处有唱曲的声音。' };
+      p.street = { name: '南市街', desc: '青石板路被晨露打湿，街边茶肆、书肆、点心摊一字排开，叫卖声一阵一阵。' };
+      p.cafe = { name: '青瓦茶肆', desc: '茶肆里飘着桂花和热茶的味道，靠窗的位置能看见街上来往的人。', specialty: '桂花酿' };
+      p.book = { name: '墨香书肆', desc: '旧书和墨香混在一起，柜台后面的老板正低头修补书页。' };
+      p.store = { name: '巷口杂货铺', desc: '油灯下摆着糖块、针线、火折子和各种零碎小物。' };
+      p.studio = { name: '巧手绣坊', desc: '桌上摊着布料、丝线和纸样，墙上挂着大家做的小物件。' };
+      p.foods = ['桂花糕', '糖炒栗子', '热汤面', '米酒小圆子']; p.cafeMenu = ['桂花酿', '雨前茶', '枣泥酥']; p.air = '青石板路被晨露打湿，城里的叫卖声一阵一阵';
+    } else if (style === 'fantasy') {
+      p.river = { name: '城门外石桥', desc: '石桥下的河水映着城墙，偶尔有载货的马车从桥面经过。' };
+      p.park = { name: '精灵花园', desc: '古树枝叶遮住半边天，长椅上落着不知名的蓝色花瓣。' };
+      p.street = { name: '石板集市', desc: '石板路两边支着各色帐篷，卖香料、旧书和烤面包的摊主在招呼客人。' };
+      p.cafe = { name: '麦穗小馆', desc: '推门就是烤面包和蜂蜜的香气，靠窗的木桌上摆着一小瓶野花。', specialty: '蜂蜜面包配热香草饮' };
+      p.book = { name: '羊皮卷书铺', desc: '羊皮纸和墨水味混在一起，架子上塞满了旧航海图和手抄本。' };
+      p.store = { name: '行囊杂货铺', desc: '门口挂着水壶、绳索和油灯，柜台里是包好的干粮和药草。' };
+      p.studio = { name: '星尘工坊', desc: '桌上摆着木料、刻刀和半成品的护符，墙上贴着各种草图。' };
+      p.foods = ['蜂蜜面包', '烤肠', '蘑菇汤', '苹果挞']; p.cafeMenu = ['蜂蜜牛奶', '热香草饮', '苹果酒']; p.air = '广场上有吟游诗人的琴声，面包房烟囱冒着白烟';
+    } else if (style === 'scifi') {
+      p.river = { name: '天桥栈道', desc: '脚下是流动的车道，远处全息广告牌在楼宇间一明一灭。' };
+      p.park = { name: '中央绿地', desc: '人工草坪修剪得很整齐，穹顶下飘着循环水雾，长椅上有人戴着耳机发呆。' };
+      p.street = { name: '霓虹地下街', desc: '头顶的灯牌一闪一闪，合成食堂、旧零件铺和小吃摊挤在一起。' };
+      p.cafe = { name: '合成咖啡站', desc: '自动门滑开，吧台上飘来合成咖啡豆的味道，窗口正对着穿梭的人群。', specialty: '合成拿铁' };
+      p.book = { name: '数据旧书库', desc: '纸书和旧终端摆在一起，空气里有灰尘和冷却液的味道。' };
+      p.store = { name: '无人便利店', desc: '冷白灯照着一排排货架，结账机器人安静地滑来滑去。' };
+      p.studio = { name: '义体手作间', desc: '桌上摆着零件、焊枪和没拼完的小装置，墙上贴着电路图。' };
+      p.foods = ['营养面', '合成肉包', '热豆奶', '能量棒']; p.cafeMenu = ['合成拿铁', '蓝莓气泡水', '营养奶昔']; p.air = '全息广告牌在楼宇间闪烁，空气里有机油和热汤的味道';
+    }
+    if (home) {
+      p.river.desc += `从${p.areaName}过去不算远。`;
+    }
+    const identityHome = kind === 'student' ? '书桌上堆着课本和写了一半的笔记。'
+      : kind === 'creative' ? '窗边留出一小块做东西的地方，桌上散着纸笔和半成品。'
+      : kind === 'office' ? '门口挂着通勤包，桌上放着没喝完的杯子。'
+      : kind === 'service' ? '衣柜里挂着上班穿的衣服，门口摆着常用鞋。'
+      : kind === 'medical' ? '门口挂着换洗的工作服，桌上放着润喉糖。'
+      : kind === 'night' ? '窗帘拉得严实，床头柜上放着耳塞和眼罩。'
+      : kind === 'gig' ? '门口靠着头盔和保温箱，鞋架上全是磨旧的鞋。' : '';
+    const homeBase = /老房子|老小区|六楼|没电梯/.test(home) ? '你住的地方有些年头了，楼道里堆着邻居的纸箱，屋里收拾得简单。'
+      : /公寓|高层|电梯/.test(home) ? '你住在一间不大的公寓里，窗外能看到城里的灯火，屋里收拾得简单。'
+      : /宿舍|合租/.test(home) ? '住处不大，关上门就是自己的小空间。' : '你住的地方，屋里收拾得简单。';
+    p.homeDesc = homeBase + (identityHome ? identityHome : '') + (home ? `窗外是${p.areaName}的日常声音。` : '');
+    const cafeOwner = pickH(ownerPool, 21), bookOwner = pickH(ownerPool, 22), streetVendor = pickH(ownerPool, 23);
+    const storeClerk = pickH(ownerPool, 24), storeClerk2 = pickH(ownerPool, 25), studioHost = pickH(ownerPool, 26), parkRegular = pickH(ownerPool, 27);
+    p.owners = { cafe: cafeOwner, book: bookOwner, street: streetVendor, store: storeClerk, studio: studioHost, park: parkRegular };
+    p.hosts = { night_walk: pickH(hostPool, 31), book_swap: pickH(hostPool, 32), coffee_class: pickH(hostPool, 33), sketch: pickH(hostPool, 34), night_market: pickH(hostPool, 35) };
+    p.menus = {
+      river: [{ name: p.foods[1] || '热饮一杯', price: 12, emoji: '🥟', desc: '路边小店的热乎小吃，捧在手里不冷' }],
+      cafe: [
+        { name: p.cafeMenu[0], price: 24, emoji: '☕', desc: '店里当天的招牌特调' },
+        { name: p.cafeMenu[1], price: 26, emoji: '🥤', desc: '冷萃打底，冰的更好喝' },
+        { name: p.cafeMenu[2], price: 22, emoji: '🍰', desc: '每天只做几份，卖完为止' }
+      ],
+      park: [{ name: '鱼食一小包', price: 3, emoji: '🐟', desc: '喂池子里的鱼，别喂面包' }],
+      street: [
+        { name: p.foods[0], price: 10, emoji: '🍡', desc: '现做的，热乎乎一小盒' },
+        { name: p.foods[1], price: 15, emoji: '🍢', desc: '摊主现做，可以拿着边走边吃' },
+        { name: p.foods[2], price: 18, emoji: '🥘', desc: '分量不小，趁热吃最香' }
+      ],
+      book: [{ name: '一杯热茶', price: 8, emoji: '🍵', desc: '老板泡的，可以续水' }, { name: '旧书一本', price: 0, emoji: '📖', desc: '不买也没关系，坐着看就好' }],
+      store: [
+        { name: p.foods[3], price: 6, emoji: '🥛', desc: '收银台旁边温着的那一份' },
+        { name: p.foods[0], price: 12, emoji: '🍢', desc: '关东煮锅旁边刚热好的' },
+        { name: '饭团', price: 7, emoji: '🍙', desc: '可以帮忙加热' }
+      ],
+      studio: [
+        { name: kind === 'creative' ? '纸笔材料包' : '手作材料包', price: 18, emoji: '🎨', desc: '到店自取，够做一件小东西' },
+        { name: '小工具一套', price: 9, emoji: '✂️', desc: '剪刀、胶水和基础的几样' },
+        { name: '热茶', price: 8, emoji: '🍵', desc: '空间里泡的茶，自己倒' }
+      ]
+    };
+    const sports = kind === 'student' ? `${city}大学体育馆` : `${city} · 市体育馆`;
+    const drinkSpot = style === 'japanese' ? '喫茶店探店搭子' : style === 'ancient' ? '茶肆探店搭子' : style === 'fantasy' ? '小馆探店搭子' : style === 'scifi' ? '饮品站探店搭子' : '咖啡探店搭子';
+    const sportBuddy = style === 'japanese'
+      ? { place: '社区棒球场', activity: '棒球搭子', note: '周末有社区棒球练习，缺人凑数，新手也行。', greet: '好呀，社区棒球场见，我带了多余的手套。' }
+      : style === 'ancient'
+      ? { place: '东门园空地', activity: '投壶搭子', note: '东门园空地常有人投壶，缺个人一起，不会也没关系。', greet: '那就在东门园碰头，输的人请吃糖炒栗子。' }
+      : style === 'fantasy'
+      ? { place: '城郊靶场', activity: '射箭搭子', note: '周末去城郊靶场练箭，缺个搭档，新手也能玩。', greet: '行，城郊靶场见，我帮你留一张弓。' }
+      : style === 'scifi'
+      ? { place: '中央绿地悬浮球场', activity: '悬浮球搭子', note: '周末悬浮球场缺人，规则很简单，菜鸟局。', greet: '可以，悬浮球场入口见，我带你认一下规则。' }
+      : { place: sports, activity: '羽毛球搭子', note: '缺一个人双打，菜鸟局，不嫌拖后腿就行。', greet: '行，不过先说好我很菜，别嫌我拖后腿哈哈。' };
+    const buddyDefs = [
+      { id: 'b1', activity: '觅食搭子', place: p.street.name, note: `想找个人一起去${p.street.name}吃点${p.foods[0]}，不聊工作。`, greet: `可以呀！我最近正想吃${p.foods[0]}，那就${p.street.name}见？` },
+      { id: 'b2', activity: kind === 'student' ? '自习搭子' : (kind === 'creative' ? '手作搭子' : '散步搭子'), place: kind === 'student' ? p.book.name : (kind === 'creative' ? p.studio.name : p.river.name), note: kind === 'student' ? `想找个人一起去${p.book.name}看会儿书，互相不打扰也行。` : (kind === 'creative' ? `想找个人一起去${p.studio.name}做点东西，各做各的也可以。` : `饭后沿${p.river.name}走走，能走多慢走多慢。`), greet: kind === 'student' ? `好呀，那就${p.book.name}见，我占靠窗的位置。` : (kind === 'creative' ? `成，我去${p.studio.name}等你，材料可以先帮你带一份。` : `好呀，晚上八点${p.river.name}见？走慢一点没关系。`) },
+      { id: 'b3', activity: drinkSpot, place: p.cafe.name, note: `想找人陪我试试${p.cafeMenu[0]}，我请第一杯。`, greet: `嘿嘿那周末下午${p.cafe.name}见，我请你喝${p.cafeMenu[0]}。` },
+      { id: 'b4', activity: '公园散步搭子', place: p.park.name, note: `傍晚想去${p.park.name}走两圈，有人一起就不犯懒了。`, greet: `行呀，${p.park.name}门口见，我穿浅色外套。` },
+      { id: 'b5', activity: sportBuddy.activity, place: sportBuddy.place, note: sportBuddy.note, greet: sportBuddy.greet },
+      { id: 'b6', activity: '夜宵搭子', place: p.street.name, note: `想边逛边吃，重点试试${p.foods[1]}，不社交也可以，各吃各的。`, greet: `可以呀，我在${p.street.name}牌坊底下等你，到了跟我说一声就好。` }
+    ];
+    buddyDefs.forEach((b, i) => { b.name = hostPool[(h + 40 + i * 3) % hostPool.length]; });
+    p.buddies = buddyDefs;
+    const sketchTitle = style === 'ancient' ? '花笺描样局' : style === 'fantasy' ? '卷轴描图局' : style === 'scifi' ? '光屏速写局' : style === 'japanese' ? '街角速写会' : '街角写生局';
+    p.activities = {
+      night_walk: { title: `${p.river.name}夜走小队`, place: p.river.name + '入口', host: p.hosts.night_walk, desc: '沿着水边走一圈，走慢一点也没关系，不想说话也可以。', tip: `集合点：${p.river.name}入口 · 看见举着小夜灯的人就是`, rainTip: '下雨路滑，今晚的夜走临时取消了' },
+      book_swap: { title: '旧书交换市集', place: p.book.name + '门口', host: p.hosts.book_swap, desc: '带一本读过的旧书来，换一本别人带走的书，最后剩下的人一起喝茶。', tip: `集合点：${p.book.name}门口木牌下 · 报手机号后四位` },
+      coffee_class: { title: '手冲咖啡体验课', place: p.cafe.name, host: p.hosts.coffee_class, desc: `店长教你怎么冲出果酸味，还能试到${p.cafeMenu[0]}，器材都准备好了。`, tip: `集合点：${p.cafe.name}吧台 · 提前十分钟到，先挑豆子` },
+      sketch: { title: sketchTitle, place: p.studio.name, host: p.hosts.sketch, desc: '自带速写本和笔，画一上午。互相不打扰也行，画完一起看。', tip: `集合点：${p.studio.name}二楼窗边 · 找空位坐下` },
+      night_market: { title: `${p.street.name}夜市搭子`, place: p.street.name + '牌坊', host: p.hosts.night_market, desc: `边走边吃，重点试试${p.foods[0]}和${p.foods[1]}。不强制破冰，不强制拍照。`, tip: `集合点：${p.street.name}牌坊下面的灯箱旁 · 到了在群里说一声`, rainTip: '下雨了，摊主们今天没出摊，夜市临时取消' }
+    };
+    p.cityEvents = {
+      dyn_market: { title: `${city}周末创意市集`, place: p.street.name + '口广场', desc: `手作、旧物、独立小摊，逛一圈能淘到小东西，还能吃到${p.foods[3]}。`, tip: `跟着人流走到${p.street.name}口` },
+      dyn_nightbazaar: { title: `${p.street.name}夜市加场`, place: p.street.name + '牌坊', desc: `这周摊主们多摆一晚，灯底下有${p.foods[0]}、${p.foods[1]}和旧唱片摊。`, tip: '牌坊下面灯箱旁集合' },
+      dyn_exhibit: { title: '本地手作小展', place: p.studio.name + ' · 二楼展厅', desc: '二十几个本地创作者的原创手作和小 zine，主理人说你的作品也可以拿去投下一期。', tip: `${p.studio.name}二楼，找戴工牌的工作人员` },
+      dyn_nightwalk: { title: `${p.river.name}夜走小队`, place: p.river.name + '入口', desc: '一群人沿着水边走一圈，走慢一点也没关系，不想说话也可以。', tip: '入口处看见举着小夜灯的人就是' },
+      dyn_openair: { title: `${p.park.name}露天电影`, place: p.park.name + '草坪', desc: '草坪上拉了块白幕，放一部老片子。带件外套，坐地上就行。', tip: '草坪西侧幕布前，自己带垫子' },
+      dyn_sunset: { title: `${p.river.name}日落合唱`, place: p.river.name, desc: '一群人不认识，但都会唱同一首歌，日落时候在水边一起哼。', tip: '水边长栏旁，看见举着歌词纸的就行' },
+      dyn_bookclub: { title: '雨天读书会', place: p.book.name, desc: '每人带一本最近在读的书，念一段，茶管够。老板会在角落烧水。', tip: `${p.book.name}角落的圆桌` },
+      dyn_coffee: { title: '手冲品鉴快闪', place: p.cafe.name, desc: `店长拿出一支新到的豆子，三杯对比着喝，还能尝到${p.cafeMenu[0]}。`, tip: `${p.cafe.name}吧台靠窗一侧` },
+      dyn_live: { title: `${p.street.name}小酒馆 Livehouse`, place: p.street.name + ' · 桥下小酒馆', desc: '三支本地乐队轮着上，最后一支会唱大家都能跟的副歌。', tip: '门口报手机号后四位，演出前十分钟入场' },
+      dyn_picnic: { title: `${p.park.name}野餐换书角`, place: p.park.name, desc: '带一块布和一本书，坐下来换一换，不想说话也可以只是晒太阳。', tip: `${p.park.name}石板路尽头的大树底下` }
+    };
+    const jobAddr = {
+      milktea: `${p.street.name} · 茶饮铺`, coffee: p.cafe.name, bakery: `${p.street.name}口 · 面包坊`, fruit: `${p.street.name} · 鲜果切`,
+      flower: `${p.street.name} · 花店`, warehouse: `${p.areaName}仓储园 B3`, parcel: `${p.store.name}代收点`, convenience: p.store.name,
+      cinema: `${city}影城 4 楼`, catcafe: `${p.areaName}猫咖`, live: `${city}直播基地 A 座`, rider: `${p.areaName}配送站`,
+      toys: `${city}商场 3 楼`, dessert: `${p.street.name} · 甜品铺`, breakfast: `${p.street.name}口早点`, supermarket: `${p.areaName}邻里超市`,
+      netcafe: `${p.areaName}网咖`, boardgame: `${p.areaName}桌游室`, idol: `${city}演艺练习室`, actor: `${city}影视基地`, streamer: `${city}直播基地 A 座`, band: `${p.street.name} · 回声小酒馆`
+    };
+    p.jobs = { addresses: jobAddr, coworkerNames: hostPool.map((x, i) => hostPool[(h + i * 5) % hostPool.length]), managerName: pickH(['周店长', '林店长', '顾店长', '方主管', '许经理', '唐负责人'], 51) };
+    p.news = [
+      `周末${p.street.name}有夜市加场，摊位比平时多两排`,
+      `${p.park.name}这几天正好落叶，下午去散步的人不少`,
+      `${p.cafe.name}换季菜单上了${p.cafeMenu[0]}，路过的人都在拍`,
+      `${p.studio.name}办了个小型手作展，主理人说还缺投稿`,
+      `${p.areaName}附近新开了一家${p.foods[0]}店，排队排到了巷口`,
+      `${p.river.name}傍晚风大，散步的人记得加件外套`,
+      `${p.book.name}在整理旧书，说是这周末可以拿旧书去换`,
+      `${p.store.name}夜班换了新关东煮，附近加班的人晚上会去`
+    ];
+    const briefTail = identity ? `你在这里${kind === 'local' ? '生活' : '做' + cityIdentityLabel(kind).replace(/的人$/, '')}` : '';
+    p.brief = `${city}：${p.air}。${briefTail}${briefTail ? '。' : ''}`;
+    return p;
+  }
+  function cityPackPromptForLLM() {
+    try {
+      const p = state && state.cityPack;
+      if (!p || !p.city) return '';
+      return `你所在城市的日常（只在自然聊到时用，不要像报设定）：${p.city}；常去${p.cafe.name}、${p.street.name}、${p.park.name}；本地有${(p.foods || []).join('、')}。`;
+    } catch (e) { return ''; }
+  }
+  function currentCityPack(city) {
+    try {
+      if (state && state.cityPack && (!city || String(state.cityPack.city || '') === String(city))) return state.cityPack;
+      if (state && state.world) return buildCustomCityPack({ city: state.world.city || city, home: state.world.home, worldview: state.world.worldview, identity: state.player && state.player.identity, job: state.player && state.player.job, name: state.player && state.player.name });
+    } catch (e) {}
+    return null;
+  }
+
+  function applyCustomPlaceLexicon(city, homeName, packIn) {
     const c = String(city || '北京').trim() || '北京';
     const hn = String(homeName || '').trim().slice(0, 20) || (c + ' · 住处');
-    const homeDesc = '你住的地方，屋里收拾得简单，窗台上放着几样常用的小东西。';
+    const p = packIn || currentCityPack(c) || buildCustomCityPack({ city: c, home: homeName, worldview: (state && state.world && state.world.worldview) || '', identity: state && state.player ? state.player.identity : '', job: state && state.player ? state.player.job : '' });
+    const homeDesc = p.homeDesc || '你住的地方，屋里收拾得简单，窗台上放着几样常用的小东西。';
+    const hr = p.river, hp = p.park, hs = p.street, hc = p.cafe, hb = p.book, hstore = p.store, hstu = p.studio, ow = p.owners, mn = p.menus;
     /* PLACE_DEFS */
     Object.keys(PLACE_DEFS_ORIG).forEach(k => { PLACE_DEFS[k] = JSON.parse(JSON.stringify(PLACE_DEFS_ORIG[k])); });
     PLACE_DEFS.home = { name: hn, emoji: '🏠', desc: homeDesc, npcs: [], meet: [] };
-    PLACE_DEFS.xihu = { name: c + ' · 河边步道', emoji: '🌉', desc: '河面上有风，傍晚的光落在水面上。沿河走一段，什么也不想也行。', npcs: [{ name: '散步的大爷', role: '邻近居民', avatar: '🧓', hours: [7, 18], first: '出来走走呀？今天风不大。', again: '又碰见你啦，河边这会儿人少。', known: '来啦，前面长椅那块晒得到太阳，去坐会儿吧。' }], meet: [] };
-    PLACE_DEFS.cafe = { name: '街角咖啡馆', emoji: '☕', desc: '门口的风铃响了一下，吧台后面飘来咖啡的香气。靠窗的位置晒得到一小块太阳。', npcs: [{ name: '店长', role: '咖啡馆店长', avatar: '☕', hours: [8, 22], first: '欢迎光临，第一次来？今天这支豆子不错。', again: '来啦，靠窗的位置还空着。今天想喝点什么？', known: '来了。新到的豆子给你留了一小杯。' }], meet: [] };
-    PLACE_DEFS.gushan = { name: '市中心公园', emoji: '🌿', desc: '石板路上落了一层叶子，走上去沙沙响。远处有人打太极，长椅空着大半。', npcs: [{ name: '公园里的老街坊', role: '遛弯的邻居', avatar: '👴', hours: [6, 18], first: '早啊，今天天气不错，适合走走。', again: '又见面啦，今天公园挺清静的。', known: '来啦，长椅那边太阳好，去坐会儿吧。' }], meet: [] };
-    PLACE_DEFS.street = { name: '老街', emoji: '🏮', desc: '老街两边开着各式小店，空气里是小吃和热茶混在一起的味道。', npcs: [{ name: '小吃摊主', role: '手艺人', avatar: '🏮', hours: [10, 22], first: '看看想吃点什么？现做的。', again: '又来逛啦？今天刚出锅。', known: '老熟人了，今天给你留了一份。' }], meet: [] };
-    PLACE_DEFS.bookstore = { name: '街角书店', emoji: '📚', desc: '旧书和纸张的味道混在一起，角落的小板凳被磨得发亮。', npcs: [{ name: '书店老板', role: '旧书店老板', avatar: '📚', hours: [9, 21], first: '随便看，书都可以翻。角落有热水，自己倒。', again: '来啦，上次那本看完没？慢慢看，不急。', known: '给你留了一本，品相不错，你先看。' }], meet: [] };
-    PLACE_DEFS.store = { name: '转角便利店', emoji: '🏪', desc: '24 小时亮着的白灯，关东煮冒着热气，冰柜嗡嗡响。', npcs: [{ name: '夜班店员', role: '夜班店员', avatar: '🧑‍🦳', hours: [20, 8], first: '这么晚还没睡呀？关东煮刚煮好，热的。', again: '又来啦，还是热豆浆？给你留着呢。', known: '夜班看到你就踏实，今天也辛苦了。' }, { name: '兼职学生', role: '兼职大学生', avatar: '🧑‍🎓', hours: [8, 20], first: '欢迎光临～要加热吗？', again: '又见面啦，今天饭团第二件半价。', known: '你来啦，我偷偷给你留了个靠窗的座位。' }], meet: [] };
-    PLACE_DEFS.studio = { name: '社区手作空间', emoji: '🎨', desc: '桌上摆着纸笔和手工材料，墙上贴着大家的作品。', npcs: [{ name: '空间主理人', role: '手作空间主理人', avatar: '🎨', hours: [9, 21], first: '来做东西还是随便看看？材料都可以用。', again: '又来啦？今天纸有货，给你算便宜点。', known: '老熟人了，这包材料你拿去用，别客气。' }], meet: [] };
+    PLACE_DEFS.xihu = { name: hr.name, emoji: '🌉', desc: hr.desc, npcs: [{ name: '散步的' + ow.park, role: '邻近居民', avatar: '🧓', hours: [7, 18], first: '出来走走呀？今天风不大。', again: '又碰见你啦，水边这会儿人少。', known: '来啦，前面长椅那块晒得到太阳，去坐会儿吧。' }], meet: [] };
+    PLACE_DEFS.cafe = { name: hc.name, emoji: '☕', desc: hc.desc, npcs: [{ name: ow.cafe, role: '咖啡馆店长', avatar: '☕', hours: [8, 22], first: `欢迎光临，第一次来？今天${hc.specialty}不错。`, again: '来啦，靠窗的位置还空着。今天想喝点什么？', known: `来了。新到的豆子给你留了一小杯${p.cafeMenu[0]}。` }], meet: [] };
+    PLACE_DEFS.gushan = { name: hp.name, emoji: '🌿', desc: hp.desc, npcs: [{ name: ow.park, role: '遛弯的街坊', avatar: '👴', hours: [6, 18], first: '早啊，今天天气不错，适合走走。', again: '又见面啦，今天公园挺清静的。', known: '来啦，长椅那边太阳好，去坐会儿吧。' }], meet: [] };
+    PLACE_DEFS.street = { name: hs.name, emoji: '🏮', desc: hs.desc, npcs: [{ name: ow.street, role: '小吃摊主', avatar: '🏮', hours: [10, 22], first: `看看想吃点什么？${p.foods[0]}现做的。`, again: '又来逛啦？今天刚出锅。', known: '老熟人了，今天给你留了一份。' }], meet: [] };
+    PLACE_DEFS.bookstore = { name: hb.name, emoji: '📚', desc: hb.desc, npcs: [{ name: ow.book, role: '旧书铺老板', avatar: '📚', hours: [9, 21], first: '随便看，书都可以翻。角落有热水，自己倒。', again: '来啦，上次那本看完没？慢慢看，不急。', known: '给你留了一本，品相不错，你先看。' }], meet: [] };
+    PLACE_DEFS.store = { name: hstore.name, emoji: '🏪', desc: hstore.desc, npcs: [{ name: ow.store, role: '夜班店员', avatar: '🧑‍🦳', hours: [20, 8], first: '这么晚还没睡呀？关东煮刚煮好，热的。', again: '又来啦，还是老样子？给你留着呢。', known: '夜班看到你就踏实，今天也辛苦了。' }, { name: '兼职学生' + p.buddies[0].name, role: '兼职大学生', avatar: '🧑‍🎓', hours: [8, 20], first: '欢迎光临～要加热吗？', again: '又见面啦，今天饭团第二件半价。', known: '你来啦，我偷偷给你留了个靠窗的座位。' }], meet: [] };
+    PLACE_DEFS.studio = { name: hstu.name, emoji: '🎨', desc: hstu.desc, npcs: [{ name: ow.studio, role: '手作空间主理人', avatar: '🎨', hours: [9, 21], first: '来做东西还是随便看看？材料都可以用。', again: '又来啦？今天材料有货，给你算便宜点。', known: '老熟人了，这包材料你拿去用，别客气。' }], meet: [] };
     /* RIDE_PLACES */
     Object.keys(RIDE_PLACES_ORIG).forEach(k => { RIDE_PLACES[k] = JSON.parse(JSON.stringify(RIDE_PLACES_ORIG[k])); });
     const ride = RIDE_PLACES;
-    ride[0] = { id: 'xihu', name: c + ' · 河边步道', emoji: '🌉', price: 18, eta: 15, tip: '傍晚的河风和晚霞最好看', mood: 8, photo: true, pin: [30, 30] };
-    ride[1] = { id: 'cafe', name: '街角咖啡馆', emoji: '☕', price: 12, eta: 8, tip: '店长的手冲不错', mood: 6, photo: true, pin: [64, 40] };
-    ride[2] = { id: 'gushan', name: '市中心公园', emoji: '🌿', price: 15, eta: 12, tip: '安静，适合散步', mood: 7, photo: true, pin: [22, 66] };
-    ride[3] = { id: 'street', name: '老街', emoji: '🏮', price: 20, eta: 18, tip: '晚上很热闹，小吃也多', mood: 6, photo: true, pin: [74, 68] };
-    ride[4] = { id: 'bookstore', name: '街角书店', emoji: '📚', price: 14, eta: 10, tip: '能坐一下午', mood: 6, photo: false, pin: [48, 14] };
-    ride[5] = { id: 'store', name: '转角便利店', emoji: '🏪', price: 9, eta: 5, tip: '24 小时营业', mood: 4, photo: false, pin: [56, 76] };
-    ride[6] = { id: 'studio', name: '社区手作空间', emoji: '🎨', price: 13, eta: 9, tip: '可以买纸笔，也能坐着做手工', mood: 7, photo: true, pin: [82, 28] };
+    ride[0] = { id: 'xihu', name: hr.name, emoji: '🌉', price: 18, eta: 15, tip: `傍晚的${hr.name.split(' · ').pop()}最好看`, mood: 8, photo: true, pin: [30, 30] };
+    ride[1] = { id: 'cafe', name: hc.name, emoji: '☕', price: 12, eta: 8, tip: `${ow.cafe}的${p.cafeMenu[0]}不错`, mood: 6, photo: true, pin: [64, 40] };
+    ride[2] = { id: 'gushan', name: hp.name, emoji: '🌿', price: 15, eta: 12, tip: '安静，适合散步', mood: 7, photo: true, pin: [22, 66] };
+    ride[3] = { id: 'street', name: hs.name, emoji: '🏮', price: 20, eta: 18, tip: `晚上很热闹，${p.foods[0]}和${p.foods[1]}都不错`, mood: 6, photo: true, pin: [74, 68] };
+    ride[4] = { id: 'bookstore', name: hb.name, emoji: '📚', price: 14, eta: 10, tip: '能坐一下午', mood: 6, photo: false, pin: [48, 14] };
+    ride[5] = { id: 'store', name: hstore.name, emoji: '🏪', price: 9, eta: 5, tip: '24 小时营业', mood: 4, photo: false, pin: [56, 76] };
+    ride[6] = { id: 'studio', name: hstu.name, emoji: '🎨', price: 13, eta: 9, tip: '可以买材料，也能坐着做手工', mood: 7, photo: true, pin: [82, 28] };
     /* PLACE_SVC_DEFS */
     Object.keys(PLACE_SVC_DEFS_ORIG).forEach(k => { PLACE_SVC_DEFS[k] = JSON.parse(JSON.stringify(PLACE_SVC_DEFS_ORIG[k])); });
-    PLACE_SVC_DEFS.xihu = { svcName: c + ' · 河边步道', ssid: '', pass: '', memberName: c + '河边 · 游园码', memberPrefix: 'WALK', menu: [{ name: '热饮一杯', price: 12, emoji: '☕', desc: '路边小店的热饮，捧着手不冷' }] };
-    PLACE_SVC_DEFS.cafe = { svcName: '街角咖啡馆', ssid: 'CornerCafe_5G', pass: 'cafe2026', memberName: '街角咖啡馆 · 熟客码', memberPrefix: 'CAFE', menu: [{ name: '手冲咖啡', price: 24, emoji: '☕', desc: '店里当天的豆子' }, { name: '热拿铁', price: 26, emoji: '🥛', desc: '奶泡厚一点，热的更好喝' }, { name: '芝士蛋糕', price: 22, emoji: '🍰', desc: '每天只做几块，卖完为止' }] };
-    PLACE_SVC_DEFS.gushan = { svcName: '市中心公园', ssid: '', pass: '', memberName: '市中心公园 · 游园码', memberPrefix: 'PARK', menu: [{ name: '鱼食一小包', price: 3, emoji: '🐟', desc: '喂池子里的鱼，别喂面包' }] };
-    PLACE_SVC_DEFS.street = { svcName: '老街', ssid: 'OldStreet_Free', pass: '', memberName: '老街 · 逛吃码', memberPrefix: 'STREET', menu: [{ name: '现蒸糕点', price: 10, emoji: '🍡', desc: '热乎乎一小盒' }, { name: '糖画（小蝴蝶）', price: 15, emoji: '🍭', desc: '摊主现画，可以拿着拍照' }, { name: '烤串三串', price: 18, emoji: '🍢', desc: '孜然味很重，边走边吃' }] };
-    PLACE_SVC_DEFS.bookstore = { svcName: '街角书店', ssid: 'CornerBook_5G', pass: 'book2026', memberName: '街角书店 · 读者码', memberPrefix: 'BOOK', menu: [{ name: '一杯热茶', price: 8, emoji: '🍵', desc: '店长泡的，可以续水' }, { name: '旧书一本', price: 0, emoji: '📖', desc: '不买也没关系，坐着看就好' }] };
-    PLACE_SVC_DEFS.store = { svcName: '转角便利店', ssid: 'CornerMart_24H', pass: '', memberName: '转角便利店 · 会员码', memberPrefix: 'STORE', locker: true, menu: [{ name: '热豆浆', price: 5, emoji: '🥛', desc: '关东煮锅旁边温着的那一壶' }, { name: '关东煮三串', price: 12, emoji: '🍢', desc: '萝卜、鱼豆腐、海带结' }, { name: '饭团', price: 7, emoji: '🍙', desc: '可以帮忙加热' }] };
-    PLACE_SVC_DEFS.studio = { svcName: '社区手作空间', ssid: 'CommunityStudio_5G', pass: 'studio2026', memberName: '社区手作空间 · 学员码', memberPrefix: 'STUDIO', menu: [{ name: '素描纸一包', price: 18, emoji: '📄', desc: '到店自取，八开 20 张' }, { name: '两支装铅笔', price: 9, emoji: '✏️', desc: '2B 和 4B 各一支' }, { name: '热茶', price: 8, emoji: '🍵', desc: '空间里泡的茶，自己倒' }] };
+    const ssidTail = String(customHash(c + '|' + (p.areaName || '')) % 9000 + 1000);
+    PLACE_SVC_DEFS.xihu = { svcName: hr.name, ssid: '', pass: '', memberName: hr.name + ' · 游园码', memberPrefix: 'WALK', menu: JSON.parse(JSON.stringify(mn.river)) };
+    PLACE_SVC_DEFS.cafe = { svcName: hc.name, ssid: 'Cafe_' + ssidTail, pass: 'cafe' + ssidTail, memberName: hc.name + ' · 熟客码', memberPrefix: 'CAFE', menu: JSON.parse(JSON.stringify(mn.cafe)) };
+    PLACE_SVC_DEFS.gushan = { svcName: hp.name, ssid: '', pass: '', memberName: hp.name + ' · 游园码', memberPrefix: 'PARK', menu: JSON.parse(JSON.stringify(mn.park)) };
+    PLACE_SVC_DEFS.street = { svcName: hs.name, ssid: 'Street_' + ssidTail, pass: '', memberName: hs.name + ' · 逛吃码', memberPrefix: 'STREET', menu: JSON.parse(JSON.stringify(mn.street)) };
+    PLACE_SVC_DEFS.bookstore = { svcName: hb.name, ssid: 'Book_' + ssidTail, pass: 'book' + ssidTail, memberName: hb.name + ' · 读者码', memberPrefix: 'BOOK', menu: JSON.parse(JSON.stringify(mn.book)) };
+    PLACE_SVC_DEFS.store = { svcName: hstore.name, ssid: 'Store_' + ssidTail, pass: '', memberName: hstore.name + ' · 会员码', memberPrefix: 'STORE', locker: true, menu: JSON.parse(JSON.stringify(mn.store)) };
+    PLACE_SVC_DEFS.studio = { svcName: hstu.name, ssid: 'Studio_' + ssidTail, pass: 'studio' + ssidTail, memberName: hstu.name + ' · 学员码', memberPrefix: 'STUDIO', menu: JSON.parse(JSON.stringify(mn.studio)) };
     /* REGULAR_DEFS */
     Object.keys(REGULAR_DEFS_ORIG).forEach(k => { REGULAR_DEFS[k] = JSON.parse(JSON.stringify(REGULAR_DEFS_ORIG[k])); });
-    REGULAR_DEFS.cafe = { name: '街角咖啡馆', owner: '店长', order: '一杯热拿铁', seat: '靠窗的位置', gift: '一小包挂耳', giftEmoji: '☕', ritualLabel: '☕ 点老样子', cost: 18, food: true };
-    REGULAR_DEFS.bookstore = { name: '街角书店', owner: '书店老板', order: '一杯热茶，坐角落', seat: '角落的小板凳', gift: '一张旧书签', giftEmoji: '📚', ritualLabel: '🍵 泡一杯老样子', cost: 8, food: true };
-    REGULAR_DEFS.store = { name: '转角便利店', owner: '夜班店员', order: '热豆浆加茶叶蛋', seat: '窗边高脚凳', gift: '一颗关东煮萝卜', giftEmoji: '🍢', ritualLabel: '🍢 来份老样子', cost: 9, food: true };
-    REGULAR_DEFS.street = { name: '老街', owner: '小吃摊主', order: '一份现做的小吃', seat: '摊边的小马扎', gift: '一小袋点心', giftEmoji: '🍬', ritualLabel: '🍬 买一份老样子', cost: 10, food: true };
-    REGULAR_DEFS.studio = { name: '社区手作空间', owner: '空间主理人', order: '一包素描纸', seat: '窗边的桌子', gift: '一张试色纸', giftEmoji: '🎨', ritualLabel: '🎨 补一份老样子', cost: 15, food: false };
-    REGULAR_DEFS.gushan = { name: '市中心公园', owner: '公园里的老街坊', order: '在长椅坐一会儿', seat: '树荫下的长椅', gift: '一把喂鸟的谷粒', giftEmoji: '🌿', ritualLabel: '🌿 坐一会儿', cost: 0, food: false };
-    REGULAR_DEFS.xihu = { name: c + ' · 河边步道', owner: '散步的大爷', order: '在河边站一会儿，什么也不点', seat: '河边的长栏', gift: '一颗橘子', giftEmoji: '🌉', ritualLabel: '🌉 站一会儿', cost: 0, food: false };
+    REGULAR_DEFS.cafe = { name: hc.name, owner: ow.cafe, order: `一杯${p.cafeMenu[0]}`, seat: '靠窗的位置', gift: `一小包${p.cafe.specialty}挂耳`, giftEmoji: '☕', ritualLabel: '☕ 点老样子', cost: 18, food: true };
+    REGULAR_DEFS.bookstore = { name: hb.name, owner: ow.book, order: '一杯热茶，坐角落', seat: '角落的小板凳', gift: '一张旧书签', giftEmoji: '📚', ritualLabel: '🍵 泡一杯老样子', cost: 8, food: true };
+    REGULAR_DEFS.store = { name: hstore.name, owner: ow.store, order: `${p.foods[3]}加热饮`, seat: '窗边高脚凳', gift: '一颗关东煮萝卜', giftEmoji: '🍢', ritualLabel: '🍢 来份老样子', cost: 9, food: true };
+    REGULAR_DEFS.street = { name: hs.name, owner: ow.street, order: `一份${p.foods[0]}`, seat: '摊边的小马扎', gift: `一小袋${p.foods[1]}`, giftEmoji: '🍬', ritualLabel: '🍬 买一份老样子', cost: 10, food: true };
+    REGULAR_DEFS.studio = { name: hstu.name, owner: ow.studio, order: p.menus.studio[0].name, seat: '窗边的桌子', gift: '一张试色纸', giftEmoji: '🎨', ritualLabel: '🎨 补一份老样子', cost: 15, food: false };
+    REGULAR_DEFS.gushan = { name: hp.name, owner: ow.park, order: '在长椅坐一会儿', seat: '树荫下的长椅', gift: '一把喂鸟的谷粒', giftEmoji: '🌿', ritualLabel: '🌿 坐一会儿', cost: 0, food: false };
+    REGULAR_DEFS.xihu = { name: hr.name, owner: '散步的' + ow.park, order: '在水边站一会儿，什么也不点', seat: '水边的长栏', gift: '一颗橘子', giftEmoji: '🌉', ritualLabel: '🌉 站一会儿', cost: 0, food: false };
     /* MEET_PLACES */
     MEET_PLACES.length = 0;
     MEET_PLACES.push(
-      { id: 'xihu', name: c + ' · 河边步道', emoji: '🌉' },
-      { id: 'cafe', name: '街角咖啡馆', emoji: '☕' },
-      { id: 'gushan', name: '市中心公园', emoji: '🌿' },
-      { id: 'bookstore', name: '街角书店', emoji: '📚' }
+      { id: 'xihu', name: hr.name, emoji: '🌉' },
+      { id: 'cafe', name: hc.name, emoji: '☕' },
+      { id: 'gushan', name: hp.name, emoji: '🌿' },
+      { id: 'bookstore', name: hb.name, emoji: '📚' }
     );
     /* R2_MEET_PLACES */
     if (typeof R2_MEET_PLACES !== 'undefined' && Array.isArray(R2_MEET_PLACES)) {
+      const kf = (nm, fallback) => { const arr = String(nm || '').split(/[ ··、]+/).filter(x => x && x.length >= 2); arr.push(fallback); return Array.from(new Set(arr)).slice(0, 4); };
       R2_MEET_PLACES.length = 0;
       R2_MEET_PLACES.push(
-        { id: 'xihu', name: c + ' · 河边步道', keys: [c, '河边', '步道'] },
-        { id: 'cafe', name: '街角咖啡馆', keys: ['咖啡', '咖啡馆'] },
-        { id: 'bookstore', name: '街角书店', keys: ['旧书', '书店'] },
-        { id: 'gushan', name: '市中心公园', keys: ['公园'] },
-        { id: 'street', name: '老街', keys: ['老街', '步行街'] },
-        { id: 'studio', name: '社区手作空间', keys: ['手作', '手作空间'] },
-        { id: 'store', name: '转角便利店', keys: ['便利店', '转角'] }
+        { id: 'xihu', name: hr.name, keys: kf(hr.name, '水边') },
+        { id: 'cafe', name: hc.name, keys: kf(hc.name, '咖啡') },
+        { id: 'bookstore', name: hb.name, keys: kf(hb.name, '书店') },
+        { id: 'gushan', name: hp.name, keys: kf(hp.name, '公园') },
+        { id: 'street', name: hs.name, keys: kf(hs.name, '小吃街') },
+        { id: 'studio', name: hstu.name, keys: kf(hstu.name, '手作') },
+        { id: 'store', name: hstore.name, keys: kf(hstore.name, '便利店') }
       );
     }
   }
-  function applyCustomCityLexicon(city) {
+  function applyCustomCityLexicon(city, packIn) {
     const c = String(city || '北京').trim() || '北京';
+    const p = packIn || currentCityPack(c) || buildCustomCityPack({ city: c, worldview: (state && state.world && state.world.worldview) || '', identity: state && state.player ? state.player.identity : '', job: state && state.player ? state.player.job : '' });
     const acts = JSON.parse(JSON.stringify(CITY_ACTIVITIES_ORIG));
-    const actPatch = {
-      night_walk: { title: '河边夜走小队', place: c + '河边步道入口', host: '阿树', desc: '沿着河边走一圈，走慢一点也没关系，不想说话也可以。', tip: '集合点：河边步道入口 · 看见举着小夜灯的人就是', rainTip: '下雨路滑，今晚的夜走临时取消了' },
-      book_swap: { title: '旧书交换市集', place: '街角书店门口', host: '小禾', desc: '带一本读过的旧书来，换一本别人带走的书，最后剩下的人一起喝茶。', tip: '集合点：街角书店门口木牌下 · 报手机号后四位' },
-      coffee_class: { title: '手冲咖啡体验课', place: '街角咖啡馆', host: '阿宁', desc: '店长教你怎么冲出果酸味，器材都准备好了，人来就行。', tip: '集合点：街角咖啡馆吧台 · 提前十分钟到，先挑豆子' },
-      sketch: { title: '街角写生局', place: '社区手作空间', host: '小乔', desc: '自带速写本和笔，画一上午。互相不打扰也行，画完一起看。', tip: '集合点：社区手作空间二楼窗边 · 找空画架坐下' },
-      night_market: { title: '老街夜市搭子', place: '老街牌坊', host: '七喜', desc: '边走边吃，各吃各的也可以。不强制破冰，不强制拍照。', tip: '集合点：老街牌坊下面的灯箱旁 · 到了在群里说一声', rainTip: '下雨了，摊主们今天没出摊，夜市临时取消' }
-    };
-    acts.forEach(a => { if (actPatch[a.id]) Object.assign(a, actPatch[a.id]); });
+    acts.forEach(a => { if (p.activities && p.activities[a.id]) Object.assign(a, p.activities[a.id]); });
     CITY_ACTIVITIES.length = 0; CITY_ACTIVITIES.push(...acts);
     const buddies = JSON.parse(JSON.stringify(CITY_BUDDIES_ORIG));
-    const buddyPatch = {
-      b1: { name: '阿树', activity: '晚饭搭子', place: '老街砂锅店', note: '想找个人一起吃砂锅，不聊工作。', greet: '可以呀！你想吃什么？我最近想吃老街那家砂锅。' },
-      b2: { name: '小禾', activity: '散步搭子', place: c + '河边', note: '饭后走走，能走多慢走多慢。', greet: '好呀，那就晚上八点河边见？走慢一点没关系。' },
-      b3: { name: '阿宁', activity: '写生搭子', place: '社区手作空间', note: '一起画速写，互相不打扰也行。', greet: '太好了，我占靠窗的位置，你来了直接坐对面就行。' },
-      b4: { name: '木木', activity: '咖啡探店搭子', place: '街角咖啡馆', note: '想找人陪我试新品，我请第一杯。', greet: '嘿嘿那周末下午街角咖啡馆见，我请你喝新品。' },
-      b5: { name: '陈一白', activity: '羽毛球搭子', place: '市体育馆', note: '缺一个人双打，菜鸟局。', greet: '行，不过先说好我很菜，别嫌我拖后腿哈哈。' },
-      b6: { name: '七喜', activity: '夜市搭子', place: '老街', note: '想边逛边吃，不社交也可以，各吃各的。', greet: '可以呀，我在牌坊底下等你，到了跟我说一声就好。' }
-    };
-    buddies.forEach(b => { if (buddyPatch[b.id]) Object.assign(b, buddyPatch[b.id]); });
+    buddies.forEach((b, i) => { const d = p.buddies && p.buddies[i]; if (d) { b.name = d.name; b.activity = d.activity; b.place = d.place; b.note = d.note; b.greet = d.greet; } });
     CITY_BUDDIES.length = 0; CITY_BUDDIES.push(...buddies);
   }
   function customizeCustomCityEvent(e) {
     if (!e) return e;
-    const c = (state && state.world && state.world.city) || '本地';
-    const map = {
-      dyn_market: { title: '周末创意市集', place: c + ' · 市民广场', desc: '手作、旧物、独立插画摊，逛一圈能淘到小东西，也能和摊主聊两句。', tip: '地铁到广场站 B 口，跟着人流走' },
-      dyn_nightbazaar: { title: '老街夜市加场', place: '老街牌坊', desc: '这周摊主们多摆一晚，灯笼底下有糖画、烤串和旧唱片摊。', tip: '牌坊下面灯箱旁集合' },
-      dyn_exhibit: { title: '本地手作小展', place: '社区手作空间 · 二楼展厅', desc: '二十几个本地创作者的原创手作和小 zine，主理人说你的作品也可以拿去投下一期。', tip: '社区手作空间二楼，找戴工牌的工作人员' },
-      dyn_nightwalk: { title: '河边夜走小队', place: c + ' · 河边步道入口', desc: '一群人沿着河边走一圈，走慢一点也没关系，不想说话也可以。', tip: '河边步道入口，看见举着小夜灯的人就是' },
-      dyn_openair: { title: '公园露天电影', place: '市中心公园草坪', desc: '草坪上拉了块白幕，放一部老片子。带件外套，坐地上就行。', tip: '草坪西侧幕布前，自己带垫子' },
-      dyn_sunset: { title: '河边日落合唱', place: c + ' · 河边步道', desc: '一群人不认识，但都会唱同一首歌，日落时候在河边一起哼。', tip: '河边长栏旁，看见举着歌词纸的就行' },
-      dyn_bookclub: { title: '雨天读书会', place: '街角书店', desc: '每人带一本最近在读的书，念一段，茶管够。店长会在角落烧水。', tip: '街角书店角落的圆桌' },
-      dyn_coffee: { title: '手冲品鉴快闪', place: '街角咖啡馆', desc: '店长拿出一支新到的豆子，三杯对比着喝，讲解不多，主要靠闻。', tip: '街角咖啡馆吧台靠窗一侧' },
-      dyn_live: { title: '老街小酒馆 Livehouse', place: '老街 · 桥下小酒馆', desc: '三支本地乐队轮着上，最后一支会唱大家都能跟的副歌。', tip: '门口报手机号后四位，演出前十分钟入场' },
-      dyn_picnic: { title: '公园野餐换书角', place: '市中心公园', desc: '带一块布和一本书，坐下来换一换，不想说话也可以只是晒太阳。', tip: '市中心公园石板路尽头的大树底下' }
-    };
-    return map[e.id] ? Object.assign({}, e, map[e.id]) : e;
+    try {
+      const p = currentCityPack();
+      if (p && p.cityEvents && p.cityEvents[e.id]) return Object.assign({}, e, p.cityEvents[e.id]);
+    } catch (err) {}
+    return e;
   }
-
-  function applyCustomHuajiaLexicon() {
+  function applyCustomHuajiaLexicon(packIn) {
+    const p = packIn || currentCityPack() || null;
     HUAJIA_POOL.length = 0;
     JSON.parse(JSON.stringify(HUAJIA_POOL_ORIG)).forEach(o => {
-      if (/陆野|野咖啡/.test(o.buyer + o.topic)) { o.buyer = '街角咖啡馆店长'; o.topic = '咖啡馆秋季海报'; o.brief = '店里的秋季限定海报，暖色调，要有落叶元素。'; }
+      if (/陆野|野咖啡/.test(o.buyer + o.topic)) {
+        if (p) { o.buyer = p.owners.cafe + '（' + p.cafe.name + '）'; o.topic = p.cafe.name + '秋季海报'; o.brief = `${p.cafe.name}的秋季限定海报，暖色调，要有落叶和${p.cafe.specialty}的元素。`; }
+        else { o.buyer = '街角咖啡馆店主'; o.topic = '咖啡馆秋季海报'; o.brief = '店里的秋季限定海报，暖色调，要有落叶元素。'; }
+      }
       HUAJIA_POOL.push(o);
     });
   }
-  function applyCustomCommissionLexicon() {
+  function applyCustomCommissionLexicon(packIn) {
+    const p = packIn || currentCityPack() || null;
     COMMISSION_POOL.length = 0;
     JSON.parse(JSON.stringify(COMMISSION_POOL_ORIG)).forEach((o, i) => {
-      if (i === 0) { o.from = '街角咖啡馆 · 店长'; }
-      if (i === 4) { o.from = '私人约稿 · 小北'; }
-      if (i === 5) { o.from = '街角咖啡馆'; o.title = '老街 livehouse 海报'; }
+      if (i === 0) {
+        if (p) { o.from = `${p.cafe.name} · ${p.owners.cafe}`; o.title = `${p.cafeMenu[0]}季节菜单插画`; o.desc = `一套三张的小插画，做${p.cafe.name}的菜单和墙面贴。`; }
+        else { o.from = '街角咖啡馆 · 店长'; o.title = '咖啡馆季节菜单插画'; }
+      }
+      if (i === 4) { o.from = '私人约稿 · ' + (p ? p.owners.store : '阿北'); o.title = '九宫格秋日小画'; }
+      if (i === 5) {
+        if (p) { o.from = p.street.name; o.title = `${p.street.name} livehouse 海报`; o.desc = `月末小型 live 的宣传海报，带点${p.foods[0]}的烟火气。`; }
+        else { o.from = '街角咖啡馆'; o.title = '老街 livehouse 海报'; }
+      }
       COMMISSION_POOL.push(o);
     });
   }
-  function applyCustomJobLexicon() {
-    const neutral = ['小北', '阿树', '小禾', '木木', '小乔', '阿宁', '小舟', '小棠', '阿青', '小川'];
-    Object.keys(JB_CAREER_ORIG).forEach((id, i) => {
+  function applyCustomJobLexicon(packIn) {
+    const p = packIn || currentCityPack() || null;
+    const neutral = (p && p.jobs && p.jobs.coworkerNames && p.jobs.coworkerNames.length ? p.jobs.coworkerNames : ['阿树', '小禾', '木木', '小乔', '阿宁', '小舟', '小棠', '阿青', '小川', '阿栎']).filter((x, i, arr) => x && arr.indexOf(x) === i).slice(0, 12);
+    while (neutral.length < 10) neutral.push('同事' + (neutral.length + 1));
+    const managers = ['秦店长', '许店长', '方店长', '程主管', '魏经理', '宋老板', '唐主管', '梁店长'];
+    const jobIds = Object.keys(JB_CAREER_ORIG);
+    jobIds.forEach((id, i) => {
       const src = JSON.parse(JSON.stringify(JB_CAREER_ORIG[id]));
-      const oldMgr = (src.manager && src.manager.name) || '';
+      const mgrName = managers[(i + (p ? p.city.length : 0)) % managers.length];
+      src.address = (p && p.jobs && p.jobs.addresses && p.jobs.addresses[id]) || src.address;
       src.colleague = { name: neutral[i % neutral.length], emoji: (src.colleague && src.colleague.emoji) || '🧑' };
-      src.manager = { name: '负责人', emoji: (src.manager && src.manager.emoji) || '🧑‍💼' };
+      src.manager = { name: mgrName, emoji: (src.manager && src.manager.emoji) || '🧑‍💼' };
       JB_CAREER[id] = src;
+      try { const jj = JB_JOBS.find(x => x && x.id === id); if (jj && src.address) jj.place = src.address; } catch (e) {}
       if (JB_REGULARS_ORIG[id]) {
         const r = JSON.parse(JSON.stringify(JB_REGULARS_ORIG[id]));
         r.name = neutral[(i + 3) % neutral.length];
@@ -30849,15 +31725,25 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
       if (JB_CULTURE_ORIG[id]) {
         const c = JSON.parse(JSON.stringify(JB_CULTURE_ORIG[id]));
         let sc = String(c.scene || '');
-        if (oldMgr) sc = sc.split(oldMgr).join('负责人');
-        sc = sc.replace(/老板负责人/g, '老板').replace(/周店长|林店长|叶店长|苏店长|顾店长|陈店长|麦姐|苏姐|强哥/g, '负责人');
+        Object.keys(JB_CAREER_ORIG).forEach(jid => {
+          const oldMgr = JB_CAREER_ORIG[jid] && JB_CAREER_ORIG[jid].manager && JB_CAREER_ORIG[jid].manager.name;
+          if (oldMgr) sc = sc.split(oldMgr).join(mgrName);
+        });
+        sc = sc.replace(/老板负责人/g, '老板').replace(/周店长|林店长|叶店长|苏店长|顾店长|陈店长|麦姐|苏姐|强哥/g, mgrName);
+        if (p) {
+          sc = sc.replace(/杭州|绍兴/g, p.city).replace(/西湖|断桥|孤山|河坊街|旧书与茶/g, p.street.name)
+            .replace(/野咖啡/g, p.cafe.name).replace(/城西老小区/g, p.areaName)
+            .replace(/画室/g, p.studio.name).replace(/赶稿/g, '做稿').replace(/论文/g, '作业')
+            .replace(/小沈|小柚|陆野|苏晴|阿凯|阿哲|小满|小鹿|陈默|沈知行|沈知夏|三姨|房东王阿姨/g, neutral[0]);
+        }
         c.scene = sc;
         JB_CULTURE[id] = c;
       }
     });
     JB_NEW_COLLEAGUES.length = 0; JB_NEW_COLLEAGUES.push(...neutral);
   }
-  function applyCustomMusicLexicon(charName) {
+  function applyCustomMusicLexicon(charName, packIn) {
+    const p = packIn || currentCityPack() || null;
     MUSIC_SONGS.length = 0;
     JSON.parse(JSON.stringify(MUSIC_SONGS_ORIG)).forEach(t => {
       if (t.id === 'm2') { t.title = '窗边的下午'; t.mood = '不打扰思路的安静曲子'; }
@@ -30866,12 +31752,11 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     });
     DY_LIVE_HOSTS.length = 0;
     JSON.parse(JSON.stringify(DY_LIVE_HOSTS_ORIG)).forEach((h, i) => {
-      if (i === 2) { h.name = '街角咖啡馆店长'; h.tag = '咖啡馆打烊前的手冲时间'; }
+      if (i === 2) { h.name = p ? p.cafe.name + '店长' : '街角咖啡馆店长'; h.tag = '咖啡馆打烊前的手冲时间'; }
       if (i === 3) { h.name = charName || '朋友'; h.tag = '安静陪伴 · 随缘聊天'; }
       DY_LIVE_HOSTS.push(h);
     });
   }
-
   function ensureRound3() {
     if (!state.round3 || typeof state.round3 !== 'object') state.round3 = {};
     const r = state.round3;
@@ -32431,7 +33316,7 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     weatherNow, seasonOf, weatherTempAt, renderWeather, weatherOutingCheck, weatherJobMod,
     ensureRentLife, rentLifeDaily, rentLifeAction, renderRentLifeCard, rentDaysLeft, rentMovesForState, rentLandlordContact,
     contactRoutine, contactAwake, contactBusyNow, contactReplyDelay, customPersonaKind, customContactRelKind, customStoryLocalDef, customStoryPickTarget, startCustomStory, customStoryFireBeat, customStoryPromptFor, customStoryLLMDef, applyCustomNetLexicon, customAlgoTopic, fanNoteTag,
-    startCustomOpening, _setPendingOnboarding: p => { pendingOnboarding = p; }, _netRandom: () => NET_RANDOM, storyPromptLine, applyCustomPlaceLexicon, applyCustomCityLexicon,
+    startCustomOpening, _setPendingOnboarding: p => { pendingOnboarding = p; }, _netRandom: () => NET_RANDOM, storyPromptLine, applyCustomPlaceLexicon, applyCustomCityLexicon, buildCustomCityPack, addRumor, addAftermath, notePlayerShare, rumorLocalLine, aftermathLocalLine, spreadRumorsDaily, circleDailyTick, socialDailyTick, refreshNpcCircles, aftermathStage, _rumors: () => state.rumors, _aftermaths: () => state.aftermaths, _npcCircles: () => state.npcCircles, _cityPack: () => state.cityPack,
     scanCodesForState, applyCustomJobLexicon, applyCustomMusicLexicon, renderFavorCard, renderXhsShop, openXhsProduct, openDyLive, updatePaycode, _commissionPool: () => COMMISSION_POOL, _dyLiveHosts: () => DY_LIVE_HOSTS, _xhsProducts: () => XHS_PRODUCTS.map(xhsProductView), _huajiaPool: () => HUAJIA_POOL, _meetPlaces: () => MEET_PLACES, _cityBuddies: () => CITY_BUDDIES, _cityActivities: () => CITY_ACTIVITIES, _placeDefs: () => PLACE_DEFS, _placeSvcDefs: () => PLACE_SVC_DEFS, _ridePlaces: () => RIDE_PLACES, _regularDefs: () => REGULAR_DEFS, _r2MeetPlaces: () => R2_MEET_PLACES, _cityEventPool: () => cityEventPool(), takeoutList,
     ensureCreditState, creditRunCycle, creditBorrow, creditRepay, creditCardHtml, creditBuyInstall, CREDIT_INSTALL_ITEMS, creditInstallQuote,
     renderGallery, jbEnsureState, jbJobLevel, jbCrew, jbListHtml, openGalleryItem, renderRentLifeCard,
