@@ -17,6 +17,14 @@
   const todayKey = () => { const s = st(); const ts = (s && s.clock) || Date.now(); const d = new Date(ts); return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; };
   const ydayKey = () => { const s = st(); const ts = (s && s.clock) || Date.now(); const d = new Date(ts - 86400000); return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; };
   const nowHM = () => { const s = st(); const d = new Date((s && s.clock) || Date.now()); return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`; };
+  const simClock = () => { const s = st(); return (s && s.clock) || Date.now(); };
+  const hashStr = (str) => { let h = 2166136261; const t = String(str || ''); for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+  const makeRng = (seedStr) => {
+    let a = hashStr(seedStr);
+    return () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  };
+  const withTimeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms || 8000))]);
+  const num = (v, d) => (Number.isFinite(Number(v)) ? Number(v) : d);
 
   const W = 360, H = 520;
   const COURSES = {
@@ -43,12 +51,18 @@
 
   /* ================= 存档 ================= */
   function freshSport() {
-    return { version: 2, best: {}, bestDetail: {}, plays: {}, sessions: 0, calories: 0, lastDay: '', streak: 0, bestStreak: 0, daily: { day: '', games: 0, target: 2, done: false }, history: [] };
+    return {
+      version: 3, best: {}, bestDetail: {}, plays: {}, sessions: 0, calories: 0, lastDay: '', streak: 0, bestStreak: 0,
+      daily: { day: '', games: 0, target: 2, done: false }, history: [],
+      social: { watched: {}, feed: [] },
+      world: { day: '', sessions: [], seq: 0 }
+    };
   }
   function ensureSport(s) {
     if (!s) return null;
     if (!s.sport || typeof s.sport !== 'object') s.sport = freshSport();
-    if (s.sport.version !== 2) {
+    const ver = Number(s.sport.version) || 1;
+    if (ver < 2) {
       const old = s.sport;
       const keep = {
         sessions: Number.isFinite(old.sessions) ? old.sessions : 0,
@@ -58,8 +72,11 @@
         calories: Number.isFinite(old.calories) ? old.calories : 0
       };
       s.sport = Object.assign(freshSport(), keep);
+    } else if (ver < 3) {
+      s.sport.version = 3;
     }
     const sp = s.sport;
+    sp.version = 3;
     if (!sp.best || typeof sp.best !== 'object') sp.best = {};
     if (!sp.bestDetail || typeof sp.bestDetail !== 'object') sp.bestDetail = {};
     if (!sp.plays || typeof sp.plays !== 'object') sp.plays = {};
@@ -75,6 +92,19 @@
     if (typeof sp.daily.done !== 'boolean') sp.daily.done = false;
     if (!Array.isArray(sp.history)) sp.history = [];
     if (sp.history.length > 40) sp.history = sp.history.slice(0, 40);
+    if (!sp.social || typeof sp.social !== 'object') sp.social = { watched: {}, feed: [] };
+    if (!sp.social.watched || typeof sp.social.watched !== 'object') sp.social.watched = {};
+    if (!Array.isArray(sp.social.feed)) sp.social.feed = [];
+    if (!sp.world || typeof sp.world !== 'object') sp.world = { day: '', sessions: [], seq: 0 };
+    if (!Array.isArray(sp.world.sessions)) sp.world.sessions = [];
+    if (!Number.isFinite(sp.world.seq)) sp.world.seq = 0;
+    if (sp.world.day !== todayKey()) sp.world = { day: todayKey(), sessions: [], seq: sp.world.seq || 0 };
+    const keys = Object.keys(sp.social.watched);
+    if (keys.length > 80) {
+      keys.sort((a, b) => ((sp.social.watched[a] && sp.social.watched[a].ts) || 0) - ((sp.social.watched[b] && sp.social.watched[b].ts) || 0));
+      keys.slice(0, keys.length - 60).forEach(k => { delete sp.social.watched[k]; });
+    }
+    if (sp.social.feed.length > 24) sp.social.feed = sp.social.feed.slice(0, 24);
     return sp;
   }
   function attrsOf(sp) {
@@ -110,7 +140,7 @@
       sp.bestStreak = Math.max(sp.bestStreak || 0, sp.streak);
       sp.lastDay = today;
     }
-    sp.history.unshift({ sport: id, score: res.scoreText || '', rating, title: res.title || '', detail: res.bestDetail || '', day: today, time: nowHM() });
+    sp.history.unshift({ sport: id, score: res.scoreText || '', rating, title: res.title || '', detail: res.bestDetail || '', day: today, time: nowHM(), partner: res.partner || '' });
     sp.history = sp.history.slice(0, 40);
     try {
       if (s && s.stats) {
@@ -147,8 +177,14 @@
   }
 
   /* ================= UI 状态与渲染 ================= */
-  let ui = { tab: 'home', view: 'list', courseId: null, result: null };
+  let ui = {
+    tab: 'home', view: 'list', courseId: null, result: null,
+    watchId: null, watchLoading: false,
+    inviteCourse: 'obstacle', inviteBusy: '', inviteReply: null, partner: null
+  };
   let game = null, rafId = 0, lastTs = 0, bound = false;
+  let watchRt = null;
+  const aiRequests = {};
   const app = () => document.getElementById('app-sport');
 
   function stopLoop() { if (rafId) cancelAnimationFrame(rafId); rafId = 0; lastTs = 0; }
@@ -175,9 +211,11 @@
     let body = '';
     if (ui.view === 'game') body = gameHtml();
     else if (ui.view === 'result') body = resultHtml();
+    else if (ui.view === 'watch') body = watchHtml();
+    else if (ui.tab === 'field') body = fieldHtml(sp);
     else if (ui.tab === 'archive') body = archiveHtml(sp);
     else body = homeHtml(sp);
-    const sub = ui.view === 'game' && game ? '训练中 · 跟着教官的节奏' : ui.view === 'result' ? '训练结束 · 听教官点评' : ui.tab === 'archive' ? '训练档案' : '英雄科 · 每日训练计划';
+    const sub = ui.view === 'game' && game && ui.partner ? `和${ui.partner}一起练 · 跟着节奏来` : ui.view === 'game' && game ? '训练中 · 跟着教官的节奏' : ui.view === 'result' ? '训练结束 · 听教官点评' : ui.view === 'watch' ? '训练场 · 场边围观' : ui.tab === 'field' ? '线上训练场 · 看看谁在练' : ui.tab === 'archive' ? '训练档案' : '英雄科 · 每日训练计划';
     el.innerHTML = `<div class="sp-shell">
       <div class="sp-top">
         <button class="sp-back" data-sp-action="close" aria-label="返回桌面">←</button>
@@ -187,6 +225,7 @@
       <div class="sp-content">${body}</div>
       ${ui.view === 'list' ? `<nav class="sp-tabs">
         <button class="sp-tab ${ui.tab === 'home' ? 'active' : ''}" data-sp-tab="home"><i>🏃</i><span>训练</span></button>
+        <button class="sp-tab ${ui.tab === 'field' ? 'active' : ''}" data-sp-tab="field"><i>🏟️</i><span>训练场</span></button>
         <button class="sp-tab ${ui.tab === 'archive' ? 'active' : ''}" data-sp-tab="archive"><i>📁</i><span>档案</span></button>
       </nav>` : ''}
     </div>`;
@@ -194,7 +233,8 @@
   function openSport() {
     const s = st(); if (!s) return;
     ensureSport(s);
-    stopGame(); ui.view = 'list'; ui.result = null; ui.tab = 'home';
+    stopGame(); ui.view = 'list'; ui.result = null; ui.tab = 'home'; ui.watchId = null; ui.watchLoading = false;
+    ui.inviteBusy = ''; ui.inviteReply = null; ui.partner = null;
     render();
   }
 
@@ -262,6 +302,16 @@
       return `<div class="sp-rec-row"><span class="sp-rec-ico" style="background:${d.grad}">${d.icon}</span><div class="sp-rec-main"><div class="sp-rec-name">${esc(d.name)} · <small>${d.type}训练</small></div><div class="sp-rec-sub">${sp.bestDetail[id] ? esc(sp.bestDetail[id]) : `练过 ${sp.plays[id] || 0} 次`}</div></div><div class="sp-rec-val" style="${b != null ? `color:${gradeColor(g)}` : ''}">${b != null ? `${b} <small>分</small>` : '—'}</div></div>`;
     }).join('');
     const hist = (sp.history || []).map((h) => histRow(h)).join('') || '<div class="sp-empty">还没有记录，去练一局吧。</div>';
+    const tmem = trainingMemories(6);
+    const memRows = tmem.map((m) => {
+      const c = contactOf(m.name);
+      const ini = String(m.name || '?').slice(0, 1);
+      return `<div class="sp-tmem-row"><span class="sp-avatar sm" style="background:${esc(c.color || '#60a5fa')}">${esc(ini)}</span><div class="sp-tmem-main"><div class="sp-tmem-name">${esc(m.name)} <small>${esc(m.day || '')}</small></div><div class="sp-tmem-text">${esc(m.text)}</div></div></div>`;
+    }).join('') || '<div class="sp-empty">还没有人记住和你的训练。去「训练场」围观、约人练一次，TA 就会记下这件事。</div>';
+    const watchRows = Object.keys(sp.social && sp.social.watched || {}).map(k => sp.social.watched[k]).filter(Boolean).sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, 4).map((w) => {
+      const d = COURSES[w.course] || { name: '训练', icon: '🏟️', grad: 'linear-gradient(135deg,#64748b,#334155)' };
+      return `<div class="sp-tmem-row"><span class="sp-hist-ico" style="background:${d.grad};width:30px;height:30px;font-size:15px">${d.icon}</span><div class="sp-tmem-main"><div class="sp-tmem-name">围观了 ${esc(w.npc)} 的${esc(d.name)} <small>${esc(w.day || '')}</small></div><div class="sp-tmem-text">${esc(w.memory || '你在场边看了一会儿，没打扰 TA。')}</div></div></div>`;
+    }).join('');
     const tip = pick([
       '障碍冲刺：先看障碍种类再动，矮栏上滑、低杆下滑、箱子就换道。',
       '救援行动：准星移到被困者身上再松手，靠得越准分越高。',
@@ -283,18 +333,664 @@
       <div class="sp-panel"><div class="sp-panel-title">🎖 训练徽章 <small>${achievementsOf(sp).filter((b) => b.got).length}/${achievementsOf(sp).length}</small></div><div class="sp-badges">${badges}</div></div>
       <div class="sp-panel"><div class="sp-panel-title">🏆 各项最佳</div>${bestRows}</div>
       <div class="sp-panel"><div class="sp-panel-title">📒 训练记录</div>${hist}</div>
+      <div class="sp-panel"><div class="sp-panel-title">💭 他们记得的训练瞬间 <small>${tmem.length ? `最近 ${tmem.length} 条` : '还没写进去'}</small></div>${memRows}</div>
+      ${watchRows ? `<div class="sp-panel"><div class="sp-panel-title">👀 我围观过的训练</div>${watchRows}</div>` : ''}
       <div class="sp-tipcard"><b>💡 教官叮嘱</b><span>${esc(tip)}</span></div>
     </div>`;
   }
 
+  /* ================= 外部 NPC 训练世界（训练场 / 邀请 / 围观） ================= */
+  const NPC_COURSE_HINT = {
+    '小柚': ['rescue', 'throw', 'obstacle', 'duel'],
+    '妹妹': ['duel', 'obstacle', 'throw', 'rescue'],
+    '陆野': ['duel', 'obstacle', 'rescue', 'throw'],
+    '陈默': ['obstacle', 'throw', 'rescue', 'duel'],
+    '苏晴': ['obstacle', 'duel', 'throw', 'rescue']
+  };
+  function contactList() {
+    const s = st(); if (!s) return [];
+    const out = [];
+    if (s.char && s.char.name) out.push({ name: s.char.name, relation: s.char.relation != null ? '同城朋友' : '', color: s.char.color || '#ff7aa2', isChar: true, persona: s.char.persona || '' });
+    (s.contacts || []).forEach((c) => {
+      if (!c || !c.name) return;
+      const ex = out.find(x => x.name === c.name); if (ex) return;
+      out.push({ name: c.name, relation: c.relation || '', color: c.color || '#60a5fa', isChar: !!c.isChar, persona: [c.relation, c.persona, c.note].filter(Boolean).join(' ') });
+    });
+    if (out.length && out[0].name === (s.char && s.char.name)) {
+      const c0 = (s.contacts || []).find(c => c && c.name === out[0].name) || (s.contacts || []).find(c => c && c.isChar);
+      out[0].relation = (c0 && c0.relation) || out[0].relation || '朋友';
+      out[0].color = (c0 && c0.color) || out[0].color;
+      if (c0 && c0.persona) out[0].persona = [c0.relation, c0.persona, c0.note].filter(Boolean).join(' ');
+    }
+    return out;
+  }
+  function contactOf(name) {
+    const c = contactList().find(x => x.name === name);
+    if (c) return c;
+    return { name, relation: '', color: '#60a5fa', persona: '' };
+  }
+  function avatarHtml(name, size) {
+    const c = contactOf(name); const ini = String(name || '?').slice(0, 1);
+    return `<span class="sp-avatar ${size === 'sm' ? 'sm' : ''}" style="background:${esc(c.color || '#60a5fa')}">${esc(ini)}</span>`;
+  }
+  function rawNpc(name) {
+    try {
+      if (host.npcEnsure) return host.npcEnsure(name);
+      const s = st(); if (!s) return null;
+      if (!s.npcs || typeof s.npcs !== 'object') s.npcs = {};
+      if (!s.npcs[name]) s.npcs[name] = { name, memories: [], heard: [] };
+      return s.npcs[name];
+    } catch (e) { return null; }
+  }
+  function npcPersonaText(name) { const c = contactOf(name); return `${name} ${c.relation || ''} ${c.persona || ''}`; }
+  function npcTrainingAffinity(name) {
+    const t = npcPersonaText(name);
+    if (/房东|妈妈|母亲|爸爸|父亲|阿姨|叔叔|奶奶|爷爷/.test(t)) return 0.04;
+    let w = 1.1;
+    if (/学生|研究生|读书|上课|打球|健身|运动|咖啡|插画|设计|程序员|同事|室友|发小|妹妹|爽朗|爱开玩笑/.test(t)) w += 1.1;
+    return w;
+  }
+  function courseForNpc(name, rng) {
+    const hint = NPC_COURSE_HINT[name];
+    if (hint && hint.length) return hint[Math.floor(rng() * hint.length)];
+    const t = npcPersonaText(name);
+    let pool = ['obstacle', 'rescue', 'duel', 'throw'];
+    if (/插画|画画|安静|温柔/.test(t)) pool = ['rescue', 'throw', 'obstacle', 'duel'];
+    else if (/打球|运动|咖啡|爽朗|开玩笑/.test(t)) pool = ['duel', 'obstacle', 'throw', 'rescue'];
+    return pool[Math.floor(rng() * pool.length)];
+  }
+  function npcCourseBonus(name, courseId) {
+    const hint = NPC_COURSE_HINT[name]; if (!hint) return 0;
+    const idx = hint.indexOf(courseId); return idx < 0 ? 0 : 6 - idx * 2;
+  }
+  function ensureNpcTraining(name) {
+    const n = rawNpc(name);
+    if (!n) return { sessions: 0, played: {}, best: {}, lastDay: '', lastTs: 0, lastLogDay: '' };
+    if (!n.training || typeof n.training !== 'object') n.training = { sessions: 0, played: {}, best: {}, lastDay: '', lastTs: 0, lastLogDay: '' };
+    const tr = n.training;
+    if (!tr.played || typeof tr.played !== 'object') tr.played = {};
+    if (!tr.best || typeof tr.best !== 'object') tr.best = {};
+    if (!Number.isFinite(tr.sessions)) tr.sessions = 0;
+    return tr;
+  }
+  function eligibleForTraining(name) {
+    try {
+      if (npcTrainingAffinity(name) < 0.3) return false;
+      if (host.npcAwakeNow && !host.npcAwakeNow(name)) return false;
+      if (host.npcBusyNow && host.npcBusyNow(name)) return false;
+      return true;
+    } catch (e) { return npcTrainingAffinity(name) >= 0.3; }
+  }
+  function factsFor(courseId, rating, rng) {
+    const r = clamp(Math.round(Number(rating) || 60), 22, 100);
+    const ev = [];
+    if (courseId === 'obstacle') {
+      const total = 8; const cleared = clamp(Math.round(r / 100 * total), 2, total);
+      const score = Math.round(cleared / total * 100);
+      const missIdx = [];
+      if (cleared < total) {
+        let need = total - cleared;
+        while (need-- > 0) { let idx = Math.floor(rng() * total); while (missIdx.indexOf(idx) >= 0) idx = (idx + 1) % total; missIdx.push(idx); }
+      }
+      missIdx.sort((a, b) => a - b);
+      ev.push({ at: 0.14, text: cleared >= 6 ? '起跑很顺，前两个栏节奏踩得很稳' : '起跑有点紧，第一个栏就蹭了一下' });
+      ev.push({ at: 0.44, text: missIdx.length ? `中段碰倒了 ${missIdx.length} 个栏，调整了一下步伐` : '中段连续跨栏，节奏一直没乱' });
+      ev.push({ at: 0.74, text: `最后冲刺，8 个障碍过了 ${cleared} 个` });
+      return { rating: score, scoreText: `跨过 ${cleared}/${total} 个障碍`, title: `障碍冲刺 ${cleared}/${total}`, won: score >= 62, facts: { cleared, total, missIdx }, keyEvents: ev };
+    }
+    if (courseId === 'rescue') {
+      const total = 5; const saved = clamp(Math.round(r / 100 * total), 1, total);
+      const savedFlags = [false, false, false, false, false];
+      for (let i = 0; i < saved; i++) { let idx = Math.floor(rng() * total); while (savedFlags[idx]) idx = (idx + 1) % total; savedFlags[idx] = true; }
+      const accuracy = clamp(Math.round(r * 0.88 + rng() * 10), 35, 100);
+      const score = clamp(Math.round(saved / total * 90 + accuracy * 0.10), 10, 100);
+      const miss = total - saved;
+      ev.push({ at: 0.14, text: '第一个被困者的位置很快锁定，救援绳稳稳送了过去' });
+      ev.push({ at: 0.44, text: miss ? `中段有个目标差点漏掉，最后救出 ${saved} 个` : '中段几个目标连着救出，节奏很稳' });
+      ev.push({ at: 0.74, text: `5 名被困者救出 ${saved} 名，命中率 ${accuracy}%` });
+      return { rating: score, scoreText: `救出 ${saved}/${total}`, title: `救援行动 ${saved}/${total}`, won: score >= 62, facts: { saved, total, accuracy, savedFlags }, keyEvents: ev };
+    }
+    if (courseId === 'duel') {
+      const map = r >= 90 ? [3, 0] : r >= 78 ? [3, 1] : r >= 62 ? [3, 2] : r >= 45 ? [2, 3] : r >= 28 ? [1, 3] : [0, 3];
+      const np = map[0], op = map[1];
+      const score = np === 3 ? (op === 0 ? 100 : op === 1 ? 90 : 80) : (np === 2 ? 55 : np === 1 ? 40 : 25);
+      const won = np > op;
+      ev.push({ at: 0.14, text: '开局双方都在试探，爆豪的模拟攻击先压了过来' });
+      ev.push({ at: 0.44, text: np >= 2 ? '找到空档反击了几次，比分咬得很紧' : '被爆豪的节奏压住，反击总是慢半拍' });
+      ev.push({ at: 0.74, text: `模拟战最后打成 ${np}:${op}，${won ? '赢了下来' : '没赢下来'}` });
+      return { rating: score, scoreText: `${np}:${op} ${won ? '拿下模拟战' : '惜败'}`, title: `个性对决 ${np}:${op}`, won, facts: { np, op }, keyEvents: ev };
+    }
+    const best = clamp(Math.round(28 + r * 0.68 + rng() * 6), 28, 98);
+    const throws = [clamp(best - 6 - Math.round(rng() * 9), 20, 100), clamp(best - Math.round(rng() * 5), 20, 100), best];
+    ev.push({ at: 0.14, text: `第一投 ${throws[0]} 米，还在找手感` });
+    ev.push({ at: 0.46, text: `第二投 ${throws[1]} 米，比刚才远了` });
+    ev.push({ at: 0.74, text: `第三投 ${throws[2]} 米，最远成绩 ${best} 米` });
+    return { rating: best, scoreText: `最远 ${best}m`, title: `体测投掷 最远 ${best}m`, won: best >= 76, facts: { best, throws }, keyEvents: ev };
+  }
+  function simulatePartnerScore(name, courseId) {
+    const tr = ensureNpcTraining(name);
+    const plays = Number(tr.played[courseId]) || 0;
+    const rng = makeRng('partner:' + name + ':' + courseId + ':' + todayKey() + ':' + Math.floor(simClock() / 60000));
+    const base = 48 + Math.min(16, plays * 3) + npcCourseBonus(name, courseId) + (rng() * 24 - 7);
+    return factsFor(courseId, base, rng);
+  }
+  function createSession(sp, name, idx, now, rng, avoidCourse) {
+    let courseId = courseForNpc(name, rng);
+    if (Array.isArray(avoidCourse) && avoidCourse.length && avoidCourse.indexOf(courseId) >= 0) {
+      const hint = NPC_COURSE_HINT[name] || [];
+      const alt = (hint.length ? hint : ['obstacle', 'rescue', 'duel', 'throw']).filter(x => avoidCourse.indexOf(x) < 0);
+      if (alt.length) courseId = alt[Math.floor(rng() * alt.length)];
+    }
+    const tr = ensureNpcTraining(name);
+    const plays = Number(tr.played[courseId]) || 0;
+    const base = 50 + Math.min(16, plays * 3) + npcCourseBonus(name, courseId) + (rng() * 26 - 8);
+    const fa = factsFor(courseId, base, rng);
+    const today = todayKey();
+    const startAt = now - (idx === 0 ? (45 + rng() * 90) * 1000 : (120 + rng() * 150) * 1000);
+    const endAt = now + (9 + rng() * 6) * 60000 + idx * 60000;
+    const id = 'spw_' + today.replace(/-/g, '') + '_' + (++sp.world.seq);
+    tr.sessions += 1; tr.played[courseId] = plays + 1; tr.lastDay = today; tr.lastTs = now;
+    const isBest = !tr.best[courseId] || fa.rating > tr.best[courseId];
+    if (isBest) tr.best[courseId] = fa.rating;
+    if (isBest && fa.rating >= 86 && tr.lastLogDay !== today) {
+      tr.lastLogDay = today;
+      try { if (host.npcTrainingMem) host.npcTrainingMem(name, `今天自己在雄英训练练了${COURSES[courseId].name}，${fa.scoreText}，刷新了自己的最好成绩`, { weight: 2, id: 'solo:' + id }); } catch (e) {}
+    }
+    return {
+      id, npc: name, course: courseId, startAt, endAt, day: today,
+      rating: fa.rating, scoreText: fa.scoreText, title: fa.title, won: fa.won,
+      facts: fa.facts, keyEvents: fa.keyEvents, ai: null, aiState: 'idle', aiAt: 0, watchResult: null
+    };
+  }
+  function ensureWorld(sp) {
+    if (!sp) return [];
+    const now = simClock(); const today = todayKey();
+    if (!sp.world || sp.world.day !== today) sp.world = { day: today, sessions: [], seq: (sp.world && sp.world.seq) || 0 };
+    const list = sp.world.sessions;
+    if (list.some(x => now >= x.startAt && now <= x.endAt)) return list;
+    if (list.length >= 6) return list;
+    const count = {}; list.forEach(x => { count[x.npc] = (count[x.npc] || 0) + 1; });
+    const contacts = contactList();
+    let pool = contacts.filter(c => eligibleForTraining(c.name) && (count[c.name] || 0) < 2);
+    if (!pool.length) {
+      pool = contacts.filter(c => npcTrainingAffinity(c.name) >= 0.3 && (count[c.name] || 0) < 2);
+      try { if (host.npcAwakeNow) pool = pool.filter(c => host.npcAwakeNow(c.name)); } catch (e) {}
+    }
+    if (!pool.length) return list;
+    const rng = makeRng('world:' + today + ':' + (sp.world.seq || 0));
+    const need = Math.min(2, pool.length, 6 - list.length);
+    const picked = [];
+    for (let i = 0; i < need && pool.length; i++) {
+      let total = 0; pool.forEach(c => { total += npcTrainingAffinity(c.name); });
+      let r = rng() * total, sel = pool[0];
+      for (const c of pool) { r -= npcTrainingAffinity(c.name); if (r <= 0) { sel = c; break; } }
+      pool.splice(pool.indexOf(sel), 1);
+      picked.push(sel.name);
+    }
+    const avoid = list.filter(x => now >= x.startAt && now <= x.endAt).map(x => x.course);
+    picked.forEach((name, i) => {
+      try {
+        const ns = createSession(sp, name, i, now, rng, avoid.slice());
+        list.push(ns);
+        if (ns && ns.course) avoid.push(ns.course);
+      } catch (e) { console.warn('[sport] createSession', e); }
+    });
+    save();
+    return list;
+  }
+  function liveSessions(sp) { const now = simClock(); return (sp.world.sessions || []).filter(x => now >= x.startAt && now <= x.endAt); }
+  function doneSessions(sp) { const now = simClock(); return (sp.world.sessions || []).filter(x => now > x.endAt).sort((a, b) => b.endAt - a.endAt); }
+  function trainingMemories(limit) {
+    const s = st(); const out = [];
+    if (!s || !s.npcs) return out;
+    Object.keys(s.npcs).forEach(nm => {
+      const n = s.npcs[nm]; if (!n || !Array.isArray(n.memories)) return;
+      n.memories.forEach(m => { if (m && m.source === 'training' && m.text) out.push({ name: nm, text: m.text, ts: Number(m.ts) || 0, day: m.day || '' }); });
+    });
+    out.sort((a, b) => b.ts - a.ts);
+    return out.slice(0, limit || 6);
+  }
+  function cleanAiLine(t, max) {
+    let s = String(t == null ? '' : t).trim();
+    s = s.replace(/^["「『]+|["」』]+$/g, '').trim();
+    s = s.replace(/^[（(][^）)]{0,30}[）)]\s*/, '').trim();
+    s = s.replace(/^[「『【\[][^」』】\]]{1,8}[」』】\]]\s*/, '').trim();
+    s = s.replace(/^[\u4e00-\u9fa5A-Za-z0-9]{1,6}[：:]\s*/, '').trim();
+    return s.slice(0, max || 60);
+  }
+  function sessionAIFallback(s) {
+    const c = COURSES[s.course] || COURSES.obstacle;
+    const ev = (s.keyEvents || []).map(e => e.text).filter(Boolean);
+    const beats = [ev[0] || '正在专注训练', ev[1] || ev[0] || '中间加了一把劲', ev[2] || ev[ev.length - 1] || '最后收尾还不错'];
+    const rel = num(host.npcRelationToPlayer ? host.npcRelationToPlayer(s.npc) : 45, 45);
+    const intros = {
+      obstacle: ['先活动下脚踝，跑起来。', '试试今天能跑多快。', '别紧张，按节奏来。'],
+      rescue: ['先把绳子理顺，开始。', '看看今天能救出几个。', '深呼吸，一个一个来。'],
+      duel: ['这次得看准时机再反击。', '来吧，看看能撑几个回合。', '不能老是被动挨打。'],
+      throw: ['甩甩手腕，准备第一投。', '先找找发力的感觉。', '这次争取投远一点。']
+    };
+    const ends = s.won ? ['还行，今天状态不错。', '这成绩还说得过去。', '嗯，没白练。'] : ['唔，失误有点多，下次再来。', '今天手感一般。', '差一点，回去再练练。'];
+    return {
+      intro: pick(intros[s.course] || ['准备开始了。']), beats,
+      react_cheer: rel >= 55 ? '看到你来啦，那我得认真点。' : '诶，你怎么来了？',
+      react_tease_good: '少在那儿说风凉话，看我的。',
+      react_tease_bad: '……别闹，我差点分心。',
+      react_water: '谢了，正好有点渴。',
+      react_peek_caught: '你站那儿多久了？',
+      ending: pick(ends), _fallback: true
+    };
+  }
+  function normalizeSessionAI(s, data) {
+    if (!data || typeof data !== 'object') return null;
+    const fb = sessionAIFallback(s);
+    let beats = Array.isArray(data.beats) ? data.beats.map(x => cleanAiLine(typeof x === 'string' ? x : (x && x.text) || '', 40)).filter(Boolean) : [];
+    while (beats.length < 3) beats.push(fb.beats[beats.length] || '');
+    return {
+      intro: cleanAiLine(data.intro, 40) || fb.intro,
+      beats: beats.slice(0, 3),
+      react_cheer: cleanAiLine(data.react_cheer, 40) || fb.react_cheer,
+      react_tease_good: cleanAiLine(data.react_tease_good, 40) || fb.react_tease_good,
+      react_tease_bad: cleanAiLine(data.react_tease_bad, 42) || fb.react_tease_bad,
+      react_water: cleanAiLine(data.react_water, 40) || fb.react_water,
+      react_peek_caught: cleanAiLine(data.react_peek_caught, 44) || fb.react_peek_caught,
+      ending: cleanAiLine(data.ending, 44) || fb.ending
+    };
+  }
+  function ensureSessionAI(s) {
+    if (s.ai && s.ai.intro) return Promise.resolve(s.ai);
+    if (aiRequests[s.id]) return aiRequests[s.id];
+    s.aiState = 'loading';
+    const p = (async () => {
+      let ai = null;
+      try {
+        const stt = st();
+        if (!(stt && stt.settings && stt.settings.useLLM) || typeof host.npcThink !== 'function') throw new Error('llm off');
+        const c = COURSES[s.course] || COURSES.obstacle;
+        const scene = `你在手机里的《雄英训练》AR 联机训练 App 上，正在『${c.name}』训练场独自练${c.type}；玩家可能站在场边围观。`;
+        const rules = '只输出一个 JSON 对象，不要 markdown、不要代码块、不要多余解释。所有文字都用符合你本人性格和口吻的简体中文口语，短句，不要写动作括号或旁白。不要改变训练成绩，也不要编造与这次训练无关的事。';
+        const user = [
+          '这次训练的真实过程和结果如下（规则层已经定死，不能改）：',
+          JSON.stringify({ 课程: c.name, 成绩: s.scoreText, 评分: s.rating, 赢了吗: s.won ? '是' : '否', 过程: (s.keyEvents || []).map(e => e.text) }),
+          '请按下面 JSON 结构输出：',
+          '{"intro":"训练开头你状态的一句（不超过24字）","beats":["中途实况1","中途实况2","中途实况3"],"react_cheer":"如果注意到玩家来加油，你会回的一句（不超过24字）","react_tease_good":"关系好、能开玩笑时，被起哄回的一句（不超过24字）","react_tease_bad":"不太熟或被起哄有点不爽时回的一句（不超过26字）","react_water":"注意到玩家递水时回的一句（不超过24字）","react_peek_caught":"发现玩家偷偷看你时回的一句（不超过24字）","ending":"训练结束后你的一句收尾（不超过28字）"}',
+          'beats 三条要按时间顺序写，贴合上面真实过程，每条不超过26字。不能替玩家说话。'
+        ].join('\n');
+        const out = await withTimeout(host.npcThink(s.npc, scene, { json: true, rules, user, maxTokens: 560 }), 9000);
+        let data = out && out.data;
+        if ((!data || typeof data !== 'object') && out && out.raw) {
+          try { data = host.parseJsonLoose ? host.parseJsonLoose(out.raw) : JSON.parse(out.raw); } catch (e) {}
+        }
+        ai = normalizeSessionAI(s, data);
+      } catch (e) { /* 离线或失败走本地兜底 */ }
+      if (!ai) ai = sessionAIFallback(s);
+      s.ai = ai; s.aiState = 'done'; s.aiAt = Date.now(); save();
+      delete aiRequests[s.id];
+      return ai;
+    })();
+    aiRequests[s.id] = p;
+    return p;
+  }
+  function watchActOutcome(s, act) {
+    const rel = num(host.npcRelationToPlayer ? host.npcRelationToPlayer(s.npc) : 42, 42);
+    const persona = npcPersonaText(s.npc);
+    const rnd = makeRng('act:' + s.id + ':' + act);
+    const roll = rnd();
+    if (act === 'cheer') { const seen = roll < clamp(0.34 + rel / 170, 0.25, 0.88); return { seen, good: true, line: seen && s.ai ? s.ai.react_cheer : '' }; }
+    if (act === 'water') { const seen = roll < clamp(0.38 + rel / 180, 0.28, 0.9); return { seen, good: true, line: seen && s.ai ? s.ai.react_water : '' }; }
+    if (act === 'tease') { const good = rel >= 52 || /爽朗|爱开玩笑|嘴硬|活泼|干练|幽默|外向/.test(persona); return { seen: true, good, line: s.ai ? (good ? s.ai.react_tease_good : s.ai.react_tease_bad) : '' }; }
+    const caught = roll < clamp(0.18 + rel / 260, 0.14, 0.55);
+    return { seen: caught, caught, good: true, line: caught && s.ai ? s.ai.react_peek_caught : '' };
+  }
+  function watchEffects(outcomes) {
+    let rel = 0, mood = 0;
+    if (outcomes.cheer && outcomes.cheer.seen) { rel += 1; mood += 2; }
+    if (outcomes.water && outcomes.water.seen) { rel += 1; mood += 2; }
+    if (outcomes.tease) { if (outcomes.tease.good) { rel += 1; mood += 1; } else { rel -= 1; mood -= 2; } }
+    if (outcomes.peek && outcomes.peek.caught) mood -= 1;
+    return { rel: clamp(rel, -2, 2), mood: clamp(mood, -4, 4) };
+  }
+  function buildWatchMemory(s, outcomes) {
+    const c = COURSES[s.course] || COURSES.obstacle;
+    const parts = [];
+    const cheer = outcomes.cheer && outcomes.cheer.seen;
+    const water = outcomes.water && outcomes.water.seen;
+    const tease = outcomes.tease;
+    const peekCaught = outcomes.peek && outcomes.peek.caught;
+    if (cheer) parts.push('在场边喊了加油');
+    if (tease) parts.push(tease.good ? '起了哄还跟你斗了几句嘴' : '在旁边起哄，让你有点分心');
+    if (water) parts.push('还给你递了瓶水');
+    if (peekCaught && !parts.length) return `你练${c.name}时，玩家偷偷在旁边看，被你发现了`;
+    if (!parts.length) return '';
+    let t = `你在雄英训练练${c.name}时，玩家来场边围观，${parts.join('，')}`;
+    if (peekCaught) t += '（玩家还想装作没来）';
+    return t.slice(0, 78);
+  }
+  function finalizeWatch(s, rt) {
+    if (!s || s.watchResult) return s && s.watchResult;
+    const sp = ensureSport(st()); if (!sp) return null;
+    const outcomes = rt.outcomes || {};
+    const ef = watchEffects(outcomes);
+    const mem = buildWatchMemory(s, outcomes);
+    const noticed = !!(mem);
+    const acts = Object.keys(outcomes).filter(k => outcomes[k]);
+    let relNow = null;
+    try {
+      if (ef.rel) { if (host.npcBumpRelation) relNow = host.npcBumpRelation(s.npc, ef.rel); }
+      if (ef.mood && host.npcMoodBump) host.npcMoodBump(s.npc, ef.mood);
+      if (noticed && host.npcTrainingMem) host.npcTrainingMem(s.npc, mem, { weight: acts.length >= 2 ? 3 : 2, id: 'watch:' + s.id });
+      if (host.npcEvent) host.npcEvent({ type: 'training', where: '雄英训练', actor: s.npc, text: mem || `玩家围观了${s.npc}的${COURSES[s.course].name}训练`, witnesses: [s.npc] });
+    } catch (e) {}
+    const res = { day: todayKey(), ts: simClock(), npc: s.npc, course: s.course, actions: acts, outcomes, noticed, memory: mem, relDelta: ef.rel, moodDelta: ef.mood };
+    s.watchResult = res;
+    sp.social.watched[s.id] = { day: res.day, ts: res.ts, npc: s.npc, course: s.course, actions: acts, noticed, memory: mem };
+    try { sp.social.feed.unshift({ day: res.day, ts: res.ts, text: mem || `围观了${s.npc}的${COURSES[s.course].name}训练` }); sp.social.feed = sp.social.feed.slice(0, 24); } catch (e) {}
+    save();
+    return res;
+  }
+  function inviteDecision(name, courseId) {
+    const rel = num(host.npcRelationToPlayer ? host.npcRelationToPlayer(name) : 45, 45);
+    const mood = num(host.npcMoodOf ? host.npcMoodOf(name) : 60, 60);
+    let awake = true, busy = false;
+    try { awake = host.npcAwakeNow ? host.npcAwakeNow(name) : true; busy = host.npcBusyNow ? host.npcBusyNow(name) : false; } catch (e) {}
+    let ch = 0.24 + rel / 200 + (mood - 50) / 220 + (npcTrainingAffinity(name) - 1) * 0.08;
+    const hint = NPC_COURSE_HINT[name] || []; if (hint.indexOf(courseId) >= 0) ch += 0.06;
+    if (!awake) ch = 0.03; else if (busy) ch -= 0.28;
+    ch = clamp(ch, 0.05, 0.9);
+    const rng = makeRng('invite:' + todayKey() + ':' + name + ':' + courseId + ':' + Math.floor(simClock() / 3600000));
+    const accept = rng() < ch;
+    const reason = accept ? 'ok' : (!awake ? 'asleep' : busy ? 'busy' : (rel < 45 ? 'not_close' : 'mood'));
+    return { accept, chance: ch, reason };
+  }
+  function inviteFallbackLine(name, dec, courseId) {
+    const c = COURSES[courseId] || COURSES.obstacle;
+    if (dec.accept) {
+      const pool = [`可以啊，${c.name}是吧？我现在就上线。`, `行，正好想动一动，等我一下。`, `好啊，别嫌我拖后腿就行。`];
+      return pick(pool);
+    }
+    if (dec.reason === 'asleep') return pick(['这会儿太晚了，我已经准备睡了，明天吧。', '唔……困得睁不开眼了，改天再约嘛。']);
+    if (dec.reason === 'busy') return pick(['我手头正忙呢，走不开，晚点再说吧。', '现在不太方便，一堆事没弄完。']);
+    if (dec.reason === 'not_close') return pick(['啊……现在吗？我有点不太方便，下次吧。', '我们还没那么熟吧，改天再说？']);
+    return pick(['今天有点累，不太想练，下次吧。', '今天没那个心情，改天再约。']);
+  }
+  function partnerResultHtml(p) {
+    if (!p) return '';
+    const c = contactOf(p.name);
+    const sc = p.score && p.score.scoreText ? `<small>TA 这次 · ${esc(p.score.scoreText)}</small>` : '';
+    return `<div class="sp-partner-result-head">${avatarHtml(p.name, 'sm')}<div><b>同练 · ${esc(p.name)}</b>${sc}</div><span class="sp-partner-tag">联机约练</span></div>
+      <div class="sp-partner-say">${p.line ? `「${esc(p.line)}」` : 'TA 正在回味这次训练…'}</div>
+      <div class="sp-partner-mem">${p.state === 'done' ? `✔ 这次训练已经写进 ${esc(p.name)} 的记忆，之后聊天里 TA 会记得` : '正在把这次训练写进 TA 的记忆…'}</div>`;
+  }
+  async function finalizePartnerTraining(name, courseId, res, rec) {
+    const c = COURSES[courseId] || COURSES.obstacle;
+    const tr = ensureNpcTraining(name);
+    const before = Number(tr.best[courseId]) || 0;
+    tr.sessions += 1; tr.played[courseId] = (Number(tr.played[courseId]) || 0) + 1; tr.lastDay = todayKey(); tr.lastTs = simClock();
+    const ps = simulatePartnerScore(name, courseId);
+    const afterBest = Math.max(before, ps.rating); tr.best[courseId] = afterBest;
+    let line = '', memory = '';
+    try {
+      const useLLM = !!(st() && st().settings && st().settings.useLLM) && typeof host.npcThink === 'function';
+      if (useLLM) {
+        const scene = `你在手机里的《雄英训练》AR 联机训练 App 上，和玩家约好一起练了『${c.name}』；你是 TA 的同练搭档。`;
+        const rules = '只输出一个 JSON 对象，不要 markdown、不要解释、不要写动作括号。用你本人性格的口吻，简体中文口语，短句。不能改变成绩。';
+        const user = [
+          '训练结果（已经定死）：',
+          JSON.stringify({ 课程: c.name, 玩家成绩: res.scoreText || '', 玩家评分: Number(res.rating) || 0, 你的表现: ps.scoreText, 你们的身份: '同练搭档' }),
+          '请输出 JSON：{"say":"训练结束后你自然说的一句话（不超过30字，可以带点你的性格）","memory":"这件事在你记忆里的一句话（20~45字，写成「和玩家一起……」，不要编造上面没有的成绩）"}'
+        ].join('\n');
+        const out = await withTimeout(host.npcThink(name, scene, { json: true, rules, user, maxTokens: 240 }), 9000);
+        let d = out && out.data;
+        if ((!d || typeof d !== 'object') && out && out.raw) { try { d = host.parseJsonLoose ? host.parseJsonLoose(out.raw) : JSON.parse(out.raw); } catch (e) {} }
+        if (d && typeof d === 'object') { line = cleanAiLine(d.say, 50); memory = cleanAiLine(d.memory, 60); }
+      }
+    } catch (e) {}
+    if (!line) line = res.won ? pick(['配合得不错，下次还来。', '可以啊，今天没白练。', '跟你一起练还挺有意思的。']) : pick(['今天状态一般，下次再来。', '累是累了点，不过挺好玩。', '下回可得认真点啊。']);
+    if (!memory) memory = `和玩家一起在雄英训练练了${c.name}，玩家${res.scoreText || ('拿了 ' + (Number(res.rating) || 0) + ' 分')}，${res.won ? '配合得挺开心' : '虽然没打好但也挺有意思'}`;
+    try {
+      if (host.npcTrainingMem) host.npcTrainingMem(name, memory, { weight: 4, id: 'partner:' + todayKey() + ':' + name + ':' + courseId + ':' + Math.floor(simClock() / 60000) });
+      if (host.npcBumpRelation) host.npcBumpRelation(name, 2);
+      if (host.npcMoodBump) host.npcMoodBump(name, res.won ? 4 : 2);
+      if (host.npcEvent) host.npcEvent({ type: 'training', where: '雄英训练', actor: name, text: `和玩家一起练了${c.name}，${res.scoreText || ''}`, witnesses: [name] });
+    } catch (e) {}
+    const sp = ensureSport(st());
+    if (sp) { sp.social.feed.unshift({ day: todayKey(), ts: simClock(), text: memory }); sp.social.feed = sp.social.feed.slice(0, 24); }
+    save();
+    if (ui.result && ui.result.partner && ui.result.partner.name === name && ui.view === 'result') {
+      ui.result.partner.state = 'done'; ui.result.partner.line = line; ui.result.partner.memory = memory;
+      const box = document.getElementById('sp-partner-result');
+      if (box) { box.innerHTML = partnerResultHtml(ui.result.partner); }
+    }
+  }
+  async function sendInvite(name, courseId) {
+    if (!name || !COURSES[courseId] || ui.inviteBusy) return;
+    const dec = inviteDecision(name, courseId);
+    ui.inviteBusy = name; ui.inviteReply = null;
+    if (ui.view === 'list' && ui.tab === 'field') render();
+    let line = '';
+    try {
+      const stt = st();
+      if (stt && stt.settings && stt.settings.useLLM && typeof host.npcThink === 'function') {
+        const c = COURSES[courseId];
+        const scene = dec.accept
+          ? `玩家刚在《雄英训练》App 里邀请你一起在线联机练『${c.name}』（AR 体感训练，你决定答应）。`
+          : `玩家刚在《雄英训练》App 里邀请你一起在线联机练『${c.name}』（AR 体感训练，你决定婉拒：${dec.reason === 'asleep' ? '你已经准备睡了/太晚了' : dec.reason === 'busy' ? '你手头正忙走不开' : dec.reason === 'not_close' ? '你和玩家还不太熟，不想现在就答应' : '你今天有点累没心情'}）。`;
+        const user = dec.accept
+          ? '请用你的口吻自然答应这次约练，15~35字口语，可以提一句你现在在做什么或马上就来；不要提规则判定。只输出回复文字。'
+          : '请用你的口吻自然婉拒这次约练，15~35字口语，理由要自然，不要提规则判定。只输出回复文字。';
+        const t = await withTimeout(host.npcThink(name, scene, { user, rules: '只输出要回复的微信式口语文字，不要引号、括号、旁白。', maxTokens: 80 }), 9000);
+        line = cleanAiLine(t, 60);
+      }
+    } catch (e) {}
+    if (!line) line = inviteFallbackLine(name, dec, courseId);
+    ui.inviteBusy = '';
+    ui.inviteReply = { name, course: courseId, accept: dec.accept, line };
+    if (ui.view === 'list' && ui.tab === 'field') render();
+  }
+  function fieldHtml(sp) {
+    ensureWorld(sp);
+    const now = simClock();
+    const live = liveSessions(sp);
+    const done = doneSessions(sp).slice(0, 3);
+    const liveCards = live.map((x) => {
+      const c = COURSES[x.course] || COURSES.obstacle;
+      const info = contactOf(x.npc);
+      const mood = num(host.npcMoodOf ? host.npcMoodOf(x.npc) : 60, 60);
+      const moodTxt = mood >= 72 ? '状态不错' : mood >= 45 ? '正练着' : '看起来有点累';
+      const mins = Math.max(1, Math.ceil((x.endAt - now) / 60000));
+      return `<button class="sp-field-card" data-sp-action="watch" data-id="${esc(x.id)}">
+        ${avatarHtml(x.npc)}
+        <div class="sp-field-main">
+          <div class="sp-field-name">${esc(x.npc)} <small>${esc(info.relation || '')}</small></div>
+          <div class="sp-field-sub">${c.icon} ${esc(c.name)} · ${moodTxt}</div>
+        </div>
+        <div class="sp-field-side"><span class="sp-live-dot">● 训练中</span><em>约剩 ${mins} 分钟</em></div>
+      </button>`;
+    }).join('');
+    const doneRows = done.map((x) => {
+      const c = COURSES[x.course] || COURSES.obstacle;
+      return `<button class="sp-done-row" data-sp-action="watch" data-id="${esc(x.id)}">${avatarHtml(x.npc, 'sm')}<div class="sp-done-main"><b>${esc(x.npc)} · ${esc(c.name)}</b><small>${esc(x.scoreText)}</small></div><span class="sp-done-go">回放 ›</span></button>`;
+    }).join('');
+    const inviteReply = ui.inviteReply ? `<div class="sp-panel sp-invite-reply">
+      <div class="sp-invite-say">${avatarHtml(ui.inviteReply.name, 'sm')}<div><b>${esc(ui.inviteReply.name)}</b><span>「${esc(ui.inviteReply.line)}」</span></div></div>
+      <div class="sp-invite-reply-btns">
+        ${ui.inviteReply.accept ? `<button class="sp-btn primary" data-sp-action="start-partner" data-course="${esc(ui.inviteReply.course)}" data-name="${esc(ui.inviteReply.name)}">现在一起练</button><button class="sp-btn ghost" data-sp-action="dismiss-invite">先不了</button>` : `<button class="sp-btn ghost" data-sp-action="dismiss-invite">知道了，换个人约</button>`}
+      </div>
+    </div>` : '';
+    const courseChips = COURSE_ORDER.map((id) => {
+      const d = COURSES[id];
+      return `<button class="sp-chip ${ui.inviteCourse === id ? 'on' : ''}" data-sp-action="invite-course" data-course="${id}">${d.icon} ${esc(d.name)}</button>`;
+    }).join('');
+    const sorted = contactList().filter(c => npcTrainingAffinity(c.name) >= 0.3).sort((a, b) => npcTrainingAffinity(b.name) - npcTrainingAffinity(a.name));
+    const contactRows = sorted.map((c) => {
+      const busy = ui.inviteBusy === c.name;
+      let stat = ''; try { stat = host.npcActivityOf ? host.npcActivityOf(c.name) : ''; } catch (e) {}
+      return `<div class="sp-invite-row">${avatarHtml(c.name, 'sm')}<div class="sp-invite-main"><b>${esc(c.name)}</b><small>${esc(c.relation || '')}${stat ? ' · ' + esc(stat) : ''}</small></div><button class="sp-mini-btn" data-sp-action="invite" data-name="${esc(c.name)}" ${ui.inviteBusy ? 'disabled' : ''}>${busy ? '等回复…' : '约 TA'}</button></div>`;
+    }).join('');
+    const emptyLive = live.length ? '' : `<div class="sp-panel sp-empty-panel"><div class="sp-empty">此刻训练场没人，可能都在忙自己的事。<br>可以等一会儿，或者直接约个人来练。</div><button class="sp-btn ghost" data-sp-action="field-refresh">刷新训练场</button></div>`;
+    return `<div class="sp-page sp-field-page">
+      <div class="sp-field-head"><div><b>🏟️ 雄英训练场</b><span>线上 AR 联机训练场 · 路过就看看谁在练</span></div><span class="sp-field-head-tag">围观不用动手</span></div>
+      <div class="sp-sec-title"><span>现在在练</span><small>${live.length ? live.length + ' 人在训练' : '暂时空着'}</small></div>
+      ${emptyLive || `<div class="sp-field-list">${liveCards}</div>`}
+      ${done.length ? `<div class="sp-sec-title"><span>今天练过的</span><small>点开可以看回放</small></div><div class="sp-panel sp-done-list">${doneRows}</div>` : ''}
+      ${inviteReply}
+      <div class="sp-panel sp-invite-panel">
+        <div class="sp-panel-title">🤝 约人一起练 <small>联机同步练，异地也能约</small></div>
+        <div class="sp-chiprow">${courseChips}</div>
+        <div class="sp-invite-list">${contactRows}</div>
+      </div>
+    </div>`;
+  }
+  function watchHtml() {
+    const sp = ensureSport(st()); const s = sp && (sp.world.sessions || []).find(x => x.id === ui.watchId);
+    if (!s) return '<div class="sp-empty">这场训练已经结束了。</div>';
+    const c = COURSES[s.course] || COURSES.obstacle;
+    const info = contactOf(s.npc);
+    return `<div class="sp-watch">
+      <div class="sp-watch-top">
+        <button class="sp-game-back" data-sp-action="leave-watch">← 训练场</button>
+        <div class="sp-watch-who">${avatarHtml(s.npc, 'sm')}<div><b>${esc(s.npc)}</b><small>${c.icon} ${esc(c.name)} · ${esc(info.relation || '')}</small></div></div>
+        <div class="sp-game-live">● 现场</div>
+      </div>
+      <div class="sp-watch-stage">
+        <canvas id="sp-watch-canvas" width="720" height="840" aria-label="${esc(s.npc)}的${esc(c.name)}训练"></canvas>
+        <div class="sp-watch-loading" id="sp-watch-loading"${ui.watchLoading ? '' : ' style="display:none"'}><div class="sp-loader"></div><b>正在接通训练场…</b><small>${esc(s.npc)}正在练${esc(c.name)}</small></div>
+        <div class="sp-watch-score" id="sp-watch-score"></div>
+      </div>
+      <div class="sp-watch-feed" id="sp-watch-feed"></div>
+      <div class="sp-watch-actions" id="sp-watch-actions"></div>
+    </div>`;
+  }
+  function addWatchFeed(text, cls, who) {
+    const box = document.getElementById('sp-watch-feed'); if (!box) return;
+    const row = document.createElement('div');
+    row.className = 'sp-feed-line' + (cls ? ' ' + cls : '');
+    row.innerHTML = (who ? `<b>${esc(who)}</b> ` : '') + esc(text);
+    box.appendChild(row);
+    box.scrollTop = box.scrollHeight;
+  }
+  function drawWatchActionButtons() {
+    const box = document.getElementById('sp-watch-actions'); if (!box) return;
+    const rt = watchRt; if (!rt) return;
+    const s = rt.s;
+    const done = rt.done || rt.replay || rt.s.watchResult;
+    const defs = [
+      ['cheer', '📣', '加油'], ['tease', '😜', '起哄'], ['water', '💧', '递水'], ['peek', '👀', '悄悄看']
+    ];
+    if (rt.done) {
+      const res = s.watchResult;
+      const note = res ? (res.noticed ? (res.memory || 'TA 记住了这件事。') : 'TA 没发现你来过。') : '这场回放结束了。';
+      box.innerHTML = `<div class="sp-watch-endnote">${esc(note)}</div><div class="sp-watch-endbtns"><button class="sp-btn primary" data-sp-action="leave-watch">返回训练场</button></div>`;
+      return;
+    }
+    if (rt.replay || s.watchResult) {
+      box.innerHTML = `<div class="sp-watch-endnote">这是一场已经结束的训练回放，只能在旁边看看。</div><div class="sp-watch-endbtns"><button class="sp-btn primary" data-sp-action="leave-watch">返回训练场</button></div>`;
+      return;
+    }
+    box.innerHTML = defs.map(([id, ico, label]) => {
+      const u = rt.outcomes && rt.outcomes[id];
+      const on = !!u;
+      let sub = '';
+      if (on) {
+        if (id === 'cheer') sub = u.seen ? 'TA 看到了' : 'TA 没注意';
+        else if (id === 'tease') sub = u.good ? 'TA 回嘴了' : 'TA 有点不爽';
+        else if (id === 'water') sub = u.seen ? 'TA 收下了' : '没被注意';
+        else sub = u.seen ? '被发现了' : '藏好了';
+      }
+      return `<button class="sp-watch-act ${on ? 'used' : ''}" data-sp-action="watch-act" data-act="${id}" ${on || done ? 'disabled' : ''}><i>${ico}</i><span>${label}</span>${on ? `<em>${esc(sub)}</em>` : ''}</button>`;
+    }).join('');
+  }
+
+  function startWatch(id) {
+    const sp = ensureSport(st()); const s = sp && (sp.world.sessions || []).find(x => x.id === id);
+    if (!s) { toast('这场训练已经结束了'); return; }
+    stopGame(); watchRt = null; ui.result = null;
+    ui.tab = 'field'; ui.view = 'watch'; ui.watchId = id;
+    ui.watchLoading = !(s.ai && s.ai.intro);
+    render();
+    const launch = () => {
+      if (ui.view !== 'watch' || ui.watchId !== id) return;
+      ui.watchLoading = false;
+      const ld = document.getElementById('sp-watch-loading'); if (ld) ld.remove();
+      beginWatchPlayback(s);
+    };
+    if (s.ai && s.ai.intro) { setTimeout(launch, 0); return; }
+    ensureSessionAI(s).then(launch).catch(() => { s.ai = s.ai || sessionAIFallback(s); launch(); });
+  }
+  function beginWatchPlayback(s) {
+    const now = simClock();
+    const ai = (s.ai && s.ai.intro) ? s.ai : sessionAIFallback(s);
+    const beats = (ai.beats || []).map((text, i) => ({ at: [0.17, 0.45, 0.73][i] || 0.9, text })).filter(x => x.text);
+    const rt = {
+      s, ai, beats, beatIdx: 0, t: 0, dur: window.__SPORT_DEBUG__ ? 10 : 36,
+      playing: true, done: false, replay: !!(s.watchResult) || now > s.endAt,
+      outcomes: {}, bubble: null, peekHidden: false, caught: false, waterPlaced: false, lastBurst: -1
+    };
+    watchRt = rt;
+    const feed = document.getElementById('sp-watch-feed'); if (feed) feed.innerHTML = '';
+    const score = document.getElementById('sp-watch-score'); if (score) { score.innerHTML = ''; score.classList.remove('show'); }
+    addWatchFeed(ai.intro, 'npc', s.npc);
+    drawWatchActionButtons();
+    const canvas = document.getElementById('sp-watch-canvas');
+    if (canvas) {
+      const ctx = canvas.getContext('2d');
+      game = makeWatchScene({ cv: canvas, ctx, s, rt, onEnd: endWatchPlayback });
+      startLoop();
+    }
+    if (window.__SPORT_DEBUG__) { window.__spWatch = rt; window.__spUi = ui; window.__spGame = game; }
+  }
+  function watchAct(act) {
+    const rt = watchRt; if (!rt || rt.done || rt.replay || rt.outcomes[act]) return;
+    const s = rt.s;
+    const out = watchActOutcome(s, act); rt.outcomes[act] = out;
+    if (act === 'peek') { rt.caught = !!out.caught; rt.peekHidden = !out.caught; }
+    if (act === 'water') rt.waterPlaced = true;
+    const myLine = act === 'cheer' ? '你朝场边喊了一声加油。' : act === 'tease' ? '你起了个哄。' : act === 'water' ? '你把一瓶水放在了栏杆边。' : (out.caught ? '你本来想躲起来偷偷看，结果被发现了。' : '你躲到柱子后面悄悄看。');
+    addWatchFeed(myLine, 'me', '你');
+    if (out.seen && out.line) {
+      rt.bubble = { text: out.line, speaker: 'npc', life: 3.4 };
+      addWatchFeed(out.line, 'npc-strong', s.npc);
+    }
+    drawWatchActionButtons();
+    if (game && typeof game.pulse === 'function') game.pulse(act, out);
+    if (window.__SPORT_DEBUG__) window.__spWatch = rt;
+  }
+  function endWatchPlayback() {
+    const rt = watchRt; if (!rt || rt.done) return;
+    rt.done = true; rt.playing = false;
+    const s = rt.s;
+    while (rt.beatIdx < rt.beats.length) { addWatchFeed(rt.beats[rt.beatIdx].text, 'live'); rt.beatIdx++; }
+    if (!rt.replay) { try { finalizeWatch(s, rt); } catch (e) { console.warn('[sport] finalizeWatch', e); } }
+    if (rt.ai && rt.ai.ending) {
+      rt.bubble = { text: rt.ai.ending, speaker: 'npc', life: 5 };
+      addWatchFeed(rt.ai.ending, 'npc-strong', s.npc);
+    }
+    const g = gradeOf(s.rating);
+    const sc = document.getElementById('sp-watch-score');
+    if (sc) { sc.innerHTML = `<b>${esc(s.scoreText)}</b><span>${s.rating} 分 · ${g}</span>`; sc.classList.add('show'); }
+    drawWatchActionButtons();
+    if (window.__SPORT_DEBUG__) window.__spWatch = rt;
+  }
+  function leaveWatch() {
+    const rt = watchRt;
+    if (rt && !rt.replay && !rt.done && rt.outcomes && Object.keys(rt.outcomes).length) {
+      try { finalizeWatch(rt.s, rt); } catch (e) { console.warn('[sport] finalizeWatch', e); }
+    }
+    stopGame(); watchRt = null;
+    ui.view = 'list'; ui.tab = 'field'; ui.watchId = null; ui.watchLoading = false;
+    render();
+  }
+
   function gameHtml() {
     const d = COURSES[ui.courseId] || COURSES.obstacle;
+    const pc = ui.partner ? contactOf(ui.partner) : null;
+    const partnerBar = pc ? `<div class="sp-partner-bar"><span class="sp-avatar sm" style="background:${esc(pc.color || '#60a5fa')}">${esc(String(pc.name).slice(0, 1))}</span><div class="sp-partner-info"><b>和 ${esc(pc.name)} 一起练</b><small>${esc(pc.relation || '同练搭档')} · TA 正在线上同步训练</small></div><span class="sp-partner-tag">联机同练</span></div>` : '';
     return `<div class="sp-game">
       <div class="sp-game-top">
         <button class="sp-game-back" data-sp-action="leave-game">← 返回</button>
         <div class="sp-game-name">${d.icon} ${esc(d.name)} <span class="sp-game-type">${esc(d.type)}</span></div>
         <div class="sp-game-live">● 训练中</div>
       </div>
+      ${partnerBar}
       <div class="sp-stage-wrap">
         <canvas id="sp-canvas" width="${W * 2}" height="${H * 2}" aria-label="${esc(d.name)}"></canvas>
       </div>
@@ -316,6 +1012,7 @@
         <div class="sp-result-best">本项最佳：${r.best != null ? `${r.best} 分` : '—'}</div>
         <div class="sp-result-daily">今日训练 ${r.daily ? Math.min(r.daily.games, r.daily.target) : 1}/${r.daily ? r.daily.target : 2} 项${r.daily && r.daily.done ? ' · 今日已达标 🎉' : ''}</div>
         <div class="sp-result-quote">「${esc(r.quote || d.quote || '')}」<span>—— ${esc(r.quoteBy || d.tutor || '教官')}</span></div>
+        ${r.partner ? `<div class="sp-partner-result" id="sp-partner-result">${partnerResultHtml(r.partner)}</div>` : ''}
         <div class="sp-result-btns">
           <button class="sp-btn primary" data-sp-action="again">再练一次</button>
           <button class="sp-btn ghost" data-sp-action="to-home">返回列表</button>
@@ -327,15 +1024,19 @@
   function finishGame(res) {
     if (!game) return;
     const courseId = ui.courseId;
+    const partner = ui.partner || '';
     stopGame();
-    const rec = recordSession(courseId, res) || {};
+    const rec = recordSession(courseId, { ...res, partner }) || {};
+    ui.partner = null;
     ui.view = 'result';
-    ui.result = { ...res, sportId: courseId, best: rec.best, daily: rec.daily, rankUp: rec.rankUp };
+    ui.result = { ...res, sportId: courseId, best: rec.best, daily: rec.daily, rankUp: rec.rankUp, partner: partner ? { name: partner, state: 'loading', line: '', memory: '', score: null } : null };
     render();
+    if (partner) { ui.result.partner.score = simulatePartnerScore(partner, courseId); finalizePartnerTraining(partner, courseId, res, rec); }
   }
-  function startCourse(id) {
+  function startCourse(id, partnerName) {
     if (!COURSES[id]) return;
-    stopGame();
+    stopGame(); watchRt = null; ui.watchId = null; ui.watchLoading = false;
+    if (partnerName) ui.partner = partnerName; else ui.partner = null;
     ui.courseId = id; ui.view = 'game'; ui.result = null;
     render();
     const cv = document.getElementById('sp-canvas');
@@ -352,7 +1053,7 @@
     startLoop();
   }
   function leaveGameToList() {
-    stopGame(); ui.view = 'list'; ui.tab = 'home'; render();
+    stopGame(); ui.partner = null; watchRt = null; ui.view = 'list'; ui.tab = 'home'; ui.watchId = null; ui.watchLoading = false; render();
   }
 
   /* ================= 画布公共工具 ================= */
@@ -1809,6 +2510,429 @@
     return G;
   }
 
+  /* ================= 围观 2.5D 场景（固定斜俯视伪3D，纯 Canvas 2D） ================= */
+  const WS = { W: 360, H: 420, cx: 180, cy: 252, sx: 100, sy: 48 };
+  const iso = (gx, gy, gz) => ({ x: WS.cx + (gx - gy) * WS.sx, y: WS.cy + (gx + gy) * WS.sy - (gz || 0) });
+  const RESCUE_POS = [[-0.28, -0.08], [-0.22, 0.52], [0.12, -0.44], [0.4, 0.14], [0.02, 0.28]];
+
+  function makeWatchScene({ cv, ctx, s, rt, onEnd }) {
+    const c = COURSES[s.course] || COURSES.obstacle;
+    const info = contactOf(s.npc);
+    const G = { parts: [], ended: false };
+    let endedFired = false;
+    const groundTint = { obstacle: '#4a2f24', rescue: '#253646', duel: '#3a2233', throw: '#20382c' }[s.course] || '#253646';
+
+    function update(dt, ts) {
+      if (rt.playing) {
+        rt.t += dt / Math.max(1, rt.dur);
+        if (rt.t >= 1) {
+          rt.t = 1; rt.playing = false;
+          if (!endedFired) { endedFired = true; try { onEnd && onEnd(); } catch (e) { console.warn('[sport] watch end', e); } }
+        }
+        while (rt.beatIdx < rt.beats.length && rt.t >= rt.beats[rt.beatIdx].at) { addWatchFeed(rt.beats[rt.beatIdx].text, 'live'); rt.beatIdx++; }
+        const marks = [0.28, 0.58, 0.86];
+        for (let i = 0; i < marks.length; i++) {
+          if (rt.lastBurst < i && rt.t >= marks[i]) {
+            rt.lastBurst = i;
+            const a = actorGround();
+            const p = iso(a.gx, a.gy, (a.z || 0) + 26);
+            burst(G.parts, p.x, p.y - 8, 7, [c.color, '#fde68a', '#fff'], 68);
+          }
+        }
+        if (s.course === 'duel') {
+          const times = [0.1, 0.24, 0.38, 0.52, 0.66, 0.8, 0.92];
+          for (let i = 0; i < times.length; i++) {
+            if (rt.duelBurst == null) rt.duelBurst = -1;
+            if (rt.duelBurst < i && rt.t >= times[i]) {
+              rt.duelBurst = i;
+              const mid = iso(i % 2 ? 0.02 : -0.12, 0.02 + (i % 3) * 0.06, 22 + (i % 2) * 8);
+              burst(G.parts, mid.x, mid.y, 12, ['#fb923c', '#fde047', '#fff', '#f43f5e'], 120);
+            }
+          }
+        }
+      }
+      if (rt.bubble) { rt.bubble.life -= dt; if (rt.bubble.life <= 0) rt.bubble = null; }
+      updateParticles(G.parts, dt);
+    }
+
+    function poly(pts, fill, stroke, lw) {
+      ctx.beginPath();
+      pts.forEach((p, i) => { if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); });
+      ctx.closePath();
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1; ctx.stroke(); }
+    }
+    function line(a, b, color, lw, dash) {
+      ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = lw || 1; if (dash) ctx.setLineDash(dash);
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); ctx.restore();
+    }
+    function isoBox(gx, gy, w, d, h, topCol, leftCol, rightCol, stroke) {
+      const a = iso(gx, gy), b = iso(gx + w, gy), cpt = iso(gx + w, gy + d), dp = iso(gx, gy + d);
+      const up = (p) => ({ x: p.x, y: p.y - h });
+      poly([dp, cpt, up(cpt), up(dp)], leftCol || '#334155', stroke || 'rgba(15,23,42,.55)', 1);
+      poly([cpt, b, up(b), up(cpt)], rightCol || '#1f2937', stroke || 'rgba(15,23,42,.55)', 1);
+      poly([up(a), up(b), up(cpt), up(dp)], topCol || '#475569', 'rgba(255,255,255,.14)', 1);
+    }
+    function ellipse(x, y, rx, ry, fill, stroke, lw) {
+      ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1.5; ctx.stroke(); }
+    }
+    function pill(text, x, y, bg, fg, size) {
+      ctx.save(); ctx.font = `800 ${size || 10}px system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif`;
+      const tw = ctx.measureText(text).width; const w = tw + 14; const h = (size || 10) + 8;
+      rr(ctx, x - w / 2, y - h / 2, w, h, h / 2); ctx.fillStyle = bg || 'rgba(7,12,24,.72)'; ctx.fill();
+      txt(ctx, text, x, y + .5, size || 10, fg || '#f8fafc', 'center', 800); ctx.restore();
+    }
+
+    function drawHall() {
+      const bg = ctx.createLinearGradient(0, 0, 0, WS.H);
+      bg.addColorStop(0, '#08162b'); bg.addColorStop(.55, '#0b1d35'); bg.addColorStop(1, '#06101f');
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, WS.W, WS.H);
+      // 场馆远墙
+      const wall = ctx.createLinearGradient(0, 58, 0, 162);
+      wall.addColorStop(0, '#122846'); wall.addColorStop(1, '#0b1c31');
+      ctx.fillStyle = wall; ctx.fillRect(0, 58, WS.W, 104);
+      for (let x = 0; x < WS.W; x += 40) line({ x: x + 0.5, y: 58 }, { x: x + 0.5, y: 162 }, 'rgba(148,163,184,.08)', 1);
+      line({ x: 0, y: 117 }, { x: WS.W, y: 117 }, 'rgba(148,163,184,.08)', 1);
+      // 泛光灯
+      [44, 316].forEach((fx) => {
+        const g = ctx.createRadialGradient(fx, 66, 2, fx, 66, 76);
+        g.addColorStop(0, 'rgba(253,224,71,.55)'); g.addColorStop(.35, 'rgba(245,158,11,.15)'); g.addColorStop(1, 'rgba(245,158,11,0)');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(fx, 66, 76, 0, Math.PI * 2); ctx.fill();
+        rr(ctx, fx - 15, 58, 30, 10, 4); ctx.fillStyle = '#fde68a'; ctx.fill();
+        rr(ctx, fx - 17, 56, 34, 4, 2); ctx.fillStyle = '#475569'; ctx.fill();
+      });
+      // 墙中央标志
+      ctx.save(); ctx.globalAlpha = .92;
+      circle(ctx, 180, 96, 22, 'rgba(220,38,38,.85)', 'rgba(253,224,71,.65)', 2);
+      txt(ctx, 'H', 180, 97, 22, '#fff7ed', 'center', 900);
+      txt(ctx, 'U.A.  TRAINING GROUND', 180, 132, 9.5, 'rgba(226,232,240,.55)', 'center', 800);
+      ctx.restore();
+    }
+    function drawGround() {
+      const p1 = iso(-1, -1), p2 = iso(1, -1), p3 = iso(1, 1), p4 = iso(-1, 1);
+      // 场外地面阴影
+      poly([p1, p2, p3, p4], 'rgba(0,0,0,.35)');
+      const g = ctx.createLinearGradient(0, 150, 0, 356);
+      g.addColorStop(0, groundTint); g.addColorStop(1, '#0e1a2b');
+      poly([p1, p2, p3, p4], g, 'rgba(253,224,71,.32)', 2);
+      ctx.save();
+      ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.lineTo(p3.x, p3.y); ctx.lineTo(p4.x, p4.y); ctx.closePath(); ctx.clip();
+      // 斜格地砖
+      for (let k = -1; k <= 1; k += 0.5) {
+        line(iso(-1, k), iso(1, k), 'rgba(255,255,255,.065)', 1);
+        line(iso(k, -1), iso(k, 1), 'rgba(255,255,255,.065)', 1);
+      }
+      // 中心区柔光
+      const gl = ctx.createRadialGradient(180, 248, 8, 180, 248, 150);
+      gl.addColorStop(0, 'rgba(255,255,255,.10)'); gl.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = gl; ctx.fillRect(0, 140, WS.W, 230);
+      ctx.restore();
+    }
+    function drawCourseMarks() {
+      if (s.course === 'obstacle') {
+        [-0.48, 0, 0.48].forEach((gy) => line(iso(-0.88, gy), iso(0.88, gy), 'rgba(253,224,71,.26)', 1.4, [5, 5]));
+        line(iso(-0.84, -0.58), iso(-0.84, 0.58), 'rgba(248,250,252,.5)', 2);
+        line(iso(0.84, -0.58), iso(0.84, 0.58), 'rgba(248,250,252,.5)', 2);
+      } else if (s.course === 'rescue') {
+        const flags = s.facts.savedFlags || [];
+        RESCUE_POS.forEach((pos, i) => {
+          const p = iso(pos[0], pos[1]);
+          const saved = !!flags[i];
+          const activeSlot = rt.t >= i * 0.18 && rt.t <= i * 0.18 + 0.2;
+          const col = saved ? '#2dd4bf' : activeSlot ? '#fde047' : '#fb923c';
+          ellipse(p.x, p.y, 16, 8, saved ? 'rgba(45,212,191,.15)' : 'rgba(251,146,60,.10)', col, 1.6);
+          if (saved) { line({ x: p.x - 4, y: p.y }, { x: p.x - 1, y: p.y + 3 }, '#2dd4bf', 2.4); line({ x: p.x - 1, y: p.y + 3 }, { x: p.x + 5, y: p.y - 4 }, '#2dd4bf', 2.4); }
+          else if (rt.t > 0.96) { line({ x: p.x - 4, y: p.y - 4 }, { x: p.x + 4, y: p.y + 4 }, 'rgba(248,113,113,.9)', 2); line({ x: p.x + 4, y: p.y - 4 }, { x: p.x - 4, y: p.y + 4 }, 'rgba(248,113,113,.9)', 2); }
+          else { circle(ctx, p.x, p.y - 2, 3, col); }
+        });
+      } else if (s.course === 'duel') {
+        const q1 = iso(-0.55, -0.55), q2 = iso(0.55, -0.55), q3 = iso(0.55, 0.55), q4 = iso(-0.55, 0.55);
+        poly([q1, q2, q3, q4], 'rgba(244,63,94,.08)', 'rgba(251,113,133,.6)', 2);
+        line(iso(-0.55, 0), iso(0.55, 0), 'rgba(251,113,133,.22)', 1.5, [4, 4]);
+        const ctr = iso(0, 0); ellipse(ctr.x, ctr.y, 26, 12, null, 'rgba(253,224,71,.35)', 1.5);
+      } else {
+        line(iso(-0.6, 0.45), iso(0.75, -0.55), 'rgba(253,224,71,.25)', 1.5, [4, 5]);
+        [0.35, 0.62, 0.9].forEach((f, i) => {
+          const x = -0.6 + 1.25 * f, y = 0.45 - 0.9 * f;
+          const a = iso(x, y - 0.16), b = iso(x, y + 0.16);
+          line(a, b, 'rgba(253,224,71,.45)', 1.6);
+          const lbl = iso(x, y - 0.23); txt(ctx, i === 0 ? '40m' : i === 1 ? '70m' : '95m', lbl.x, lbl.y, 8.5, 'rgba(253,224,71,.7)', 'center', 800);
+        });
+        const tc = iso(-0.56, 0.42); ellipse(tc.x, tc.y, 24, 11, 'rgba(253,224,71,.10)', 'rgba(253,224,71,.65)', 2);
+      }
+    }
+    function drawObstacleProps() {
+      const missIdx = s.facts.missIdx || [];
+      for (let k = 0; k < 8; k++) {
+        const hx = -0.72 + k * 0.2057;
+        const missed = missIdx.indexOf(k) >= 0;
+        const h = missed ? 4 : 12;
+        const a = iso(hx, -0.6, h), b = iso(hx, 0.6, h);
+        const a0 = iso(hx, -0.6, 0), b0 = iso(hx, 0.6, 0);
+        line(a0, a, missed ? 'rgba(148,163,184,.35)' : 'rgba(226,232,240,.8)', 1.6);
+        line(b0, b, missed ? 'rgba(148,163,184,.35)' : 'rgba(226,232,240,.8)', 1.6);
+        line(a, b, missed ? 'rgba(148,163,184,.4)' : '#f8fafc', 3.4);
+        if (!missed) { line(a, b, '#dc2626', 3.4, [8, 14]); } else { line(a, b, 'rgba(248,113,113,.55)', 2, [3, 6]); }
+      }
+    }
+    function drawRescueProps() {
+      isoBox(-0.72, -0.7, 0.34, 0.3, 22, '#526276', '#2c3b4d', '#1f2d3d');
+      isoBox(-0.42, -0.78, 0.22, 0.24, 13, '#475a6e', '#283849', '#1c2a3a');
+      isoBox(0.46, -0.65, 0.34, 0.28, 16, '#526276', '#2c3b4d', '#1f2d3d');
+      isoBox(0.48, 0.42, 0.26, 0.24, 11, '#475a6e', '#283849', '#1c2a3a');
+      isoBox(-0.62, 0.42, 0.2, 0.26, 9, '#4b5c70', '#2a394b', '#1d2b3c');
+      // 露出的钢筋
+      const p = iso(-0.56, -0.55, 22); line(p, { x: p.x + 8, y: p.y - 12 }, 'rgba(203,213,225,.45)', 1.5);
+      const p2 = iso(0.58, -0.5, 16); line(p2, { x: p2.x - 7, y: p2.y - 10 }, 'rgba(203,213,225,.4)', 1.5);
+    }
+    function drawThrowProps() {
+      const throws = s.facts.throws || [50, 60, 65];
+      const sx = -0.56, sy = 0.42, dx = 1.25, dy = -0.9;
+      throws.forEach((d, i) => {
+        const tStart = [0.06, 0.36, 0.66][i];
+        if (rt.t >= tStart + 0.26) {
+          const f = clamp(d / 100 * 0.85 + 0.1, 0.12, 0.95);
+          const lp = iso(sx + dx * f, sy + dy * f);
+          const best = d === Math.max.apply(null, throws);
+          ellipse(lp.x, lp.y, 7, 3.4, best ? 'rgba(253,224,71,.75)' : 'rgba(253,224,71,.28)', best ? '#fde047' : 'rgba(253,224,71,.5)', 1.2);
+          txt(ctx, `${d}m`, lp.x, lp.y - 8, 8.5, best ? '#fde047' : 'rgba(253,224,71,.7)', 'center', 800);
+        }
+      });
+    }
+    function drawOpponent() {
+      const p = iso(0.3, -0.06);
+      ctx.save();
+      ellipse(p.x, p.y + 14, 12, 4, 'rgba(0,0,0,.35)');
+      const bob = Math.sin(rt.t * 9) * 2;
+      circle(ctx, p.x, p.y - 10 + bob, 14, '#fb923c', '#7c2d12', 2);
+      // 刺头
+      ctx.fillStyle = '#fef08a';
+      for (let i = 0; i < 9; i++) {
+        const a = -Math.PI * 0.95 + i * (Math.PI * 0.9 / 8);
+        const bx = p.x + Math.cos(a) * 12, by = p.y - 10 + bob + Math.sin(a) * 12;
+        ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx + Math.cos(a) * 8 - 2, by + Math.sin(a) * 8); ctx.lineTo(bx + 3, by + 2); ctx.closePath(); ctx.fill();
+      }
+      circle(ctx, p.x - 5, p.y - 11 + bob, 3.4, '#111827'); circle(ctx, p.x + 5, p.y - 11 + bob, 3.4, '#111827');
+      circle(ctx, p.x - 5, p.y - 11 + bob, 1.3, '#fde047'); circle(ctx, p.x + 5, p.y - 11 + bob, 1.3, '#fde047');
+      pill('爆豪(模拟)', p.x, p.y + 24, 'rgba(7,12,24,.72)', '#fde68a', 9);
+      ctx.restore();
+    }
+    function drawActorTag(x, y, name, color) {
+      ctx.save(); ctx.font = '800 9.5px system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif';
+      const tw = ctx.measureText(name).width; const w = tw + 28; const h = 17;
+      rr(ctx, x - w / 2, y - h / 2, w, h, 9); ctx.fillStyle = 'rgba(7,12,24,.76)'; ctx.fill();
+      ctx.strokeStyle = 'rgba(253,224,71,.35)'; ctx.lineWidth = 1; ctx.stroke();
+      circle(ctx, x - w / 2 + 9, y, 5.5, color || '#60a5fa');
+      txt(ctx, String(name).slice(0, 1), x - w / 2 + 9, y + .5, 7.5, '#0b1220', 'center', 900);
+      txt(ctx, name, x + 6, y + .5, 9.5, '#f8fafc', 'center', 800);
+      ctx.restore();
+    }
+    function drawActor(p, name, color, opts) {
+      const o = opts || {};
+      const x = p.x, y = p.y, z = p.z || 0, by = y - z;
+      ctx.save();
+      ellipse(x, y + 2, 11 - Math.min(4, z * 0.12), 4, 'rgba(0,0,0,.34)');
+      // legs
+      rr(ctx, x - 6, by - 12, 5, 12, 2); ctx.fillStyle = '#1e293b'; ctx.fill();
+      rr(ctx, x + 1, by - 12, 5, 12, 2); ctx.fillStyle = '#1e293b'; ctx.fill();
+      // torso (英雄科训练服)
+      rr(ctx, x - 8, by - 30, 16, 20, 7); ctx.fillStyle = color || '#60a5fa'; ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,.4)'; ctx.lineWidth = 1; ctx.stroke();
+      rr(ctx, x - 7, by - 23, 14, 4, 2); ctx.fillStyle = 'rgba(255,255,255,.3)'; ctx.fill();
+      // arms (poke)
+      const armSwing = (o.swing || 0) * 5;
+      line({ x: x - 8, y: by - 26 }, { x: x - 13, y: by - 18 + armSwing }, color || '#60a5fa', 4);
+      line({ x: x + 8, y: by - 26 }, { x: x + 13, y: by - 18 - armSwing }, color || '#60a5fa', 4);
+      // head
+      circle(ctx, x, by - 37, 8.5, '#ffd7bd', '#8a5a44', 1.2);
+      ctx.save(); ctx.fillStyle = '#3b2f2f'; ctx.beginPath(); ctx.arc(x, by - 38, 8.5, Math.PI * 1.05, Math.PI * 1.95); ctx.closePath(); ctx.fill(); ctx.restore();
+      circle(ctx, x - 3, by - 36, 1.15, '#1f2937'); circle(ctx, x + 3, by - 36, 1.15, '#1f2937');
+      ctx.restore();
+      drawActorTag(x, by - 58, name, color);
+    }
+    function actorGround() {
+      const t = clamp(rt.t, 0, 1);
+      if (s.course === 'obstacle') {
+        const gx = -0.82 + 1.64 * t, gy = 0, z = 0;
+        const missIdx = s.facts.missIdx || [];
+        for (let k = 0; k < 8; k++) {
+          const hx = -0.72 + k * 0.2057;
+          const near = Math.abs(gx - hx);
+          if (near < 0.072 && missIdx.indexOf(k) < 0) z = Math.max(z, Math.sin((1 - near / 0.072) * Math.PI / 2) * 17);
+        }
+        const jitter = (missIdx.some(k => Math.abs(gx - (-0.72 + k * 0.2057)) < 0.05)) ? Math.sin(t * 90) * 1.5 : 0;
+        return { gx, gy, z, jitter };
+      }
+      if (s.course === 'rescue') {
+        let cur = { gx: -0.62, gy: 0.1 }, prev = { gx: -0.62, gy: 0.1 };
+        for (let i = 0; i < 5; i++) {
+          const start = i * 0.18, end = start + 0.17;
+          const target = { gx: RESCUE_POS[i][0] - 0.06, gy: RESCUE_POS[i][1] + 0.05 };
+          if (t >= end) { prev = target; cur = target; continue; }
+          if (t > start) {
+            const u = (t - start) / (end - start);
+            const e = u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+            cur = { gx: prev.gx + (target.gx - prev.gx) * e, gy: prev.gy + (target.gy - prev.gy) * e };
+          }
+          break;
+        }
+        return { gx: cur.gx, gy: cur.gy, z: 0, rescueT: t };
+      }
+      if (s.course === 'duel') {
+        const k = Math.sin(t * 15);
+        return { gx: -0.36 + 0.07 * k, gy: 0.04, z: Math.abs(Math.sin(t * 15)) * 4 };
+      }
+      const wind = t >= 0.06 && t <= 0.32 ? Math.sin((t - 0.06) / 0.26 * Math.PI) : (t >= 0.36 && t <= 0.62 ? Math.sin((t - 0.36) / 0.26 * Math.PI) : (t >= 0.66 && t <= 0.92 ? Math.sin((t - 0.66) / 0.26 * Math.PI) : 0));
+      return { gx: -0.56, gy: 0.42, z: 0, swing: wind };
+    }
+    function drawRescueRope(actor) {
+      const i = Math.floor(clamp(rt.t, 0, .999) / 0.18);
+      if (i < 0 || i > 4) return;
+      const local = (rt.t - i * 0.18) / 0.18;
+      if (local < 0.35 || local > 0.95) return;
+      const flags = s.facts.savedFlags || [];
+      const src = iso(actor.gx, actor.gy, 30);
+      const tgt = iso(RESCUE_POS[i][0], RESCUE_POS[i][1], 3);
+      const saved = !!flags[i];
+      const end = saved ? tgt : { x: tgt.x + (i % 2 ? 16 : -14), y: tgt.y + 8 };
+      ctx.save();
+      ctx.strokeStyle = saved ? '#fde68a' : 'rgba(248,113,113,.75)';
+      ctx.lineWidth = 2.2; ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.moveTo(src.x, src.y); ctx.quadraticCurveTo((src.x + end.x) / 2, Math.min(src.y, end.y) - 22, end.x, end.y); ctx.stroke();
+      ctx.restore();
+    }
+    function drawThrowBalls(actor) {
+      const throws = s.facts.throws || [];
+      const sx = -0.56, sy = 0.42, dx = 1.25, dy = -0.9;
+      const starts = [0.06, 0.36, 0.66];
+      throws.forEach((d, i) => {
+        const u = (rt.t - starts[i]) / 0.26;
+        if (u < 0 || u > 1) return;
+        const f = clamp(d / 100 * 0.85 + 0.1, 0.12, 0.95);
+        const a = iso(actor.gx, actor.gy, 36);
+        const b = iso(sx + dx * f, sy + dy * f, 3);
+        const mx = (a.x + b.x) / 2, my = Math.min(a.y, b.y) - 46;
+        const p = qpt(a, { x: mx, y: my }, b, u);
+        circle(ctx, p.x, p.y, 4.2, '#fde047', '#a16207', 1.3);
+        if (u > .9) ellipse(b.x, b.y, 8, 3, 'rgba(253,224,71,.4)');
+      });
+    }
+    function drawBubble() {
+      if (!rt.bubble || !rt.bubble.text) return;
+      const a = actorGround(); const p = iso(a.gx, a.gy, (a.z || 0) + 68);
+      const text = String(rt.bubble.text).slice(0, 38);
+      ctx.save(); ctx.font = '700 11.5px system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif';
+      const maxW = 186; const lines = []; let cur = '';
+      for (const ch of text) { if (ctx.measureText(cur + ch).width > maxW && cur) { lines.push(cur); cur = ch; } else cur += ch; }
+      if (cur) lines.push(cur);
+      const w = Math.max.apply(null, lines.map(l => ctx.measureText(l).width)) + 18;
+      const h = lines.length * 16 + 12;
+      let bx = clamp(p.x, w / 2 + 10, WS.W - w / 2 - 10), by = Math.max(56, p.y - h - 10);
+      rr(ctx, bx - w / 2, by - h / 2, w, h, 10); ctx.fillStyle = 'rgba(255,251,235,.96)'; ctx.fill();
+      ctx.strokeStyle = 'rgba(120,53,15,.35)'; ctx.lineWidth = 1; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(bx - 5, by + h / 2 - 1); ctx.lineTo(bx, by + h / 2 + 7); ctx.lineTo(bx + 5, by + h / 2 - 1); ctx.closePath(); ctx.fillStyle = 'rgba(255,251,235,.96)'; ctx.fill();
+      lines.forEach((l, i) => txt(ctx, l, bx, by - h / 2 + 14 + i * 16, 11.5, '#3b2412', 'center', 700));
+      ctx.restore();
+    }
+    function drawForeground() {
+      // 场边近景
+      const bg = ctx.createLinearGradient(0, 344, 0, WS.H);
+      bg.addColorStop(0, 'rgba(6,13,26,0)'); bg.addColorStop(.28, 'rgba(6,13,26,.86)'); bg.addColorStop(1, '#050c18');
+      ctx.fillStyle = bg; ctx.fillRect(0, 344, WS.W, WS.H - 344);
+      // 围栏
+      const posts = [iso(-1, 1), iso(-0.35, 1), iso(0.35, 1), iso(1, 1)];
+      const rail = posts.map(p => ({ x: p.x, y: Math.min(p.y, 342) + 16 }));
+      line({ x: Math.max(0, posts[0].x), y: 344 }, { x: posts[3].x, y: 344 }, 'rgba(148,163,184,.22)', 1);
+      posts.forEach((p, i) => {
+        if (p.x < -8 || p.x > WS.W + 8) return;
+        const baseY = Math.min(p.y, 342) + 4;
+        line({ x: p.x, y: baseY }, { x: p.x, y: baseY - 22 }, 'rgba(203,213,225,.55)', 2);
+        line({ x: p.x - 4, y: baseY - 23 }, { x: p.x + 4, y: baseY - 23 }, 'rgba(253,224,71,.55)', 2);
+      });
+      line({ x: 0, y: 336 }, { x: WS.W, y: 336 }, 'rgba(203,213,225,.28)', 1.5);
+      line({ x: 0, y: 344 }, { x: WS.W, y: 344 }, 'rgba(203,213,225,.16)', 1.2);
+      // 递过去的水
+      if (rt.waterPlaced) {
+        const wx = 252, wy = 365;
+        rr(ctx, wx - 4, wy - 14, 8, 15, 2.5); ctx.fillStyle = 'rgba(125,211,252,.9)'; ctx.fill();
+        rr(ctx, wx - 2, wy - 19, 4, 5, 1.5); ctx.fillStyle = '#f8fafc'; ctx.fill();
+        txt(ctx, '水', wx, wy - 6, 7, '#082f49', 'center', 900);
+      }
+      // 玩家标记
+      const px = 305, py = 390;
+      if (rt.peekHidden) {
+        ctx.save(); ctx.globalAlpha = .38;
+        circle(ctx, 334, 365, 10, 'rgba(148,163,184,.7)', 'rgba(255,255,255,.6)', 1.3);
+        txt(ctx, '…', 334, 364, 11, '#fff', 'center', 900);
+        ctx.restore();
+        pill('你躲在柱子后', 105, 396, 'rgba(7,12,24,.6)', '#cbd5e1', 8.5);
+      } else {
+        ellipse(px, py + 13, 13, 4.5, 'rgba(0,0,0,.4)');
+        circle(ctx, px, py, 12, '#f8fafc', rt.caught ? '#fde047' : 'rgba(148,163,184,.65)', 2);
+        txt(ctx, '你', px, py + .5, 11, '#0f172a', 'center', 900);
+        pill('场边 · 围观席', px - 6, py + 27, 'rgba(7,12,24,.72)', '#cbd5e1', 8.5);
+        if (rt.caught) pill('!', px + 20, py - 12, '#fde047', '#7c2d12', 11);
+      }
+    }
+    function drawHud() {
+      // 左上角课程标签 / 进度
+      const label = `${s.npc} · ${c.name}`;
+      ctx.save();
+      rr(ctx, 12, 12, Math.min(224, 42 + label.length * 10.5), 28, 12); ctx.fillStyle = 'rgba(7,12,24,.7)'; ctx.fill();
+      ctx.strokeStyle = 'rgba(245,158,11,.35)'; ctx.lineWidth = 1; ctx.stroke();
+      circle(ctx, 27, 26, 9, info.color || '#60a5fa');
+      txt(ctx, String(s.npc).slice(0, 1), 27, 26.5, 10, '#0b1220', 'center', 900);
+      txt(ctx, label, 41, 26.5, 11.5, '#f8fafc', 'left', 800);
+      ctx.restore();
+      // 右侧直播点
+      const dotA = 0.55 + Math.sin(rt.t * 30) * 0.35;
+      ctx.save(); ctx.globalAlpha = dotA; circle(ctx, WS.W - 62, 26, 4, '#f87171'); ctx.restore();
+      txt(ctx, 'LIVE', WS.W - 31, 26.5, 9.5, '#fca5a5', 'center', 800);
+      // 顶部进度条
+      rr(ctx, 14, 46, WS.W - 28, 4, 2); ctx.fillStyle = 'rgba(255,255,255,.14)'; ctx.fill();
+      rr(ctx, 14, 46, Math.max(0, (WS.W - 28) * clamp(rt.t, 0, 1)), 4, 2); ctx.fillStyle = 'rgba(253,224,71,.9)'; ctx.fill();
+      // 比分/距离等小信息
+      if (s.course === 'duel') pill(`${s.facts.np} : ${s.facts.op}`, 180, 72, 'rgba(7,12,24,.74)', '#fde68a', 13);
+      if (s.course === 'throw' && s.facts.best) pill(`最远 ${s.facts.best}m`, 180, 72, 'rgba(7,12,24,.64)', '#fde68a', 9.5);
+      if (s.course === 'rescue') pill(`救出 ${s.facts.saved}/${s.facts.total}`, 180, 72, 'rgba(7,12,24,.64)', '#99f6e4', 9.5);
+      if (s.course === 'obstacle') pill(`过栏 ${s.facts.cleared}/${s.facts.total}`, 180, 72, 'rgba(7,12,24,.64)', '#fed7aa', 9.5);
+      if (rt.replay) pill('回放', WS.W - 34, 74, 'rgba(7,12,24,.7)', '#cbd5e1', 9);
+    }
+
+    function draw() {
+      ctx.setTransform(2, 0, 0, 2, 0, 0);
+      ctx.clearRect(0, 0, WS.W, WS.H);
+      drawHall();
+      drawGround();
+      drawCourseMarks();
+      if (s.course === 'obstacle') drawObstacleProps();
+      else if (s.course === 'rescue') drawRescueProps();
+      else if (s.course === 'throw') drawThrowProps();
+      else if (s.course === 'duel') drawOpponent();
+
+      const ag = actorGround();
+      const ap = iso(ag.gx, ag.gy, 0);
+      if (s.course === 'rescue') drawRescueRope({ gx: ag.gx, gy: ag.gy });
+      drawActor({ x: ap.x + (ag.jitter || 0), y: ap.y + 10, z: ag.z || 0 }, s.npc, info.color || '#60a5fa', { swing: ag.swing || 0 });
+      if (s.course === 'throw') drawThrowBalls(ag);
+      drawParticles(ctx, G.parts);
+      drawBubble();
+      drawForeground();
+      drawHud();
+    }
+
+    function pulse(act, out) {
+      const px = 305, py = 384;
+      if (act === 'cheer' || act === 'tease') burst(G.parts, px - 10, py - 28, 8, ['#fde047', '#fb923c', '#fff'], 60);
+      else if (act === 'water') burst(G.parts, 252, 352, 6, ['#7dd3fc', '#e0f2fe', '#fff'], 48);
+      else if (act === 'peek' && out && out.caught) burst(G.parts, 334, 352, 8, ['#fde047', '#fb923c'], 50);
+    }
+
+    return { update, draw, pulse, destroy() {}, ended: false };
+  }
+
   /* ================= 事件委托与导出 ================= */
   function bind() {
     const el = app(); if (!el || el.__spBound) return;
@@ -1817,14 +2941,15 @@
       const tabBtn = e.target.closest('[data-sp-tab]');
       if (tabBtn) {
         if (ui.view !== 'list') return;
-        ui.tab = tabBtn.dataset.spTab === 'archive' ? 'archive' : 'home';
+        const t = tabBtn.dataset.spTab;
+        ui.tab = (t === 'archive' || t === 'field') ? t : 'home';
         render(); return;
       }
       const btn = e.target.closest('[data-sp-action]');
       if (!btn) return;
       const act = btn.dataset.spAction;
       if (act === 'close') {
-        stopGame(); try { if (host.closeAllApps) host.closeAllApps(); } catch (err) {}
+        stopGame(); watchRt = null; try { if (host.closeAllApps) host.closeAllApps(); } catch (err) {}
         return;
       }
       if (act === 'play') { startCourse(btn.dataset.sport); return; }
@@ -1837,6 +2962,14 @@
       if (act === 'leave-game') { leaveGameToList(); return; }
       if (act === 'again') { const id = ui.courseId || (ui.result && ui.result.sportId); if (id) startCourse(id); return; }
       if (act === 'to-home') { leaveGameToList(); return; }
+      if (act === 'watch') { startWatch(btn.dataset.id); return; }
+      if (act === 'leave-watch') { leaveWatch(); return; }
+      if (act === 'watch-act') { watchAct(btn.dataset.act); return; }
+      if (act === 'field-refresh') { const sp = ensureSport(st()); if (sp) ensureWorld(sp); render(); return; }
+      if (act === 'invite-course') { if (ui.inviteBusy) return; ui.inviteCourse = btn.dataset.course || 'obstacle'; ui.inviteReply = null; render(); return; }
+      if (act === 'invite') { sendInvite(btn.dataset.name, ui.inviteCourse); return; }
+      if (act === 'dismiss-invite') { ui.inviteReply = null; render(); return; }
+      if (act === 'start-partner') { const nm = btn.dataset.name, cid = btn.dataset.course || ui.inviteCourse; ui.inviteReply = null; if (COURSES[cid] && nm) startCourse(cid, nm); return; }
     });
     window.addEventListener('blur', () => { if (game && game.drag) game.drag.active = false; });
     document.addEventListener('visibilitychange', () => {
@@ -1847,6 +2980,20 @@
   window.renderSportApp = function renderSportApp() {
     try { openSport(); } catch (err) { console.error('[sport] open failed', err); toast('雄英训练加载失败：' + (err && err.message ? err.message : err), 3000); }
   };
+  if (window.__SPORT_DEBUG__) {
+    window.__spDebug = {
+      get ui() { return ui; },
+      get watchRt() { return watchRt; },
+      get game() { return game; },
+      getState: st,
+      skipWatch() { if (watchRt) watchRt.t = 0.96; },
+      forceFinish(res) {
+        if (ui.view !== 'game') return false;
+        finishGame(res || { rating: 85, scoreText: '救出 5/5', title: '完美救援', line: '测试结算', won: true, kcal: 40 });
+        return true;
+      }
+    };
+  }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind);
   else bind();
 })();
