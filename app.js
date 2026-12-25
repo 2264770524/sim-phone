@@ -2581,7 +2581,7 @@
       const d = await r.json();
       if (d && d.ok) {
         if (d.updated) {
-          set(`已更新：${d.previous} → ${d.current}，即将刷新页面…`);
+          set(`已更新：${d.previous} → ${d.current}${d.stashed ? '（原本地改动已自动备份）' : ''}，即将刷新页面…`);
           try { toast(`更新完成（${d.current}），正在刷新`, 2400); } catch (e) {}
           setTimeout(() => { try { location.reload(); } catch (e) {} }, 900);
         } else {

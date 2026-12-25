@@ -172,13 +172,31 @@ const server = http.createServer(async (req, res) => {
   if (url.pathname === '/api/update/apply' && req.method === 'POST') {
     try {
       const cur0 = await runGit(['rev-parse', '--short', 'HEAD']);
+      // 更新前把仓库里已跟踪文件的本地改动自动收进 git stash 备份（不会碰未跟踪的 .llm_key）
+      let stashed = false;
+      const dirty0 = await runGit(['status', '--porcelain', '--untracked-files=no']);
+      if (dirty0.ok && dirty0.stdout) {
+        const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+        const sp = await runGit(['-c', 'user.name=sim-phone', '-c', 'user.email=sim-phone@local', 'stash', 'push', '-m', '更新前自动备份 ' + stamp], 20000);
+        if (!sp.ok) { sendJson(res, 409, { ok: false, message: '自动备份本地改动失败：' + (sp.stderr || sp.error).slice(0, 200) }); return; }
+        stashed = true;
+      }
       const f = await runGit(['fetch', 'origin', 'main'], 45000);
-      if (!f.ok) { sendJson(res, 502, { ok: false, message: 'git fetch 失败：' + (f.stderr || f.error).slice(0, 200) }); return; }
+      if (!f.ok) {
+        if (stashed) await runGit(['stash', 'pop'], 10000);
+        sendJson(res, 502, { ok: false, message: 'git fetch 失败：' + (f.stderr || f.error).slice(0, 200) });
+        return;
+      }
       const m = await runGit(['merge', '--ff-only', 'origin/main'], 30000);
       const cur1 = await runGit(['rev-parse', '--short', 'HEAD']);
-      if (!m.ok) { sendJson(res, 409, { ok: false, message: '合并失败（本地可能有冲突改动）：' + (m.stderr || m.error).slice(0, 220), current: cur1.stdout }); return; }
+      if (!m.ok) {
+        // 更新没成功时把刚才自动备份的改动放回工作区，恢复原样
+        if (stashed) await runGit(['stash', 'pop'], 10000);
+        sendJson(res, 409, { ok: false, message: '更新失败（本地提交与线上分叉）：' + (m.stderr || m.error).slice(0, 220), current: cur1.stdout });
+        return;
+      }
       try { await new Promise(r2 => { execFile('sh', ['sync.sh'], { cwd: __dirname, timeout: 20000 }, () => r2()); }); } catch (e2) {}
-      sendJson(res, 200, { ok: true, updated: cur0.stdout !== cur1.stdout, previous: cur0.stdout, current: cur1.stdout });
+      sendJson(res, 200, { ok: true, updated: cur0.stdout !== cur1.stdout, previous: cur0.stdout, current: cur1.stdout, stashed });
       return;
     } catch (e) { sendJson(res, 500, { ok: false, message: String((e && e.message) || e) }); return; }
   }
