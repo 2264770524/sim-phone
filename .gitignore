@@ -1,0 +1,4 @@
+.llm_key
+index.single.bak
+*.bak
+node_modules/
