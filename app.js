@@ -367,6 +367,7 @@
     receivedGifts: [],
     npcWallets: {},
     npcGift: { lastDay: '', lastGiftTs: 0, recentGifts: [] },
+    npcApple: { season: '', sent: {}, dayCounts: {}, lastTryHourKey: '', notes: [], usedIntros: [], stickers: [], usedCombos: [], lastTs: 0 },
     sms: [],
     music: { cur: null, playing: false, shared: [], charSong: '', lastDaily: '', pos: 0 },
     alarms: [],
@@ -1095,6 +1096,10 @@
       if (!Array.isArray(merged.receivedGifts)) merged.receivedGifts = [];
       if (!merged.npcWallets || typeof merged.npcWallets !== 'object') merged.npcWallets = {};
       if (!merged.npcGift || typeof merged.npcGift !== 'object') merged.npcGift = { lastDay: '', lastGiftTs: 0, recentGifts: [] };
+      if (!merged.npcApple || typeof merged.npcApple !== 'object') merged.npcApple = { season: '', sent: {}, dayCounts: {}, lastTryHourKey: '', notes: [], usedIntros: [], stickers: [], usedCombos: [], lastTs: 0 };
+      if (!merged.npcApple.sent || typeof merged.npcApple.sent !== 'object') merged.npcApple.sent = {};
+      if (!merged.npcApple.dayCounts || typeof merged.npcApple.dayCounts !== 'object') merged.npcApple.dayCounts = {};
+      if (!Array.isArray(merged.npcApple.notes)) merged.npcApple.notes = [];
       if (!Array.isArray(merged.npcGift.recentGifts)) merged.npcGift.recentGifts = [];
       if (!Array.isArray(merged.sms) || merged.sms.length === 0) merged.sms = seedSms();
       if (!merged.music || typeof merged.music !== 'object') merged.music = { cur: null, playing: false, shared: [], charSong: '', lastDaily: '', pos: 0 };
@@ -2313,7 +2318,11 @@
     if (m.type === 'voice') return prefix + '[语音] ' + (m.transcript || '');
     if (m.type === 'place') return prefix + '[位置] ' + (m.title || '');
     if (m.type === 'link') return prefix + '[链接] ' + (m.title || '');
-    if (m.type === 'gift') return prefix + '[礼物] ' + (m.giftName || '') + (m.status === 'accepted' ? '（已收下）' : m.status === 'declined' ? '（已婉拒）' : '');
+    if (m.type === 'gift') {
+      const gs = m.status === 'accepted' ? '（已收下）' : m.status === 'declined' ? '（已婉拒）' : '';
+      if (m.giftKind === 'xmasApple') return prefix + '[平安果] ' + (m.giftName || '') + gs;
+      return prefix + '[礼物] ' + (m.giftName || '') + gs;
+    }
     return prefix + (m.text || '');
   }
   function groupUnread(kind) {
@@ -9120,6 +9129,7 @@
     try {
       if (!xmasAfterglowWindow()) return '';
       const tr = xmasAfterglowTrace(), lines = [];
+      try { const al = npcAppleAfterglowLine(); if (al) lines.push(al); } catch (e) {}
       if (tr.homeCooked && tr.homeCooked.menu) lines.push(`冰箱里还留着昨晚没吃完的${tr.homeCooked.menu}，热一热还能当一顿。`);
       if (tr.takeout && tr.takeout.name) lines.push(`门口的袋子里还放着昨晚的外卖盒——${tr.takeout.name}，还没顾上扔。`);
       if (tr.appleMade) lines.push('桌上还摊着包平安果剩下的包装纸，丝带卷在一边。');
@@ -9134,6 +9144,22 @@
       if (!xmasAfterglowWindow()) return '';
       const t = String(userText || '');
       if (!/昨天|昨晚|圣诞|平安夜|礼物|苹果|剩|吃了|饭|回来/.test(t)) return '';
+      try {
+        const nowY = new Date(state.clock).getFullYear();
+        const mine = npcAppleMessages().find(m => {
+          if (!m || m.from !== name) return false;
+          const d = new Date(Number(m.ts) || 0); return d.getFullYear() === nowY && d.getMonth() === 11 && (d.getDate() === 24 || d.getDate() === 25);
+        });
+        if (mine) {
+          if (mine.status === 'accepted') {
+            const rec = (state.receivedGifts || []).find(g => g && g.id === mine.gid);
+            if (mine.eaten || (rec && rec.eaten)) return '那个平安果你吃了就好，就是图个平平安安。';
+            return '那个平安果别放太久，记得吃，图个平平安安。';
+          }
+          if (mine.status === 'declined') return '平安果的事别放在心上，心意到了就行。';
+          return '我送你的平安果看到了吗？点开收一下就行。';
+        }
+      } catch (e) {}
       const tr = xmasAfterglowTrace();
       if (tr.giftTo && tr.giftTo[name]) {
         const g = tr.giftTo[name];
@@ -9241,7 +9267,18 @@
       const ph = xmasTimePhase();
       const sender = xmasGameSenderObj();
       const gameBtn = sender ? `<button type="button" data-xmas-open-game="1" style="display:block;width:100%;text-align:left;border:1px dashed #fca5a5;background:#fff7f7;border-radius:12px;padding:9px 12px;margin-bottom:4px;font-family:inherit;font-size:12.5px;color:#9f1239"><b>🎮 圣诞接礼物</b><div style="font-size:11px;color:#b4535d;margin-top:2px">${esc(sender.name)}在微信里发来的 12 秒小游戏</div></button>` : '';
-      const html = `<div style="padding:6px 14px 16px;font-size:13px;line-height:1.6"><div style="font-size:12px;color:#6b7280;margin-bottom:9px">${esc((ph ? ph.line : '圣诞夜。') + ' 今晚想怎么过？')}</div>${rows.map(r => `<button type="button" data-xmas-act="${r.act}" style="display:block;width:100%;text-align:left;border:1px solid #e5e7eb;background:#fff;border-radius:12px;padding:10px 12px;margin-bottom:8px;font-family:inherit;font-size:13px"><b>${r.emoji} ${r.name}</b><div style="font-size:11.5px;color:#6b7280;margin-top:3px">${r.desc}</div></button>`).join('')}${gameBtn}<div style="font-size:11.5px;color:#9aa0a6;margin-top:6px">${xmasDateLabel() || '圣诞'}快乐 🎄</div></div>`;
+      let appleBtns = '';
+      try {
+        const nowTs = Number(state.clock) || Date.now();
+        const aMsgs = npcAppleMessages().filter(m => m && m.gid && Math.abs(nowTs - (Number(m.ts) || 0)) <= 2 * DAY_MS).slice(0, 3);
+        if (aMsgs.length) {
+          appleBtns = `<div style="font-size:12px;color:#9f1239;font-weight:700;margin:4px 0 6px">🍎 收到的平安果</div>` + aMsgs.map(m => {
+            const stTxt = m.status === 'accepted' ? (m.eaten ? '已经吃掉了' : '已收下 · 点开可以吃掉') : m.status === 'declined' ? '已婉拒' : '点开看看 · 还放在桌上';
+            return `<button type="button" data-npc-gift="${esc(m.gid)}" style="display:block;width:100%;text-align:left;border:1px solid #fbcfe8;background:#fff7fb;border-radius:12px;padding:9px 12px;margin-bottom:7px;font-family:inherit;font-size:12.5px;color:#9d174d"><b>${esc(m.from)} 送的${esc(m.giftName || '平安果')}</b><div style="font-size:11px;color:#be5b75;margin-top:2px">${stTxt}</div></button>`;
+          }).join('');
+        }
+      } catch (e) {}
+      const html = `<div style="padding:6px 14px 16px;font-size:13px;line-height:1.6"><div style="font-size:12px;color:#6b7280;margin-bottom:9px">${esc((ph ? ph.line : '圣诞夜。') + ' 今晚想怎么过？')}</div>${appleBtns}${rows.map(r => `<button type="button" data-xmas-act="${r.act}" style="display:block;width:100%;text-align:left;border:1px solid #e5e7eb;background:#fff;border-radius:12px;padding:10px 12px;margin-bottom:8px;font-family:inherit;font-size:13px"><b>${r.emoji} ${r.name}</b><div style="font-size:11.5px;color:#6b7280;margin-top:3px">${r.desc}</div></button>`).join('')}${gameBtn}<div style="font-size:11.5px;color:#9aa0a6;margin-top:6px">${xmasDateLabel() || '圣诞'}快乐 🎄</div></div>`;
       openGtSheet(xmasDateLabel() === '平安夜' ? '🎄 平安夜' : '🎄 圣诞节', html);
     } catch (e) {}
   }
@@ -11084,6 +11121,10 @@
     if (!state.npcWallets || typeof state.npcWallets !== 'object') state.npcWallets = {};
     if (!state.npcGift || typeof state.npcGift !== 'object') state.npcGift = { lastDay: '', lastGiftTs: 0, recentGifts: [] };
     if (!Array.isArray(state.npcGift.recentGifts)) state.npcGift.recentGifts = [];
+    if (!state.npcApple || typeof state.npcApple !== 'object') state.npcApple = { season: '', sent: {}, dayCounts: {}, lastTryHourKey: '', notes: [], usedIntros: [], stickers: [], usedCombos: [], lastTs: 0 };
+    if (!state.npcApple.sent || typeof state.npcApple.sent !== 'object') state.npcApple.sent = {};
+    if (!state.npcApple.dayCounts || typeof state.npcApple.dayCounts !== 'object') state.npcApple.dayCounts = {};
+    if (!Array.isArray(state.npcApple.notes)) state.npcApple.notes = [];
     return state.npcGift;
   }
 
@@ -11191,11 +11232,11 @@
     return Math.min(spendable * 0.30, w.weekly * 0.25, 950);
   }
 
-  function npcGiftEligible(name, cObj) {
+  function npcGiftEligible(name, cObj, opts) {
     if (!name) return false;
     const w = npcGiftEnsureWallet(name); if (!w) return false;
     if (w.balance < 8) return false;
-    if (w.cooldownUntil && state.clock < w.cooldownUntil) return false;
+    if (!(opts && opts.ignoreCooldown) && w.cooldownUntil && state.clock < w.cooldownUntil) return false;
     const c = cObj || (state.contacts || []).find(x => x && (x.name === name || x.realName === name)) || null;
     const isChar = !!(state.char && state.char.name === name);
     if (c) {
@@ -11480,6 +11521,7 @@
     if (!state || !state.openingDone) return null;
     const h = typeof hour === 'number' ? hour : new Date(state.clock).getHours();
     if (h < 8) return null;
+    if (typeof isXmasEveOrDay === 'function' && isXmasEveOrDay()) { try { return npcAppleTry(h); } catch (e) { return null; } }
     const g = npcGiftEnsureState();
     const today = dayKey(state.clock);
     if (g.lastDay === today) return null;
@@ -11503,6 +11545,12 @@
 
   function npcGiftOffline(newClock, items, hasForce) {
     if (!state || !state.openingDone) return null;
+    if (typeof isXmasEveOrDay === 'function' && isXmasEveOrDay(newClock || state.clock)) {
+      let ar = null;
+      try { npcGiftEnsureState(); npcGiftDaily(); ar = npcAppleOffline(newClock, items, hasForce); } catch (e) {}
+      try { saveState(); } catch (e) {}
+      return ar;
+    }
     const g = npcGiftEnsureState();
     const today = dayKey(newClock || state.clock);
     if (g.lastDay === today) return null;
@@ -11537,15 +11585,16 @@
     if (m.status === 'declined') { try { openNpcGiftSheet(gid); } catch (e) {} return m; }
     m.status = 'accepted'; m.acceptedTs = state.clock;
     npcGiftEnsureState();
-    const rec = { id: gid, from: m.from, fromId: m.fromId, name: m.giftName, emoji: m.emoji, cost: m.cost, tier: m.tier, note: m.note, heft: m.heft, day: dayKey(state.clock), ts: state.clock };
+    const isApple = m.giftKind === 'xmasApple';
+    const rec = { id: gid, from: m.from, fromId: m.fromId, name: m.giftName, emoji: m.emoji, cost: m.cost, tier: m.tier, note: m.note, heft: m.heft, day: dayKey(state.clock), ts: state.clock, giftKind: m.giftKind || '', apple: m.apple || null, eaten: false };
     state.receivedGifts.unshift(rec);
     if (state.receivedGifts.length > 30) state.receivedGifts = state.receivedGifts.slice(0, 30);
     const delta = m.tier >= 3 ? 4 : m.tier === 2 ? 3 : m.tier === 1 ? 2 : 1;
     try { npcBumpRelation(m.from, delta); } catch (e) {}
     try { state.stats.mood = clamp((Number(state.stats.mood) || 0) + Math.min(5, 1 + (Number(m.tier) || 0)), 0, 100); } catch (e) {}
-    try { npcNote(m.from, `给玩家送了「${m.giftName}」，玩家收下了`); } catch (e) {}
-    try { addMemoryEvent(`收下${m.from}送的「${m.giftName}」`); } catch (e) {}
-    try { lifeTrace('gift', `收下${m.from}送的「${m.giftName}」`, { withName: m.from, people: [m.from], tags: ['礼物', m.giftName], tone: 'warm', weight: m.tier >= 2 ? 2 : 1, sourceKey: 'npcgift:' + gid }); } catch (e) {}
+    try { npcNote(m.from, isApple ? `${xmasDateLabel(state.clock) || '平安夜'}给玩家送了平安果「${m.giftName}」，玩家收下了` : `给玩家送了「${m.giftName}」，玩家收下了`); } catch (e) {}
+    try { addMemoryEvent(`收下${m.from}送的${isApple ? '平安果' : ''}「${m.giftName}」`); } catch (e) {}
+    try { lifeTrace('gift', `收下${m.from}送的${isApple ? '平安果' : ''}「${m.giftName}」`, { withName: m.from, people: [m.from], tags: isApple ? ['礼物', '平安果', '圣诞'] : ['礼物', m.giftName], tone: 'warm', weight: isApple ? 2 : (m.tier >= 2 ? 2 : 1), sourceKey: 'npcgift:' + gid }); } catch (e) {}
     try { saveState(); } catch (e) {}
     try { npcGiftRefresh(m); } catch (e) {}
     try { if (typeof renderRoomCareCard === 'function') renderRoomCareCard(); } catch (e) {}
@@ -11559,13 +11608,16 @@
     if (m.status === 'declined') { try { openNpcGiftSheet(gid); } catch (e) {} return m; }
     if (m.status === 'accepted') { try { openNpcGiftSheet(gid); } catch (e) {} return m; }
     m.status = 'declined'; m.declinedTs = state.clock;
+    const isApple = m.giftKind === 'xmasApple';
     const refusal = m.tier >= 2
       ? npcGiftPickFresh(['心意我领了，但这个太贵重了，你自己留着吧。', '谢谢你想着我，不过这么贵的东西我不能收。'], m.fromId || m.from)
-      : npcGiftPickFresh(['谢谢你想着我，不过真的不用破费啦。', '心意我收到啦，东西你自己留着吧。'], m.fromId || m.from);
+      : (isApple
+        ? npcGiftPickFresh(['谢谢你想着我，平安果你自己留着吃吧，心意我领了。', '平安果就不收啦，你的心意我收到就好，节日快乐。', '谢谢，不过不用专门给我带平安果，你自己吃吧。'], m.fromId || m.from)
+        : npcGiftPickFresh(['谢谢你想着我，不过真的不用破费啦。', '心意我收到啦，东西你自己留着吧。'], m.fromId || m.from));
     npcGiftPushToChat(m, { role: 'user', text: refusal, time: fmtHM(state.clock), ts: state.clock });
     if (m.tier >= 2) { try { npcBumpRelation(m.from, -1); } catch (e) {} }
-    try { npcNote(m.from, `给玩家送了「${m.giftName}」，被婉拒了`); } catch (e) {}
-    try { lifeTrace('gift', `婉拒了${m.from}送的「${m.giftName}」`, { withName: m.from, people: [m.from], tags: ['礼物', '婉拒'], tone: 'neutral', weight: 1, sourceKey: 'npcgift:' + gid + ':declined' }); } catch (e) {}
+    try { npcNote(m.from, isApple ? `给玩家送了平安果「${m.giftName}」，被婉拒了` : `给玩家送了「${m.giftName}」，被婉拒了`); } catch (e) {}
+    try { lifeTrace('gift', `婉拒了${m.from}送的${isApple ? '平安果' : ''}「${m.giftName}」`, { withName: m.from, people: [m.from], tags: isApple ? ['礼物', '平安果', '婉拒'] : ['礼物', '婉拒'], tone: 'neutral', weight: 1, sourceKey: 'npcgift:' + gid + ':declined' }); } catch (e) {}
     try { saveState(); } catch (e) {}
     try { npcGiftRefresh(m); } catch (e) {}
     try { openNpcGiftSheet(gid); } catch (e) {}
@@ -11587,6 +11639,10 @@
   }
 
   function npcGiftFollowPool(m, kind) {
+    if (m && m.giftKind === 'xmasApple') {
+      if (kind === 'decline') return ['没事，平安果就是个心意，图个平平安安，你别有压力。', '那我自己吃啦，你也节日快乐。', '好，心意到了就行，别多想。'];
+      return ['苹果就是图个平平安安，记得吃，别放太久。', '摆桌上也喜庆，不过还是趁新鲜吃了吧。', '你喜欢就好，平安夜/圣诞快乐呀。'];
+    }
     if (kind === 'decline') return ['好吧，是我没考虑周全，你别有压力。', '行，那我自己留着，下次请你吃好吃的。', '没事，心意到了就行。'];
     if ((Number(m.ratio) || 0) >= 0.45) return ['你喜欢就好，别的别多想。', '这个月我可能得省着点了，不过值。', '攒了一阵，没白挑。'];
     if ((Number(m.tier) || 0) >= 2 && (Number(m.ratio) || 0) < 0.2) return ['小东西，别跟我客气。', '看到合适的就买了，不用放在心上。', '跟我还客气什么。'];
@@ -11600,9 +11656,10 @@
         let text = '';
         if (state.settings && state.settings.useLLM) {
           try {
+            const what = m.giftKind === 'xmasApple' ? `一个平安果「${m.giftName}」（${m.heft}）` : `一份「${m.giftName}」（${m.heft}）`;
             const scene = kind === 'accept'
-              ? `你送了玩家一份「${m.giftName}」（${m.heft}），玩家收下了并回复“${m.lastReply || '谢谢你'}”`
-              : `你送了玩家一份「${m.giftName}」（${m.heft}），玩家礼貌地婉拒了`;
+              ? `你送了玩家${what}，玩家收下了并回复“${m.lastReply || '谢谢你'}”`
+              : `你送了玩家${what}，玩家礼貌地婉拒了`;
             const user = kind === 'accept'
               ? '请用你的口吻回一句自然的话（8~25字），可以解释为什么选这个礼物，或让对方别客气。只输出这句话。'
               : '请用你的口吻回一句自然的话（8~25字），别生气也别卑微。只输出这句话。';
@@ -11619,6 +11676,7 @@
   function openNpcGiftSheet(gid) {
     const m = npcGiftFindMsg(gid);
     if (!m) { try { toast('这份礼物找不到了', 1500); } catch (e) {} return; }
+    if (m.giftKind === 'xmasApple') { try { openNpcAppleSheet(gid); } catch (e) {} return; }
     const pending = m.status === 'pending', accepted = m.status === 'accepted', declined = m.status === 'declined';
     let body = `<div style="padding:10px 14px 16px;font-size:13px;line-height:1.7;text-align:center">`;
     body += `<div style="font-size:44px;line-height:1.15">${esc(m.emoji || '🎁')}</div>`;
@@ -11644,9 +11702,10 @@
 
   document.addEventListener('click', e => {
     try {
-      const t = e.target && e.target.closest ? e.target.closest('[data-npc-gift],[data-npc-gift-accept],[data-npc-gift-decline],[data-npc-gift-reply]') : null;
+      const t = e.target && e.target.closest ? e.target.closest('[data-npc-gift],[data-npc-gift-accept],[data-npc-gift-decline],[data-npc-gift-reply],[data-npc-apple-eat]') : null;
       if (!t) return;
       e.preventDefault();
+      if (t.hasAttribute('data-npc-apple-eat')) { npcAppleEat(t.getAttribute('data-npc-apple-eat')); return; }
       if (t.hasAttribute('data-npc-gift-accept')) { npcGiftAccept(t.getAttribute('data-npc-gift-accept')); return; }
       if (t.hasAttribute('data-npc-gift-decline')) { npcGiftDecline(t.getAttribute('data-npc-gift-decline')); return; }
       if (t.hasAttribute('data-npc-gift-reply')) {
@@ -11656,6 +11715,434 @@
       if (t.hasAttribute('data-npc-gift')) { openNpcGiftSheet(t.getAttribute('data-npc-gift')); return; }
     } catch (err) {}
   });
+
+
+  /* ===== 圣诞平安果：NPC 按自己的钱包和性格给玩家送平安果 ===== */
+  const NPC_APPLE_TRAITS = ['纸角一边大一边小', '丝带系得有点歪', '标签贴斜了一点', '包装纸上多了一道折痕'];
+  let npcAppleExtraTimer = null;
+
+  function npcAppleSeasonKey(ts) {
+    try { return new Date(ts || state.clock).getFullYear() + '-xmas'; } catch (e) { return 'xmas'; }
+  }
+
+  function npcAppleEnsure() {
+    const key = npcAppleSeasonKey();
+    if (!state.npcApple || typeof state.npcApple !== 'object') state.npcApple = {};
+    const a = state.npcApple;
+    if (a.season !== key) {
+      a.season = key; a.sent = {}; a.dayCounts = {}; a.lastTryHourKey = ''; a.notes = []; a.lastTs = 0;
+    }
+    if (!a.sent || typeof a.sent !== 'object') a.sent = {};
+    if (!a.dayCounts || typeof a.dayCounts !== 'object') a.dayCounts = {};
+    if (!Array.isArray(a.notes)) a.notes = [];
+    if (!Array.isArray(a.usedIntros)) a.usedIntros = [];
+    if (!Array.isArray(a.stickers)) a.stickers = [];
+    if (!Array.isArray(a.usedCombos)) a.usedCombos = [];
+    if (typeof a.lastTryHourKey !== 'string') a.lastTryHourKey = '';
+    return a;
+  }
+
+  function npcAppleUsable(name) {
+    const w = npcGiftEnsureWallet(name); if (!w) return 0;
+    const spendable = Math.max(0, w.balance - w.weekly * 0.35);
+    return Math.max(0, Math.min(npcGiftBudget(name), spendable));
+  }
+
+  function npcApplePickGiver() {
+    try {
+      const s = npcAppleEnsure();
+      const today = dayKey(state.clock);
+      const xList = xmasContactList();
+      const cands = [];
+      npcGiftContactList().forEach(entry => {
+        const name = entry.name;
+        if (!name || s.sent[name]) return;
+        const wallet = npcGiftEnsureWallet(name); if (!wallet) return;
+        if (wallet.lastGiftDay === today) return;
+        const cObj = entry.contact || xList.find(x => x && x.name === name) || null;
+        if (!npcGiftEligible(name, cObj, { ignoreCooldown: true })) return;
+        if (npcAppleUsable(name) < 13) return;
+        const isChar = !!(state.char && state.char.name === name);
+        let score = 0;
+        try { score = isChar ? (Number(state.char.relation) || 0) : (cObj ? (Number(relOf(cObj.id).score) || 0) : 0); } catch (e) {}
+        const role = isChar ? 'char' : xmasRoleOf(cObj);
+        let weight = 1 + Math.min(1.6, Math.max(0, score - 24) / 35);
+        if (role === 'elder') weight *= 1.25;
+        if (role === 'char') weight *= 1.15;
+        if (role === 'friend' || role === 'cafe') weight *= 1.08;
+        if (role === 'younger') weight *= 0.92;
+        cands.push({ name, weight: Math.max(0.1, weight) });
+      });
+      if (!cands.length) return null;
+      const total = cands.reduce((a, x) => a + x.weight, 0);
+      let r = Math.random() * total;
+      for (const x of cands) { r -= x.weight; if (r <= 0) return x.name; }
+      return cands[cands.length - 1].name;
+    } catch (e) { return null; }
+  }
+
+  function npcApplePickCombo(name) {
+    try {
+      const w = npcGiftEnsureWallet(name); if (!w) return null;
+      const usable = npcAppleUsable(name);
+      if (usable < 13) return null;
+      const combos = [];
+      (XMAS_APPLES || []).forEach(a => (XMAS_WRAPS || []).forEach(wr => {
+        const cost = Number(a.cost) + Number(wr.cost);
+        if (cost <= usable + 0.001) combos.push({ a, w: wr, cost });
+      }));
+      if (!combos.length) return null;
+      const cls = w.cls || npcIncomeClass(name);
+      const rich = cls === 'business' || (w.weekly > 0 && w.balance >= w.weekly * 2.2);
+      const modest = cls === 'student' || cls === 'elder';
+      const usedCombos = (state.npcApple && Array.isArray(state.npcApple.usedCombos)) ? state.npcApple.usedCombos : [];
+      const scored = combos.map(c => {
+        let weight = Math.pow(c.cost / 13, rich ? 2.2 : (modest ? 0.8 : 1.4));
+        if (rich && c.cost >= 22) weight *= 1.8;
+        if (modest && c.cost <= 15) weight *= 1.5;
+        if (modest && c.cost >= 21) weight *= 0.55;
+        if (usedCombos.indexOf(c.a.key + '+' + c.w.key) >= 0) weight *= 0.22;
+        return { c, weight: Math.max(0.01, weight) };
+      });
+      const total = scored.reduce((a, x) => a + x.weight, 0);
+      let r = Math.random() * total;
+      for (const x of scored) { r -= x.weight; if (r <= 0) return x.c; }
+      return scored[scored.length - 1].c;
+    } catch (e) { return null; }
+  }
+
+  function npcApplePickNote(role, s) {
+    const lbl = xmasDateLabel(state.clock) || '圣诞';
+    const eve = lbl === '平安夜';
+    let pool;
+    if (role === 'elder') pool = ['平安喜乐', '岁岁平安', eve ? '平安夜快乐' : '圣诞快乐', '记得吃饭', '天冷加衣'];
+    else if (role === 'char') pool = [eve ? '平安夜快乐' : '圣诞快乐', '平安喜乐', '记得吃苹果', '岁岁平安', '喜乐常在'];
+    else if (role === 'younger') pool = [eve ? '平安夜快乐' : '圣诞快乐', '天天开心', '别熬夜', '记得吃苹果', '平安喜乐'];
+    else if (role === 'friend' || role === 'cafe') pool = [eve ? '平安夜快乐' : '圣诞快乐', '平安喜乐', '岁岁平安', '别熬太晚', '喜乐常在'];
+    else pool = [eve ? '平安夜快乐' : '圣诞快乐', '平安喜乐', '岁岁平安', '喜乐常在'];
+    const used = (s && s.notes) || [];
+    const fresh = pool.filter(x => used.indexOf(x) < 0);
+    const note = pick(fresh.length ? fresh : pool) || '平安喜乐';
+    try { s.notes.push(note); if (s.notes.length > 10) s.notes = s.notes.slice(-10); } catch (e) {}
+    return note;
+  }
+
+  function npcAppleTraitsFor(name, w, combo, role) {
+    try {
+      const cls = (w && w.cls) || npcIncomeClass(name);
+      const neat = cls === 'business' || (role === 'cafe' && Math.random() < 0.5) || (combo.cost >= 22 && Math.random() < 0.6);
+      if (neat || Math.random() < 0.32) return [];
+      const pool = NPC_APPLE_TRAITS.slice();
+      const n = Math.random() < 0.42 ? 2 : 1;
+      const out = [];
+      for (let i = 0; i < n && pool.length; i++) out.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+      return out;
+    } catch (e) { return []; }
+  }
+
+  function npcApplePickSticker(s) {
+    const arr = (XMAS_STICKERS || ['⭐']).slice();
+    if (!arr.length) return '⭐';
+    const used = (s && Array.isArray(s.stickers)) ? s.stickers : [];
+    const fresh = arr.filter(x => used.indexOf(x) < 0);
+    const st = pick(fresh.length ? fresh : arr) || '⭐';
+    if (s) { if (!Array.isArray(s.stickers)) s.stickers = []; s.stickers.push(st); if (s.stickers.length > 6) s.stickers = s.stickers.slice(-6); }
+    return st;
+  }
+
+  function npcAppleIntroLine(name, combo, role, s) {
+    const lbl = xmasDateLabel(state.clock) || '圣诞';
+    const eve = lbl === '平安夜';
+    const a = combo.a, wr = combo.w;
+    let pool;
+    if (role === 'elder') {
+      pool = [
+        `${lbl}快乐，给你带了个平安果，图个平平安安。`,
+        `${eve ? '平安夜' : '圣诞节'}了，路过水果店挑了个平安果，你记得吃。`,
+        `今天过节，给你挑了个${a.name}，别舍不得吃。`
+      ];
+    } else if (role === 'younger') {
+      pool = [
+        `${lbl}快乐！给你带了个平安果，记得吃～`,
+        `看到平安果就想到你了，给你挑了一个，${lbl}快乐！`,
+        `今天街上好多卖平安果的，我也给你带了一个，${eve ? '平安夜' : '圣诞'}快乐。`
+      ];
+    } else if (role === 'friend' || role === 'cafe') {
+      pool = [
+        `${lbl}快乐，路过看到平安果，顺手给你带了一个。`,
+        `给你挑了个平安果，${lbl}快乐，记得吃。`,
+        `今天街上都是卖平安果的，看到这个包装不错，给你带了一个。`
+      ];
+    } else if (role === 'char') {
+      pool = [
+        `${lbl}快乐。给你挑了个平安果，放在你那儿我才安心。`,
+        `路过水果店的时候看到这个${a.name}，觉得你会喜欢，就包了一个给你。`,
+        `今天是${lbl}，给你留了个平安果，别放太久，记得吃。`
+      ];
+    } else {
+      pool = [
+        `${lbl}快乐，给你带了个平安果，平平安安的。`,
+        `给你挑了一个平安果，${lbl}快乐。`,
+        `路过看到平安果，就顺手给你带了一个。`
+      ];
+    }
+    if (combo.cost >= 22) pool.push(`这个${a.name}配${wr.name}看起来挺好看的，就给你带了一个。`);
+    const used = (s && Array.isArray(s.usedIntros)) ? s.usedIntros : [];
+    const notUsed = pool.filter(t => used.indexOf(t) < 0);
+    const src = notUsed.length ? notUsed : pool;
+    const line = npcGiftPickFresh(src, name) || src[0];
+    if (s) { if (!Array.isArray(s.usedIntros)) s.usedIntros = []; s.usedIntros.push(line); if (s.usedIntros.length > 12) s.usedIntros = s.usedIntros.slice(-12); }
+    return line;
+  }
+
+  function npcAppleReplyOptions(role) {
+    const lbl = xmasDateLabel(state.clock) || '圣诞';
+    if (role === 'elder') return ['平安果收到啦，谢谢您，您自己也吃一个。', '苹果我收下啦，您别总惦记我，也注意保暖。', `${lbl}快乐，等有空我去看您。`];
+    if (role === 'char') return ['平安果收到啦，谢谢你，你也记得吃。', '苹果看起来好好看，我很喜欢。', `${lbl}快乐，谢谢你一直想着我。`];
+    if (role === 'younger') return ['平安果收到啦！谢谢，你也节日快乐～', '哇这个苹果好可爱，我待会儿就吃。', `${lbl}快乐！下次见面请你喝奶茶。`];
+    return ['平安果收到啦，谢谢你！', '苹果看起来好好看，节日快乐呀。', `${lbl}快乐，有心了～`];
+  }
+
+  function npcAppleDeliverTo(name, opts) {
+    try {
+      if (!state || !state.openingDone || !name) return null;
+      const o = opts || {};
+      const at = Number(o.at) || state.clock;
+      if (!isXmasEveOrDay(at)) return null;
+      const s = npcAppleEnsure();
+      const today = dayKey(at);
+      const total = Object.keys(s.sent || {}).length;
+      const dc = Number((s.dayCounts || {})[today]) || 0;
+      if (s.sent[name] || total >= 3 || dc >= 2) return null;
+      const w = npcGiftEnsureWallet(name); if (!w) return null;
+      const combo = npcApplePickCombo(name); if (!combo) return null;
+      const a = combo.a, wr = combo.w, cost = combo.cost;
+      if (w.balance < cost) return null;
+      const nm = String(name).trim();
+      const charName = state.char && state.char.name;
+      const isChar = nm === charName;
+      const cInfo = (state.contacts || []).find(x => x && x.name === nm && !x.isChar) || null;
+      const cObj = isChar ? (xmasContactByName(nm) || (state.contacts || []).find(x => x && (x.isChar || x.id === 'c_char')) || null) : (cInfo || xmasContactByName(nm));
+      if (!isChar && !cInfo) return null;
+      const role = isChar ? 'char' : xmasRoleOf(cObj);
+      const note = npcApplePickNote(role, s);
+      const sticker = npcApplePickSticker(s);
+      const traits = npcAppleTraitsFor(nm, w, combo, role);
+      const intro = npcAppleIntroLine(nm, combo, role, s);
+      const lbl = xmasDateLabel(at) || '圣诞';
+      const heft = cost >= 22 ? '包装得很认真的一份平安果' : '专程给你挑的平安果';
+      const ratio = cost / Math.max(100, w.weekly || 100);
+      w.balance = Math.max(0, Math.round((w.balance - cost) * 100) / 100);
+      w.lastGiftDay = today;
+      w.lastGiftTs = at;
+      w.lastGiftCost = cost;
+      w.lastGiftRatio = Math.round(ratio * 100) / 100;
+      w.giftedCount = (Number(w.giftedCount) || 0) + 1;
+      if (!Array.isArray(w.giftHistory)) w.giftHistory = [];
+      w.giftHistory.unshift(`平安果：${a.name}（${wr.name}）`);
+      if (w.giftHistory.length > 10) w.giftHistory = w.giftHistory.slice(0, 10);
+      w.cooldownUntil = Math.max(Number(w.cooldownUntil) || 0, at + 3 * DAY_MS);
+      const g = npcGiftEnsureState();
+      g.lastDay = today; g.lastGiftTs = at; g.lastGiver = nm;
+      g.recentGifts.unshift({ name: a.name, emoji: a.emoji || '🍎', from: nm, ts: at });
+      if (g.recentGifts.length > 12) g.recentGifts = g.recentGifts.slice(0, 12);
+      s.sent[nm] = at;
+      s.dayCounts[today] = dc + 1;
+      s.lastTs = at;
+      s.usedCombos.push(a.key + '+' + wr.key);
+      if (s.usedCombos.length > 8) s.usedCombos = s.usedCombos.slice(-8);
+      const gid = uid('nap');
+      const fromId = isChar ? 'c_char' : (cInfo ? cInfo.id : (cObj && cObj.id) || '');
+      const replies = npcAppleReplyOptions(role);
+      const m = {
+        role: 'assistant', type: 'gift', giftKind: 'xmasApple', gid, from: nm, fromId, isChar: !!isChar,
+        emoji: a.emoji || '🍎', giftName: a.name, giftDesc: `${wr.name} · 标签上写着“${note}”`, cost,
+        tier: 1, ratio: Math.round(ratio * 100) / 100, heft, note: intro, status: 'pending', replies,
+        day: today, time: fmtHM(at), ts: at, text: `[礼物] 平安果 · ${a.name}`,
+        apple: { aKey: a.key, wKey: wr.key, note, sticker, traits }
+      };
+      npcGiftPushToChat(m, { role: 'assistant', text: intro, time: fmtHM(at), ts: at });
+      npcGiftPushToChat(m, m);
+      try { npcNote(nm, `${lbl}给玩家送了一个平安果「${a.name}」（${wr.name}），标签上写着“${note}”`); } catch (e) {}
+      try { saveState(); } catch (e) {}
+      let open = false;
+      try {
+        if (isChar) open = currentApp === 'wechat' && !$('#wx-chat-pane').classList.contains('hidden');
+        else open = currentApp === 'wechat' && currentPersonId === fromId && !$('#wx-person-pane').classList.contains('hidden');
+      } catch (e) {}
+      if (!open) {
+        try {
+          if ((typeof notifEnabled !== 'function' || notifEnabled('wechat')) && !(typeof isMuted === 'function' && isMuted(fromId))) pushPhoneNotif('wechat', `${nm} 送来一个平安果`, `🍎 ${a.name} · ${wr.name} · 点开看看`, '微信');
+        } catch (e) {}
+        try { if (!(typeof isMuted === 'function' && isMuted(fromId))) toast(`🍎 ${nm} 给你送了一个平安果`, 2300); } catch (e) {}
+      }
+      return { message: m, from: nm, gift: { a, w: wr, cost }, note, intro, heft, offline: !!o.offline, trigger: o.trigger || 'xmas' };
+    } catch (e) { try { console.warn('[npc-apple] deliver failed', e); } catch (e2) {} return null; }
+  }
+
+  function scheduleNpcAppleExtra() {
+    try {
+      if (npcAppleExtraTimer) { clearTimeout(npcAppleExtraTimer); npcAppleExtraTimer = null; }
+      const delay = 7000 + Math.floor(Math.random() * 7000);
+      npcAppleExtraTimer = setTimeout(() => {
+        npcAppleExtraTimer = null;
+        try {
+          if (!state || !state.openingDone || !isXmasEveOrDay()) return;
+          const r = npcAppleTry(new Date(state.clock).getHours(), { extra: true });
+          if (r) { try { npcGiftRefresh(r.message); } catch (e) {} }
+        } catch (e) {}
+      }, delay);
+    } catch (e) {}
+  }
+
+  function npcAppleTry(hour, opts) {
+    try {
+      if (!state || !state.openingDone) return null;
+      if (!isXmasEveOrDay()) return null;
+      const h = typeof hour === 'number' ? hour : new Date(state.clock).getHours();
+      if (h < 8) return null;
+      const s = npcAppleEnsure();
+      const today = dayKey(state.clock);
+      const total = Object.keys(s.sent || {}).length;
+      if (total >= 3) return null;
+      const dc = Number((s.dayCounts || {})[today]) || 0;
+      const extra = !!(opts && opts.extra);
+      if (dc >= 2) return null;
+      const hourKey = today + '#' + h;
+      if (!extra) {
+        if (s.lastTryHourKey === hourKey) return null;
+        s.lastTryHourKey = hourKey;
+        if (dc >= 1) return null;
+      } else {
+        if (dc < 1) return null;
+        if (Math.random() > 0.82) return null;
+      }
+      const giver = npcApplePickGiver();
+      if (!giver) return null;
+      const res = npcAppleDeliverTo(giver, { trigger: extra ? 'xmasExtra' : 'xmas' });
+      if (res && !extra) scheduleNpcAppleExtra();
+      return res;
+    } catch (e) { return null; }
+  }
+
+  function npcAppleOffline(newClock, items, hasForce) {
+    try {
+      if (!state || !state.openingDone) return null;
+      const ts = Number(newClock) || state.clock;
+      if (!isXmasEveOrDay(ts)) return null;
+      const h = new Date(ts).getHours();
+      if (h < 8) return null;
+      const s = npcAppleEnsure();
+      const today = dayKey(ts);
+      const total = Object.keys(s.sent || {}).length;
+      if (total >= 3) return null;
+      const dc = Number((s.dayCounts || {})[today]) || 0;
+      if (dc >= 1) return null;
+      const giver = npcApplePickGiver();
+      if (!giver) return null;
+      const res = npcAppleDeliverTo(giver, { offline: true, at: ts, trigger: 'xmasOffline' });
+      if (res && Array.isArray(items)) {
+        const lbl = xmasDateLabel(ts) || '平安夜';
+        items.push({ icon: '🍎', text: `${res.from} 给你送了一个平安果「${res.gift.a.name}」（${res.gift.w.name}），标签上写着“${res.note}”：『${res.intro}』`, sub: `你不在的时候 · ${lbl}`, app: 'wechat', goText: '看平安果' });
+      }
+      try { saveState(); } catch (e) {}
+      return res;
+    } catch (e) { return null; }
+  }
+
+  function npcAppleMessages() {
+    const out = [], seen = {};
+    const add = m => { if (!m || m.type !== 'gift' || m.giftKind !== 'xmasApple') return; const k = m.gid || (m.ts + '|' + m.from); if (seen[k]) return; seen[k] = 1; out.push(m); };
+    try { (state.chat || []).forEach(add); } catch (e) {}
+    try { const cc = state.contactChats || {}; Object.keys(cc).forEach(k => (cc[k] || []).forEach(add)); } catch (e) {}
+    out.sort((a, b) => (Number(b.ts) || 0) - (Number(a.ts) || 0));
+    return out;
+  }
+
+  function npcAppleEat(gid) {
+    try {
+      const m = npcGiftFindMsg(gid);
+      if (!m || m.giftKind !== 'xmasApple') return null;
+      if (m.status !== 'accepted' || m.eaten) { try { openNpcAppleSheet(gid); } catch (e) {} return m; }
+      m.eaten = true; m.eatenTs = state.clock;
+      const rec = (state.receivedGifts || []).find(g => g && g.id === gid);
+      if (rec) rec.eaten = true;
+      try { state.stats.hunger = clamp((Number(state.stats.hunger) || 0) + 10, 0, 100); } catch (e) {}
+      try { state.stats.mood = clamp((Number(state.stats.mood) || 0) + 4, 0, 100); } catch (e) {}
+      try { lifeTrace('gift', `吃掉了${m.from}送的平安果「${m.giftName}」`, { withName: m.from, people: [m.from], tags: ['平安果', '圣诞', '吃掉'], tone: 'warm', weight: 1, sourceKey: 'npcapple:eat:' + gid }); } catch (e) {}
+      try { npcNote(m.from, `玩家吃掉了你送的平安果「${m.giftName}」`); } catch (e) {}
+      try { saveState(); } catch (e) {}
+      try { npcGiftRefresh(m); } catch (e) {}
+      try { if (typeof renderRoomCareCard === 'function') renderRoomCareCard(); } catch (e) {}
+      try { updateStatsUI(); } catch (e) {}
+      try { if (typeof openNpcAppleSheet === 'function') openNpcAppleSheet(gid); } catch (e) {}
+      try { toast('🍎 平安果很甜，心里也暖了一点', 1800); } catch (e) {}
+      return m;
+    } catch (e) { return null; }
+  }
+
+  function npcAppleAfterglowLine() {
+    try {
+      const nowY = new Date(state.clock).getFullYear();
+      const msgs = npcAppleMessages().filter(m => {
+        const d = new Date(Number(m.ts) || 0);
+        return d.getFullYear() === nowY && d.getMonth() === 11 && (d.getDate() === 24 || d.getDate() === 25);
+      });
+      if (!msgs.length) return '';
+      const acc = msgs.find(m => m.status === 'accepted');
+      if (acc) {
+        const rec = (state.receivedGifts || []).find(g => g && g.id === acc.gid);
+        const eaten = !!(acc.eaten || (rec && rec.eaten));
+        return eaten ? `${acc.from}送的那个平安果已经吃掉了，苹果挺甜的，包装纸还压在书里。` : `${acc.from}送的那个平安果还摆在桌上，${acc.from}挑的${acc.giftName}，包装纸在灯下有点亮。`;
+      }
+      const dec = msgs.find(m => m.status === 'declined');
+      if (dec) return `${dec.from}送来的平安果当时没收，后来想起还是有点过意不去。`;
+      return '';
+    } catch (e) { return ''; }
+  }
+
+  function openNpcAppleSheet(gid) {
+    const m = npcGiftFindMsg(gid);
+    if (!m || m.giftKind !== 'xmasApple') { try { openNpcGiftSheet(gid); } catch (e) {} return; }
+    const amp = m.apple || {};
+    const a = (XMAS_APPLES || []).find(x => x.key === amp.aKey) || XMAS_APPLES[0];
+    const wr = (XMAS_WRAPS || []).find(x => x.key === amp.wKey) || XMAS_WRAPS[0];
+    let preview = '';
+    try {
+      const svg = xmasAppleSvg(a, wr, amp.note || '平安喜乐', amp.sticker || '⭐', amp.traits || []);
+      preview = `<div style="margin:4px auto 8px;width:176px;height:176px;border-radius:18px;overflow:hidden;box-shadow:0 6px 20px rgba(190,24,93,.2)"><img src="${svgDataUri(svg)}" alt="" style="width:100%;height:100%;object-fit:cover;display:block"></div>`;
+    } catch (e) { preview = `<div style="font-size:52px;line-height:1.15">${esc(m.emoji || '🍎')}</div>`; }
+    const pending = m.status === 'pending', accepted = m.status === 'accepted', declined = m.status === 'declined';
+    const lbl = xmasDateLabel(m.ts) || '平安夜';
+    const eaten = !!(m.eaten);
+    let body = `<div style="padding:8px 14px 16px;font-size:13px;line-height:1.7;text-align:center">`;
+    body += preview;
+    body += `<div style="font-size:16px;font-weight:800;margin-top:2px">${esc(m.from || '')} 送的${esc(m.giftName || '平安果')}</div>`;
+    body += `<div style="font-size:12px;color:#6b7280;margin-top:2px">${esc(lbl)} · ${esc(wr.name)} · ${esc(m.time || '')}</div>`;
+    body += `<div style="font-size:12px;color:#9d174d;margin-top:4px">标签上写着“${esc(amp.note || '平安喜乐')}”</div>`;
+    body += `<div style="margin-top:9px;background:#fff7fb;border:1px solid #fce7f3;border-radius:12px;padding:10px 12px;text-align:left;font-size:12.5px;color:#374151">「${esc(m.note || '')}」</div>`;
+    if (pending) {
+      body += `<div style="font-size:11.5px;color:#9aa0a6;margin-top:8px">收下会把平安果摆进房间的收礼清单；不想收也可以婉拒，只是 TA 已经挑好包好了。</div>`;
+      body += `<div style="display:flex;gap:8px;margin-top:12px"><button type="button" data-npc-gift-accept="${esc(gid)}" style="flex:1;border:0;border-radius:12px;padding:11px 12px;background:linear-gradient(135deg,#f472b6,#e11d48);color:#fff;font-weight:800;font-family:inherit;font-size:13px">收下平安果</button><button type="button" data-npc-gift-decline="${esc(gid)}" style="flex:1;border:1px solid #e5e7eb;border-radius:12px;padding:11px 12px;background:#fff;color:#6b7280;font-weight:700;font-family:inherit;font-size:13px">婉拒</button></div>`;
+    } else if (accepted) {
+      if (eaten) {
+        body += `<div style="font-size:12px;color:#16a34a;font-weight:700;margin-top:8px">🍎 已经吃掉了 · 苹果很甜</div>`;
+      } else {
+        body += `<div style="font-size:12px;color:#16a34a;font-weight:700;margin-top:8px">✓ 已收下 · 平安果放在房间桌上了</div>`;
+        body += `<button type="button" data-npc-apple-eat="${esc(gid)}" style="display:block;width:100%;margin-top:10px;border:0;border-radius:12px;padding:11px 12px;background:linear-gradient(135deg,#fb7185,#e11d48);color:#fff;font-weight:800;font-family:inherit;font-size:13px">🍎 吃掉平安果</button>`;
+        body += `<div style="font-size:11px;color:#9aa0a6;margin-top:3px">吃掉：心情 +4 · 饱腹 +10 · 会记进生活流水</div>`;
+      }
+      if (m.replied) {
+        body += `<div style="font-size:12px;color:#6b7280;margin-top:8px">你回了一句：${esc(m.lastReply || '')}</div><button type="button" data-gt-close="1" style="display:block;width:100%;margin-top:12px;padding:11px;border-radius:12px;border:none;background:#f3f4f6;color:#4b5563;font-size:13px;font-family:inherit">关闭</button>`;
+      } else {
+        body += `<div style="font-size:12px;color:#6b7280;margin-top:10px">要回 TA 一句吗？</div><div style="display:flex;flex-direction:column;gap:7px;margin-top:8px">${(m.replies || []).map((r, i) => `<button type="button" data-npc-gift-reply="${esc(gid)}:${i}" style="border:1px solid #fbcfe8;border-radius:11px;padding:10px 12px;background:#fff;color:#9d174d;font-family:inherit;font-size:12.5px;text-align:left">${esc(r)}</button>`).join('')}</div><button type="button" data-gt-close="1" style="border:0;background:none;color:#9ca3af;font-size:12px;font-family:inherit;padding:8px 0 0">先不回，收起来</button>`;
+      }
+    } else if (declined) {
+      body += `<div style="font-size:12px;color:#6b7280;font-weight:700;margin-top:8px">已婉拒 · 心意领了</div><button type="button" data-gt-close="1" style="display:block;width:100%;margin-top:12px;padding:11px;border-radius:12px;border:none;background:#f3f4f6;color:#4b5563;font-size:13px;font-family:inherit">关闭</button>`;
+    }
+    body += `</div>`;
+    openGtSheet('🍎 ' + (m.from || '') + ' 的平安果', body);
+  }
 
   function playerFameScore() {
     try {
@@ -19809,7 +20296,22 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
   function chatBubbleHtml(m) {
     if (m.recalled) return `<div class="msg-recalled">${m.role === 'user' ? '你' : esc(m.whoName || state.char.name)}撤回了一条消息</div>`;
     if (m.type === 'money') return `<div class="bubble money-bubble"><div class="mt">🧧 ${esc(m.label || '转账')}</div><div class="ma">¥${esc(String(m.amount))}</div><div class="mf">微信转账</div></div>`;
-    if (m.type === 'gift') return `<div class="bubble link-bubble gift-bubble" data-npc-gift="${esc(m.gid || '')}" style="cursor:pointer"><span class="lb-ico">${esc(m.emoji || '🎁')}</span><div style="min-width:0"><div class="lb-t">${esc(m.giftName || '一份礼物')}</div><div class="lb-u">${esc(m.status === 'accepted' ? '已收下' : m.status === 'declined' ? '已婉拒' : '点开看看')}</div></div></div>`;
+    if (m.type === 'gift') {
+      const gid = esc(m.gid || '');
+      if (m.giftKind === 'xmasApple') {
+        let ico = `<span class="lb-ico" style="font-size:26px">${esc(m.emoji || '🍎')}</span>`;
+        try {
+          const amp = m.apple || {};
+          const a = (XMAS_APPLES || []).find(x => x.key === amp.aKey) || XMAS_APPLES[0];
+          const wr = (XMAS_WRAPS || []).find(x => x.key === amp.wKey) || XMAS_WRAPS[0];
+          const svg = xmasAppleSvg(a, wr, amp.note || '平安喜乐', amp.sticker || '⭐', amp.traits || []);
+          ico = `<img src="${svgDataUri(svg)}" alt="" style="width:44px;height:44px;border-radius:11px;display:block;flex:0 0 auto;box-shadow:0 2px 8px rgba(190,24,93,.22)">`;
+        } catch (e) {}
+        const gst = m.status === 'accepted' ? (m.eaten ? '已吃掉' : '已收下 · 点开') : m.status === 'declined' ? '已婉拒' : '点开看看';
+        return `<div class="bubble link-bubble gift-bubble apple-bubble" data-npc-gift="${gid}" style="cursor:pointer">${ico}<div style="min-width:0"><div class="lb-t">${esc(m.giftName || '平安果')}</div><div class="lb-u">${esc(gst)} · ${esc(m.from || '')}</div></div></div>`;
+      }
+      return `<div class="bubble link-bubble gift-bubble" data-npc-gift="${gid}" style="cursor:pointer"><span class="lb-ico">${esc(m.emoji || '🎁')}</span><div style="min-width:0"><div class="lb-t">${esc(m.giftName || '一份礼物')}</div><div class="lb-u">${esc(m.status === 'accepted' ? '已收下' : m.status === 'declined' ? '已婉拒' : '点开看看')}</div></div></div>`;
+    }
     if (m.type === 'image') {
       if (m.cacheExpired) return `<div class="bubble img-bubble"><div class="chat-img broken">🖼️<span>图片已过期<br>清理微信缓存后无法查看</span></div></div>`;
       const inner = m.src ? `<img src="${m.src}" alt="">` : (m.svg ? `<img src="${svgDataUri(m.svg)}" alt="">` : esc(m.emoji || '🖼️'));
@@ -21525,6 +22027,7 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     fresh.receivedGifts = [];
     fresh.npcWallets = {};
     fresh.npcGift = { lastDay: '', lastGiftTs: 0, recentGifts: [] };
+    fresh.npcApple = { season: '', sent: {}, dayCounts: {}, lastTryHourKey: '', notes: [], usedIntros: [], stickers: [], usedCombos: [], lastTs: 0 };
     fresh.readFavs = [];
     fresh.recentDeleted = [];
     fresh.photosOriginal = {};
@@ -34027,7 +34530,7 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     const lastGuest = rm.guestLog[0];
     const canHost = (Number(state.money) || 0) >= 22;
     const giftList = Array.isArray(state.receivedGifts) ? state.receivedGifts : [];
-    const giftTxt = giftList.length ? giftList.slice(0, 3).map(g => `${g.emoji || '🎁'} ${g.name}（${g.from}送）`).join('、') + (giftList.length > 3 ? ` 等共 ${giftList.length} 件` : '') : '';
+    const giftTxt = giftList.length ? giftList.slice(0, 3).map(g => `${g.emoji || (g.giftKind === 'xmasApple' ? '🍎' : '🎁')} ${g.giftKind === 'xmasApple' ? '平安果·' : ''}${g.name}（${g.from}送${g.eaten ? '，已吃掉' : ''}）`).join('、') + (giftList.length > 3 ? ` 等共 ${giftList.length} 件` : '') : '';
     box.innerHTML = `<div class="r3-card room-care">
       <h4>🧹 房间近况 <span>${esc(info.label)} · 乱度 ${Math.round(rm.mess)}/100</span></h4>
       <div class="r3-room-bar"><i style="width:${clamp(Math.round(rm.mess), 4, 100)}%;background:${info.color}"></i></div>
@@ -35590,6 +36093,7 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     round4NoteLatePost, round4LatePostCheck,
     xmasTimePhase, xmasDateLabel, xmasSnowAllowed, xmasOwnPlanFor, ensureXmasOwnPlans, xmasOwnLine, xmasGreetingFor, xmasGreetingTargets, xmasFamilyGroupPost, xmasCafeFriend, xmasGameSenderObj, xmasInviteCandidates, xmasRoleOf, xmasMakeTraits, xmasTraceMark, xmasAfterglowTrace, xmasAfterglowWindow, xmasAfterglowCardHtml, xmasAfterglowLine, xmasChatLine, xmasBillSummary, xmasMusicOn, XMAS_SONGS, recordMissedFestival, startCustomOpening,
     npcGiftEnsureWallet, npcGiftWalletOf, npcGiftDaily, npcGiftHourTry, npcGiftDeliverTo, npcGiftDeliverRandom, npcGiftAccept, npcGiftDecline, npcGiftReply, openNpcGiftSheet, npcGiftOffline, npcGiftIsBirthday, npcGiftCatalog: NPC_GIFT_CATALOG, npcGiftEnsureState, npcGiftFindMsg, npcGiftPickItem, npcGiftBudget, npcGiftEligible, npcGiftPickGiver,
+    npcAppleEnsure, npcAppleTry, npcAppleDeliverTo, npcAppleOffline, openNpcAppleSheet, npcAppleEat, npcAppleMessages, npcApplePickGiver, npcApplePickCombo, npcAppleAfterglowLine,
     reset: () => { try { localStorage.removeItem(STORAGE_KEY); } catch (e) {} state = loadState(); lastRoutineKey = routineKey(state.clock); state.pendingReply = false; refreshAll(); }
   };
   /* ===== 存档自动备份到磁盘（/api/backup → /sdcard/Download/DSH-Go/sim-phone-backups） ===== */
