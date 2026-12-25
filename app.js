@@ -1212,6 +1212,7 @@
     if (typeof renderHomeWidgets === 'function') renderHomeWidgets();
     if (typeof renderLockMusic === 'function') renderLockMusic();
     if (typeof renderLockMemory === 'function') renderLockMemory();
+    try { if (typeof renderHomeNow === 'function') renderHomeNow(); } catch (e) {}
   }
   function dayKey(ts) {
     const d = new Date(ts);
@@ -3853,14 +3854,37 @@
     if (state.playerFacts.length > 16) state.playerFacts = state.playerFacts.slice(-16);
     if (added) saveState();
   }
-  function playerFactHint(prob) {
+  function playerFactHint(prob, text) {
     const arr = state.playerFacts || [];
-    if (!arr.length || Math.random() > (prob === undefined ? 0.14 : prob)) return '';
-    const f = pick(arr);
-    const rest = String(f.text || '').replace(/^我/, '');
-    if (!rest) return '';
-    return pick([`对了，我记得你说你${rest}，现在还这样吗？`, `你之前说你${rest}，我一直记着呢。`, `说起这个，你不是${rest}嘛。`]);
+    const cur = String(text || '').trim();
+    if (!arr.length || cur.length < 2) return '';
+    if (Math.random() > (prob === undefined ? 0.14 : prob)) return '';
+    const stopBg = new Set(['什么', '怎么', '今天', '明天', '现在', '就是', '不是', '可以', '这个', '那个', '没有', '知道', '觉得', '还是', '真的', '有点', '一个', '我们', '你们', '他们', '自己', '时候', '已经', '其实', '感觉', '因为', '所以', '然后', '但是', '不过', '如果']);
+    const curClean = cur.replace(/[^\u4e00-\u9fa5a-zA-Z0-9]/g, '');
+    let best = '', bestScore = 0;
+    arr.forEach(f => {
+      const s = String(f && f.text || '').replace(/^我/, '');
+      const words = s.match(/[\u4e00-\u9fa5]{2,}|[a-zA-Z]{2,}/g) || [];
+      let sc = 0; const seen = new Set();
+      words.forEach(w => {
+        for (let i = 0; i < w.length - 1; i++) {
+          const bg = w.slice(i, i + 2);
+          if (stopBg.has(bg) || seen.has(bg)) continue;
+          seen.add(bg);
+          if (curClean.includes(bg)) sc += 1;
+        }
+      });
+      if (sc > bestScore) { bestScore = sc; best = s; }
+    });
+    const rest = String(best || '').replace(/^我/, '').trim();
+    if (!rest || rest.length < 2 || bestScore < 1) return '';
+    return pick([
+      `对了，你之前说${rest}，现在还这样吗？`,
+      `说起来，我记得你${rest}。`,
+      `你不就${rest}嘛，我还记着呢。`
+    ]);
   }
+
   function keepMemoryFrom(text) {
     const t = String(text || '').replace(/\s+/g, ' ').trim();
     if (t.length < 5 || t.length > 120) return;
@@ -4116,7 +4140,7 @@
     const t = text || '';
     const rel = c.relation || '';
     if (!c.isNet && !/^(嗯|哦|好|哈哈|在吗|你好)[。！!～~]*$/.test(t)) {
-      const hint = playerFactHint(0.13);
+      const hint = playerFactHint(0.13, t);
       if (hint) return hint;
     }
     if (c.isNet) {
@@ -7386,11 +7410,123 @@
     }).join('');
     openGtSheet('等到某个时间', `<div style="font-size:12px;color:#6b7280;line-height:1.6;margin-bottom:6px">现在 ${esc(fmtHM(state.clock))}。等待按真实时间流逝，会饿、会累、手机会掉电；节日会把你拦下，约好的事可能会被错过，等太久也可能被消息打断。</div>${rows}<button type="button" data-wait-hours="1" style="display:flex;width:100%;justify-content:space-between;align-items:center;margin:7px 0;padding:12px 14px;border-radius:13px;border:1px solid #e5e7eb;background:#f9fafb;font-size:13px"><span><b>只等 1 小时</b></span><span style="color:#6b7280">60 分钟</span></button><button type="button" data-gt-close="1" style="display:block;width:100%;margin-top:8px;padding:11px;border-radius:12px;border:none;background:#f3f4f6;color:#4b5563;font-size:13px">取消</button>`);
   }
+  function homeNowInfo() {
+    if (!state || !state.clock) return null;
+    const now = state.clock;
+    const h = new Date(now).getHours();
+    try {
+      const fests = Array.isArray(state.pendingFestivalMakeup) ? state.pendingFestivalMakeup : [];
+      if (fests.length) {
+        const f = fests[0];
+        return { ico: '🎁', sub: '还没补过', text: (f.name || '节日') + '还留着，可以补过', app: 'life', focus: '#festival-makeup-card' };
+      }
+    } catch (e) {}
+    try {
+      if (typeof festivalOfDay === 'function' && typeof festivalWindow === 'function') {
+        const fest = festivalOfDay(now);
+        if (fest) {
+          const w = festivalWindow(fest, startOfDayTs(now));
+          const done = typeof festAlready === 'function' && festAlready(fest, dayKey(now));
+          if (!done && now >= w.start && now <= w.end) return { ico: '🎊', sub: '今天是', text: fest.name + '，别错过今天', app: 'life' };
+        }
+      }
+    } catch (e) {}
+    const cu = Number(state.charUnread) || 0;
+    if (cu > 0) return { ico: '💬', sub: '还没看', text: (state.char && state.char.name || '小柚') + '发来 ' + cu + ' 条消息', app: 'wechat', chat: true };
+    const rl = (state.rentLife && typeof state.rentLife === 'object') ? state.rentLife : null;
+    if (rl) {
+      if (rl.offer) return { ico: '🏠', sub: '租房', text: rl.offer.mode === 'sell' ? '房东说合同到期得搬走' : `房东提出续租，月租涨 ¥${rl.offer.raise}`, app: 'life', focus: '#rent-life-card' };
+      if (typeof rl.leaseEnd === 'number') {
+        const dl = Math.max(0, Math.ceil((rl.leaseEnd - now) / 86400000));
+        if (dl <= 3) return { ico: '🏠', sub: '租房', text: `合同还剩 ${dl} 天到期`, app: 'life', focus: '#rent-life-card' };
+      }
+      if (rl.parcel) return { ico: '📦', sub: '驿站', text: '有个快递到了，还没去取', app: 'life', focus: '#rent-life-card' };
+    }
+    const st = state.stats || {};
+    if (Number(st.hunger) < 32) return { ico: '🍚', sub: '', text: '有点饿了，还没吃东西', app: 'life' };
+    if (Number(st.energy) < 24) return { ico: '🌙', sub: '', text: '累了，眼皮有点沉', app: 'life' };
+    if (Number(state.battery) < 18 && !state.charging) return { ico: '🔋', sub: '手机', text: '电量不多了', app: 'life' };
+    if (h >= 23 || h < 5) return { ico: '🌙', sub: '', text: '夜深了，差不多该睡了', app: 'life' };
+    return null;
+  }
+
+  function renderHomeNow() {
+    const box = $('#home-now'); if (!box) return;
+    const info = homeNowInfo();
+    if (!info) {
+      box.classList.add('hidden'); box.innerHTML = ''; box.dataset.hnApp = ''; box.dataset.hnChat = ''; box.dataset.hnFocus = '';
+      return;
+    }
+    box.classList.remove('hidden');
+    box.dataset.hnApp = info.app || '';
+    box.dataset.hnChat = info.chat ? '1' : '';
+    box.dataset.hnFocus = info.focus || '';
+    box.innerHTML = `<span class="hn-ico">${info.ico}</span><span class="hn-body"><span class="hn-k">${info.sub ? '此刻 · ' + esc(info.sub) : '此刻'}</span><span class="hn-t">${esc(info.text)}</span></span><span class="hn-arrow">›</span>`;
+  }
+
+  function playTimeLapse(fromTs, toTs, info, opts) {
+    const ov = $('#time-lapse');
+    if (!ov || (opts && opts.noAnim)) return false;
+    try { if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false; } catch (e) {}
+    const token = ++timeLapseToken;
+    if (timeLapseHideTimer) { clearTimeout(timeLapseHideTimer); timeLapseHideTimer = null; }
+    const dateEl = $('#tl-date'), clockEl = $('#tl-clock'), passedEl = $('#tl-passed'), digestEl = $('#tl-digest');
+    const digest = (info && Array.isArray(info.digest)) ? info.digest.filter(Boolean).slice(0, 3) : [];
+    if (passedEl) passedEl.textContent = '过去了 ' + fmtDurationMs(Math.max(1, toTs - fromTs));
+    if (digestEl) digestEl.innerHTML = digest.map(x => `<div>${esc(x)}</div>`).join('');
+    const paint = ts => {
+      if (dateEl) dateEl.textContent = fmtYMD(new Date(ts));
+      if (clockEl) clockEl.textContent = fmtHM(ts);
+    };
+    paint(fromTs);
+    ov.classList.add('show');
+    ov.setAttribute('aria-hidden', 'false');
+    const duration = 760;
+    let startedAt = 0, rafId = 0, done = false;
+    const finish = () => {
+      if (done) return; done = true;
+      if (rafId) cancelAnimationFrame(rafId);
+      paint(toTs);
+      timeLapseHideTimer = setTimeout(() => {
+        if (token !== timeLapseToken) return;
+        ov.classList.remove('show');
+        ov.setAttribute('aria-hidden', 'true');
+        timeLapseHideTimer = null;
+      }, 260);
+    };
+    const step = now => {
+      if (token !== timeLapseToken) return;
+      if (!startedAt) startedAt = now;
+      const p = Math.min(1, (now - startedAt) / duration);
+      const eased = 1 - Math.pow(1 - p, 2);
+      paint(fromTs + (toTs - fromTs) * eased);
+      if (p < 1) rafId = requestAnimationFrame(step); else finish();
+    };
+    rafId = requestAnimationFrame(step);
+    ov.onclick = () => { if (token === timeLapseToken) finish(); };
+    return true;
+  }
+
+  function unreadRoughCount() {
+    let n = Number(state.charUnread) || 0;
+    try { Object.values(state.contactUnread || {}).forEach(v => { n += Number(v) || 0; }); } catch (e) {}
+    try { (state.sms || []).forEach(x => { if (x && x.unread) n += 1; }); } catch (e) {}
+    try { n += ((state.huajia && state.huajia.threads) || []).filter(t => t && t.unread > 0 && t.status === 'new').length; } catch (e) {}
+    try { if (typeof netUnreadFor === 'function') n += netUnreadFor('weibo') + netUnreadFor('xhs') + netUnreadFor('douyin'); } catch (e) {}
+    return n;
+  }
+  let timeLapseToken = 0, timeLapseHideTimer = null;
+
   function waitToClock(targetTs, opts) {
     if (sleeping) return 0;
     opts = opts || {};
     let target = Number(targetTs) || 0;
     if (target <= state.clock + 1000) { toast('时间没有往前走', 1600); return 0; }
+    const fromTs = state.clock;
+    const beforeUnread = unreadRoughCount();
+    const beforeBattery = Number(state.battery) || 0;
+    const beforeEnergy = Number(state.stats.energy) || 0;
+    const beforeHunger = Number(state.stats.hunger) || 0;
     let stopNote = '', interrupted = false;
     const b = nextFestivalBoundary(state.clock, target);
     if (b && b.ts < target) {
@@ -7424,11 +7560,30 @@
     try { checkFestivalPlus(); } catch (e) {}
     if (interrupted) {
       pushAssistant(pick(['在忙吗？等你好久了，回我一句呀。', '刚才想找你说话，你好像一直没动静。', '等这么久，是在发呆吗？']));
-      toast('等待被消息打断了', 2400);
-    } else if (stopNote) toast(stopNote, 2600);
-    else toast(`过去了 ${fmtDurationMs(moved)}`, 2000);
+    }
     try { renderGroupChat(); renderWxList(); } catch (e) {}
     updateClockUI(); updateStatsUI(); renderRoutine(); renderHomeLife(); renderDynamicIsland(); saveState();
+    const afterUnread = unreadRoughCount();
+    const newUnread = Math.max(0, afterUnread - beforeUnread);
+    const digest = [];
+    if (dayKey(fromTs) !== dayKey(state.clock)) digest.push('📅 已经是 ' + fmtYMD(new Date(state.clock)));
+    if (stopNote) digest.push('⏸ ' + stopNote);
+    const b0 = Math.round(beforeBattery), b1 = Math.round(Number(state.battery) || 0);
+    digest.push(`🔋 电量 ${b0}% → ${b1}%${state.charging ? '（充电中）' : ''}`);
+    if (newUnread > 0) digest.push(`💬 多 ${newUnread} 条未读消息`);
+    else if (beforeEnergy - state.stats.energy >= 8) digest.push('⚡ 精力掉了一截');
+    else if (beforeHunger - state.stats.hunger >= 10) digest.push('🍚 有点饿了');
+    const anim = playTimeLapse(fromTs, state.clock, { digest }, { noAnim: !!opts.noAnim });
+    if (interrupted) {
+      if (!anim) toast('等待被消息打断了', 2400);
+      else setTimeout(() => toast('等待被消息打断了', 2400), 1080);
+    } else if (stopNote) {
+      if (!anim) toast(stopNote, 2600);
+      else setTimeout(() => toast(stopNote, 2600), 1080);
+    } else {
+      if (!anim) toast(`过去了 ${fmtDurationMs(moved)}`, 2000);
+      else setTimeout(() => toast(`过去了 ${fmtDurationMs(moved)}`, 2000), 1080);
+    }
     return moved;
   }
   function bindTimeV2() {
@@ -10604,6 +10759,7 @@
     const scn = $('#shade-clear-notifs'); if (scn) scn.addEventListener('click', () => { try { clearAllNotifs(); } catch (e) {} });
     /* ---- 全局搜索 ---- */
     const hsPill = $('#home-search-pill'); if (hsPill) hsPill.addEventListener('click', openGlobalSearch);
+    { const _hn = $('#home-now'); if (_hn) _hn.addEventListener('click', () => { try { const app = _hn.dataset.hnApp, chat = _hn.dataset.hnChat === '1', focus = _hn.dataset.hnFocus; if (app) { closeAllApps(); openApp(app); if (chat) setTimeout(() => { try { showWxChat(); } catch (e) {} }, 260); if (focus) setTimeout(() => { try { const el = $(focus); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {} }, 420); } } catch (e) {} }); }
     const gsCancel = $('#gs-cancel'); if (gsCancel) gsCancel.addEventListener('click', closeGlobalSearch);
     const gsInput = $('#gs-input'); if (gsInput) {
       gsInput.addEventListener('input', () => { gsQuery = gsInput.value; renderGlobalSearch(); });

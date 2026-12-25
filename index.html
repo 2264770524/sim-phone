@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>小手机 · 模拟人生</title>
-<link rel="stylesheet" href="app.css?v=46076ec2">
+<link rel="stylesheet" href="app.css?v=46478ca3">
 </head>
 <body>
 <!-- ============ SVG ICON SYMBOLS ============ -->
@@ -268,6 +268,7 @@
           <div class="stat-row"><span class="stat-label">😊 心情</span><div class="bar"><i id="bar-mood"></i></div></div>
           <div class="stat-row"><span class="stat-label">🍚 饱腹</span><div class="bar"><i id="bar-hunger"></i></div></div>
         </section>
+        <div id="home-now" class="hidden" role="button" tabindex="0"></div>
         <button id="home-search-pill">🔍 搜索手机</button>
         <div class="app-grid" id="home-app-grid"></div>
       </section>
@@ -2035,6 +2036,7 @@
   <div id="dev-gpu-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
   <div id="dev-gpu-label">GPU · 60fps</div>
   <div id="sleep-overlay"><div class="z">Z z z</div><div class="t">正在睡觉，时间悄悄流逝...</div></div>
+  <div id="time-lapse" aria-hidden="true"><div class="tl-k">时间往前走了</div><div class="tl-date" id="tl-date"></div><div class="tl-clock" id="tl-clock">08:00</div><div class="tl-passed" id="tl-passed"></div><div class="tl-digest" id="tl-digest"></div><div class="tl-skip">轻点跳过</div></div>
   <div id="life-event-overlay" class="hidden"></div>
   <div id="meet-overlay" class="hidden"></div>
   <div id="cmt-action-overlay" class="hidden"></div>
@@ -2223,6 +2225,6 @@
   <div id="toast"></div>
 </div>
 
-<script src="app.js?v=de50c99c"></script>
+<script src="app.js?v=fa5e947f"></script>
 </body>
 </html>
