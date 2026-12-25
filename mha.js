@@ -800,7 +800,7 @@
           <button class="mha-dpad-down" data-mha-dir="down" aria-label="下">▼</button>
         </div>
         <div class="mha-map-hint" id="mha-map-hint">点地面走过去 · 靠近草丛里的伙伴</div>
-        ${wildCardHtml(m)}
+        <div id="mha-wild-slot">${wildCardHtml(m)}</div>
       </div>
     </div>`;
   }
@@ -1621,9 +1621,26 @@
     if (!m.starterChosen) { stopMap(); app.innerHTML = starterHtml(); return; }
     if (battle) {
       stopMap();
-      app.innerHTML = battleHtml() + sheetHtml(m);
+      app.innerHTML = battleHtml() + `<div id="mha-sheet-root">${sheetHtml(m)}</div>`;
       const log = $('#mha-battle-log'); if (log) log.scrollTop = log.scrollHeight;
       return;
+    }
+    // 地图已挂载时只更新弹层/野怪卡片，避免重建地图导致 NPC 立绘闪一下
+    if (ui.tab === 'explore' && mapRuntime && document.getElementById('mha-map-viewport')) {
+      const expectedWilds = (m.wilds || []).filter((w) => SPECIES[w.sp]).map((w) => w.id).join(',');
+      const domWilds = Array.from(document.querySelectorAll('#mha-map-entities .mha-entity-wild')).map((el) => el.dataset.id).join(',');
+      if (expectedWilds === domWilds) {
+        const slot = document.getElementById('mha-wild-slot');
+        if (slot) slot.innerHTML = wildCardHtml(m);
+        document.querySelectorAll('#mha-map-entities .mha-entity-wild.selected').forEach((el) => el.classList.remove('selected'));
+        if (m.wild) { const sel = document.querySelector(`#mha-map-entities .mha-entity-wild[data-id="${m.wild.id}"]`); if (sel) sel.classList.add('selected'); }
+        let root = document.getElementById('mha-sheet-root');
+        if (!root) { root = document.createElement('div'); root.id = 'mha-sheet-root'; app.appendChild(root); }
+        root.innerHTML = sheetHtml(m);
+        mapRuntime.m = m;
+        const chatLog = document.getElementById('mha-chat-log'); if (chatLog) chatLog.scrollTop = chatLog.scrollHeight;
+        return;
+      }
     }
     let content = '';
     if (ui.tab === 'party') content = partyHtml(m);
@@ -1636,7 +1653,7 @@
       ${headerHtml(m)}
       <div class="mha-content ${mapMode ? 'mha-content-map' : ''}">${content}</div>
       ${tabbarHtml()}
-    </div>${sheetHtml(m)}`;
+    </div><div id="mha-sheet-root">${sheetHtml(m)}</div>`;
     if (mapMode) mountMap();
     const chatLog = document.getElementById('mha-chat-log');
     if (chatLog) chatLog.scrollTop = chatLog.scrollHeight;
