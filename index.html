@@ -6,6 +6,7 @@
 <title>小手机 · 模拟人生</title>
 <link rel="stylesheet" href="app.css?v=c37fc3c0">
 <link rel="stylesheet" href="mha.css?v=mha5">
+<link rel="stylesheet" href="sport.css?v=sport2">
 </head>
 <body>
 <!-- ============ SVG ICON SYMBOLS ============ -->
@@ -132,6 +133,16 @@
     <circle cx="32" cy="32" r="12" fill="#fff" fill-opacity=".95"/>
     <path d="M32 26 a4 4 0 0 1 4 4 v5 a4 4 0 0 1 -8 0 v-5 a4 4 0 0 1 4 -4z" fill="#f97316"/>
     <path d="M24 35 a8 8 0 0 0 16 0 M32 43 v6" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="ic-sport" viewBox="0 0 64 64">
+    <defs><linearGradient id="g-sport" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2dd4bf"/><stop offset="1" stop-color="#f97316"/></linearGradient></defs>
+    <rect width="64" height="64" rx="15" fill="url(#g-sport)"/>
+    <circle cx="32" cy="37" r="17" fill="#fff" fill-opacity=".95"/>
+    <circle cx="32" cy="37" r="12" fill="none" stroke="#0f766e" stroke-width="3.2"/>
+    <path d="M32 37V28 M32 37l8 5" fill="none" stroke="#f97316" stroke-width="3.6" stroke-linecap="round"/>
+    <rect x="26.5" y="12.5" width="11" height="5.2" rx="2.6" fill="#fff"/>
+    <path d="M41 17l4.2 4" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+    <path d="M11 22l5-4 M53 22l-5-4" stroke="#fff" stroke-opacity=".75" stroke-width="3" stroke-linecap="round"/>
   </symbol>
   <symbol id="ic-settings" viewBox="0 0 64 64">
     <rect width="64" height="64" rx="15" fill="#707784"/>
@@ -1642,6 +1653,9 @@
   <!-- ============ 英雄兽录 · MHA 动物伙伴收集对战 ============ -->
   <section class="app" id="app-mha"></section>
 
+  <!-- ============ 跃动训练 · 手势运动小游戏 ============ -->
+  <section class="app" id="app-sport"></section>
+
   <section class="app" id="app-settings">
     <div class="app-header">
       <button class="hbtn" data-close>←</button>
@@ -2266,8 +2280,9 @@
   <div id="toast"></div>
 </div>
 
-<script src="app.js?v=mha3"></script>
+<script src="app.js?v=mha5"></script>
 <script src="mha-data.js?v=mha9"></script>
 <script src="mha.js?v=mha7"></script>
+<script src="sport.js?v=sport2"></script>
 </body>
 </html>

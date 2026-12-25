@@ -403,8 +403,9 @@
     phoneNotifs: [],
     meetups: [],
     conflict: null,
-    installedApps: ['calc', 'mha'],
+    installedApps: ['calc', 'mha', 'sport'],
     mhaPreinstalled: true,
+    sportPreinstalled: true,
     podcast: { playing: false, ep: '', pos: 0 },
     calcState: { cur: '0', prev: null, op: null, expr: '' },
     album: [],
@@ -420,7 +421,7 @@
       dev: { unlocked: false, touch: false, bounds: false, gpu: false, anim: '1x', usb: false },
       quick: { wifi: true, bt: false, flash: false, mute: false, airplane: false, dnd: false, focus: false, lowpower: false }, brightness: 92,
       notif: { wechat: true, weibo: true, xhs: true, moments: true },
-      homeOrder: ['sms', 'music', 'phone', 'camera', 'clock', 'douyin', 'memo', 'weather', 'gallery', 'life', 'jobs', 'mha', 'settings']
+      homeOrder: ['sms', 'music', 'phone', 'camera', 'clock', 'douyin', 'memo', 'weather', 'gallery', 'life', 'jobs', 'mha', 'sport', 'settings']
     }
   };
 
@@ -473,6 +474,35 @@
       { author: '陈默', avatar: '默', color: '#10b981', text: '下班后的快乐：一碗面，一场球。', emoji: '🏀', grad: 'linear-gradient(160deg,#10b981,#0f766e)', music: '热血球场 BGM', likes: 3890, liked: false, comments: [], shares: 67 },
       { author: '阿岛', avatar: '阿', color: '#3b82f6', text: '手机摄影小技巧：逆光的时候这样拍。', emoji: '📷', grad: 'linear-gradient(160deg,#3b82f6,#1e3a8a)', music: '轻快电子 · 摄影日常', likes: 45200, liked: false, comments: [{ author: '苏晴', text: '学到了' }], shares: 1200 }
     ];
+  }
+  function seedMhaSocialPack(s) {
+    if (!s || s.mhaSocialSeeded) return;
+    s.mhaSocialSeeded = true;
+    try {
+      const now = s.clock || Date.now();
+      if (!s.wbProfiles || typeof s.wbProfiles !== 'object') s.wbProfiles = seedWbProfiles();
+      if (!s.xhsProfiles || typeof s.xhsProfiles !== 'object') s.xhsProfiles = seedXhsProfiles();
+      s.wbProfiles['英雄兽录研究所'] = { bio: '《英雄兽录》图鉴整理｜投喂反应｜新秀杯攻略', followers: 28400, color: '#0d9488' };
+      s.wbProfiles['爆吉观察员'] = { bio: '爆豪系英雄兽爱好者｜爆吉头号粉丝', followers: 6300, color: '#f97316' };
+      s.wbProfiles['辣味战士'] = { bio: '爆豪系三只都爱吃辣｜麻婆豆腐投喂日记', followers: 4200, color: '#ef4444' };
+      s.xhsProfiles['兽录图鉴君'] = { bio: '英雄兽录全图鉴｜投喂小反应｜新秀杯配队', followers: 18600, color: '#0d9488', known: false };
+      s.xhsProfiles['辣味战士'] = { bio: '爆豪系三只都爱吃辣｜麻婆豆腐投喂日记', followers: 9400, color: '#f97316', known: false };
+      if (!Array.isArray(s.weibo)) s.weibo = [];
+      if (!s.weibo.some(p => p && p.mhaSeed)) {
+        s.weibo.unshift({ mhaSeed: 1, author: '辣味战士', avatar: '辣', color: '#f97316', text: '爆吉和爆炸蛋子真的都爱辣！一份麻婆豆腐下去，反应可爱到犯规，爆豪胜己的搭档名不虚传🌶️ 绿谷羊和麻chimi 记得喂猪排饭，轰猫和轰chimi 喂荞麦面～ #英雄兽录#', time: '3 小时前', ts: now - 10800000, likes: 542, liked: false, reposts: 18, image: { grad: 'linear-gradient(135deg,#fb923c,#ef4444)', emoji: '🌶️' }, comments: mkCmts([['皮蛋瘦肉粥', '我喂绿谷羊猪排饭它眼睛都亮了', '2 小时前', 23], ['轰chimi推', '轰chimi 吃荞麦面好安静好乖', '1 小时前', 11]]) });
+        s.weibo.unshift({ mhaSeed: 1, author: '英雄兽录研究所', avatar: '兽', color: '#0d9488', text: '《英雄兽录》新秀杯决赛用 🐾麻chimi + 🐱轰chimi 轮换，先把形态切好，爆炸蛋子的蓄爆叠满再放大招，稳很多。#英雄兽录# #新秀杯#', time: '1 小时前', ts: now - 3600000, likes: 864, liked: false, reposts: 42, image: { grad: 'linear-gradient(135deg,#0d9488,#1d4ed8)', emoji: '🐾' }, comments: mkCmts([['爆吉观察员', '决赛爆豪胜己的爆炸蛋子太猛了，切岛狗硬化先手顶一下', '56 分钟前', 19], ['西湖边捡叶子', '轰猫冰克爆破，别忘了', '30 分钟前', 8]]) });
+      }
+      if (!Array.isArray(s.xhs)) s.xhs = [];
+      if (!s.xhs.some(n => n && n.mhaSeed)) {
+        s.xhs.unshift({ mhaSeed: 1, cover: 'linear-gradient(135deg,#fb923c,#be185d)', emoji: '🐾', title: '英雄兽录投喂合集｜爆吉、猴chimi、麻chimi、轰chimi 吃什么', author: '辣味战士', avatar: '辣', color: '#f97316', likes: '1.2万', likeCount: 12300, collectCount: 7400, liked: false, collected: false, content: '整理了一下《英雄兽录》里几只小家伙的偏食：\n爆豪系爆炸蛋子、爆吉、猴chimi 都爱吃辣，麻婆豆腐下去反应超可爱；\n绿谷系绿谷羊、麻chimi 爱吃猪排饭；\n轰系轰猫、轰chimi 爱吃荞麦面。\n野生英雄兽最多喂 2 次，喂对了捕捉率涨得更多～', topics: ['英雄兽录', '爆吉', '麻chimi', '投喂'], gallery: [['linear-gradient(135deg,#fb923c,#ef4444)', '🌶️'], ['linear-gradient(135deg,#5eead4,#0d9488)', '🍛']], comments: [{ author: '兽录图鉴君', text: '猴chimi 吃完还板着脸，太还原了', time: '2 小时前', likes: 31 }], time: '2 小时前', ts: now - 7200000 });
+        s.xhs.unshift({ mhaSeed: 1, cover: 'linear-gradient(135deg,#5eead4,#1d4ed8)', emoji: '🏆', title: '英雄兽录新手攻略｜8 只英雄兽 + 新秀杯 5 连胜一篇看懂', author: '兽录图鉴君', avatar: '兽', color: '#0d9488', likes: '2.6万', likeCount: 26800, collectCount: 15200, liked: false, collected: false, content: '《英雄兽录》玩法整理：\n8 只英雄兽：爆炸蛋子、绿谷羊、轰猫、切岛狗、爆吉、麻chimi、猴chimi、轰chimi。\n五属性克制：爆破克冰/草，冰克草/岩，草克岩/格斗，岩克格斗/爆破，格斗克爆破/冰。\n最多带 3 只上场，每只 7 招出战带 4 招；状态只有蓄爆、护盾、灼烧、迟缓、破甲。\n新秀杯：小森→阿铁→凛→炎司→决赛爆豪胜己，每天首冠 ¥260 + 高级球×2。\n训练家位置：绿谷出久在孤山公园，爆豪胜己在河坊街，轰焦冻在西湖边。', topics: ['英雄兽录', '新秀杯', '攻略', '爆吉', 'chimi'], gallery: [['linear-gradient(135deg,#5eead4,#1d4ed8)', '🐾'], ['linear-gradient(135deg,#facc15,#b45309)', '🏆']], comments: [{ author: '地图散步家', text: '收藏了，晚上去河坊街蹲爆吉', time: '1 小时前', likes: 18 }], time: '4 小时前', ts: now - 14400000 });
+      }
+      if (!Array.isArray(s.douyin)) s.douyin = [];
+      if (!s.douyin.some(p => p && p.mhaSeed)) {
+        s.douyin.unshift({ mhaSeed: 1, author: '兽录图鉴君', avatar: '兽', color: '#0d9488', text: '《英雄兽录》三只 chimi 投喂反应：猴chimi 吃辣嘴硬，轰chimi 吃荞麦面好安静', emoji: '🐱', grad: 'linear-gradient(160deg,#0d9488,#1d4ed8)', music: '原声 · 兽录图鉴君', likes: 12800, liked: false, comments: [{ author: '辣味战士', text: '猴chimi 太可爱了' }, { author: '麻chimi亲妈', text: '麻chimi 的猫耳连体衣！' }], shares: 236 });
+        s.douyin.unshift({ mhaSeed: 1, author: '爆吉观察员', avatar: '爆', color: '#f97316', text: '实测爆吉和爆炸蛋子：麻婆豆腐 vs 小鱼干，辣味直接拿下！', emoji: '🌶️', grad: 'linear-gradient(160deg,#fb923c,#b91c1c)', music: '原声 · 爆吉观察员', likes: 8620, liked: false, comments: [{ author: '夜猫子', text: '爆吉的粉色大耳朵绝了' }], shares: 142 });
+      }
+    } catch (e) {}
   }
   function seedMoments() {
     return [
@@ -966,6 +996,7 @@
       if (!merged.hotDiscussions || typeof merged.hotDiscussions !== 'object') merged.hotDiscussions = {};
       if (!Array.isArray(merged.customGroups)) merged.customGroups = [];
       if (!Array.isArray(merged.douyin) || merged.douyin.length === 0) merged.douyin = seedDouyin();
+      try { seedMhaSocialPack(merged); } catch (e) {}
       if (!Array.isArray(merged.photos)) merged.photos = [];
       if (!Array.isArray(merged.recentDeleted)) merged.recentDeleted = [];
       if (!merged.placeId) merged.placeId = 'home';
@@ -1058,6 +1089,15 @@
         merged.mhaPreinstalled = true;
         if (!merged.installedApps.includes('mha')) merged.installedApps.push('mha');
         if (merged.settings && Array.isArray(merged.settings.homeOrder) && !merged.settings.homeOrder.includes('mha')) merged.settings.homeOrder.push('mha');
+      }
+      if (!merged.sportPreinstalled) {
+        merged.sportPreinstalled = true;
+        if (!merged.installedApps.includes('sport')) merged.installedApps.push('sport');
+        if (!merged.sport || typeof merged.sport !== 'object') merged.sport = { best: {}, plays: {}, sessions: 0, calories: 0, lastDay: '', streak: 0, bestStreak: 0, daily: { day: '', games: 0, target: 2, done: false }, history: [] };
+        if (merged.settings && Array.isArray(merged.settings.homeOrder) && !merged.settings.homeOrder.includes('sport')) {
+          const idx = merged.settings.homeOrder.indexOf('settings');
+          if (idx >= 0) merged.settings.homeOrder.splice(idx, 0, 'sport'); else merged.settings.homeOrder.push('sport');
+        }
       }
       if (!merged.browser || typeof merged.browser !== 'object') merged.browser = clone(DEFAULT_STATE.browser);
       if (!Array.isArray(merged.browser.tabs) || !merged.browser.tabs.length) merged.browser.tabs = clone(DEFAULT_STATE.browser.tabs);
@@ -2205,6 +2245,7 @@
     if (id === 'memo') renderMemo();
     if (id === 'themestore') { if (typeof renderThemeStore === 'function') renderThemeStore(); }
     if (id === 'mha' && typeof window.renderMhaApp === 'function') { try { window.renderMhaApp(); } catch (e) { console.warn('[mha] render failed', e); } }
+    if (id === 'sport' && typeof window.renderSportApp === 'function') { try { window.renderSportApp(); } catch (e) { console.warn('[sport] render failed', e); } }
     if (id === 'bank') { if (typeof renderBank === 'function') renderBank(); }
     if (id === 'alipay') {
       $('#ali-scan-pane').classList.add('hidden');
@@ -4325,6 +4366,7 @@
           `角色设定：${state.char.persona}`,
           `玩家：${state.player.name}，${state.player.identity || ''}`,
           `关系：${STAGE_TONE_PLAIN[relStage()] || ''}`,
+          mhaAppKnowledgeText(),
           '只发微信文字，口语、简短（1~2 句），不要动作括号或心理描写，不要套路台词；只按角色设定和已知信息说话。'
         ].join('\n');
       }
@@ -6591,7 +6633,7 @@
     wbAiSearching = true;
     try {
       toast(`正在搜「${kw}」…`, 1400);
-      const sys = `你在为一个社交平台模拟器生成微博用户搜索结果。玩家搜「${kw}」，请生成 2 到 3 个可能搜到的用户，只输出 JSON 数组：[{"name":"昵称","bio":"简介15字内","followers":数字,"post":"他们发的一条微博正文，30字内"}]。名字要和搜索词相关或合理。`;
+      const sys = `你在为一个社交平台模拟器生成微博用户搜索结果。玩家搜「${kw}」，请生成 2 到 3 个可能搜到的用户，只输出 JSON 数组：[{"name":"昵称","bio":"简介15字内","followers":数字,"post":"他们发的一条微博正文，30字内"}]。名字要和搜索词相关或合理。${/英雄兽|chimi|爆吉|爆炸蛋子|绿谷|爆豪|轰|新秀杯|精灵球/.test(kw) ? ' 玩家搜的内容与手机游戏《英雄兽录》相关：' + mhaAppBriefText() + ' 生成的用户应是兽录玩家/图鉴博主/攻略号，微博内容严格符合这些设定。' : ''}`;
       const raw = await llmComplete(sys, `搜索词：${kw}`, 400);
       const arr = parseLooseArray(raw) || [];
       let added = 0;
@@ -6965,7 +7007,7 @@
     xhsAiSearching = true;
     try {
       toast(`正在搜「${kw}」…`, 1400);
-      const sys = `你在为一个社交平台模拟器生成小红书用户搜索结果。玩家搜「${kw}」，请生成 2 到 3 个可能搜到的用户，只输出 JSON 数组：[{"name":"用户名","bio":"简介15字内","followers":数字,"noteTitle":"他们发的一条笔记标题","noteContent":"笔记正文40字内","emoji":"一个emoji"}]。名字要和搜索词相关或合理。`;
+      const sys = `你在为一个社交平台模拟器生成小红书用户搜索结果。玩家搜「${kw}」，请生成 2 到 3 个可能搜到的用户，只输出 JSON 数组：[{"name":"用户名","bio":"简介15字内","followers":数字,"noteTitle":"他们发的一条笔记标题","noteContent":"笔记正文40字内","emoji":"一个emoji"}]。名字要和搜索词相关或合理。${/英雄兽|chimi|爆吉|爆炸蛋子|绿谷|爆豪|轰|新秀杯|精灵球/.test(kw) ? ' 玩家搜的内容与手机游戏《英雄兽录》相关：' + mhaAppBriefText() + ' 生成的用户应是兽录玩家/图鉴博主/攻略号，笔记内容严格符合这些设定。' : ''}`;
       const raw = await llmComplete(sys, `搜索词：${kw}`, 400);
       const arr = parseLooseArray(raw) || [];
       let added = 0;
@@ -7037,7 +7079,7 @@
   function contactByName(name) { return (state.contacts || []).find(c => c.name === name || c.realName === name); }
   async function generateXhsBatchViaLLM() {
     const knownList = (state.contacts || []).map(c => `${c.name}（${c.relation || '朋友'}${c.note ? '，' + c.note.slice(0, 20) : ''}）`).join('；');
-    const sys = `你是小红书内容生成器。生成 4 篇风格真实的中文小红书笔记。作者规则：至少 2 篇作者来自下面认识的角色列表，至少 2 篇作者是虚构的陌生博主；认识的角色名必须原样使用。每篇：标题 10~22 字，正文 40~90 字，口语化，有具体生活细节，不要 markdown。只输出一个 JSON 数组，不要解释。每个元素字段：{"author":"作者名","known":true或false,"title":"标题","content":"正文","emoji":"一个贴合内容的emoji","style":0到5的整数,"likes":100到50000的整数,"bio":"仅陌生博主需要，20字内简介","comments":[{"author":"评论者名","text":"评论内容"}]}`;
+    const sys = `你是小红书内容生成器。生成 4 篇风格真实的中文小红书笔记。作者规则：至少 2 篇作者来自下面认识的角色列表，至少 2 篇作者是虚构的陌生博主；认识的角色名必须原样使用。每篇：标题 10~22 字，正文 40~90 字，口语化，有具体生活细节，不要 markdown。手机游戏《英雄兽录》最近很流行（${mhaAppBriefText().slice(0, 180)}……），4 篇里最多可以有 1 篇是兽录图鉴/投喂反应/新秀杯攻略，其余按正常生活内容。只输出一个 JSON 数组，不要解释。每个元素字段：{"author":"作者名","known":true或false,"title":"标题","content":"正文","emoji":"一个贴合内容的emoji","style":0到5的整数,"likes":100到50000的整数,"bio":"仅陌生博主需要，20字内简介","comments":[{"author":"评论者名","text":"评论内容"}]}`;
     const user = `认识的角色：${knownList}\n玩家：${state.player.name}，${state.player.identity}\n当前是 12 月冬天，城市${worldCity()}。请生成 4 篇小红书笔记。`;
     const raw = await llmComplete(sys, user, 1500);
     const arr = parseLooseArray(raw);
@@ -18308,6 +18350,183 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     { id: 's3', emoji: '🌧️', name: '小夜灯 · 雨滴款', price: 45, desc: '三档亮度，暖光不刺眼，睡前开着也不影响入睡。' },
     { id: 's4', emoji: '🧣', name: '燕麦色针织围巾', price: 89, desc: '柔软不扎，长度够绕两圈，通勤和散步都能戴。' }
   ];
+
+  /* ================= 《英雄兽录》常驻网页内容 / 百科 / 搜索命中 ================= */
+  const MHA_BR_ENTRIES = [
+    { keys: ['爆炸蛋子', 'dynamy', 'だいなま', '爆炸蛋'], wiki: '爆炸蛋子', emoji: '💥', grad: 'linear-gradient(135deg,#f97316,#b91c1c)', desc: '绿色手榴弹身、金色刺猬头、拉环尾巴，爆破属性，爆豪胜己的搭档，特性蓄爆，爱吃辣。' },
+    { keys: ['绿谷羊', 'deku sheep', 'dekussy'], wiki: '绿谷羊', emoji: '🐑', grad: 'linear-gradient(135deg,#34d399,#047857)', desc: '蓝绿色蓬松羊毛、大团绿发、粉色长耳、四只红色高帮球鞋，草属性，绿谷出久的搭档，特性继承，爱吃猪排饭。' },
+    { keys: ['轰猫', 'shortcat'], wiki: '轰猫', emoji: '🐱', grad: 'linear-gradient(135deg,#f87171,#3b82f6)', desc: '一半白一半红、异色瞳，尾巴尖一半冰一半火，冰属性，轰焦冻的搭档，特性半冷半燃，爱吃荞麦面。' },
+    { keys: ['切岛狗', 'red riot dog'], wiki: '切岛狗', emoji: '🪨', grad: 'linear-gradient(135deg,#b91c1c,#7f1d1d)', desc: '红色刺猬头、背上小岩片、R 字领牌，岩属性，切岛锐儿郎的搭档，特性硬化，越挨打越站得住。' },
+    { keys: ['爆吉', 'bakudog', '爆豪吉娃娃'], wiki: '爆吉', emoji: '🐶', grad: 'linear-gradient(135deg,#fb923c,#ea580c)', desc: '奶白色的大耳吉娃娃，橙色眼罩纹、锯齿嘴、绿色手榴弹护手，爆破属性，爆豪胜己的搭档，特性爆脾气（蓄爆），爱吃辣。' },
+    { keys: ['麻chimi', 'chimi_deku', '麻 chimi'], wiki: '麻chimi', emoji: '🐱', grad: 'linear-gradient(135deg,#5eead4,#0d9488)', desc: '穿青绿色猫耳连体衣的小绿谷，草属性，特性笔记继承，爱吃猪排饭，常在孤山公园和西湖边出没。' },
+    { keys: ['猴chimi', 'chimi_bakugo', '猴 chimi'], wiki: '猴chimi', emoji: '🐱', grad: 'linear-gradient(135deg,#fb923c,#c2410c)', desc: '穿橙色猫耳连体衣的小爆豪，金色刺猬头红眼睛，爆破属性，特性炸毛引信（蓄爆），爱吃辣，常在河坊街出没。' },
+    { keys: ['轰chimi', 'chimi_shoto', '轰 chimi'], wiki: '轰chimi', emoji: '🐱', grad: 'linear-gradient(135deg,#e2e8f0,#ef4444)', desc: '穿半白半红猫耳连体衣的小轰，冰属性，特性半冷半燃，爱吃荞麦面，常在西湖边出没。' },
+    { keys: ['绿谷出久', '训练家绿谷', '绿谷训练家', '绿谷'], wiki: '绿谷出久', emoji: '🥦', grad: 'linear-gradient(135deg,#22c55e,#15803d)', desc: '新人训练家，在孤山公园一带活动，搭档是绿谷羊和切岛狗；认真有礼貌，爱记笔记，可以对话、聊天或挑战。' },
+    { keys: ['爆豪胜己', '训练家爆豪', '爆豪训练家', '爆豪'], wiki: '爆豪胜己', emoji: '💥', grad: 'linear-gradient(135deg,#f97316,#c2410c)', desc: '锋芒训练家，在河坊街一带活动，搭档是爆炸蛋子和轰猫；嘴硬好胜，也是新秀杯决赛对手，可以对话、聊天或挑战。' },
+    { keys: ['轰焦冻', '训练家轰', '轰训练家'], wiki: '轰焦冻', emoji: '❄️', grad: 'linear-gradient(135deg,#60a5fa,#b91c1c)', desc: '冷静训练家，在西湖边活动，搭档是轰猫和绿谷羊；话少直接，可以对话、聊天或挑战。' },
+    { keys: ['新秀杯', '五连胜', '新秀杯决赛', '小森', '阿铁', '炎司', '凛'], wiki: '新秀杯', emoji: '🏆', grad: 'linear-gradient(135deg,#facc15,#b45309)', desc: '《英雄兽录》的 5 连胜挑战：小森 → 阿铁 → 凛 → 炎司 → 决赛爆豪胜己；中途退出保留进度，输一轮从头重来。' },
+    { keys: ['属性克制', '克制', '招式', '技能', '特性', '性格', '配队', '队伍', '蓄爆', '半冷半燃', '硬化', '换人'], wiki: '英雄兽录对战', emoji: '⚔️', grad: 'linear-gradient(135deg,#6366f1,#312e81)', desc: '五属性克制环、六大性格、蓄爆/继承/半冷半燃/硬化四大特性、五状态与 0~2 回合冷却，轻量但有深度。' },
+    { keys: ['投喂', '食物', '麻辣', '麻婆豆腐', '猪排饭', '荞麦面', '树莓小饼', '小鱼干', '蜂蜜冻', '饲料', '偏食', '吃什么'], wiki: '英雄兽录食物', emoji: '🍱', grad: 'linear-gradient(135deg,#fb7185,#be185d)', desc: '树莓小饼、小鱼干、蜂蜜冻、猪排饭、麻婆豆腐、荞麦面，各有投喂小反应；爆豪系爱辣、绿谷系爱猪排饭、轰系爱荞麦面。' },
+    { keys: ['精灵球', '高级球', '捕捉', '收服', '抓宠', '扔球', '捕捉率'], wiki: '英雄兽录捕捉', emoji: '🔴', grad: 'linear-gradient(135deg,#ef4444,#b91c1c)', desc: '野生英雄兽最多喂 2 次食物提高捕捉率，再用精灵球或高级球收服；高级球比普通球多 18% 成功率。' }
+  ];
+  const MHA_WIKI_ENTRIES = {
+    '英雄兽录': { tag: '游戏 / 收集对战', paras: [
+      '《英雄兽录》是手机里一款像素风收集对战游戏，玩家在四个连在一起的地图区域里闲逛，在草丛中遇到野生英雄兽，投喂、聊天、用精灵球收服，再带它们去对战。',
+      '地图分为家·小区、河坊街、孤山公园、西湖边。草丛里会刷新野生英雄兽；三位训练家绿谷出久（孤山公园）、爆豪胜己（河坊街）、轰焦冻（西湖边）会在附近走动，可以对话、聊天或发起挑战。',
+      '目前有 8 只英雄兽：爆炸蛋子、绿谷羊、轰猫、切岛狗、爆吉、麻chimi、猴chimi、轰chimi，分属爆破、草、冰、岩、格斗五个属性，形成循环克制。每只都有特性、性格、7 个可学招式和爱吃的东西。',
+      '伙伴最多带 3 只上场，其余放在盒子里；每只每天能投喂一次。对战是 1v1（训练家为 3v3），每回合可以出招、换人、扔球、投喂或逃跑，状态只有蓄爆、护盾、灼烧、迟缓、破甲五种，招式带 0~2 回合冷却。',
+      '游戏里有 5 连胜的「新秀杯」，决赛对手是爆豪胜己，每天首次夺冠能拿奖金和高级球；右上角还能一键切换彩色/黑白画风，地图、像素小人、立绘和图鉴会一起变。',
+      '玩家手机里装着《英雄兽录》，训练家与伙伴的设定在应用里都能直接看到。'
+    ], related: ['爆炸蛋子', '爆吉', '麻chimi', '新秀杯', '英雄兽录对战'] },
+    '爆炸蛋子': { tag: '英雄兽 · 爆破', paras: [
+      '爆炸蛋子（だいなまちゃん）是爆破属性的英雄兽，也是爆豪胜己的初始搭档。整颗身体像一枚绿色手榴弹，金色刺猬头、黑色眼罩，尾巴是一截灰色拉环，没有四肢却移动得很快。',
+      '特性「蓄爆」：每次受到攻击或使用爆破技会叠 1 层蓄爆（最多 3 层），叠满后下一发爆破技消耗层数并大幅增伤。',
+      '招式包括小爆破、双响炮、手雷滚、引信，8 级后陆续学会烟雾弹、连环轰炸和大爆炸。它爱吃辣，麻婆豆腐是它的心头好。',
+      '常见于家·小区与河坊街，夜里、阴雨或下雪天更容易遇到。'
+    ], related: ['爆豪胜己', '爆吉', '麻婆豆腐', '英雄兽录'] },
+    '绿谷羊': { tag: '英雄兽 · 草', paras: [
+      '绿谷羊是草属性的英雄兽，绿谷出久的搭档。整身蓝绿色蓬松羊毛，顶着一大团炸毛绿发，垂着两只内侧粉色的长耳，四只脚穿着红色高帮球鞋。',
+      '特性「继承」：队伍里有伙伴倒下时，会接住它最后一招并获得加攻，之后使用继承来的招式伤害更高。',
+      '常见招式有羊毛冲撞、藤蔓缠绕、治愈羊毛、接力一跃，8 级后学会草叶护身、根须缠绕和飞跃踢。它最爱吃猪排饭。',
+      '清晨与白天在孤山公园、西湖边比较容易遇到，咖啡馆、旧书店和画室附近也偶尔出现。'
+    ], related: ['绿谷出久', '麻chimi', '猪排饭', '麻chimi'] },
+    '轰猫': { tag: '英雄兽 · 冰', paras: [
+      '轰猫是冰属性的英雄兽，轰焦冻的搭档。一半红一半白的脸，异色瞳，尾尖一跳一跳地闪着冰晶和火苗，睡觉时总要占两个位置。',
+      '特性「半冷半燃」：可以在冷静形态与燃烧形态之间切换，冷静形态更耐打、冰系招式更强，燃烧形态攻击更凶但更脆，切换会消耗一回合。',
+      '招式有冰晶爪、冷焰尾、霜冻吐息、换气，8 级后学会冰墙、热浪和冰锥。它爱吃荞麦面。',
+      '常见于家·小区、西湖边、咖啡馆，下雨或下雪时更容易遇到。'
+    ], related: ['轰焦冻', '轰chimi', '荞麦面', '英雄兽录'] },
+    '切岛狗': { tag: '英雄兽 · 岩', paras: [
+      '切岛狗是岩属性的英雄兽，切岛锐儿郎的搭档。红色刺猬头，颈圈上挂着 R 字领牌，背和肩头长着几块小岩片，看起来凶其实很吃夸奖。',
+      '特性「硬化」：主动使用硬化时先手减伤并在本回合反伤，但下一回合速度减半，越挨打越站得住。',
+      '招式有岩壁撞、碎岩拳、硬化、撕裂，8 级后学会碎骨击、双重冲撞和落石。',
+      '白天在河坊街、孤山公园和跑步走路多的地方比较常见。'
+    ], related: ['英雄兽录', '爆炸蛋子', '新秀杯'] },
+    '爆吉': { tag: '英雄兽 · 爆破', paras: [
+      '爆吉（Bakudog）是爆破属性的英雄兽，爆豪胜己的搭档之一。奶白色的吉娃娃，一对粉色大耳朵几乎竖到头顶，橙色眼罩纹配锯齿嘴，前腿套着绿色手榴弹护具，后脚是黑橙小靴，个子小脾气大。',
+      '特性「爆脾气」与蓄爆同源：每次受击或使用爆破技叠 1 层蓄爆（最多 3 层），满层后下一发爆破技增伤。',
+      '招式有小爆破、炸毛咬、双响炮、引信，8 级后学会烟雾弹、连环轰炸和大爆炸。它爱吃辣，麻婆豆腐最能哄好它。',
+      '常见于河坊街、家·小区，夜里更容易遇到。'
+    ], related: ['爆炸蛋子', '猴chimi', '爆豪胜己', '麻婆豆腐'] },
+    '麻chimi': { tag: '英雄兽 · 草', paras: [
+      '麻chimi 是草属性的英雄兽，穿青绿色猫耳连体衣的小绿谷。蓬松深绿头发从帽檐下探出来，圆眼睛、小雀斑、腼腆的笑，短短的胳膊和腿，身后翘着圆滚滚的小尾巴。',
+      '特性「笔记继承」：队友倒下时接住它最后一招并获得加攻，之后使用继承来的招式伤害更高。',
+      '招式有笔记重拳、羊毛冲撞、藤蔓缠绕、接力一跃，8 级后学会草叶护身、根须缠绕和飞跃踢。爱吃猪排饭，会小声说“想吃猪排饭”。',
+      '常在孤山公园、西湖边出没，清晨和白天更容易遇到。'
+    ], related: ['绿谷出久', '绿谷羊', '猴chimi', '轰chimi'] },
+    '猴chimi': { tag: '英雄兽 · 爆破', paras: [
+      '猴chimi 是爆破属性的英雄兽，穿橙色猫耳连体衣的小爆豪。橙色连体衣裹得圆滚滚，两只圆角猫耳立在帽顶两侧，金色刺猬头和红眼睛露在外面，嘴角往下撇着，身后翘着圆滚滚的小尾巴，一副不好惹的样子。',
+      '特性「炸毛引信」：每次受击或使用爆破技叠 1 层蓄爆（最多 3 层），满层后下一发爆破技增伤。',
+      '招式有小爆破、辣味火花、双响炮、引信，8 级后学会炸毛咬、连环轰炸和大爆炸。它爱吃辣，越辣越来劲。',
+      '常见于河坊街、家·小区，夜里更容易遇到。'
+    ], related: ['爆豪胜己', '爆吉', '麻chimi', '轰chimi'] },
+    '轰chimi': { tag: '英雄兽 · 冰', paras: [
+      '轰chimi 是冰属性的英雄兽，穿半白半红猫耳连体衣的小轰。左边连体衣雪白、右边深红，帽子上的两只猫耳也是一白一红；白发垂在灰蓝眼睛旁，红发下露出带旧痕的蓝眼，安安静静地坐着。',
+      '特性「半冷半燃」：在冷静/燃烧形态间切换，冷静形态更耐打、冰系更强，燃烧形态攻击更凶但更脆，切换消耗一回合。',
+      '招式有冰晶爪、冷焰尾、冰面滑步、换气，8 级后学会冰墙、热浪和冰锥。爱吃荞麦面。',
+      '常见于西湖边、家·小区，下雨下雪天更容易遇到。'
+    ], related: ['轰焦冻', '轰猫', '麻chimi', '猴chimi'] },
+    '绿谷出久': { tag: '训练家', paras: [
+      '绿谷出久是《英雄兽录》里的新人训练家，常在孤山公园一带走动，搭档是绿谷羊和切岛狗。',
+      '他认真、礼貌、容易紧张，但一聊到伙伴和对战就变得很专注，会把每场对战记在笔记本里。',
+      '在地图上点他可以对话、聊天或发起挑战，每天首次获胜有奖金。他也很关注新秀杯。'
+    ], related: ['绿谷羊', '麻chimi', '孤山公园', '新秀杯'] },
+    '爆豪胜己': { tag: '训练家', paras: [
+      '爆豪胜己是《英雄兽录》里的锋芒训练家，常在河坊街一带走动，搭档是爆炸蛋子和轰猫，也是新秀杯的决赛对手。',
+      '他脾气冲、嘴硬好胜，说话短促直接，输了会不服气，但其实很在意自己的伙伴和训练。',
+      '在地图上点他可以对话、聊天或挑战；他的爆炸蛋子和爆吉都特别能吃辣。'
+    ], related: ['爆炸蛋子', '爆吉', '猴chimi', '新秀杯'] },
+    '轰焦冻': { tag: '训练家', paras: [
+      '轰焦冻是《英雄兽录》里的冷静训练家，常在西湖边活动，搭档是轰猫和绿谷羊。',
+      '他冷静、直白、话少，对强弱和战术看得很清楚，提到猫会稍微柔和一点，喜欢荞麦面。',
+      '在地图上点他可以对话、聊天或挑战。'
+    ], related: ['轰猫', '轰chimi', '西湖边', '新秀杯'] },
+    '新秀杯': { tag: '玩法 / 挑战', paras: [
+      '新秀杯是《英雄兽录》的 5 连胜挑战，对手依次是小森、阿铁、凛、炎司，决赛打爆豪胜己（爆炸蛋子 + 轰猫）。',
+      '中途退出会保留进度；输掉任意一轮就要从第一轮重新开始。对手等级会随你队伍最高等级动态调整。',
+      '每天首次夺冠奖励 ¥260 和高级球 ×2；已经领过奖励也可以继续打。',
+      '常用思路：属性克制 ×1.35、同属性招式 ×1.15，利用换人吃伤害、叠满蓄爆再放大招，别忘了用护盾和状态。'
+    ], related: ['英雄兽录对战', '爆豪胜己', '爆炸蛋子', '轰猫'] },
+    '英雄兽录对战': { tag: '玩法 / 对战', paras: [
+      '属性克制环：爆破克冰/草，冰克草/岩，草克岩/格斗，岩克格斗/爆破，格斗克爆破/冰。克制 ×1.35，被抵抗 ×0.75，同属性招式额外 ×1.15。',
+      '性格有 6 种：好胜（出招更凶）、怕生（先投喂更容易放下戒心）、贪吃（投喂效果更好但容易分神）、粘人（喂过一次就记住你）、爱睡（偶尔漏一回合）、慢热（熟了以后很稳）。',
+      '特性：蓄爆（叠 3 层后下一发爆破技大增伤）、继承（队友倒下接住最后一招并加攻）、半冷半燃（冷静/燃烧形态切换）、硬化（先手减伤反伤，下回合慢半拍）。',
+      '战斗状态只有 5 种：蓄爆、护盾、灼烧、迟缓、破甲；没有 PP、命中率、努力值。每只伙伴 7 个可学招式，初始 4 个，Lv.8/12/16 各学一个，出战带 4 招随时可调，招式冷却 0~2 回合。',
+      '队伍最多 3 只，训练家对战 3v3，伙伴倒下后可免费换人；每场结束自动回满体力。'
+    ], related: ['新秀杯', '爆炸蛋子', '轰猫', '切岛狗'] },
+    '英雄兽录食物': { tag: '玩法 / 投喂', paras: [
+      '《英雄兽录》的食物有：树莓小饼（6 元）、小鱼干（8 元）、蜂蜜冻（8 元）、猪排饭（16 元）、麻婆豆腐（13 元，辣）、荞麦面（14 元）。',
+      '不同食物会触发不同的小动物反应；吃到最爱吃的食物加成更高。野生英雄兽最多喂 2 次，每次都会提高捕捉率。',
+      '偏食设定：爆炸蛋子、爆吉、猴chimi 爱吃辣（麻婆豆腐）；绿谷羊、麻chimi 爱吃猪排饭；轰猫、轰chimi 爱吃荞麦面。',
+      '已经收服的伙伴每天也能喂一次，喂完会留下当时的小反应，能看到它一点点熟悉你的痕迹。'
+    ], related: ['麻婆豆腐', '猪排饭', '荞麦面', '英雄兽录捕捉'] },
+    '英雄兽录捕捉': { tag: '玩法 / 收服', paras: [
+      '在草丛里遇到野生英雄兽后，可以点它选择投喂、聊天、扔精灵球或开打。',
+      '精灵球 20 元，高级球 60 元，高级球捕捉率比普通球高 18%。战斗中也可以扔球，但会消耗一回合；训练家的伙伴不能捕捉。',
+      '投喂食物能提高捕捉率（最多喂 2 次），怕生、贪吃性格的伙伴更容易被食物打动；球扔出去没抓住的话，它可能受惊甚至跑掉。'
+    ], related: ['英雄兽录食物', '爆吉', '麻chimi', '猴chimi'] },
+    '爆豪胜己的搭档': { tag: '英雄兽 · 组合', paras: [
+      '爆豪胜己的搭档主要有爆炸蛋子、爆吉和猴chimi，都是爆破属性、特性偏蓄爆，而且都爱吃辣。',
+      '爆炸蛋子和爆吉会叠蓄爆后放连环轰炸或大爆炸，猴chimi 有辣味火花也能灼烧对手；打新秀杯决赛时，先用耐打的伙伴吃下它们的爆发回合会更稳。'
+    ], related: ['爆炸蛋子', '爆吉', '猴chimi', '新秀杯'] }
+  };
+  Object.keys(MHA_WIKI_ENTRIES).forEach(k => { BR_WIKI[k] = MHA_WIKI_ENTRIES[k]; });
+  BR_NEWS.unshift(
+    { id: 'mha_n1', title: '《英雄兽录》在年轻人里火起来了：像素地图、投喂和对战', source: '晨星新闻', time: '1 小时前', emoji: '🐾', grad: 'linear-gradient(135deg,#0d9488,#1d4ed8)', abs: '一款叫《英雄兽录》的像素收集对战游戏最近在手机里刷屏，大家一边在草丛里找伙伴，一边研究怎么喂到它最爱吃的东西。', paras: [
+      '最近不少人的手机里多了一款叫《英雄兽录》的小游戏。打开是一张 2D 像素地图，家·小区、河坊街、孤山公园、西湖边四个区域连在一起，草丛里会冒出野生英雄兽。',
+      '它的玩法不复杂：靠近草丛里的伙伴，可以投喂、聊天、用精灵球收服，或者直接开打。目前有 8 只英雄兽——爆炸蛋子、绿谷羊、轰猫、切岛狗、爆吉、麻chimi、猴chimi、轰chimi，分属爆破、草、冰、岩、格斗五个属性。',
+      '真正让玩家上头的是细节：爆豪胜己一系的爆炸蛋子、爆吉、猴chimi 爱吃辣，一份麻婆豆腐下去反应特别可爱；绿谷出久一系的绿谷羊和麻chimi 偏爱猪排饭；轰焦冻一系的轰猫和轰chimi 则喜欢荞麦面。',
+      '地图上还能遇到绿谷出久（孤山公园）、爆豪胜己（河坊街）、轰焦冻（西湖边）三位训练家，可以聊天也可以挑战。打赢新秀杯 5 连胜的话，当天还能拿到奖金和高级球。',
+      '游戏右上角能切换彩色/黑白画风，像素地图和战斗立绘会一起变；开发者说后面还会通过接口继续加新的英雄兽。'
+    ], body: '' },
+    { id: 'mha_n2', title: '《英雄兽录》新秀杯被玩成“配队考试”，决赛爆豪胜己成热门话题', source: '城市观察', time: '4 小时前', emoji: '🏆', grad: 'linear-gradient(135deg,#f59e0b,#b45309)', abs: '新秀杯 5 连胜的决赛对手是爆豪胜己，爆炸蛋子加轰猫的组合让不少人连输好几轮。', paras: [
+      '《英雄兽录》里的「新秀杯」最近成了玩家之间讨论最多的话题。这个挑战要求连续赢下 5 轮，对手依次是小森、阿铁、凛、炎司，决赛是爆豪胜己。',
+      '决赛里爆豪胜己派出 7 级的爆炸蛋子和 6 级的轰猫，前者会叠蓄爆后放大爆炸，后者能在冷静和燃烧形态之间切换，不少玩家第一轮就吃了大亏。',
+      '有玩家整理出经验：带切岛狗用硬化先手吃伤害，绿谷羊或麻chimi 在队友倒下后继承招式继续输出，再配合属性克制，会稳很多。新秀杯中途退出会保留进度，但输一轮就要从第一轮重来。',
+      '每天首次夺冠奖励 260 元和高级球 ×2，因此也有玩家每天上线先打一轮新秀杯，再去地图里找新的野生英雄兽。'
+    ], body: '' }
+  );
+  BR_BBS.unshift(
+    { id: 'mha_p1', author: '兽录萌新', avatar: '兽', color: '#0d9488', tag: '游戏', title: '《英雄兽录》新秀杯决赛怎么打？被爆豪胜己炸麻了', time: '1 小时前', body: '前四轮都过了，决赛他的爆炸蛋子叠满蓄爆一发大爆炸直接把我送走。有没有稳一点的配队？我现在只有绿谷羊、麻chimi、切岛狗。', replies: [
+      { author: '爆吉观察员', text: '带切岛狗先手硬化吃大爆炸，然后换麻chimi接力，属性克制别硬撞。' },
+      { author: '西湖边捡叶子', text: '轰猫或者轰chimi可以冰克爆破，但要注意他还有轰猫。' },
+      { author: '辣味战士', text: '实在不行先给爆吉喂个麻婆豆腐……啊那是地图里的，决赛只能硬打哈哈。' }
+    ] },
+    { id: 'mha_p2', author: '三只chimi观察日记', avatar: 'ch', color: '#f59e0b', tag: '游戏', title: '爆吉、爆炸蛋子、猴chimi 到底谁更可爱？还有三只 chimi 的投喂反应', time: '3 小时前', body: '麻chimi 吃猪排饭会小声说想吃猪排饭，猴chimi 吃辣会一边吸气一边再吃，轰chimi 吃荞麦面安安静静的。爆吉的粉色大耳朵和绿色手榴弹护手也很犯规！', replies: [
+      { author: '麻chimi亲妈', text: '麻chimi 猫耳连体衣+圆尾巴真的顶不住，头上没有链子更像原版。' },
+      { author: '轰chimi推', text: '轰chimi 半白半红连体衣，安静坐着吃东西的样子太乖了。' },
+      { author: '爆炸蛋子研究所', text: '爆炸蛋子尾巴是拉环这点很还原，滚起来超可爱。' }
+    ] },
+    { id: 'mha_p3', author: '地图散步家', avatar: '图', color: '#3b82f6', tag: '攻略', title: '《英雄兽录》地图：三位训练家都在哪，哪些家伙爱吃什么', time: '昨天', body: '绿谷出久在孤山公园，爆豪胜己在河坊街，轰焦冻在西湖边。投喂别乱喂：爆豪系爆炸蛋子/爆吉/猴chimi 爱辣，绿谷系绿谷羊/麻chimi 爱猪排饭，轰系轰猫/轰chimi 爱荞麦面。', replies: [
+      { author: '新秀杯陪跑', text: '收藏了，昨天给轰猫喂麻婆豆腐它脸都皱成一团。' },
+      { author: '夜猫子', text: '晚上去河坊街容易遇到猴chimi和爆吉，亲测。' }
+    ] }
+  );
+  BR_VIDEOS.unshift(
+    { id: 'mha_v1', title: '《英雄兽录》新手实况：从草丛遇到爆吉到用精灵球收服', uploader: '兽录图鉴君', emoji: '🐾', grad: 'linear-gradient(135deg,#0d9488,#1d4ed8)', views: '18.6万', duration: '06:24', desc: '打开《英雄兽录》，在河坊街草丛蹲到一只野生爆吉。先喂它最爱的辣味食物，再扔精灵球，最后进新秀杯试试手。', cmts: ['爆吉真的好可爱，奶白大耳吉娃娃', '新秀杯决赛太难了求配队', '像素地图走路好丝滑'] },
+    { id: 'mha_v2', title: '《英雄兽录》三只 chimi 投喂反应合集：麻chimi、猴chimi、轰chimi', uploader: '三只chimi观察日记', emoji: '🐱', grad: 'linear-gradient(135deg,#fb923c,#be185d)', views: '9.2万', duration: '03:48', desc: '麻chimi 吃猪排饭会小声念叨，猴chimi 吃辣嘴硬，轰chimi 吃荞麦面安安静静。顺便看看爆吉和爆炸蛋子的麻婆豆腐反应。', cmts: ['猴chimi嘴硬的样子太真实了', '轰chimi半白半红猫耳连体衣好乖', '头上没有链子更好看了'] }
+  );
+  function isMhaQuery(term) {
+    return /英雄兽|英雄兽录|兽录|新秀杯|爆炸蛋子|爆吉|绿谷羊|轰猫|切岛狗|chimi|dynamy|dekussy|shortcat|bakudog|绿谷出久|爆豪胜己|轰焦冻|切岛锐儿郎|麻婆豆腐|猪排饭|荞麦面|精灵球|高级球|五连胜|半冷半燃|蓄爆/.test(String(term || ''));
+  }
+  function brMhaSearchResults(term) {
+    const t = String(term || '').trim();
+    const maxLen = (e) => Math.max.apply(null, e.keys.map(k => k.length));
+    const hits = MHA_BR_ENTRIES.filter(e => e.keys.some(k => t.toLowerCase().includes(String(k).toLowerCase()))).sort((a, b) => maxLen(b) - maxLen(a));
+    const out = [];
+    const push = (o) => { if (o && !out.some(x => x.url === o.url)) out.push(o); };
+    const wikiCard = (h) => ({ type: 'wiki', source: '星知百科', url: 'sim://wiki/' + encodeURIComponent(h.wiki), title: `${h.wiki} - 星知百科`, desc: h.desc, emoji: h.emoji || '📖', grad: h.grad || 'linear-gradient(135deg,#0d9488,#0f766e)', imgCaption: '星知百科 · 英雄兽录' });
+    if (hits.length) push(wikiCard(hits[0]));
+    push({ type: 'wiki', source: '星知百科', url: 'sim://wiki/' + encodeURIComponent('英雄兽录'), title: '英雄兽录 - 星知百科', desc: '像素地图收集对战游戏：投喂、聊天、精灵球收服、3 只出战、新秀杯 5 连胜，还有彩色/黑白双画风。', emoji: '📖', grad: 'linear-gradient(135deg,#0d9488,#1d4ed8)', imgCaption: '星知百科 · 英雄兽录' });
+    if (hits[1]) push(wikiCard(hits[1]));
+    push({ type: 'forum', source: '星河论坛', url: 'sim://bbs/mha_p1', title: '《英雄兽录》新秀杯决赛怎么打？被爆豪胜己炸麻了 - 星河论坛', desc: '星河论坛 · 68 条回复 · 1 小时前 · 带切岛狗先手硬化吃大爆炸，再换麻chimi 接力……', emoji: '💬', grad: 'linear-gradient(135deg,#6366f1,#4338ca)', imgCaption: '网友讨论帖' });
+    push({ type: 'news', source: '晨星新闻', url: 'sim://news/mha_n1', title: '《英雄兽录》在年轻人里火起来了：像素地图、投喂和对战', desc: '晨星新闻 · 1 小时前 · 8 只英雄兽、三位训练家、新秀杯和投喂小反应，最近在手机里刷屏。', emoji: '📰', grad: 'linear-gradient(135deg,#ef4444,#b91c1c)', imgCaption: '晨星新闻 · 本地' });
+    push({ type: 'video', source: '星视频 · 兽录图鉴君', url: 'sim://video/mha_v1', title: '《英雄兽录》新手实况：从草丛遇到爆吉到用精灵球收服', desc: '星视频 · 18.6万播放 · 06:24 · 新手开局、投喂爆吉和精灵球收服全流程。', emoji: '🎬', grad: 'linear-gradient(135deg,#0d9488,#1d4ed8)', imgCaption: '实况视频' });
+    push({ type: 'video', source: '星视频 · 三只chimi观察日记', url: 'sim://video/mha_v2', title: '《英雄兽录》三只 chimi 投喂反应合集', desc: '星视频 · 9.2万播放 · 03:48 · 麻chimi、猴chimi、轰chimi 吃播合集。', emoji: '🎬', grad: 'linear-gradient(135deg,#fb923c,#be185d)', imgCaption: 'chimi 吃播' });
+    push({ type: 'forum', source: '星河论坛', url: 'sim://bbs/mha_p3', title: '《英雄兽录》地图：三位训练家都在哪，哪些家伙爱吃什么 - 星河论坛', desc: '星河论坛 · 43 条回复 · 昨天 · 绿谷出久在孤山公园、爆豪胜己在河坊街、轰焦冻在西湖边……', emoji: '💬', grad: 'linear-gradient(135deg,#0d9488,#4338ca)', imgCaption: '地图攻略帖' });
+    return out.slice(0, 6);
+  }
+
   function ensureBrowser() {
     if (!state.browser || typeof state.browser !== 'object') state.browser = clone(DEFAULT_STATE.browser);
     const b = state.browser;
@@ -18402,6 +18621,7 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
   }
   function brSearchResultsLocal(q) {
     const term = String(q || '').trim() || '小手机';
+    if (isMhaQuery(term)) return brMhaSearchResults(term);
     const res = [
       { title: `${term} - 星知百科`, url: 'sim://wiki/' + encodeURIComponent(term), desc: `「${term}」是什么？星知百科收录了相关介绍、背景和延伸阅读，已有 ${120 + term.length * 37} 人查阅。` },
       { title: `大家都在聊「${term}」 - 星河论坛`, url: 'sim://bbs', desc: '星河论坛 · 128 条回复 · 2 小时前 · 有人分享了自己的经历，也有不同的看法。' },
@@ -18462,6 +18682,7 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
       const sys = `你在为生活模拟游戏里的仿真搜索引擎「星河搜索」生成搜索结果。玩家搜索词：「${term}」。
 【世界与公开信息】${world}。
 【本作品自定义设定与专有名词（重要）】${entities || '（无）'}。
+【本地常驻 App 常识（搜索词涉及《英雄兽录》、爆炸蛋子、爆吉、chimi、绿谷羊、轰猫、切岛狗、新秀杯、投喂、精灵球等时必须严格按此写，不能写错设定）】${mhaAppBriefText()}
 【玩家公开资料（只可按公开身份写，不要提到玩家私下聊天、短信、通话、手机里的私事，除非玩家公开在社交平台发过）】${player}
 特别注意：玩家自定义世界里出现的专有名词（人名、团体名、组合名、英文名、地名、作品名等，例如一个女团组合的名字）在这个世界里是真实存在的实体——只要搜索词与它们匹配或相近，就必须把它当作该实体来写（百科介绍、成员名单、出道曲/作品、活动、粉丝讨论、演出视频、营销号安利等），绝对不能回复「这是一个英文单词/普通短语」之类的词典式解释。若搜索词是英文词组但命中自定义实体名，优先按实体理解。可以用到上面的群聊/团体、成员名字、城市和世界观细节。
 请生成 5 条搜索结果：类型尽量分散、随机组合，至少包含 1 条营销号/自媒体标题党、1 条百科词条、1 条网友论坛讨论帖、1 条视频、1 条新闻或本地生活（顺序与数量随机）。全部要贴合上面的世界观、城市、季节天气和公开热点；本地生活类可用这座城市真实的地名、食物、街区；不要提到这是模拟；不要写与世界观矛盾的内容；绝对不能写玩家私下的行为或聊天内容。
@@ -18514,6 +18735,7 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
   }
   function brSearchResults(q) {
     const term = String(q || '').trim() || '小手机';
+    if (isMhaQuery(term)) return brMhaSearchResults(term);
     const cache = brSearchCache();
     if (Array.isArray(cache[term]) && cache[term].length) return cache[term];
     if (state.settings && state.settings.useLLM) {
@@ -18548,7 +18770,7 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
       const npcs = [];
       if (state.char && state.char.name) npcs.push(`${state.char.name}（${String(state.char.persona || '').slice(0, 30)}）`);
       (state.contacts || []).filter(c => !c.isChar).forEach(c => npcs.push(`${c.name}（${String(c.relation || '')} ${String(c.persona || c.note || '').slice(0, 24)}）`));
-      const sys = `你在为生活模拟游戏的仿真网络「SimNet」生成今日内容。世界观：${worldViewText() || '现代都市'}；城市：${worldCity()}；玩家：${state.player.name}。本地 NPC：${npcs.slice(0, 10).join('；') || '无'}。请输出 JSON 对象：{"news":[4条 {"title":"标题","source":"媒体名","emoji":"一个emoji","abstract":"摘要50字内","body":"正文150字"}],"bbs":[4条匿名论坛帖 {"title":"标题","tag":"板块","npc":"发帖NPC名字(从上面的NPC里选)","alias":"匿名马甲如 星河过客#4821","body":"正文120字内","replies":[2条 {"npc":"回复的NPC名字","alias":"匿名马甲","text":"回复"}]}],"videos":[4条 {"title":"视频标题","uploader":"UP主","emoji":"一个emoji","desc":"简介60字内","cmts":["评论1","评论2"]}]}。要求：全部贴合世界观和城市，不要出现杭州或固定模板；论坛是匿名的，但发帖/回帖的人必须是列出的 NPC，各用不同马甲；只输出 JSON。`;
+      const sys = `你在为生活模拟游戏的仿真网络「SimNet」生成今日内容。世界观：${worldViewText() || '现代都市'}；城市：${worldCity()}；玩家：${state.player.name}。本地 NPC：${npcs.slice(0, 10).join('；') || '无'}。请输出 JSON 对象：{"news":[4条 {"title":"标题","source":"媒体名","emoji":"一个emoji","abstract":"摘要50字内","body":"正文150字"}],"bbs":[4条匿名论坛帖 {"title":"标题","tag":"板块","npc":"发帖NPC名字(从上面的NPC里选)","alias":"匿名马甲如 星河过客#4821","body":"正文120字内","replies":[2条 {"npc":"回复的NPC名字","alias":"匿名马甲","text":"回复"}]}],"videos":[4条 {"title":"视频标题","uploader":"UP主","emoji":"一个emoji","desc":"简介60字内","cmts":["评论1","评论2"]}]}。要求：全部贴合世界观和城市，不要出现杭州或固定模板；论坛是匿名的，但发帖/回帖的人必须是列出的 NPC，各用不同马甲；只输出 JSON。补充：这个世界里手机游戏《英雄兽录》很流行，${mhaAppBriefText()} 今日内容里可以自然地有 1 条新闻/帖子/视频聊到它（比如新秀杯、某只英雄兽的投喂反应），但别全部都是它；论坛匿名贴不要暴露 NPC 真名。`;
       const raw = await llmComplete(sys, '生成今天的内容', 1600);
       const d = parseJsonLoose(raw) || {};
       const aliasOf = nm => `${pick(['星河过客', '深夜路人', '不想上班', '路过的猫', '海边散步', '夜猫子'])}#${1000 + (fanHash(String(nm) + dk) % 8999)}`;
@@ -18946,7 +19168,7 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
   }
   function brSuggestList(q) {
     const hot = (state.hot || []).map(h => h.title);
-    const pool = Array.from(new Set(hot.concat(['杭州今天天气', '插画接稿平台', '白噪音助眠', '西湖散步路线', '猫为什么喜欢纸箱', '小手机', '咖啡店推荐', '最近有什么电影'], (ensureBrowser().history || []).map(h => h.title))));
+    const pool = Array.from(new Set(hot.concat(['杭州今天天气', '插画接稿平台', '白噪音助眠', '西湖散步路线', '猫为什么喜欢纸箱', '小手机', '咖啡店推荐', '英雄兽录', '英雄兽录 新秀杯攻略', '爆吉 投喂反应', '最近有什么电影'], (ensureBrowser().history || []).map(h => h.title))));
     const s = String(q || '').trim().toLowerCase();
     return pool.filter(t => !s || String(t).toLowerCase().includes(s)).slice(0, 6);
   }
@@ -19007,6 +19229,20 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     const seen = {}; const b = state.browser || {};
     (b.bookmarks || []).concat(b.history || []).forEach(x => { if (!x || seen[x.url]) return; if (String(x.title || '').toLowerCase().includes(q) || String(x.url || '').toLowerCase().includes(q)) { seen[x.url] = 1; if (res.web.length < 5) res.web.push({ url: x.url, title: x.title || x.url, sub: x.url, icon: '🌐' }); } });
     STORE_APPS.forEach(a => { if (!ins.includes(a.id) && a.name.toLowerCase().includes(q)) res.web.push({ store: true, title: '在应用商店搜索「' + a.name + '」', sub: '应用商店', icon: '🧩' }); });
+    try {
+      if (isMhaQuery(q)) {
+        const mhaApp = HOME_APPS.find(a => a.id === 'mha');
+        if (mhaApp && ins.includes('mha') && !res.apps.some(a => a.id === 'mha')) res.apps.unshift({ id: 'mha', name: '英雄兽录', icon: mhaApp.icon });
+        const term = String(gsQuery || '').trim();
+        const hits = MHA_BR_ENTRIES.filter(e => e.keys.some(k => term.toLowerCase().includes(String(k).toLowerCase())));
+        if (hits[0]) res.web.unshift({ url: 'sim://wiki/' + encodeURIComponent(hits[0].wiki), title: hits[0].wiki + ' - 星知百科', sub: '星知百科 · 英雄兽录', icon: '📚' });
+        res.web.unshift({ url: 'sim://search?q=' + encodeURIComponent(term), title: '在星河里搜索「' + term + '」', sub: '浏览器 · 英雄兽录', icon: '🔎' });
+        res.web.push({ url: 'sim://wiki/' + encodeURIComponent('英雄兽录'), title: '英雄兽录 - 星知百科', sub: '星知百科', icon: '📚' });
+        res.web.push({ url: 'sim://bbs/mha_p1', title: '《英雄兽录》新秀杯决赛怎么打？', sub: '星河论坛', icon: '💬' });
+        res.web.push({ url: 'sim://video/mha_v1', title: '《英雄兽录》新手实况', sub: '星视频', icon: '🎬' });
+        res.web = res.web.slice(0, 6);
+      }
+    } catch (e) {}
     return res;
   }
   function renderGlobalSearch() {
@@ -19489,7 +19725,8 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     { id: 'noise', name: '白噪音', emoji: '🌧️', color: 'linear-gradient(135deg,#14b8a6,#0f766e)', desc: '雨声、咖啡馆、柴火声，支持后台定时播放', size: '12.1 MB' },
     { id: 'steps', name: '计步', emoji: '👟', color: 'linear-gradient(135deg,#22c55e,#166534)', desc: '记录每天走了多少步，出门走走更健康', size: '3.2 MB' },
     { id: 'huajia', name: '画加', emoji: '🎨', color: 'linear-gradient(135deg,#8b5cf6,#ec4899)', desc: '约稿接单、和画师/买家聊稿、看作品集', size: '18.4 MB' },
-    { id: 'mha', name: '英雄兽录', emoji: '🐾', color: 'linear-gradient(135deg,#0d9488,#1d4ed8)', desc: '在像素地图上找野生英雄兽，投喂、聊天、用精灵球收服和对战', size: '24.6 MB' }
+    { id: 'mha', name: '英雄兽录', emoji: '🐾', color: 'linear-gradient(135deg,#0d9488,#1d4ed8)', desc: '在像素地图上找野生英雄兽，投喂、聊天、用精灵球收服和对战', size: '24.6 MB' },
+    { id: 'sport', name: '跃动训练', emoji: '🏅', color: 'linear-gradient(135deg,#2dd4bf,#f97316)', desc: '像 Switch 运动一样用手势玩：保龄球、羽毛球、击剑、足球射门', size: '15.8 MB' }
   ];
   function renderStore() {
     const box = $('#store-list');
@@ -20596,8 +20833,8 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     if (!(state.settings && state.settings.useLLM)) { loadMoreDouyinLocal(); return; }
     dyLoadingMore = true;
     try {
-      const authors = [state.char.name, ...(state.contacts || []).filter(c => !c.isChar).map(c => c.name), ...NET_USERS.filter(u => u.platform === 'douyin').map(u => u.name)].filter(Boolean);
-      const sys = `你在为生活模拟游戏里的抖音生成 3 条推荐短视频。世界观：${worldViewText() || '现代都市'}；城市：${worldCity()}；可用作者（只能从中选）：${authors.slice(0, 10).join('、')}；玩家：${state.player.name}。只输出 JSON 数组：[{"author":"作者名","text":"视频字幕/文案，20字内","emoji":"一个emoji","music":"BGM/原声名","likes":数字,"comments":[{"author":"评论者名字","text":"评论10字内"},{"author":"评论者名字","text":"评论"}]}]。内容要贴合世界观和城市，别套固定模板。`;
+      const authors = [state.char.name, ...(state.contacts || []).filter(c => !c.isChar).map(c => c.name), ...NET_USERS.filter(u => u.platform === 'douyin').map(u => u.name), '兽录图鉴君'].filter(Boolean);
+      const sys = `你在为生活模拟游戏里的抖音生成 3 条推荐短视频。世界观：${worldViewText() || '现代都市'}；城市：${worldCity()}；可用作者（只能从中选）：${authors.slice(0, 11).join('、')}；玩家：${state.player.name}。这个世界流行手机游戏《英雄兽录》：${mhaAppBriefText().slice(0, 220)}…… 3 条里最多 1 条可以是兽录相关（投喂反应、新秀杯、收服实况）。只输出 JSON 数组：[{"author":"作者名","text":"视频字幕/文案，20字内","emoji":"一个emoji","music":"BGM/原声名","likes":数字,"comments":[{"author":"评论者名字","text":"评论10字内"},{"author":"评论者名字","text":"评论"}]}]。内容要贴合世界观和城市，别套固定模板。`;
       const raw = await llmComplete(sys, '生成抖音推荐视频', 900);
       const arr = parseLooseArray(raw) || [];
       let added = 0;
@@ -20802,7 +21039,7 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
   let wbGeneratingBatch = false;
   async function generateWeiboBatchViaLLM() {
     const knownList = (state.contacts || []).map(c => `${c.name}（${c.relation || '朋友'}）`).join('；');
-    const sys = '你是微博内容生成器。生成 4 条真实风格的中文微博，作者规则：至少 2 条作者来自下面认识的角色，至少 2 条作者是虚构的陌生博主；认识的角色名必须原样使用。每条：正文 25~70 字，口语化，有生活细节，可以带 emoji，不要 markdown。只输出 JSON 数组，不要解释。元素字段：{"author":"作者名","known":true或false,"text":"正文","emoji":"一个贴合内容的emoji","style":0到5的整数,"likes":100到50000的整数,"bio":"陌生博主 20字内简介","comments":[{"author":"评论者","text":"评论"}]}';
+    const sys = '你是微博内容生成器。生成 4 条真实风格的中文微博，作者规则：至少 2 条作者来自下面认识的角色，至少 2 条作者是虚构的陌生博主；认识的角色名必须原样使用。每条：正文 25~70 字，口语化，有生活细节，可以带 emoji，不要 markdown。这个世界流行手机游戏《英雄兽录》（' + mhaAppBriefText().slice(0, 200) + '……），4 条里最多 1 条可以聊到它（新秀杯、投喂反应等），其余按正常生活内容。只输出 JSON 数组，不要解释。元素字段：{"author":"作者名","known":true或false,"text":"正文","emoji":"一个贴合内容的emoji","style":0到5的整数,"likes":100到50000的整数,"bio":"陌生博主 20字内简介","comments":[{"author":"评论者","text":"评论"}]}';
     const user = `认识的角色：${knownList}\n当前是 12 月冬天，城市${worldCity()}。请生成 4 条微博。`;
     const raw = await llmComplete(sys, user, 1500);
     const arr = parseLooseArray(raw);
@@ -21031,6 +21268,7 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     { id: 'life', name: '生活', icon: '#ic-life' },
     { id: 'jobs', name: '兼职', icon: '#ic-jobs' },
     { id: 'mha', name: '英雄兽录', icon: '#ic-mha', storeOnly: true },
+    { id: 'sport', name: '跃动训练', icon: '#ic-sport', storeOnly: true },
     { id: 'bank', name: '银行卡', icon: '#ic-bank' },
     { id: 'huajia', name: '画加', icon: '#ic-huajia', storeOnly: true },
     { id: 'store', name: '应用商店', icon: '#ic-store' },
@@ -21326,6 +21564,8 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     fresh.hotDiscussions = {};
     fresh.customGroups = [];
     fresh.douyin = seedDouyin();
+    fresh.mhaSocialSeeded = false;
+    try { seedMhaSocialPack(fresh); } catch (e) {}
     fresh.photos = [];
     fresh.netChats = seedNetChats(); fresh.netCustom = {}; fresh.dyFollowing = []; fresh.netAsked = {};
     fresh.alarms = seedAlarms();
@@ -21472,6 +21712,22 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
       return { age, gender: String(p.gender || '').trim() || '未设定', stage, job, school, minor, livesWithParent, fams };
     } catch (e) { return { age: 0, gender: '未设定', stage: '成年人', job: '', school: false, minor: false, livesWithParent: false, fams: [] }; }
   }
+  function mhaAppKnowledgeText() {
+    return [
+      '【手机里的常驻小游戏《英雄兽录》】玩家手机里装着而且常玩《英雄兽录》（桌面上有图标，应用商店里也能搜到；是这个世界里真实存在的一款虚拟掌机风收集对战游戏，不是现实里的作品）。你知道它的基本设定，别人聊起、问起时自然接话；别人没提就不要主动硬聊，也不要主动报玩家进度或编造不存在的系统：',
+      '· 玩法：2D 像素地图探索，四个连在一起的区域是家·小区、河坊街、孤山公园、西湖边；草丛里会刷野生英雄兽，靠近后点它可以投喂、聊天、扔精灵球收服或开打。三位训练家：绿谷出久在孤山公园，爆豪胜己在河坊街，轰焦冻在西湖边，可以对话、聊天、挑战。',
+      '· 八只英雄兽：爆炸蛋子（绿色手榴弹身体、金色刺猬头、黑色眼罩、拉环尾巴，爆破属性，爆豪胜己的搭档）；绿谷羊（蓝绿蓬松羊毛、大团绿发、粉色长耳、红色高帮球鞋，草属性，绿谷出久的搭档）；轰猫（一半白一半红、异色瞳，尾尖一半冰一半火，冰属性，轰焦冻的搭档）；切岛狗（红色刺猬头、岩片背、R 字领牌，岩属性，切岛锐儿郎的搭档）；爆吉（奶白色大耳吉娃娃、橙色眼罩纹、绿色手榴弹护手，爆破属性，爆豪的搭档）；麻chimi（穿青绿色猫耳连体衣的小绿谷，草属性）、猴chimi（穿橙色猫耳连体衣、金色刺头红眼睛的小爆豪，爆破属性）、轰chimi（穿白红猫耳连体衣的小轰，冰属性）。chimi 是三只圆滚滚的猫耳连体衣玩偶风伙伴，头上没有链子。',
+      '· 偏食：爆豪一系（爆炸蛋子、爆吉、猴chimi）爱吃辣，最爱麻婆豆腐；绿谷一系（绿谷羊、麻chimi）爱吃猪排饭；轰一系（轰猫、轰chimi）爱吃荞麦面。另外树莓小饼、小鱼干、蜂蜜冻是通用食物。',
+      '· 属性：爆破、草、冰、岩、格斗五属性循环克制——爆破克冰/草，冰克草/岩，草克岩/格斗，岩克格斗/爆破，格斗克爆破/冰；克制 ×1.35、被抵抗 ×0.75，使用同属性招式再 ×1.15。',
+      '· 性格与特性：性格有好胜、怕生、贪吃、粘人、爱睡、慢热。特性：爆炸蛋子/爆吉/猴chimi 是「蓄爆」（叠满 3 层后下一发爆破技大幅增伤）；绿谷羊/麻chimi 是「继承/笔记继承」（队友倒下时接住最后一招并加攻）；轰猫/轰chimi 是「半冷半燃」（冷静/燃烧形态切换，换形态耗一回合）；切岛狗是「硬化」（先手减伤反伤，下一回合慢半拍）。',
+      '· 收服与战斗：用精灵球（普通球 20 元、高级球 60 元且捕捉率 +18%）捕捉野生英雄兽，最多喂 2 次食物提高捕捉率，喂食会触发小动物式的小反应；每只伙伴每天能喂一次。最多带 3 只上场，其余放盒子。1v1 对战，训练家是 3v3；每回合可出招、换人、扔球、投喂或逃跑，只有 5 种状态（蓄爆、护盾、灼烧、迟缓、破甲），没有 PP/努力值，招式只有 0~2 回合冷却；每只 7 个可学招式，初始 4 个，Lv.8/12/16 各学 1 个，出战可带 4 招随时调整。战斗结束队伍自动回满。',
+      '· 新秀杯：5 连胜挑战，对手依次是小森、阿铁、凛、炎司，决赛打爆豪胜己；中途退出保留进度，输任意一轮要从第一轮重来；每天首次夺冠奖励 ¥260 + 高级球 ×2。',
+      '· 画风与扩展：右上角能一键切换彩色/黑白画风，地图、像素小人、野生伙伴、战斗精绘立绘和图鉴会一起变灰；以后还会继续加新的英雄兽（有扩展接口）。'
+    ].join('\n');
+  }
+  function mhaAppBriefText() {
+    return '《英雄兽录》是玩家手机里的虚拟掌机风收集对战 App：像素地图（家·小区、河坊街、孤山公园、西湖边）草丛遇野生英雄兽，可投喂、聊天、用精灵球/高级球收服、对战；8 只英雄兽为爆炸蛋子（爆破，爆豪搭档，爱辣）、绿谷羊（草，绿谷搭档，爱猪排饭）、轰猫（冰，轰焦冻搭档，爱荞麦面）、切岛狗（岩）、爆吉（爆破，爆豪搭档，爱辣）、麻chimi（草，小绿谷，爱猪排饭）、猴chimi（爆破，小爆豪，爱辣）、轰chimi（冰，小轰，爱荞麦面）；属性为爆破/草/冰/岩/格斗循环克制；性格有六种，最多带 3 只，每只 7 招（出战带 4 招），状态只有蓄爆/护盾/灼烧/迟缓/破甲；新秀杯是 5 连胜（小森、阿铁、凛、炎司、决赛爆豪胜己），首冠奖 ¥260+高级球×2；训练家绿谷出久在孤山公园、爆豪胜己在河坊街、轰焦冻在西湖边；支持彩色/黑白双画风；玩家手机上装着这个 App。';
+  }
   function playerRuleText() {
     try {
       const r = playerStageInfo();
@@ -21487,6 +21743,7 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
       L.push('性别只影响称呼与措辞的细微差别，不限制恋爱对象、也不限制职业与兴趣；不同 NPC 对性别和恋爱有各自看法，按人设表达。');
       L.push('不要动不动就提起玩家的家人（妈妈/爸爸/兄弟姐妹等）；只有话题相关或玩家先提起时才自然带到，不要硬塞。');
       L.push('请遵守这些身份事实：未成年人不写成成年人（不涉及成年人的恋爱/夜生活/全职工作），称呼与生活内容要贴合年龄；职业/学生身份决定作息、话题、朋友圈与消费水平。');
+      L.push(mhaAppKnowledgeText());
       return L.join('\n');
     } catch (e) { return ''; }
   }
