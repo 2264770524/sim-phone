@@ -163,7 +163,7 @@
   });
   M.registerSpecies('chimi_deku', {
     no: '006', name: '麻chimi', alias: 'Midoriya Chimi', type: 'grass', kind: '穿绿色猫耳连体衣的小绿谷',
-    battleImg: 'mha/chimi_deku.svg?v=6', pixelImg: 'mha/pixel/chimi_deku.svg?v=6', catchRate: 0.46, abilityKey: 'inherit', owner: 'deku', likes: ['cutlet_rice'],
+    battleImg: 'mha/chimi_deku.svg?v=9', pixelImg: 'mha/pixel/chimi_deku.svg?v=9', catchRate: 0.46, abilityKey: 'inherit', owner: 'deku', likes: ['cutlet_rice'],
     stats: { hp: 72, atk: 14, def: 12, spd: 13 },
     abilityName: '笔记继承', abilityDesc: '队伍里有伙伴倒下时，会接住它最后一招并获得加攻；之后使用继承来的招式伤害更高。',
     moves: ['note_smash', 'wool_charge', 'vine_wrap', 'relay_leap'],
@@ -175,7 +175,7 @@
   });
   M.registerSpecies('chimi_bakugo', {
     no: '007', name: '猴chimi', alias: 'Bakugo Chimi', type: 'blast', kind: '穿橙色猫耳连体衣的小爆豪',
-    battleImg: 'mha/chimi_bakugo.svg?v=8', pixelImg: 'mha/pixel/chimi_bakugo.svg?v=8', catchRate: 0.40, abilityKey: 'charge', owner: 'bakugo', likes: ['spicy'],
+    battleImg: 'mha/chimi_bakugo.svg?v=9', pixelImg: 'mha/pixel/chimi_bakugo.svg?v=9', catchRate: 0.40, abilityKey: 'charge', owner: 'bakugo', likes: ['spicy'],
     stats: { hp: 64, atk: 17, def: 10, spd: 17 },
     abilityName: '炸毛引信', abilityDesc: '每次受到攻击或使用爆破技会叠 1 层蓄爆（最多 3 层）；满层后下一发爆破技会消耗层数并大幅增伤。',
     moves: ['blast_burst', 'spicy_spark', 'double_pop', 'fuse'],
@@ -187,7 +187,7 @@
   });
   M.registerSpecies('chimi_shoto', {
     no: '008', name: '轰chimi', alias: 'Todoroki Chimi', type: 'ice', kind: '半白半红的猫耳连体衣小轰',
-    battleImg: 'mha/chimi_shoto.svg?v=6', pixelImg: 'mha/pixel/chimi_shoto.svg?v=6', catchRate: 0.38, abilityKey: 'form', owner: 'shoto', likes: ['soba'],
+    battleImg: 'mha/chimi_shoto.svg?v=9', pixelImg: 'mha/pixel/chimi_shoto.svg?v=9', catchRate: 0.38, abilityKey: 'form', owner: 'shoto', likes: ['soba'],
     stats: { hp: 66, atk: 15, def: 12, spd: 15 },
     abilityName: '半冷半燃', abilityDesc: '可在冷静/燃烧形态间切换：冷静形态更耐打、冰系技能更强；燃烧形态攻击更凶，但自己也会更脆。切换消耗一回合。',
     moves: ['ice_claw', 'flame_tail', 'frost_slide', 'breathe'],

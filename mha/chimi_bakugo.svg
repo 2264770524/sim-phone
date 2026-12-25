@@ -3,7 +3,6 @@
 <defs>
 <linearGradient id="bk-bod" x1="0" y1="0" x2="0.15" y2="1"><stop offset="0" stop-color="#fbb15f"/><stop offset="0.55" stop-color="#f2923d"/><stop offset="1" stop-color="#dd782a"/></linearGradient>
 <linearGradient id="bk-face" x1="0" y1="0" x2="0.1" y2="1"><stop offset="0" stop-color="#fff7ea"/><stop offset="1" stop-color="#ffe8cd"/></linearGradient>
-<radialGradient id="bk-bead" cx="0.38" cy="0.32" r="0.75"><stop offset="0" stop-color="#ffffff"/><stop offset="0.65" stop-color="#e8edf3"/><stop offset="1" stop-color="#c4ccd7"/></radialGradient>
 <clipPath id="bk-faceclip"><ellipse cx="256" cy="226" rx="82" ry="66"/></clipPath>
 <clipPath id="bk-eyeL"><path d="M197 222 C215 226 233 236 243 245 C243 248 240 253 233 256 C221 261 206 260 199 252 C194 247 193 238 197 222 Z"/></clipPath>
 <clipPath id="bk-eyeR"><path d="M315 222 C297 226 279 236 269 245 C269 248 272 253 279 256 C291 261 306 260 313 252 C318 247 319 238 315 222 Z"/></clipPath>
@@ -25,18 +24,6 @@
 <path d="M142 352 l-8 3 M138 368 l-8 3 M160 374 l-5 6 M370 352 l8 3 M374 368 l8 3 M352 374 l5 6"/>
 <path d="M224 416 l-5 5 M288 416 l5 5 M198 392 l-6 4 M314 392 l6 4"/>
 </g>
-<circle cx="256" cy="136" r="5" fill="#d9dee6" stroke="#9aa3ae" stroke-width="3"/>
-<circle cx="222" cy="86" r="10" fill="url(#bk-bead)" stroke="#aab2be" stroke-width="3"/>
-<path d="M217.5 82.5 Q221.0 79.5 224.5 81.5" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.85"/>
-<circle cx="238" cy="103" r="9" fill="url(#bk-bead)" stroke="#aab2be" stroke-width="3"/>
-<path d="M233.9 99.8 Q237.1 97.2 240.2 99.0" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.85"/>
-<circle cx="256" cy="119" r="11" fill="url(#bk-bead)" stroke="#aab2be" stroke-width="3"/>
-<path d="M251.1 115.2 Q254.9 111.8 258.8 114.0" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.85"/>
-<circle cx="274" cy="103" r="9" fill="url(#bk-bead)" stroke="#aab2be" stroke-width="3"/>
-<path d="M269.9 99.8 Q273.1 97.2 276.2 99.0" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.85"/>
-<circle cx="290" cy="86" r="10" fill="url(#bk-bead)" stroke="#aab2be" stroke-width="3"/>
-<path d="M285.5 82.5 Q289.0 79.5 292.5 81.5" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.85"/>
-<path d="M226 94 L236 100 M242 110 L248 114 M264 114 L270 110 M276 100 L286 94" stroke="#b6bec9" stroke-width="3" stroke-linecap="round" fill="none"/>
 
 <ellipse cx="256" cy="226" rx="82" ry="66" fill="url(#bk-face)" stroke="#c8681f" stroke-width="4.5"/>
 <g clip-path="url(#bk-faceclip)">

@@ -3,7 +3,6 @@
 <defs>
 <linearGradient id="dk-bod" x1="0" y1="0" x2="0.15" y2="1"><stop offset="0" stop-color="#4cc3ae"/><stop offset="0.55" stop-color="#2fa38f"/><stop offset="1" stop-color="#238575"/></linearGradient>
 <linearGradient id="dk-face" x1="0" y1="0" x2="0.1" y2="1"><stop offset="0" stop-color="#fff7ea"/><stop offset="1" stop-color="#ffe8cd"/></linearGradient>
-<radialGradient id="dk-bead" cx="0.38" cy="0.32" r="0.75"><stop offset="0" stop-color="#ffffff"/><stop offset="0.65" stop-color="#e8edf3"/><stop offset="1" stop-color="#c4ccd7"/></radialGradient>
 <clipPath id="dk-faceclip"><ellipse cx="256" cy="226" rx="82" ry="66"/></clipPath>
 </defs>
 
@@ -23,18 +22,6 @@
 <path d="M142 352 l-8 3 M138 368 l-8 3 M160 374 l-5 6 M370 352 l8 3 M374 368 l8 3 M352 374 l5 6"/>
 <path d="M224 416 l-5 5 M288 416 l5 5 M198 392 l-6 4 M314 392 l6 4"/>
 </g>
-<circle cx="256" cy="136" r="5" fill="#d9dee6" stroke="#9aa3ae" stroke-width="3"/>
-<circle cx="222" cy="86" r="10" fill="url(#dk-bead)" stroke="#aab2be" stroke-width="3"/>
-<path d="M217.5 82.5 Q221.0 79.5 224.5 81.5" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.85"/>
-<circle cx="238" cy="103" r="9" fill="url(#dk-bead)" stroke="#aab2be" stroke-width="3"/>
-<path d="M233.9 99.8 Q237.1 97.2 240.2 99.0" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.85"/>
-<circle cx="256" cy="119" r="11" fill="url(#dk-bead)" stroke="#aab2be" stroke-width="3"/>
-<path d="M251.1 115.2 Q254.9 111.8 258.8 114.0" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.85"/>
-<circle cx="274" cy="103" r="9" fill="url(#dk-bead)" stroke="#aab2be" stroke-width="3"/>
-<path d="M269.9 99.8 Q273.1 97.2 276.2 99.0" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.85"/>
-<circle cx="290" cy="86" r="10" fill="url(#dk-bead)" stroke="#aab2be" stroke-width="3"/>
-<path d="M285.5 82.5 Q289.0 79.5 292.5 81.5" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.85"/>
-<path d="M226 94 L236 100 M242 110 L248 114 M264 114 L270 110 M276 100 L286 94" stroke="#b6bec9" stroke-width="3" stroke-linecap="round" fill="none"/>
 
 <ellipse cx="256" cy="226" rx="82" ry="66" fill="url(#dk-face)" stroke="#1c7a6b" stroke-width="4.5"/>
 <g clip-path="url(#dk-faceclip)">
