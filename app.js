@@ -19726,7 +19726,7 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     { id: 'steps', name: '计步', emoji: '👟', color: 'linear-gradient(135deg,#22c55e,#166534)', desc: '记录每天走了多少步，出门走走更健康', size: '3.2 MB' },
     { id: 'huajia', name: '画加', emoji: '🎨', color: 'linear-gradient(135deg,#8b5cf6,#ec4899)', desc: '约稿接单、和画师/买家聊稿、看作品集', size: '18.4 MB' },
     { id: 'mha', name: '英雄兽录', emoji: '🐾', color: 'linear-gradient(135deg,#0d9488,#1d4ed8)', desc: '在像素地图上找野生英雄兽，投喂、聊天、用精灵球收服和对战', size: '24.6 MB' },
-    { id: 'sport', name: '跃动训练', emoji: '🏅', color: 'linear-gradient(135deg,#2dd4bf,#f97316)', desc: '像 Switch 运动一样用手势玩：保龄球、羽毛球、击剑、足球射门', size: '15.8 MB' }
+    { id: 'sport', name: '雄英训练', emoji: '🦸', color: 'linear-gradient(135deg,#dc2626,#f59e0b)', desc: '像 Switch 运动一样用手滑屏：障碍冲刺、救援行动、个性对决、体测投掷，练出你的英雄档案', size: '16.2 MB' }
   ];
   function renderStore() {
     const box = $('#store-list');
@@ -21268,7 +21268,7 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     { id: 'life', name: '生活', icon: '#ic-life' },
     { id: 'jobs', name: '兼职', icon: '#ic-jobs' },
     { id: 'mha', name: '英雄兽录', icon: '#ic-mha', storeOnly: true },
-    { id: 'sport', name: '跃动训练', icon: '#ic-sport', storeOnly: true },
+    { id: 'sport', name: '雄英训练', icon: '#ic-sport', storeOnly: true },
     { id: 'bank', name: '银行卡', icon: '#ic-bank' },
     { id: 'huajia', name: '画加', icon: '#ic-huajia', storeOnly: true },
     { id: 'store', name: '应用商店', icon: '#ic-store' },
