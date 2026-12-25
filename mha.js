@@ -36,142 +36,24 @@
     Promise.resolve(p).then((v) => { if (!done) { done = true; clearTimeout(timer); resolve(v); } }, (e) => { if (!done) { done = true; clearTimeout(timer); reject(e); } });
   });
 
-  /* ================= 数据 ================= */
-  const TYPES = {
-    blast: { name: '爆破', emoji: '💥' },
-    grass: { name: '草', emoji: '🌿' },
-    ice: { name: '冰', emoji: '❄️' },
-    rock: { name: '岩', emoji: '🪨' },
-    fight: { name: '格斗', emoji: '🥊' }
-  };
-  /* 5 属性首尾克制环：爆破→冰/草；冰→草/岩；草→岩/格斗；岩→格斗/爆破；格斗→爆破/冰 */
-  const BEATS = {
-    blast: ['ice', 'grass'],
-    ice: ['grass', 'rock'],
-    grass: ['rock', 'fight'],
-    rock: ['fight', 'blast'],
-    fight: ['blast', 'ice']
-  };
-  const PERSONALITIES = {
-    bold: { name: '好胜', desc: '出招更凶，喜欢挑效果拔群的技能。', atkMul: 1.06, mood: '跃跃欲试', ai: 'aggr' },
-    shy: { name: '怕生', desc: '警戒心重，先投喂更容易放下戒心。', catch: -0.06, feedMul: 1.15, mood: '缩在一边', ai: 'random' },
-    glutton: { name: '贪吃', desc: '一看到吃的就挪不动步，投喂效果更好，也更容易在吃时分神。', hpMul: 1.05, feedMul: 1.4, skipAfterFeed: 0.5, mood: '盯着你的口袋', ai: 'random' },
-    clingy: { name: '粘人', desc: '爱跟在人脚边，喂过一次就会记住你。', spdMul: 1.05, feedMul: 1.1, mood: '歪头打量你', ai: 'status' },
-    sleepy: { name: '爱睡', desc: '容易打瞌睡，偶尔会漏掉一回合。', defMul: 1.04, spdMul: 0.96, doze: 0.1, mood: '眼皮打架', ai: 'random' },
-    calm: { name: '慢热', desc: '刚见面有点拘谨，熟了之后很稳。', defMul: 1.04, feedMul: 1.0, mood: '安静地看着你', ai: 'smart' }
-  };
-  const MOVES = {
-    blast_burst: { name: '小爆破', type: 'blast', power: 42, acc: 100, cd: 0, desc: '弹出一小簇火花，稳定的小招。' },
-    double_pop: { name: '双响炮', type: 'blast', power: 26, hits: 2, acc: 95, cd: 1, desc: '连续炸两下，每一下都可能叠蓄爆。' },
-    grenade_roll: { name: '手雷滚', type: 'blast', power: 68, acc: 88, cd: 2, desc: '滚过去炸开，威力很高，但容易滚偏。' },
-    fuse: { name: '引信', type: 'status', power: 0, acc: 100, cd: 2, effect: 'fuse', desc: '拉一下引信，蓄爆层数 +1。' },
-    wool_charge: { name: '羊毛冲撞', type: 'fight', power: 52, acc: 100, cd: 0, desc: '团起蓬松的羊毛撞过去。' },
-    vine_wrap: { name: '藤蔓缠绕', type: 'grass', power: 40, acc: 100, cd: 0, effect: 'slow', effectChance: 0.3, desc: '用藤蔓绊住对手，有机会让它下一回合慢半拍。' },
-    heal_wool: { name: '治愈羊毛', type: 'status', power: 0, acc: 100, cd: 3, effect: 'heal', desc: '把自己裹进暖乎乎的羊毛里，恢复约四分之一的体力。' },
-    relay_leap: { name: '接力一跃', type: 'grass', power: 64, acc: 95, cd: 1, desc: '带着队友的那一份跃出去；继承来的招式会更痛。' },
-    ice_claw: { name: '冰晶爪', type: 'ice', power: 44, acc: 100, cd: 0, desc: '爪尖结出一层薄冰，干净利落。' },
-    flame_tail: { name: '冷焰尾', type: 'blast', power: 48, acc: 100, cd: 0, desc: '尾巴尖一半冷一半烫；燃烧形态下更凶。' },
-    frost_breath: { name: '霜冻吐息', type: 'ice', power: 62, acc: 92, cd: 1, effect: 'slow', effectChance: 0.28, desc: '吐出一口白霜，有机会冻慢对手。' },
-    breathe: { name: '换气', type: 'status', power: 0, acc: 100, cd: 1, effect: 'form', desc: '在冷静/燃烧形态间切换；切换会消耗一回合。' },
-    rock_wall: { name: '岩壁撞', type: 'rock', power: 50, acc: 100, cd: 0, desc: '把身体压成一块硬邦邦的岩壁撞过去。' },
-    rock_fist: { name: '碎岩拳', type: 'fight', power: 55, acc: 95, cd: 1, desc: '硬碰硬的一拳，打完自己也有点震手。' },
-    harden: { name: '硬化', type: 'status', power: 0, acc: 100, cd: 1, priority: 1, effect: 'harden', desc: '先手硬化：本回合减伤并反伤，下一回合会慢半拍。' },
-    rend: { name: '撕裂', type: 'fight', power: 70, acc: 90, cd: 2, desc: '用硬化的爪子狠狠撕开，威力很大。' },
-    struggle: { name: '挣扎', type: 'fight', power: 32, acc: 100, cd: 0, desc: '实在没招了，只能硬来一下。' }
-  };
-  const SPECIES = {
-    dynamy: {
-      no: '001', name: '爆炸蛋子', alias: 'だいなまちゃん', type: 'blast', kind: '手榴弹身体的小家伙',
-      img: 'mha/dynamy.svg', catchRate: 0.44,
-      stats: { hp: 68, atk: 17, def: 10, spd: 15 },
-      abilityName: '蓄爆',
-      abilityDesc: '每次受到攻击或使用爆破技会叠 1 层蓄爆（最多 3 层）；满层后下一发爆破技会消耗层数并大幅增伤。',
-      moves: ['blast_burst', 'double_pop', 'grenade_roll', 'fuse'],
-      intro: '整颗绿色的手榴弹身子，金色刺猬头，黑色眼罩，尾巴是一截灰色拉环。没有四肢，但移动起来一点也不慢。',
-      hints: ['深夜的家里、河坊街', '阴雨或下雪天也容易遇到']
-    },
-    deku_sheep: {
-      no: '002', name: '绿谷羊', alias: 'Deku Sheep', type: 'grass', kind: '四足蓬松羊毛羊',
-      img: 'mha/deku_sheep.svg', catchRate: 0.48,
-      stats: { hp: 76, atk: 14, def: 13, spd: 12 },
-      abilityName: '继承',
-      abilityDesc: '队伍里有伙伴倒下时，会接住它最后一招并获得加攻；之后使用继承来的招式伤害更高。',
-      moves: ['wool_charge', 'vine_wrap', 'heal_wool', 'relay_leap'],
-      intro: '整身蓝绿色的蓬松羊毛，大团炸毛绿发，垂着两只内侧粉色的长耳，四只脚上穿着红色高帮球鞋。',
-      hints: ['清晨与白天的孤山公园、西湖', '咖啡馆、旧书店和画室附近']
-    },
-    shoto_cat: {
-      no: '003', name: '轰猫', alias: 'Shortcat', type: 'ice', kind: '半冷半燃的异色瞳猫',
-      img: 'mha/shoto_cat.svg', catchRate: 0.42,
-      stats: { hp: 64, atk: 16, def: 10, spd: 17 },
-      abilityName: '半冷半燃',
-      abilityDesc: '可在冷静/燃烧形态间切换：冷静形态更耐打、冰系技能更强；燃烧形态攻击更凶，但自己也会更脆。切换消耗一回合。',
-      moves: ['ice_claw', 'flame_tail', 'frost_breath', 'breathe'],
-      intro: '一半红一半白的脸，异色瞳，尾尖一跳一跳地闪着冰晶和火苗。它睡觉时总要占两个位置。',
-      hints: ['家里、咖啡馆、西湖边', '下雨或下雪时更常出现']
-    },
-    kirishima_dog: {
-      no: '004', name: '切岛狗', alias: 'Red Riot Dog', type: 'rock', kind: '把身体硬化成岩块的狗',
-      img: 'mha/kirishima_dog.svg', catchRate: 0.46,
-      stats: { hp: 82, atk: 14, def: 16, spd: 9 },
-      abilityName: '硬化',
-      abilityDesc: '主动使用「硬化」时先手减伤并在本回合反伤，但下一回合速度会减半。越挨打越站得住。',
-      moves: ['rock_wall', 'rock_fist', 'harden', 'rend'],
-      intro: '红色刺猬头，颈圈上挂着 R 字领牌，背和肩头长着几块小岩片。看起来凶，其实很容易被夸得尾巴停不下来。',
-      hints: ['白天的河坊街、孤山公园', '跑步或走动多的地方']
-    }
-  };
-  const FOODS = {
-    berry: { name: '树莓小饼', emoji: '🫐', price: 6, desc: '酸甜的小饼，几乎谁都爱吃。' },
-    fish: { name: '小鱼干', emoji: '🐟', price: 8, desc: '咸香耐嚼，适合嘴馋的伙伴。' },
-    honey: { name: '蜂蜜冻', emoji: '🍯', price: 8, desc: '甜丝丝的，吃完心情会变好。' }
-  };
-  const BALLS = {
-    ball: { name: '精灵球', emoji: '🔴', price: 20, desc: '标准捕捉球，野外遇到伙伴时使用。' },
-    great: { name: '高级球', emoji: '🔵', price: 60, desc: '捕捉率更高的球，球壳上有一圈蓝色反光。' }
-  };
-  const TRAINERS = [
-    {
-      id: 'deku', name: '绿谷久', title: '新人训练家', avatar: '谷', color: '#16a34a',
-      quote: '我、我叫绿谷久！这是我的第一支队伍，请多指教！',
-      intro: '我、我叫绿谷久！这是我的第一支队伍，请多指教！',
-      winLine: '白线之外……你真的很强。下次我会带着新搭档再来！',
-      loseLine: '太好了！我会把今天记在笔记本里！',
-      team: [['deku_sheep', 5, 'shy'], ['kirishima_dog', 4, 'bold']],
-      reward: 40,
-      moment: '今天和一位新训练家打了一场，虽然输了，但学到了好多。'
-    },
-    {
-      id: 'bakugo', name: '爆豪胜', title: '锋锐训练家', avatar: '爆', color: '#f97316',
-      quote: '别磨蹭。要打就快点，我可没耐心等人。',
-      intro: '别磨蹭。要打就快点，我可没耐心等人。',
-      winLine: '哈？我居然输了？……行吧，下次绝对把你炸飞。',
-      loseLine: '就这点本事？回去再练练吧。',
-      team: [['dynamy', 6, 'bold'], ['shoto_cat', 5, 'calm']],
-      reward: 65,
-      moment: '今天有人来挑战我。结果？当然是我赢了。'
-    },
-    {
-      id: 'shoto', name: '轰焦冻', title: '冷静训练家', avatar: '轰', color: '#3b82f6',
-      quote: '你的队伍搭配……有点意思。来一场吧。',
-      intro: '你的队伍搭配……有点意思。来一场吧。',
-      winLine: '我输了。你的判断比我快。',
-      loseLine: '承让。下次我会换一种打法。',
-      team: [['shoto_cat', 6, 'calm'], ['deku_sheep', 5, 'shy']],
-      reward: 55,
-      moment: '今天给轰猫换了冰形态。训练场的风很冷，它倒是很自在。'
-    }
-  ];
-  const CUP_FOES = [
-    { name: '小森', title: '新秀杯 · 第一轮', avatar: '森', color: '#16a34a', scale: -1, team: [['deku_sheep', 5, 'shy']], intro: '我、我是小森！第一轮请多指教！', winLine: '呜……第一轮就结束了。', loseLine: '居然赢了！我手都在抖。', moment: '新秀杯第一轮赢了，手还在抖。' },
-    { name: '阿铁', title: '新秀杯 · 第二轮', avatar: '铁', color: '#b45309', scale: 0, team: [['kirishima_dog', 5, 'bold'], ['dynamy', 5, 'glutton']], intro: '别看我这样，我和切岛狗可硬了！', winLine: '哎呀，撞到铁板了。', loseLine: '嘿嘿，赢了！', moment: '新秀杯第二轮，硬碰硬拿下了。' },
-    { name: '凛', title: '新秀杯 · 第三轮', avatar: '凛', color: '#0284c7', scale: 0, team: [['shoto_cat', 6, 'calm'], ['deku_sheep', 5, 'clingy']], intro: '冷静一点，把每一回合都算清楚。', winLine: '算漏了一步。', loseLine: '嗯，打得不错。', moment: '新秀杯第三轮，冰系的手感找回来了。' },
-    { name: '炎司', title: '新秀杯 · 第四轮', avatar: '炎', color: '#dc2626', scale: 1, team: [['dynamy', 7, 'bold'], ['kirishima_dog', 6, 'glutton']], intro: '第四轮了，来点真的。', winLine: '炸得漂亮……我输了。', loseLine: '这才是我想看的比赛。', moment: '新秀杯第四轮，爆炸声隔着屏幕都响。' },
-    { name: '爆豪胜', title: '新秀杯 · 决赛', avatar: '爆', color: '#f97316', scale: 1, team: [['dynamy', 7, 'bold'], ['shoto_cat', 6, 'calm']], intro: '决赛？终于来了个能看的。别让我失望。', winLine: '……决赛输给你？行，给我记住。', loseLine: '哈，冠军还是我的。', moment: '新秀杯决赛拿下了。没什么好得意的，正常发挥。' }
-  ];
+  /* ================= 内容注册表（由 mha-data.js 提供） ================= */
+  const CONTENT = window.MHA || {};
+  const TYPES = CONTENT.types || {};
+  const BEATS = CONTENT.beats || {};
+  const PERSONALITIES = CONTENT.personalities || {};
+  const MOVES = CONTENT.moves || {};
+  const SPECIES = CONTENT.species || {};
+  const ZONES = CONTENT.zones || {};
+  const ZONE_ORDER = CONTENT.zoneOrder || Object.keys(ZONES);
+  const FOODS = CONTENT.foods || {};
+  const BALLS = CONTENT.balls || {};
+  const TRAINERS = CONTENT.trainers || [];
+  const CUP_FOES = CONTENT.cupFoes || [];
+  const SPECIES_IDS = () => Object.keys(SPECIES);
 
   /* ================= 存档 ================= */
   const DEFAULT_ITEMS = () => ({ ball: 0, great: 0, food: { berry: 0, fish: 0, honey: 0 } });
+  const DEFAULT_MAP = () => ({ x: 7, y: 6, dir: 'down', seeded: false });
   function ensure(s) {
     if (!s) return null;
     if (!s.mha || typeof s.mha !== 'object') s.mha = {};
@@ -185,6 +67,7 @@
     m.team = m.team.filter((id) => m.creatures.some((c) => c.id === id)).slice(0, 3);
     if (!m.dex || typeof m.dex !== 'object') m.dex = {};
     if (!m.trainers || typeof m.trainers !== 'object') m.trainers = {};
+    if (!m.chats || typeof m.chats !== 'object') m.chats = {};
     if (!m.cup || typeof m.cup !== 'object') m.cup = { active: false, wins: 0, day: '' };
     if (typeof m.cup.active !== 'boolean') m.cup.active = false;
     if (typeof m.cup.wins !== 'number') m.cup.wins = 0;
@@ -192,10 +75,23 @@
     if (typeof m.nextSearchAt !== 'number') m.nextSearchAt = 0;
     if (typeof m.noticeDay !== 'string') m.noticeDay = '';
     if (typeof m.seededMoments === 'boolean') { /* keep */ } else m.seededMoments = false;
+    if (m.artStyle !== 'mono' && m.artStyle !== 'color') m.artStyle = 'color';
+    if (!m.map || typeof m.map !== 'object') m.map = DEFAULT_MAP();
+    if (!Number.isInteger(m.map.x) || !Number.isInteger(m.map.y)) { m.map.x = 7; m.map.y = 6; }
+    m.map.dir = ['down', 'up', 'left', 'right'].includes(m.map.dir) ? m.map.dir : 'down';
+    if (!m.map.seeded) seedMapStart(m);
+    if (!m.wilds || !Array.isArray(m.wilds)) m.wilds = [];
+    m.wilds = m.wilds.filter((w) => w && typeof w === 'object' && SPECIES[w.sp] && Number.isInteger(w.x) && Number.isInteger(w.y));
     if (!m.wild || typeof m.wild !== 'object' || !SPECIES[m.wild.sp]) m.wild = null;
+    if (m.wild) {
+      const same = m.wilds.find((w) => w.id === m.wild.id);
+      if (same) m.wild = same;
+      else if (m.wilds.length) m.wild = null;
+    }
+    m.creatures.forEach((c) => ensureCreatureMoves(c));
     if (typeof m.starterChosen !== 'boolean') m.starterChosen = m.creatures.length > 0;
     if (typeof m.starterGiven !== 'boolean') m.starterGiven = m.creatures.length > 0;
-    m.v = 1;
+    m.v = 2;
     return m;
   }
   function creatureById(m, id) { return m.creatures.find((c) => c.id === id) || null; }
@@ -204,12 +100,44 @@
     return Math.max(...m.creatures.map((c) => Number(c.lvl) || 5));
   }
   function newCreatureId() { return 'mha_' + Date.now().toString(36) + '_' + Math.floor(Math.random() * 9999).toString(36); }
+  function defaultMoves(sp) {
+    const x = SPECIES[sp];
+    return ((x && x.moves) || []).filter((id) => MOVES[id]).slice(0, 4);
+  }
+  function learnedMovesFor(sp, lvl) {
+    const out = defaultMoves(sp).slice();
+    const x = SPECIES[sp];
+    ((x && x.learn) || []).forEach((pair) => {
+      if (Array.isArray(pair) && Number(pair[0]) <= Number(lvl || 1) && MOVES[pair[1]] && !out.includes(pair[1])) out.push(pair[1]);
+    });
+    return out;
+  }
+  function ensureCreatureMoves(c) {
+    if (!c || !SPECIES[c.sp]) return;
+    const all = learnedMovesFor(c.sp, c.lvl);
+    if (!Array.isArray(c.learned)) c.learned = all;
+    else {
+      all.forEach((id) => { if (!c.learned.includes(id)) c.learned.push(id); });
+      c.learned = c.learned.filter((id) => MOVES[id]);
+      if (!c.learned.length) c.learned = all;
+    }
+    const base = defaultMoves(c.sp);
+    if (!Array.isArray(c.moves) || !c.moves.length) c.moves = base.slice();
+    c.moves = c.moves.filter((id) => MOVES[id]);
+    c.moves.forEach((id) => { if (!c.learned.includes(id)) c.learned.push(id); });
+    base.forEach((id) => { if (c.moves.length < 4 && !c.moves.includes(id)) c.moves.push(id); });
+    c.moves = c.moves.slice(0, 4);
+    if (!c.moves.length) c.moves = ['struggle'];
+  }
   function makeCreature(sp, lvl, pers, name) {
-    return {
+    const c = {
       id: newCreatureId(), sp, name: name || SPECIES[sp].name, lvl: clamp(Number(lvl) || 5, 1, 50),
       exp: 0, pers: PERSONALITIES[pers] ? pers : 'calm', mood: PERSONALITIES[pers] ? PERSONALITIES[pers].mood : '安静地看着你',
-      fedDay: '', lastFeedTs: 0, reactions: [], capturedAt: st().clock
+      fedDay: '', lastFeedTs: 0, reactions: [], capturedAt: st().clock,
+      moves: defaultMoves(sp).slice(), learned: learnedMovesFor(sp, lvl)
     };
+    ensureCreatureMoves(c);
+    return c;
   }
   function ensureStarterStock(s, m) {
     m.items = { ball: 6, great: 1, food: { berry: 3, fish: 2, honey: 1 } };
@@ -238,7 +166,14 @@
     return `<span class="mha-type-badge ${t}">${ty.emoji} ${ty.name}</span>`;
   }
   function imgOf(sp, cls) {
-    return `<img src="${SPECIES[sp].img}" class="${cls || ''}" alt="${esc(SPECIES[sp].name)}">`;
+    const x = SPECIES[sp];
+    return `<img src="${x.battleImg || x.img}" class="mha-art ${cls || ''}" alt="${esc(x.name)}">`;
+  }
+  function pixelImgOf(sp, cls, frame) {
+    const x = SPECIES[sp];
+    const base = (x.pixelImg || ('mha/pixel/' + sp + '.svg')).replace(/\.svg$/, '');
+    const src = frame === 1 ? base + '_2.svg' : base + '.svg';
+    return `<img src="${src}" class="mha-art mha-pixel-img ${cls || ''}" alt="${esc(x.name)}" draggable="false">`;
   }
   function expNeed(lvl) { return 28 + lvl * 14; }
   function grantExp(c, amount) {
@@ -246,6 +181,11 @@
     c.exp = (Number(c.exp) || 0) + amount;
     let ups = 0;
     while (c.lvl < 50 && c.exp >= expNeed(c.lvl)) { c.exp -= expNeed(c.lvl); c.lvl++; ups++; }
+    if (ups > 0) {
+      const all = learnedMovesFor(c.sp, c.lvl);
+      c.learned = c.learned || [];
+      all.forEach((id) => { if (!c.learned.includes(id)) c.learned.push(id); });
+    }
     return ups;
   }
 
@@ -278,7 +218,94 @@
     return (w && w.cond) ? String(w.cond).replace(/^[^\u4e00-\u9fa5]+/, '') : '多云';
   }
 
-  /* ================= 野生与性格 ================= */
+  /* ================= 地图与野生生态 ================= */
+  const MAP_W = 40, MAP_H = 24, TILE = 32, MAP_PX_W = MAP_W * TILE, MAP_PX_H = MAP_H * TILE;
+  const WALKABLE = 'GgF PSC'.replace(/ /g, '');
+  let MAP_GRID_CACHE = null;
+  function buildMapGrid() {
+    const W = MAP_W, H = MAP_H;
+    const g = Array.from({ length: H }, () => Array(W).fill('G'));
+    const set = (x, y, ch) => { if (x >= 0 && x < W && y >= 0 && y < H) g[y][x] = ch; };
+    const fill = (x0, y0, x1, y1, ch) => {
+      for (let y = Math.min(y0, y1); y <= Math.max(y0, y1); y++) for (let x = Math.min(x0, x1); x <= Math.max(x0, x1); x++) set(x, y, ch);
+    };
+    // 家·小区：小屋、门前小路、草丛
+    fill(5, 2, 10, 2, 'R'); fill(5, 3, 10, 4, 'B'); set(7, 4, 'D'); fill(7, 5, 7, 9, 'P');
+    fill(12, 2, 18, 6, 'g'); fill(1, 9, 20, 9, 'P');
+    fill(12, 7, 13, 7, 'F'); fill(15, 7, 16, 7, 'F');
+    // 河坊街：石板街、商铺、摊位后草丛
+    fill(20, 8, 38, 10, 'S'); fill(29, 5, 29, 10, 'S');
+    fill(24, 2, 27, 2, 'R'); fill(24, 3, 27, 4, 'B'); fill(33, 2, 36, 2, 'R'); fill(33, 3, 36, 4, 'B');
+    fill(21, 2, 22, 7, 'g'); fill(38, 2, 38, 7, 'g');
+    set(24, 7, 'L'); set(34, 7, 'L'); set(26, 6, 'F'); set(32, 6, 'F');
+    // 孤山公园：池塘、草地、林间路、训练家小广场
+    fill(7, 10, 7, 18, 'P'); fill(4, 18, 28, 18, 'P'); fill(9, 16, 12, 17, 'P');
+    fill(13, 13, 16, 15, 'W');
+    fill(3, 14, 6, 16, 'g'); fill(12, 19, 18, 21, 'g'); fill(18, 13, 19, 15, 'g');
+    // 西湖边：湖面、长桥、环湖路、岸边草丛
+    fill(25, 14, 37, 21, 'W');
+    fill(20, 13, 28, 13, 'P'); fill(31, 13, 38, 13, 'P'); fill(20, 22, 38, 22, 'P');
+    fill(29, 13, 30, 22, 'C');
+    fill(22, 14, 27, 16, 'g'); fill(22, 19, 27, 21, 'g'); fill(32, 19, 37, 21, 'g');
+    fill(29, 10, 29, 13, 'P');
+    // 零散树木
+    const trees = [[2, 2], [3, 2], [2, 3], [17, 1], [18, 1], [17, 2], [2, 6], [3, 6], [18, 8], [2, 11], [3, 11], [17, 11], [18, 11], [2, 13], [3, 13], [17, 13], [18, 13], [2, 22], [3, 22], [16, 22], [17, 22], [21, 14], [21, 16], [21, 20], [21, 21], [33, 14], [34, 14], [37, 14], [38, 14], [38, 15], [38, 20], [38, 21], [21, 17], [21, 18], [33, 22], [34, 22]];
+    trees.forEach(([x, y]) => { if (g[y][x] === 'G') g[y][x] = 'T'; });
+    set(23, 7, 'L'); set(35, 7, 'L');
+    // 边界
+    for (let x = 0; x < W; x++) { set(x, 0, 'T'); set(x, H - 1, 'T'); }
+    for (let y = 0; y < H; y++) { set(0, y, 'T'); set(W - 1, y, 'T'); }
+    return g;
+  }
+  function mapGrid() { if (!MAP_GRID_CACHE) MAP_GRID_CACHE = buildMapGrid(); return MAP_GRID_CACHE; }
+  function tileAt(x, y) {
+    if (x < 0 || y < 0 || x >= MAP_W || y >= MAP_H) return 'T';
+    return mapGrid()[y][x];
+  }
+  function walkable(x, y) { return WALKABLE.includes(tileAt(x, y)); }
+  function zoneAt(x, y) {
+    if (y < 12) return x < 20 ? 'home' : 'street';
+    return x < 20 ? 'park' : 'lake';
+  }
+  function zoneDef(id) { return ZONES[id] || { id, name: id || '附近', emoji: '📍' }; }
+  function zoneOrder() { return ZONE_ORDER.length ? ZONE_ORDER : ['home', 'street', 'park', 'lake']; }
+  function zoneOfPlayer(m) { return zoneAt((m.map || DEFAULT_MAP()).x, (m.map || DEFAULT_MAP()).y); }
+  function seedMapStart(m) {
+    const info = placeInfo();
+    let zone = 'home';
+    zoneOrder().some((id) => {
+      const z = ZONES[id];
+      if (z && Array.isArray(z.phonePlaces) && z.phonePlaces.includes(info.id)) { zone = id; return true; }
+      return false;
+    });
+    const spawns = { home: [7, 6], street: [29, 8], park: [10, 17], lake: [30, 13] };
+    const sp = spawns[zone] || spawns.home;
+    m.map = { x: sp[0], y: sp[1], dir: 'down', seeded: true };
+  }
+  function zoneTiles(zone, chars) {
+    const out = [];
+    const ok = chars || 'g';
+    for (let y = 0; y < MAP_H; y++) for (let x = 0; x < MAP_W; x++) {
+      if (zoneAt(x, y) === zone && ok.includes(tileAt(x, y))) out.push({ x, y });
+    }
+    return out;
+  }
+  function freeTile(x, y, m, extra) {
+    if (!walkable(x, y)) return false;
+    if (m && m.map && m.map.x === x && m.map.y === y) return false;
+    if (m && Array.isArray(m.wilds) && m.wilds.some((w) => w.x === x && w.y === y)) return false;
+    if (extra && extra.some((o) => o.x === x && o.y === y)) return false;
+    return true;
+  }
+  function pickGrassTile(zone, m, extra) {
+    const tiles = zoneTiles(zone, 'g');
+    if (!tiles.length) {
+      const any = zoneTiles(zone, 'GgFPSC');
+      return pick(any.length ? any : [{ x: 7, y: 6 }]);
+    }
+    const free = tiles.filter((t) => freeTile(t.x, t.y, m, extra));
+    return pick(free.length ? free : tiles);
+  }
   function pickPersonality(h, w) {
     const pool = ['bold', 'shy', 'glutton', 'clingy', 'sleepy', 'calm'];
     const weights = { bold: 18, shy: 17, glutton: 18, clingy: 16, sleepy: 15, calm: 16 };
@@ -290,46 +317,103 @@
     for (const k of Object.keys(weights)) { r -= weights[k]; if (r <= 0) return k; }
     return pick(pool);
   }
-  function pickWildSpecies(placeId, h, w) {
-    const weights = { dynamy: 22, deku_sheep: 26, shoto_cat: 24, kirishima_dog: 28 };
-    if (placeId === 'gushan' || placeId === 'xihu') { weights.deku_sheep += 24; weights.kirishima_dog += 10; }
-    if (placeId === 'home') { weights.shoto_cat += 24; weights.dynamy += 10; }
-    if (placeId === 'street') { weights.kirishima_dog += 20; weights.dynamy += 18; }
-    if (placeId === 'cafe' || placeId === 'bookstore' || placeId === 'studio') { weights.deku_sheep += 15; weights.shoto_cat += 10; }
-    if (h >= 21 || h < 6) { weights.dynamy += 26; weights.shoto_cat += 14; weights.sleepy = 1; }
-    if (h >= 6 && h < 11) { weights.deku_sheep += 16; weights.kirishima_dog += 10; }
-    if (w && (w.rain || w.snow)) { weights.shoto_cat += 30; }
-    let total = 0; Object.keys(weights).forEach((k) => { total += weights[k]; });
+  function pickWildSpecies(zoneId, h, w) {
+    const weights = {};
+    Object.keys(SPECIES).forEach((id) => {
+      const sp = SPECIES[id];
+      let wt = Number((sp.habitat || {})[zoneId]) || 0;
+      if (wt <= 0) return;
+      if ((h >= 21 || h < 6) && id === 'dynamy') wt += 16;
+      if ((h >= 21 || h < 6) && id === 'shoto_cat') wt += 10;
+      if (h >= 6 && h < 11 && id === 'deku_sheep') wt += 14;
+      if (h >= 6 && h < 18 && id === 'kirishima_dog') wt += 8;
+      if (w && (w.rain || w.snow) && id === 'shoto_cat') wt += 22;
+      weights[id] = wt;
+    });
+    let ids = Object.keys(weights);
+    if (!ids.length) {
+      ids = Object.keys(SPECIES).filter((id) => SPECIES[id] && SPECIES[id].stats);
+      if (!ids.length) return null;
+      return pick(ids);
+    }
+    let total = 0; ids.forEach((k) => { total += weights[k]; });
     let r = Math.random() * total;
-    for (const k of Object.keys(weights)) { r -= weights[k]; if (r <= 0) return k; }
-    return 'deku_sheep';
+    for (const k of ids) { r -= weights[k]; if (r <= 0) return k; }
+    return ids[0];
   }
-  function spawnWild(force) {
+  function makeWildEntity(s, m, zoneId, pos) {
+    const w = weatherInfo(); const h = new Date(s.clock).getHours();
+    const sp = pickWildSpecies(zoneId, h, w) || Object.keys(SPECIES)[0];
+    if (!sp) return null;
+    const p = pos || pickGrassTile(zoneId, m);
+    const pers = pickPersonality(h, w);
+    return {
+      id: 'wild_' + Date.now().toString(36) + '_' + Math.floor(Math.random() * 9999).toString(36),
+      sp, lvl: clamp(topLevel(m) + rand(-1, 2), 3, 30), pers,
+      mood: (PERSONALITIES[pers] || PERSONALITIES.calm).mood,
+      catchBoost: 0, fedCount: 0, reaction: null,
+      placeId: zoneId, placeName: zoneDef(zoneId).name, zone: zoneId,
+      x: p.x, y: p.y, homeX: p.x, homeY: p.y, createdAt: s.clock
+    };
+  }
+  function ensureWilds(s, m) {
+    if (!s || !m) return;
+    if (m.wildSeeded) {
+      // 旧档或中途清空后，不在这里绕过冷却补满；spawnWild 负责补充。
+      return;
+    }
+    if (m.wild && typeof m.wild === 'object' && SPECIES[m.wild.sp]) {
+      const zone = zoneOfPlayer(m);
+      const p = pickGrassTile(zone, m);
+      const ent = Object.assign({}, m.wild, { zone, placeId: zone, placeName: zoneDef(zone).name, x: p.x, y: p.y, homeX: p.x, homeY: p.y });
+      m.wilds.push(ent); m.wild = ent;
+    }
+    const haveZones = new Set(m.wilds.map((w) => w.zone || zoneAt(w.x, w.y)));
+    zoneOrder().forEach((z) => {
+      if (!m.wilds.some((w) => (w.zone || zoneAt(w.x, w.y)) === z)) {
+        const ent = makeWildEntity(s, m, z);
+        if (ent) m.wilds.push(ent);
+      }
+    });
+    m.wildSeeded = true;
+  }
+  function spawnWild(force, zoneOverride) {
     const s = st(); const m = ensure(s); if (!s || !m) return null;
     if (battle) return null;
+    if (m.wilds.length >= 5) return null;
     if (!force && s.clock < (m.nextSearchAt || 0)) return null;
-    const info = placeInfo(); const w = weatherInfo(); const h = new Date(s.clock).getHours();
-    const sp = pickWildSpecies(info.id, h, w);
-    const top = topLevel(m);
-    const lvl = clamp(top + rand(-1, 2), 3, 30);
-    const pers = pickPersonality(h, w);
-    m.wild = {
-      id: 'wild_' + Date.now().toString(36) + '_' + Math.floor(Math.random() * 999),
-      sp, lvl, pers, mood: (PERSONALITIES[pers] || PERSONALITIES.calm).mood,
-      catchBoost: 0, fedCount: 0, reaction: null, placeId: info.id, placeName: info.name, createdAt: s.clock
-    };
-    m.dex[sp] = m.dex[sp] || { seen: 0, caught: 0 };
-    m.dex[sp].seen = (m.dex[sp].seen || 0) + 1;
+    const zone = zoneOverride || pick(zoneOrder());
+    const ent = makeWildEntity(s, m, zone);
+    if (!ent) return null;
+    m.wilds.push(ent);
     save();
-    return m.wild;
+    return ent;
   }
-  function wildHint() {
-    const info = placeInfo(); const h = new Date(st().clock).getHours();
+  function clearWild(m) {
+    const s = st(); if (!m) return;
+    const id = m.wild && m.wild.id;
+    if (id) m.wilds = (m.wilds || []).filter((w) => w.id !== id);
+    m.wild = null;
+    m.nextSearchAt = (s ? s.clock : Date.now()) + 2 * 60000;
+  }
+  function engageWild(m, id) {
+    const w = (m.wilds || []).find((x) => x.id === id); if (!w) return null;
+    m.wild = w;
+    if (SPECIES[w.sp]) {
+      m.dex[w.sp] = m.dex[w.sp] || { seen: 0, caught: 0 };
+      m.dex[w.sp].seen = (m.dex[w.sp].seen || 0) + 1;
+    }
+    save();
+    return w;
+  }
+  function wildHint(zone) {
+    const z = zone || zoneOfPlayer(ensure(st()));
+    const h = new Date(st().clock).getHours();
     const lines = [];
-    if (info.id === 'home') lines.push('家里安静，晚上常能听见窗台有动静');
-    else if (info.id === 'gushan' || info.id === 'xihu') lines.push('湖边和公园里，草丛和长椅后面最容易藏着伙伴');
-    else if (info.id === 'street') lines.push('街上人多，有些小家伙会躲在灯笼和摊位后面');
-    else lines.push('这附近偶尔会有野生英雄兽路过');
+    if (z === 'home') lines.push('小区草丛和屋后最容易藏着伙伴');
+    else if (z === 'park') lines.push('公园草地和池塘边常能听见动静');
+    else if (z === 'street') lines.push('河坊街的摊位后面和巷子口有草丛');
+    else lines.push('西湖边的岸草和长桥附近总有小家伙');
     if (h >= 21 || h < 6) lines.push('深夜更容易遇到爆炸蛋子');
     else if (h >= 6 && h < 11) lines.push('清晨的绿谷羊比较活跃');
     return lines.join('；') + '。';
@@ -415,51 +499,161 @@
     return { text: local, source: 'local' };
   }
 
+  /* ================= 地图角色对话（可选 LLM + 本地兜底） ================= */
+  const WILD_CHAT_LINES = {
+    dynamy: ['引信轻轻晃了晃，它仰头盯着你，像在判断你有没有威胁。', '它往草丛里缩了半颗，又忍不住探出来看你。', '喉咙里发出低低的咕噜声，尾巴上的拉环叮了一下。', '它绕着你转了半圈，停了下来，明显是在等你先开口。'],
+    deku_sheep: ['它把耳朵转向你，咩了一声，声音很轻。', '它往你脚边挪了半步，又有点不好意思地低下头。', '羊毛抖了抖，它抬头看你，眼睛亮亮的。', '它用鼻尖碰了碰你的鞋尖，然后退回去站好。'],
+    shoto_cat: ['它安静地看着你，尾巴尖一半冒冷气一半冒小火苗。', '它眨了眨异色的眼睛，没有躲开。', '它歪了歪头，像是在认真听你说话。', '它把尾巴收回来，慢条斯理地舔了一下爪子。'],
+    kirishima_dog: ['它尾巴先甩了起来，又努力摆出一副很硬气的样子。', '它往前凑了一步，脖子上的领牌轻轻碰响。', '它低低地汪了一声，背上的岩片抖了抖。', '它围着你转了一圈，最后在你面前坐下。']
+  };
+  const WILD_FOOD_REPLIES = ['听到“吃的”，它的耳朵一下竖了起来。', '它往你手边看了看，又假装不在意地移开视线。', '它咽了一下口水，尾巴明显晃快了。'];
+  const WILD_BATTLE_REPLIES = ['它压低身子，尾巴绷紧，摆出了迎战的姿势。', '它往后退了半步，又有点不服气地看回来。', '它轻轻叫了一声，像是在说“来就来”。'];
+  const WILD_FOLLOW_REPLIES = ['它看了看你，又看了看草丛，犹豫着没有动。', '它歪着头打量你，像是在掂量你靠不靠得住。', '它往前走了半步，又停下来观察你的反应。'];
+
+  function chatTargetInfo(m, key) {
+    if (!key) return null;
+    if (key.startsWith('trainer:')) {
+      const tr = TRAINERS.find((t) => t.id === key.slice(8));
+      return tr ? { kind: 'trainer', tr } : null;
+    }
+    if (key.startsWith('wild:')) {
+      const id = key.slice(5);
+      const w = (m.wilds || []).find((x) => x.id === id) || (m.wild && m.wild.id === id ? m.wild : null);
+      return w ? { kind: 'wild', w } : null;
+    }
+    return null;
+  }
+  function chatLogOf(m, key) {
+    if (!m.chats || typeof m.chats !== 'object') m.chats = {};
+    if (!Array.isArray(m.chats[key])) m.chats[key] = [];
+    return m.chats[key];
+  }
+  function cleanChatText(t, max) {
+    let x = String(t || '').replace(/\r/g, '').replace(/\n+/g, ' ').trim();
+    x = x.replace(/^["“”'‘’]+|["“”'‘’]+$/g, '').trim();
+    x = x.replace(/^([\u4e00-\u9fa5A-Za-z]{1,8})[：:]\s*/, '');
+    x = x.replace(/\s{2,}/g, ' ');
+    const lim = max || 64;
+    if (x.length > lim) x = x.slice(0, lim - 1) + '…';
+    return x;
+  }
+  function localTrainerReply(m, tr, text) {
+    const t = String(text || '');
+    const rec = (m.trainers && m.trainers[tr.id]) || {};
+    let pool = (tr.chatLines || []).slice();
+    if (rec.lastMsg && rec.lastMsg === tr.winLine) pool = (tr.afterWinLines || []).concat(pool);
+    else if (rec.lastMsg && rec.lastMsg === tr.loseLine) pool = (tr.afterLoseLines || []).concat(pool);
+    if (!pool.length) pool = ['……嗯。'];
+    if (/新秀杯|比赛|冠军|杯/.test(t)) {
+      if (tr.id === 'bakugo') return pick(['新秀杯？赢下来不是理所当然的吗。', '那种比赛，一场一场炸过去就行了。']);
+      if (tr.id === 'shoto') return pick(['新秀杯的对手不弱。我想看看自己能走到哪。', '五连胜……需要每一轮都保持冷静。']);
+      return pick(['新秀杯我报名了！我想和更多人对战。', '我还在准备新秀杯，笔记已经写了半本了。']);
+    }
+    if (/打|挑战|来一场|切磋|比试|比一场/.test(t)) {
+      if (tr.id === 'bakugo') return pick(['行啊，别磨蹭，准备好了就点挑战。', '想打？我随时奉陪。']);
+      if (tr.id === 'shoto') return pick(['可以。正好试试新的打法。', '嗯，来一场吧。']);
+      return pick(['好、好啊！我随时都可以！', '我准备好了，请多指教！']);
+    }
+    if (/招式|技能|练|训练/.test(t)) {
+      if (tr.id === 'bakugo') return pick(['先把最顺手的那招练到闭着眼都能用。', '招式不在多，打中才有用。']);
+      if (tr.id === 'shoto') return pick(['看对面的属性，留一招换气的余地。', '冷却长的招式，要在关键回合用。']);
+      return pick(['我最近在练换招的时机，有时候还是会犹豫……', '我记了好几页笔记，还在慢慢学。']);
+    }
+    if (/伙伴|队伍|猫|羊|狗|蛋|兽/.test(t)) {
+      if (tr.id === 'deku') return pick(['我的绿谷羊和切岛狗都很努力，我也不能拖后腿。', '它们有时候比我还勇敢。']);
+      if (tr.id === 'bakugo') return pick(['爆炸蛋子？还行吧，至少跟得上我。', '伙伴只要够强就行，别拖后腿。']);
+      return pick(['轰猫今天很安静。它喜欢湖边。', '它不太爱动，但出手的时候很准。']);
+    }
+    if (/你好|嗨|在吗|哈喽/.test(t)) {
+      if (tr.id === 'bakugo') return pick(['有话就说。', '嗯，在。']);
+      if (tr.id === 'shoto') return pick(['嗯，你好。', '我在。']);
+      return pick(['你、你好！今天也来附近走走吗？', '啊，你好！我正好在带伙伴散步。']);
+    }
+    return pick(pool);
+  }
+  function localWildReply(w, text) {
+    const t = String(text || '');
+    if (/吃|饿|零食|饼|鱼|蜂蜜|喂/.test(t)) return pick(WILD_FOOD_REPLIES);
+    if (/打|挑战|来一场|比/.test(t)) return pick(WILD_BATTLE_REPLIES);
+    if (/跟我走|收服|一起|球|带走/.test(t)) return pick(WILD_FOLLOW_REPLIES);
+    const sp = w.sp;
+    return pick((WILD_CHAT_LINES[sp] || ['它歪着头看了你一会儿，像是在认真听。']).concat(PERSONALITIES[w.pers] && PERSONALITIES[w.pers].mood ? [] : []));
+  }
+  function localChatReply(m, key, text) {
+    const info = chatTargetInfo(m, key);
+    if (!info) return '……';
+    if (info.kind === 'trainer') return localTrainerReply(m, info.tr, text);
+    return localWildReply(info.w, text);
+  }
+  function trainerHistoryText(m, key, text) {
+    const log = chatLogOf(m, key).slice(-5);
+    const rows = log.map((x) => `${x.role === 'me' ? '对方' : '你'}：${x.text}`);
+    rows.push(`对方：${text}`);
+    return rows.join('\n');
+  }
+  async function generateChatReply(m, key, text) {
+    const info = chatTargetInfo(m, key);
+    const local = localChatReply(m, key, text);
+    const s = st();
+    if (!info || !s || !(s.settings && s.settings.useLLM) || typeof host.llmComplete !== 'function') return { text: local, source: 'local' };
+    const w = weatherInfo(); const zone = zoneDef(zoneOfPlayer(m));
+    let sys = '', user = trainerHistoryText(m, key, text);
+    if (info.kind === 'trainer') {
+      const tr = info.tr; const rec = (m.trainers && m.trainers[tr.id]) || {};
+      const wl = `${rec.wins || 0}胜${rec.losses || 0}负`;
+      sys = `你在模拟手机游戏《英雄兽录》里扮演训练家「${tr.name}」。性格：${tr.persona || tr.title}。你现在在「${zone.name}」附近，时间是${timeLabel(s.clock)}，天气是${weatherText(w)}。你和这个玩家的对战记录：${wl}。请用第一人称中文口语回复，1~2 句，不超过 48 个字；符合角色口吻；不要替玩家行动，不要编造系统奖励或数值，不要提 AI、提示词、游戏系统。只输出台词，不加名字前缀。`;
+    } else {
+      const ent = info.w; const sp = SPECIES[ent.sp]; const pr = PERSONALITIES[ent.pers] || PERSONALITIES.calm;
+      sys = `你在模拟手机游戏《英雄兽录》里扮演一只野生的「${sp.name}」。它的样子：${sp.kind}；性格：${pr.name}，${pr.desc.replace(/[。；].*$/, '')}。现在它在「${zone.name}」的草丛里遇到这个人，之前被投喂过 ${ent.fedCount || 0} 次。请只写它此刻的一个细小动作或声音反应，一句话，15~42 个汉字；像小动物，不要写成人台词，不要引号，不要解释，不要提玩家、AI 或游戏系统。`;
+    }
+    try {
+      const txt = await withTimeout(host.llmComplete(sys, user, 90), 7000);
+      const clean = cleanChatText(txt, info.kind === 'trainer' ? 62 : 48);
+      if (clean) return { text: clean, source: 'ai' };
+    } catch (e) { /* 本地兜底 */ }
+    return { text: local, source: 'local' };
+  }
+
   /* ================= 运行期 UI 状态 ================= */
   let battle = null;
   let busy = false;
-  let ui = { tab: 'explore', sheet: null, starterPick: 'dynamy', pendingFeed: false };
   let lastBattleConfig = null;
+  let mapRuntime = null;
+  let npcRuntime = null;
+  let mapSaveTimer = null;
+  let ui = { tab: 'explore', sheet: null, starterPick: 'dynamy', pendingFeed: false, moveSlot: 0, chatBusy: false };
 
   /* ================= 渲染：通用小件 ================= */
   function chip(text, cls) { return `<span class="mha-chip ${cls || ''}">${text}</span>`; }
-  function sceneClass() {
-    const w = weatherInfo(); const h = new Date(st().clock).getHours();
-    if (w.rain || w.snow) return 'rain';
-    if (h >= 21 || h < 6) return 'night';
-    return 'wild';
-  }
-  function sceneIcon(scene) {
-    const w = weatherInfo(); const h = new Date(st().clock).getHours();
-    if (w.snow) return '❄️';
-    if (w.rain) return '🌧️';
-    if (scene === 'night' || h >= 21 || h < 6) return '🌙';
-    return '✨';
-  }
   function teamOf(m) { return m.team.map((id) => creatureById(m, id)).filter(Boolean); }
   function caughtCount(m) { return Object.keys(m.dex || {}).filter((k) => m.dex[k] && m.dex[k].caught > 0).length; }
   function seenCount(m) { return Object.keys(m.dex || {}).filter((k) => m.dex[k] && m.dex[k].seen > 0).length; }
+  function artStyle(m) { return m && m.artStyle === 'mono' ? 'mono' : 'color'; }
   function headerHtml(m, subtitle) {
-    const info = placeInfo();
-    const sub = subtitle || `${info.emoji} ${info.name} · ${timeLabel(st().clock)} · 图鉴 ${caughtCount(m)}/4`;
+    const z = zoneDef(zoneOfPlayer(m));
+    const sub = subtitle || `${z.emoji} ${z.name} · ${timeLabel(st().clock)} · 图鉴 ${caughtCount(m)}/${Object.keys(SPECIES).length}`;
+    const mono = artStyle(m) === 'mono';
     return `<div class="mha-top">
       <button class="mha-back" data-mha-action="close" aria-label="返回桌面">←</button>
-      <div class="mha-head"><div class="mha-head-title">🐾 英雄兽录</div><div class="mha-head-sub">${esc(sub)}</div></div>
+      <div class="mha-head"><div class="mha-head-title">🐾 英雄兽录</div><div class="mha-head-sub" id="mha-head-sub">${esc(sub)}</div></div>
+      <button class="mha-style-btn ${mono ? 'mono' : ''}" data-mha-action="toggle-style" title="切换彩色/黑白画风">${mono ? '黑白' : '彩色'}</button>
       <button class="mha-bag" data-mha-action="shop">🎒 补给</button>
     </div>`;
   }
   function tabbarHtml() {
-    const tabs = [['explore', '探索', '🧭'], ['party', '伙伴', '🐾'], ['dex', '图鉴', '📖'], ['battle', '对战', '🏆']];
+    const tabs = [['explore', '地图', '🧭'], ['party', '伙伴', '🐾'], ['dex', '图鉴', '📖'], ['battle', '对战', '🏆']];
     return `<nav class="mha-tabs">${tabs.map((t) => `<button class="mha-tab ${ui.tab === t[0] ? 'active' : ''}" data-mha-action="tab" data-tab="${t[0]}"><i>${t[2]}</i><span>${t[1]}</span></button>`).join('')}</nav>`;
   }
 
   /* ================= 渲染：开局选择 ================= */
   function starterHtml() {
-    const picked = ui.starterPick || 'dynamy';
+    const ids = Object.keys(SPECIES);
+    let picked = ui.starterPick || 'dynamy';
+    if (!SPECIES[picked]) picked = ids[0] || 'dynamy';
     const sp = SPECIES[picked]; const chosenPr = PERSONALITIES.calm;
     const stat = statsOf(picked, 5, 'calm');
-    const cards = Object.keys(SPECIES).map((k) => {
-      const x = SPECIES[k]; const pr = PERSONALITIES.calm;
+    const cards = ids.map((k) => {
+      const x = SPECIES[k];
       return `<button class="mha-starter-card ${k === picked ? 'sel' : ''}" data-mha-action="select-starter" data-sp="${k}">
         ${imgOf(k)}
         <div class="nm">${esc(x.name)}</div>
@@ -471,7 +665,7 @@
     return `<div class="mha-starter-overlay">
       <div class="mha-starter-kicker">HERO BEAST RECORD</div>
       <div class="mha-starter-title">选一只伙伴，开始记录</div>
-      <div class="mha-starter-desc">旧掌机里亮起四只小家伙。它们会跟着你去不同的地方，在附近遇到野生伙伴，用精灵球收服、投喂，再一起上场。</div>
+      <div class="mha-starter-desc">旧掌机里亮起 ${ids.length} 只小家伙。它们会跟着你走进像素地图，在草丛里遇到野生伙伴，用精灵球收服、投喂，再一起上场。</div>
       <div class="mha-starter-grid">${cards}</div>
       <div class="mha-starter-detail">
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><b>${esc(sp.name)}</b> ${typeBadge(sp.type)} <span class="mha-mini-tag">Lv.5</span> <span class="mha-mini-tag">性格 · ${esc(chosenPr.name)}</span></div>
@@ -485,61 +679,469 @@
     </div>`;
   }
 
-  /* ================= 渲染：探索 ================= */
-  function exploreHtml(m) {
-    const s = st(); const w = m.wild; const info = placeInfo(); const wi = weatherInfo();
-    const scene = sceneClass();
-    const team = teamOf(m);
-    let hero = '';
-    if (w) {
-      const sp = SPECIES[w.sp]; const pr = PERSONALITIES[w.pers] || PERSONALITIES.calm;
-      const reactionHtml = w.reaction ? `<div class="mha-reaction"><span class="mha-reaction-tag">${w.reaction.source === 'ai' ? 'AI 即兴' : '小反应'}</span>${esc(w.reaction.text)}</div>` : '';
-      hero = `<div class="mha-hero ${scene}">
-        <div class="mha-hero-head"><div class="mha-hero-title">${sceneIcon(scene)} 附近的动静</div><div class="mha-hero-meta">${info.emoji} ${esc(info.name)} · ${timeLabel(s.clock)} · ${esc(weatherText(wi))}</div></div>
-        <div class="mha-wild-stage"><div class="mha-wild-glow"></div>${imgOf(w.sp, 'mha-wild-img')}</div>
-        <div class="mha-wild-name-row">
-          <div><div class="mha-wild-name">${esc(sp.name)} <span style="font-size:12px;color:#9fb2ca;font-weight:600">Lv.${w.lvl}</span></div>
-          <div class="mha-wild-sub">${esc(pr.name)} · ${esc(wildMood(w))}${w.fedCount ? ` · 已投喂 ${w.fedCount}/2` : ''}</div></div>
-          ${typeBadge(sp.type)}
+  /* ================= 渲染：像素地图 ================= */
+  function mapHudHtml(m) {
+    const z = zoneDef(zoneOfPlayer(m)); const wi = weatherInfo();
+    return `<span id="mha-hud-zone">${z.emoji} ${esc(z.name)}</span><span>🕒 ${timeLabel(st().clock)}</span><span>🌤️ ${esc(weatherText(wi))}</span>`;
+  }
+  function wildCardHtml(m) {
+    const w = m.wild; if (!w) return '';
+    const sp = SPECIES[w.sp]; const pr = PERSONALITIES[w.pers] || PERSONALITIES.calm;
+    const reaction = w.reaction ? `<div class="mha-wild-card-reaction"><span class="mha-reaction-tag">${w.reaction.source === 'ai' ? 'AI 即兴' : '小反应'}</span>${esc(w.reaction.text)}</div>` : '';
+    return `<div class="mha-wild-card">
+      <button class="mha-wild-close" data-mha-action="close-wild" aria-label="离开">×</button>
+      <div class="mha-wild-card-top">
+        ${pixelImgOf(w.sp, 'mha-wild-pixel')}
+        <div class="mha-wild-card-info">
+          <div class="mha-wild-name">${esc(sp.name)} <span>Lv.${w.lvl}</span> ${typeBadge(sp.type)}</div>
+          <div class="mha-wild-sub">${esc(pr.name)} · ${esc(wildMood(w))}${w.fedCount ? ` · 已投喂 ${w.fedCount}/2` : ''}</div>
+          ${reaction}
         </div>
-        ${reactionHtml}
       </div>
-      <div class="mha-actions">
+      <div class="mha-wild-card-actions">
         <button class="mha-btn primary" data-mha-action="start-battle">⚔️ 开打</button>
         <button class="mha-btn orange" data-mha-action="open-balls" data-ctx="wild">🔴 精灵球</button>
         <button class="mha-btn blue" data-mha-action="open-feed" data-target="wild">🍃 投喂</button>
+        <button class="mha-btn purple" data-mha-action="chat-open" data-target="wild:${esc(w.id)}">💬 聊聊</button>
       </div>
-      <div style="display:flex;gap:8px;margin-top:8px">
-        <button class="mha-btn ghost" style="flex:1" data-mha-action="open-sheet" data-sheet="help">📖 怎么玩</button>
-        <button class="mha-btn ghost" style="flex:1" data-mha-action="search" ${s.clock < (m.nextSearchAt || 0) ? 'disabled' : ''}>🔎 换一只</button>
-      </div>`;
-    } else {
-      const waitMin = Math.ceil(Math.max(0, (m.nextSearchAt || 0) - s.clock) / 60000);
-      hero = `<div class="mha-hero ${scene}">
-        <div class="mha-hero-head"><div class="mha-hero-title">${sceneIcon(scene)} 附近的动静</div><div class="mha-hero-meta">${info.emoji} ${esc(info.name)} · ${timeLabel(s.clock)} · ${esc(weatherText(wi))}</div></div>
-        <div class="mha-wild-empty"><b>附近静悄悄的</b>${esc(wildHint())}</div>
+    </div>`;
+  }
+  function zoneLabelsHtml() {
+    const labels = [
+      ['home', 2, 7], ['street', 21, 5], ['park', 2, 12], ['lake', 21, 12]
+    ];
+    return labels.map(([z, x, y]) => {
+      const d = zoneDef(z);
+      return `<span class="mha-zone-label" style="left:${x * TILE}px;top:${y * TILE}px">${d.emoji} ${esc(d.name)}</span>`;
+    }).join('');
+  }
+  function exploreHtml(m) {
+    return `<div class="mha-map-page">
+      <div class="mha-map-viewport" id="mha-map-viewport">
+        <div class="mha-map-world" id="mha-map-world">
+          <canvas id="mha-map-canvas" width="${MAP_W * 16}" height="${MAP_H * 16}" aria-label="英雄兽录地图"></canvas>
+          <div class="mha-map-labels">${zoneLabelsHtml()}</div>
+          <div class="mha-map-entities" id="mha-map-entities"></div>
+        </div>
+        <div class="mha-map-hud" id="mha-map-hud">${mapHudHtml(m)}</div>
+        <div class="mha-map-dpad" aria-label="方向键">
+          <button class="mha-dpad-up" data-mha-dir="up" aria-label="上">▲</button>
+          <button class="mha-dpad-left" data-mha-dir="left" aria-label="左">◀</button>
+          <button class="mha-dpad-right" data-mha-dir="right" aria-label="右">▶</button>
+          <button class="mha-dpad-down" data-mha-dir="down" aria-label="下">▼</button>
+        </div>
+        <div class="mha-map-hint" id="mha-map-hint">点地面走过去 · 靠近草丛里的伙伴</div>
+        ${wildCardHtml(m)}
       </div>
-      <div class="mha-actions" style="grid-template-columns:1fr 1fr">
-        <button class="mha-btn primary" data-mha-action="search" ${s.clock < (m.nextSearchAt || 0) ? 'disabled' : ''}>🔎 ${s.clock < (m.nextSearchAt || 0) ? `再等等（${waitMin} 分钟）` : '四处找找'}</button>
-        <button class="mha-btn ghost" data-mha-action="open-sheet" data-sheet="help">📖 怎么玩</button>
-      </div>`;
+    </div>`;
+  }
+
+  /* ================= 像素地图：绘制与操作 ================= */
+  const DIRS = { up: { dx: 0, dy: -1 }, down: { dx: 0, dy: 1 }, left: { dx: -1, dy: 0 }, right: { dx: 1, dy: 0 } };
+  const TILE_CACHE = {};
+  function tileCanvas(ch, variant) {
+    const key = ch + ':' + variant;
+    if (TILE_CACHE[key]) return TILE_CACHE[key];
+    const cv = document.createElement('canvas'); cv.width = 16; cv.height = 16;
+    const ctx = cv.getContext('2d');
+    const dot = (x, y, c, w, h) => { ctx.fillStyle = c; ctx.fillRect(x, y, w || 1, h || 1); };
+    const fill = (c) => { ctx.fillStyle = c; ctx.fillRect(0, 0, 16, 16); };
+    const baseGrass = variant ? '#5a9d4b' : '#5fa750';
+    if (ch === 'G' || ch === 'g' || ch === 'F' || ch === 'L') {
+      fill(ch === 'g' ? (variant ? '#3f8145' : '#43884a') : baseGrass);
+      if (ch === 'G') {
+        dot(variant ? 3 : 5, variant ? 4 : 3, '#6db65b'); dot(variant ? 10 : 11, 9, '#6db65b'); dot(4, 12, '#4a8840', 2, 1); dot(12, 4, '#4a8840', 2, 1);
+      }
+      if (ch === 'g') {
+        for (let i = 0; i < 4; i++) {
+          const bx = 2 + i * 4 + (variant && i === 1 ? 1 : 0);
+          dot(bx, 6, '#2f6c37', 2, 8); dot(bx + (i % 2 ? 0 : 1), 4, '#63ad58', 1, 4); dot(bx + 1, 2, '#7cc46b', 1, 2);
+        }
+        dot(5, 13, '#2a5e30', 3, 1); dot(12, 12, '#2a5e30', 2, 1);
+      }
+      if (ch === 'F') {
+        dot(variant ? 4 : 9, 4, '#f472b6', 2, 2); dot(variant ? 4 : 9, 6, '#facc15', 1, 1); dot(variant ? 10 : 4, 10, '#f8fafc', 2, 2); dot(5, 12, '#4a8840', 2, 1);
+      }
+      if (ch === 'L') {
+        dot(7, 5, '#334155', 2, 10); dot(5, 3, '#fde68a', 6, 3); dot(6, 2, '#fef3c7', 4, 1); dot(6, 13, '#475569', 4, 2);
+      }
+      return (TILE_CACHE[key] = cv);
     }
-    const teamStrip = team.length
-      ? `<div class="mha-panel"><div class="mha-panel-head"><div class="mha-panel-title">🐾 今天同行</div><button class="mha-chat-link" data-mha-action="tab" data-tab="party" style="border:0;background:none;color:#5eead4;font-family:inherit;font-size:11px;cursor:pointer">管理队伍 ›</button></div>
-          <div style="display:flex;gap:7px;flex-wrap:wrap">${team.map((c) => `<span class="mha-team-pill">${imgOf(c.sp)}${esc(c.name)} Lv.${c.lvl}</span>`).join('')}</div></div>`
-      : '';
-    return `<div class="mha-status-row">
-        ${chip(`${info.emoji} ${esc(info.name)}`, 'teal')}
-        ${chip(`${timeLabel(s.clock)}`, 'blue')}
-        ${chip(`🌤️ ${esc(weatherText(wi))}`, (wi.rain || wi.snow) ? 'blue' : '')}
-        ${chip(`🔴 精灵球 ×${m.items.ball}`)}${chip(`🔵 高级球 ×${m.items.great}`)}
+    if (ch === 'P') {
+      fill(variant ? '#c7a06a' : '#cba56f');
+      dot(2, 3, '#b48a55', 3, 1); dot(9, 7, '#dfbd8a', 2, 2); dot(4, 11, '#dfbd8a', 2, 1); dot(11, 13, '#b48a55', 2, 1); dot(12, 2, '#b48a55', 1, 1);
+    } else if (ch === 'S') {
+      fill(variant ? '#858b94' : '#8b919a');
+      dot(0, 7, '#6f757e', 16, 1); dot(0, 15, '#6f757e', 16, 1); dot(variant ? 8 : 4, 0, '#6f757e', 1, 7); dot(variant ? 4 : 10, 8, '#6f757e', 1, 7); dot(2, 3, '#a0a6ae', 2, 1); dot(11, 11, '#737982', 2, 1);
+    } else if (ch === 'W') {
+      fill(variant ? '#3d7fbe' : '#4185c5');
+      dot(2, 4 + (variant ? 1 : 0), '#68a9e2', 5, 1); dot(9, 10 + (variant ? 1 : 0), '#2f6ca8', 5, 1); dot(4, 12, '#68a9e2', 2, 1); dot(11, 3, '#2f6ca8', 3, 1);
+    } else if (ch === 'C') {
+      fill('#b07a3f');
+      dot(0, 3, '#875526', 16, 1); dot(0, 8, '#875526', 16, 1); dot(0, 13, '#875526', 16, 1); dot(2, 5, '#d3a061', 2, 1); dot(11, 10, '#d3a061', 2, 1); dot(variant ? 7 : 4, 0, '#875526', 1, 16); dot(0, 0, '#6b421d', 1, 16); dot(15, 0, '#6b421d', 1, 16);
+    } else if (ch === 'T') {
+      fill(baseGrass);
+      dot(6, 9, '#5b3a22', 4, 7); dot(5, 9, '#3f2717', 1, 7); dot(5, 2, '#2d6535', 6, 1); dot(3, 3, '#2d6535', 10, 1); dot(2, 4, '#2d6535', 12, 4); dot(3, 8, '#2d6535', 10, 1); dot(5, 3, '#3e8a46', 6, 2); dot(4, 5, '#58a85b', 3, 2); dot(9, 6, '#3e8a46', 3, 2); dot(10, 3, '#75bf6a', 2, 1);
+      if (variant) { dot(1, 5, '#2d6535', 1, 2); dot(14, 5, '#2d6535', 1, 2); }
+    } else if (ch === 'R') {
+      fill('#a83f2c'); dot(0, 3, '#7f2d20', 16, 1); dot(0, 8, '#7f2d20', 16, 1); dot(0, 13, '#7f2d20', 16, 1); dot(0, 0, '#c85a3e', 16, 1); dot(3, 5, '#c85a3e', 2, 1); dot(9, 10, '#c85a3e', 2, 1); dot(variant ? 6 : 12, 2, '#7f2d20', 1, 2);
+    } else if (ch === 'B') {
+      fill('#ddc9a0'); dot(0, 0, '#a8845c', 16, 1); dot(0, 8, '#c2a77b', 16, 1); dot(variant ? 4 : 9, 3, '#6d8fb0', 4, 4); dot((variant ? 4 : 9) + 1, 3, '#9dc0dc', 1, 3); dot((variant ? 4 : 9) + 3, 3, '#9dc0dc', 1, 3); dot(0, 15, '#a8845c', 16, 1);
+    } else if (ch === 'D') {
+      fill('#e2d2ad'); dot(2, 1, '#5a3a22', 12, 15); dot(4, 3, '#7a4f2c', 8, 11); dot(10, 9, '#fbbf24', 2, 2); dot(2, 1, '#3f2717', 1, 15); dot(13, 1, '#3f2717', 1, 15);
+    } else {
+      fill(baseGrass);
+    }
+    return (TILE_CACHE[key] = cv);
+  }
+  function drawMapCanvas(cv) {
+    const ctx = cv.getContext('2d'); if (!ctx) return;
+    ctx.imageSmoothingEnabled = false;
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    for (let y = 0; y < MAP_H; y++) for (let x = 0; x < MAP_W; x++) {
+      const ch = tileAt(x, y);
+      const variant = (x * 3 + y * 5 + (ch === 'T' ? 1 : 0)) % 2;
+      ctx.drawImage(tileCanvas(ch, variant), x * 16, y * 16);
+    }
+  }
+  function ensureNpcRuntime() {
+    if (!npcRuntime) npcRuntime = {};
+    TRAINERS.forEach((t) => {
+      if (!t.mapPos) return;
+      if (!npcRuntime[t.id]) npcRuntime[t.id] = { x: t.mapPos.x, y: t.mapPos.y, homeX: t.mapPos.x, homeY: t.mapPos.y, dir: 'down', frame: 0 };
+    });
+  }
+  function npcSpriteSrc(t, dir, frame) {
+    const base = (t.pixelImg || ('mha/pixel/trainer_' + t.id)).replace(/\.svg$/, '');
+    return `${base}_${dir}_${frame}.svg`;
+  }
+  function playerSpriteSrc(dir, frame) { return `mha/pixel/player_${dir}_${frame}.svg`; }
+  function entityAt(m, x, y) {
+    if (m && m.wilds && m.wilds.some((w) => w.x === x && w.y === y)) return true;
+    if (npcRuntime) {
+      for (const id of Object.keys(npcRuntime)) { const r = npcRuntime[id]; if (r.x === x && r.y === y) return true; }
+    }
+    return false;
+  }
+  function trainerAt(exceptId, x, y) {
+    if (!npcRuntime) return false;
+    return Object.keys(npcRuntime).some((id) => id !== exceptId && npcRuntime[id].x === x && npcRuntime[id].y === y);
+  }
+  function saveMapSoon() {
+    if (mapSaveTimer) clearTimeout(mapSaveTimer);
+    mapSaveTimer = setTimeout(() => { mapSaveTimer = null; try { save(); } catch (e) {} }, 350);
+  }
+  function updateMapHud() {
+    if (!mapRuntime) return;
+    const m = ensure(st()); if (!m) return;
+    const z = zoneDef(zoneOfPlayer(m));
+    const hz = document.getElementById('mha-hud-zone');
+    if (hz) hz.textContent = `${z.emoji} ${z.name}`;
+    const hs = document.getElementById('mha-head-sub');
+    if (hs) hs.textContent = `${z.emoji} ${z.name} · ${timeLabel(st().clock)} · 图鉴 ${caughtCount(m)}/${Object.keys(SPECIES).length}`;
+  }
+  function updateCamera() {
+    if (!mapRuntime || !mapRuntime.viewport) return;
+    const vw = mapRuntime.viewport.clientWidth, vh = mapRuntime.viewport.clientHeight;
+    const m = ensure(st()); if (!m) return;
+    const px = m.map.x * TILE + TILE / 2, py = m.map.y * TILE + TILE / 2;
+    mapRuntime.camX = clamp(px - vw / 2, 0, Math.max(0, MAP_PX_W - vw));
+    mapRuntime.camY = clamp(py - vh / 2, 0, Math.max(0, MAP_PX_H - vh));
+    mapRuntime.world.style.transform = `translate(${-Math.round(mapRuntime.camX)}px, ${-Math.round(mapRuntime.camY)}px)`;
+  }
+  function positionEntity(el, x, y) {
+    if (!el) return;
+    el.style.transform = `translate(${x * TILE}px, ${y * TILE}px)`;
+    el.style.zIndex = String(20 + y);
+  }
+  function refreshPlayerDom(frame) {
+    if (!mapRuntime) return;
+    const m = ensure(st()); if (!m) return;
+    if (mapRuntime.playerEl) {
+      positionEntity(mapRuntime.playerEl, m.map.x, m.map.y);
+      const im = mapRuntime.playerEl.querySelector('img');
+      if (im) im.src = playerSpriteSrc(m.map.dir, frame || 0);
+    }
+    updateCamera(); updateMapHud();
+  }
+  function refreshNpcDom(id) {
+    if (!mapRuntime || !npcRuntime || !npcRuntime[id]) return;
+    const t = TRAINERS.find((x) => x.id === id); const r = npcRuntime[id]; const el = mapRuntime.npcEls[id];
+    if (!t || !r || !el) return;
+    positionEntity(el, r.x, r.y);
+    const im = el.querySelector('img'); if (im) im.src = npcSpriteSrc(t, r.dir, r.frame);
+  }
+  function stopMap() {
+    if (mapRuntime) {
+      if (mapRuntime.pathTimer) clearInterval(mapRuntime.pathTimer);
+      if (mapRuntime.holdTimer) clearInterval(mapRuntime.holdTimer);
+      if (mapRuntime.npcTimer) clearInterval(mapRuntime.npcTimer);
+      mapRuntime = null;
+    }
+  }
+  function mountMap() {
+    stopMap();
+    const m = ensure(st()); if (!m) return;
+    const viewport = document.getElementById('mha-map-viewport');
+    const world = document.getElementById('mha-map-world');
+    const entities = document.getElementById('mha-map-entities');
+    const cv = document.getElementById('mha-map-canvas');
+    if (!viewport || !world || !entities || !cv) return;
+    drawMapCanvas(cv);
+    ensureNpcRuntime();
+    const wilds = (m.wilds || []).filter((w) => SPECIES[w.sp]);
+    const trainers = TRAINERS.filter((t) => t.mapPos && npcRuntime[t.id]);
+    entities.innerHTML = `
+      <div class="mha-entity mha-entity-player" id="mha-player-sprite"><img class="mha-art mha-pixel-img" src="${playerSpriteSrc(m.map.dir, 0)}" alt="你" draggable="false"></div>
+      ${wilds.map((w) => `<button class="mha-entity mha-entity-wild ${m.wild && m.wild.id === w.id ? 'selected' : ''}" data-mha-action="wild-tap" data-id="${esc(w.id)}" style="transform:translate(${w.x * TILE}px,${w.y * TILE}px)">${pixelImgOf(w.sp, 'mha-entity-img')}<span class="mha-entity-tag">Lv.${w.lvl}</span></button>`).join('')}
+      ${trainers.map((t) => `<button class="mha-entity mha-entity-trainer" data-mha-action="trainer-tap" data-id="${esc(t.id)}">${`<img class="mha-art mha-pixel-img" src="${npcSpriteSrc(t, npcRuntime[t.id].dir, npcRuntime[t.id].frame)}" alt="${esc(t.name)}" draggable="false">`}<span class="mha-entity-tag">${esc(t.name)}</span></button>`).join('')}
+    `;
+    const playerEl = entities.querySelector('.mha-entity-player');
+    const npcEls = {};
+    trainers.forEach((t) => { npcEls[t.id] = entities.querySelector(`.mha-entity-trainer[data-id="${t.id}"]`); });
+    mapRuntime = {
+      m, viewport, world, entities, playerEl, npcEls, camX: 0, camY: 0,
+      path: [], pathTimer: null, holdTimer: null, holdDir: null, npcTimer: null, lastZone: zoneOfPlayer(m)
+    };
+    refreshPlayerDom(0);
+    trainers.forEach((t) => refreshNpcDom(t.id));
+    mapRuntime.npcTimer = setInterval(tickNpcs, 820);
+    if (m.wild) { const el = entities.querySelector(`.mha-entity-wild[data-id="${m.wild.id}"]`); if (el) el.classList.add('selected'); }
+  }
+  function tickNpcs() {
+    if (!mapRuntime || !npcRuntime) return;
+    if (ui.sheet || (mapRuntime.m && mapRuntime.m.wild) || busy || battle) return;
+    const m = ensure(st()); if (!m) return;
+    const dirs = ['down', 'up', 'left', 'right'];
+    TRAINERS.forEach((t) => {
+      if (!t.mapPos) return;
+      const r = npcRuntime[t.id]; if (!r) return;
+      if (Math.random() < 0.42) return; // 停一停
+      const dir = pick(dirs); const d = DIRS[dir];
+      const nx = r.x + d.dx, ny = r.y + d.dy;
+      const dist = Math.abs(nx - r.homeX) + Math.abs(ny - r.homeY);
+      if (dist <= 2 && walkable(nx, ny) && !(nx === m.map.x && ny === m.map.y) && !trainerAt(t.id, nx, ny) && !(m.wilds || []).some((w) => w.x === nx && w.y === ny)) {
+        r.x = nx; r.y = ny; r.dir = dir; r.frame = 1; refreshNpcDom(t.id);
+        setTimeout(() => { if (npcRuntime && npcRuntime[t.id] && mapRuntime) { npcRuntime[t.id].frame = 0; refreshNpcDom(t.id); } }, 240);
+      } else {
+        r.dir = dir; r.frame = 0; refreshNpcDom(t.id);
+      }
+    });
+  }
+  function mapInputBlocked() {
+    const m = ensure(st());
+    return !mapRuntime || !m || ui.sheet || m.wild || busy || battle || (ui.chatBusy === true);
+  }
+  function facePlayer(dir) {
+    const m = ensure(st()); if (!m) return;
+    m.map.dir = dir; saveMapSoon();
+  }
+  function stepPlayer(dir) {
+    if (mapInputBlocked()) return false;
+    const m = ensure(st()); if (!m) return false;
+    const d = DIRS[dir]; if (!d) return false;
+    facePlayer(dir);
+    const nx = m.map.x + d.dx, ny = m.map.y + d.dy;
+    if (!walkable(nx, ny) || entityAt(m, nx, ny)) { refreshPlayerDom(0); return false; }
+    m.map.x = nx; m.map.y = ny;
+    refreshPlayerDom(1);
+    setTimeout(() => { if (mapRuntime) refreshPlayerDom(0); }, 170);
+    saveMapSoon();
+    return true;
+  }
+  function bfsPath(sx, sy, tx, ty) {
+    if (!walkable(tx, ty) || (sx === tx && sy === ty)) return [];
+    const key = (x, y) => y * MAP_W + x;
+    const prev = new Int32Array(MAP_W * MAP_H).fill(-1);
+    const seen = new Uint8Array(MAP_W * MAP_H);
+    const q = [[sx, sy]]; seen[key(sx, sy)] = 1;
+    let head = 0;
+    const dirs = [[0, -1], [0, 1], [-1, 0], [1, 0]];
+    while (head < q.length) {
+      const [x, y] = q[head++];
+      if (x === tx && y === ty) break;
+      for (const [dx, dy] of dirs) {
+        const nx = x + dx, ny = y + dy;
+        if (nx < 0 || ny < 0 || nx >= MAP_W || ny >= MAP_H) continue;
+        const k = key(nx, ny);
+        if (seen[k] || !walkable(nx, ny)) continue;
+        seen[k] = 1; prev[k] = key(x, y); q.push([nx, ny]);
+      }
+    }
+    const endK = key(tx, ty); if (!seen[endK]) return [];
+    const path = []; let cur = endK;
+    while (cur !== key(sx, sy)) {
+      if (cur < 0) return [];
+      path.push({ x: cur % MAP_W, y: Math.floor(cur / MAP_W) });
+      cur = prev[cur];
+    }
+    path.reverse();
+    return path;
+  }
+  function stopPath() {
+    if (!mapRuntime) return;
+    if (mapRuntime.pathTimer) clearInterval(mapRuntime.pathTimer);
+    mapRuntime.pathTimer = null; mapRuntime.path = [];
+  }
+  function startPath(tx, ty) {
+    if (mapInputBlocked() || !mapRuntime) return;
+    const m = ensure(st()); if (!m) return;
+    stopPath();
+    const path = bfsPath(m.map.x, m.map.y, tx, ty);
+    if (!path.length) return;
+    mapRuntime.path = path;
+    mapRuntime.pathTimer = setInterval(() => {
+      if (!mapRuntime || mapInputBlocked()) { stopPath(); return; }
+      const mm = ensure(st()); if (!mm) { stopPath(); return; }
+      const next = mapRuntime.path.shift(); if (!next) { stopPath(); refreshPlayerDom(0); try { save(); } catch (e) {} return; }
+      const dx = next.x - mm.map.x, dy = next.y - mm.map.y;
+      const dir = dx > 0 ? 'right' : dx < 0 ? 'left' : dy > 0 ? 'down' : 'up';
+      mm.map.dir = dir;
+      if (!walkable(next.x, next.y) || entityAt(mm, next.x, next.y)) { stopPath(); refreshPlayerDom(0); return; }
+      mm.map.x = next.x; mm.map.y = next.y;
+      refreshPlayerDom(1);
+      setTimeout(() => { if (mapRuntime) refreshPlayerDom(0); }, 120);
+    }, 125);
+  }
+  function handleMapTap(e) {
+    if (!mapRuntime || mapInputBlocked()) return;
+    if (e.target.closest('.mha-entity, .mha-map-dpad, .mha-wild-card, .mha-map-hud, .mha-map-hint')) return;
+    const vp = mapRuntime.viewport; const rect = vp.getBoundingClientRect();
+    const tx = Math.floor((e.clientX - rect.left + mapRuntime.camX) / TILE);
+    const ty = Math.floor((e.clientY - rect.top + mapRuntime.camY) / TILE);
+    if (tx < 0 || ty < 0 || tx >= MAP_W || ty >= MAP_H) return;
+    startPath(tx, ty);
+  }
+  function beginHold(dir) {
+    if (mapInputBlocked() || !mapRuntime) return;
+    stopPath();
+    mapRuntime.holdDir = dir;
+    stepPlayer(dir);
+    if (mapRuntime.holdTimer) clearInterval(mapRuntime.holdTimer);
+    mapRuntime.holdTimer = setInterval(() => {
+      if (!mapRuntime || mapRuntime.holdDir !== dir) return;
+      if (!stepPlayer(dir)) { /* 撞墙就停 */ }
+    }, 145);
+  }
+  function endHold() {
+    if (!mapRuntime) return;
+    mapRuntime.holdDir = null;
+    if (mapRuntime.holdTimer) { clearInterval(mapRuntime.holdTimer); mapRuntime.holdTimer = null; }
+  }
+  function wildTap(id) {
+    if (busy || battle || ui.sheet) return;
+    const m = ensure(st()); const w = engageWild(m, id); if (!w) return;
+    ui.sheet = null; render();
+  }
+  function closeWild() {
+    const m = ensure(st()); if (!m) return;
+    m.wild = null; save(); render();
+  }
+
+  /* ================= 渲染：训练家与聊天弹层 ================= */
+  function trainerRec(m, id) {
+    if (!m.trainers[id] || typeof m.trainers[id] !== 'object') m.trainers[id] = { wins: 0, losses: 0, lastRewardDay: '', lastMsg: '', lastMomentDay: '' };
+    const r = m.trainers[id];
+    if (typeof r.wins !== 'number') r.wins = 0;
+    if (typeof r.losses !== 'number') r.losses = 0;
+    if (typeof r.lastRewardDay !== 'string') r.lastRewardDay = '';
+    if (typeof r.lastMsg !== 'string') r.lastMsg = '';
+    if (typeof r.lastMomentDay !== 'string') r.lastMomentDay = '';
+    return r;
+  }
+  function trainerLine(m, tr) {
+    const rec = trainerRec(m, tr.id);
+    if (!rec.lastMsg) return tr.intro || tr.quote;
+    return rec.lastMsg;
+  }
+  function trainerSheetHtml(m, id) {
+    const tr = TRAINERS.find((t) => t.id === id); if (!tr) return '';
+    const rec = trainerRec(m, id);
+    const line = trainerLine(m, tr);
+    return `<div class="mha-sheet-head"><div class="mha-sheet-title">${esc(tr.name)}</div><button class="mha-sheet-close" data-mha-action="close-sheet">×</button></div>
+      <div class="mha-trainer-meet">
+        <img class="mha-art mha-trainer-pixel" src="${npcSpriteSrc(tr, 'down', 0)}" alt="${esc(tr.name)}">
+        <div class="mha-trainer-meet-main">
+          <div class="mha-trainer-name">${esc(tr.name)} <span class="mha-mini-tag">${esc(tr.title)}</span></div>
+          <div class="mha-trainer-title">战绩 ${rec.wins || 0}胜${rec.losses || 0}负</div>
+          <div class="mha-trainer-dialogue">“${esc(line)}”</div>
+        </div>
       </div>
-      ${hero}
-      ${teamStrip}
-      <div class="mha-panel">
-        <div class="mha-panel-head"><div class="mha-panel-title">🧭 这时出门</div><span class="mha-mini-tag">1x 真实时间</span></div>
-        <div class="mha-panel-note">野生伙伴会跟着你所在的地点、时间和天气变：深夜的河坊街、雨雪里的湖边，都可能遇到不一样的小家伙。<br>遇到后可以先投喂再扔球；开打把体力压低，捕捉率也会更高。</div>
+      <div class="mha-trainer-actions">
+        <button class="mha-btn primary" data-mha-action="trainer-battle" data-id="${esc(tr.id)}">⚔️ 挑战</button>
+        <button class="mha-btn purple" data-mha-action="chat-open" data-target="trainer:${esc(tr.id)}">💬 聊聊</button>
+        <button class="mha-btn ghost" data-mha-action="close-sheet">离开</button>
       </div>`;
+  }
+  function chatSheetHtml(m, sheet) {
+    const key = sheet.target; const info = chatTargetInfo(m, key);
+    if (!info) return `<div class="mha-sheet-head"><div class="mha-sheet-title">聊天</div><button class="mha-sheet-close" data-mha-action="close-sheet">×</button></div><div class="mha-panel-note">对方已经不在附近了。</div>`;
+    const isTrainer = info.kind === 'trainer';
+    const tr = info.tr; const w = info.w;
+    const title = isTrainer ? tr.name : SPECIES[w.sp].name;
+    const sub = isTrainer ? tr.title : `${(PERSONALITIES[w.pers] || PERSONALITIES.calm).name} · ${wildMood(w)}`;
+    const log = chatLogOf(m, key);
+    const welcome = isTrainer ? (tr.intro || tr.quote) : '它抬头看了看你，像是在等你先开口。';
+    const bubbles = [];
+    if (!log.length) bubbles.push(`<div class="mha-chat-msg them"><span class="mha-chat-who">${esc(title)}</span>${esc(welcome)}</div>`);
+    log.forEach((msg) => {
+      const who = msg.role === 'me' ? '你' : title;
+      bubbles.push(`<div class="mha-chat-msg ${msg.role === 'me' ? 'me' : 'them'}"><span class="mha-chat-who">${esc(who)}${msg.source === 'ai' ? ' · AI 即兴' : ''}</span>${esc(msg.text)}</div>`);
+    });
+    if (ui.chatBusy) bubbles.push(`<div class="mha-chat-msg them typing"><span class="mha-chat-who">${esc(title)}</span><i></i><i></i><i></i></div>`);
+    const quick = isTrainer ? (tr.quick || []) : ['饿了吗？', '想不想跟我走？', '来打一场？'];
+    const quickHtml = quick.map((q) => `<button class="mha-chat-quick" data-mha-action="chat-send" data-text="${esc(q)}">${esc(q)}</button>`).join('');
+    return `<div class="mha-sheet-head"><div class="mha-sheet-title">💬 ${esc(title)} <span class="mha-mini-tag">${esc(sub)}</span></div><button class="mha-sheet-close" data-mha-action="close-sheet">×</button></div>
+      <div class="mha-chat-log" id="mha-chat-log">${bubbles.join('')}</div>
+      <div class="mha-chat-quick-row">${quickHtml}</div>
+      <div class="mha-chat-form">
+        <input id="mha-chat-input" class="mha-chat-input" maxlength="60" placeholder="说点什么…" autocomplete="off" ${ui.chatBusy ? 'disabled' : ''}>
+        <button class="mha-btn primary" data-mha-action="chat-send" ${ui.chatBusy ? 'disabled' : ''}>发送</button>
+      </div>
+      <div class="mha-panel-note" style="margin-top:6px">${isTrainer ? '聊聊不影响战绩；想切磋点上面的“挑战”。' : '它说的话只是当下反应，不会改变捕捉率和战斗数值。'}</div>`;
+  }
+  function focusChatInput() {
+    setTimeout(() => { try { const inp = document.getElementById('mha-chat-input'); if (inp && !inp.disabled) inp.focus(); } catch (e) {} }, 60);
+  }
+  function openChatFor(target) {
+    const m = ensure(st()); const info = chatTargetInfo(m, target);
+    if (!info) { toast('对方已经不在附近了'); return; }
+    ui.sheet = { type: 'chat', target }; render(); focusChatInput();
+  }
+  async function sendChat(m, textOverride) {
+    if (!ui.sheet || ui.sheet.type !== 'chat' || ui.chatBusy || busy) return;
+    const key = ui.sheet.target; const info = chatTargetInfo(m, key);
+    if (!info) return;
+    const inp = document.getElementById('mha-chat-input');
+    let text = (textOverride != null && textOverride !== '') ? String(textOverride) : (inp ? inp.value : '');
+    text = text.replace(/\s+/g, ' ').trim().slice(0, 60);
+    if (!text) return;
+    const log = chatLogOf(m, key);
+    const lastMe = log.length && log[log.length - 1].role === 'me' ? log[log.length - 1] : null;
+    if (lastMe && lastMe.text === text && Date.now() - (lastMe.ts || 0) < 900) return;
+    log.push({ role: 'me', text, ts: Date.now() });
+    if (log.length > 12) m.chats[key] = log.slice(-12);
+    ui.chatBusy = true;
+    save(); render();
+    let rep = null;
+    try { rep = await generateChatReply(m, key, text); } catch (e) { rep = null; }
+    if (!rep || !rep.text) rep = { text: localChatReply(m, key, text), source: 'local' };
+    const log2 = chatLogOf(m, key);
+    log2.push({ role: 'them', text: rep.text, source: rep.source, ts: Date.now() });
+    if (log2.length > 12) m.chats[key] = log2.slice(-12);
+    ui.chatBusy = false;
+    save(); render(); focusChatInput();
+  }
+  function equipMove(m, moveId) {
+    const c = creatureById(m, ui.sheet && ui.sheet.id); if (!c) return;
+    ensureCreatureMoves(c);
+    if (!(c.learned || []).includes(moveId) || c.moves.includes(moveId)) return;
+    const idx = clamp(Number(ui.moveSlot) || 0, 0, 3);
+    const old = c.moves[idx];
+    c.moves[idx] = moveId;
+    if (old && !c.learned.includes(old)) c.learned.push(old);
+    save(); render();
+    toast(`${c.name}换上了「${(MOVES[moveId] || {}).name || '新招'}」`, 1800);
   }
 
   /* ================= 渲染：伙伴 ================= */
@@ -587,7 +1189,7 @@
       </button>`;
     }).join('');
     return `<div class="mha-panel">
-        <div class="mha-panel-head"><div class="mha-panel-title">📖 英雄兽图鉴</div><span class="mha-mini-tag">已收服 ${caughtCount(m)}/4</span></div>
+        <div class="mha-panel-head"><div class="mha-panel-title">📖 英雄兽图鉴</div><span class="mha-mini-tag">已收服 ${caughtCount(m)}/${Object.keys(SPECIES).length}</span></div>
         <div class="mha-panel-note">见过一面就会留在这里。图鉴不排强弱，只记录习性和它们自己的小脾气。</div>
       </div>
       <div class="mha-dex-grid">${cards}</div>
@@ -647,15 +1249,18 @@
   function helpSheetHtml() {
     return `<div class="mha-sheet-head"><div class="mha-sheet-title">📖 怎么玩英雄兽录</div><button class="mha-sheet-close" data-mha-action="close-sheet">×</button></div>
       <div class="mha-help-list">
-        <p><b>遇到野生伙伴</b>：进入「探索」时，附近会根据地点、时间和天气出现一只野生英雄兽。点「四处找找」可以换一只（有几分钟冷却）。</p>
-        <p><b>投喂</b>：野生伙伴最多喂 2 次，每次都会提高捕捉率，并让它更放松。吃的够多以后，它可能不再第一时间攻击。每个伙伴每天也能在「伙伴」里喂一次，留下它的小反应。</p>
-        <p><b>精灵球</b>：可以直接在探索页扔球，也可以开打后把对方体力压低再扔球。高级球比普通球多 18% 捕捉率。球用完可以在补给站用支付宝余额买。</p>
-        <p><b>对战</b>：1v1，队伍最多 3 只。每回合可以出招、换人、扔球、投喂或逃跑。训练家对战是 3v3，伙伴倒下后可以免费换下一只。</p>
+        <p><b>地图</b>：点地面会自动走过去，也可以按住左下方向键。四个区域连在一起：家·小区、河坊街、孤山公园、西湖边。草丛里能看到野生的像素伙伴，靠近后点它就能投喂、聊聊、扔球或开打。</p>
+        <p><b>训练家</b>：绿谷出久在孤山公园，爆豪胜己在河坊街，轰焦冻在西湖边。他们会在附近慢慢走动；点一下可以对话、聊天或挑战，赢了当天首次有奖金。</p>
+        <p><b>招式</b>：每只伙伴有 7 个可学招式，初始 4 个，Lv.8 / 12 / 16 各学 1 个；出战时带 4 个招式，可以在伙伴详情里随时调整。招式描述都只有一句话。</p>
+        <p><b>状态</b>：战斗里只有 5 种简单状态——蓄爆、护盾、灼烧、迟缓、破甲；血条下方会显示图标。没有 PP、命中率、努力值这些复杂数值。</p>
+        <p><b>对战</b>：1v1，队伍最多 3 只。每回合可以出招、换人、扔球、投喂或逃跑；训练家对战是 3v3，伙伴倒下后可以免费换下一只。深度来自属性克制、4 个特性、换人、状态和 0~2 回合冷却。</p>
         <p><b>属性克制</b></p>
         <div class="mha-type-chart">${typeChartHtml()}</div>
-        <p style="margin-top:8px">克制 ×1.35，被抵抗 ×0.75；使用和自己属性相同的招式有 1.15 倍加成。蓄爆等特性会在战斗里自动生效。</p>
+        <p style="margin-top:8px">克制 ×1.35，被抵抗 ×0.75；使用和自己属性相同的招式有 1.15 倍加成。</p>
         <p><b>特性</b>：爆炸蛋子「蓄爆」叠满 3 层后下一发爆破技增伤；绿谷羊「继承」在队友倒下时接住其最后一招并加攻；轰猫「半冷半燃」在冷静/燃烧形态间切换；切岛狗「硬化」先手减伤反伤，但下一回合会慢半拍。</p>
-        <p><b>恢复与奖励</b>：战斗结束后队伍自动回满。训练家每天首次获胜有奖金和新秀杯奖励；看「看 TA 的手机」时，也能在别人的手机里看到兽录。</p>
+        <p><b>投喂与精灵球</b>：野生伙伴最多喂 2 次，每次提高捕捉率并触发小反应（开启 API 时是 AI 即兴，失败自动本地兜底）。高级球比普通球多 18% 捕捉率。伙伴每天也能喂一次。</p>
+        <p><b>画风</b>：右上角可以在彩色/黑白之间切换；黑白模式下地图、像素小人、野生伙伴、战斗高精度 SVG 和图鉴都会一起变灰。</p>
+        <p><b>恢复与奖励</b>：战斗结束后队伍自动回满。训练家每天首次获胜有奖金；新秀杯 5 连胜有冠军奖励；看「看 TA 的手机」时，也能在别人的手机里看到兽录。</p>
       </div>`;
   }
   function shopSheetHtml(m) {
@@ -731,11 +1336,49 @@
     const rows = [['体力', stt.hp, 260], ['攻击', stt.atk, 60], ['防御', stt.def, 60], ['速度', stt.spd, 60]];
     return `<div class="mha-stat-bars">${rows.map((r) => `<div class="mha-stat-line"><span>${r[0]}</span><div class="mha-stat-track"><i style="width:${clamp(Math.round(r[1] / r[2] * 100), 4, 100)}%"></i></div><span>${r[1]}</span></div>`).join('')}</div>`;
   }
+  function moveRowHtml(id, tag) {
+    const mv = MOVES[id]; if (!mv) return '';
+    return `<div class="mha-move-row"><div class="mha-move-main"><div class="mha-move-name">${esc(mv.name)} ${mv.type === 'status' ? '<span class="mha-type-badge status">变化</span>' : typeBadge(mv.type)} ${mv.cd > 0 ? `<span class="mha-mini-tag">冷却 ${mv.cd} 回合</span>` : ''}${tag ? `<span class="mha-mini-tag">${esc(tag)}</span>` : ''}</div><div class="mha-move-desc">${esc(mv.desc)}</div></div><div class="mha-move-power">${mv.power ? `威力 ${mv.power}${mv.hits ? '×' + mv.hits : ''}` : '—'}${mv.priority ? '<br>先手' : ''}</div></div>`;
+  }
   function movesHtml(sp) {
-    return SPECIES[sp].moves.map((id) => {
-      const mv = MOVES[id]; const t = TYPES[mv.type];
-      return `<div class="mha-move-row"><div class="mha-move-main"><div class="mha-move-name">${esc(mv.name)} ${mv.type === 'status' ? '<span class="mha-type-badge status">变化</span>' : typeBadge(mv.type)} ${mv.cd > 0 ? `<span class="mha-mini-tag">冷却 ${mv.cd} 回合</span>` : ''}</div><div class="mha-move-desc">${esc(mv.desc)}</div></div><div class="mha-move-power">${mv.power ? `威力 ${mv.power}${mv.hits ? '×' + mv.hits : ''}` : '—'}</div></div>`;
+    const x = SPECIES[sp] || {};
+    const base = (x.moves || []).slice();
+    const rows = [];
+    base.forEach((id) => rows.push([id, '初始']));
+    (x.learn || []).forEach((pair) => { if (Array.isArray(pair) && MOVES[pair[1]]) rows.push([pair[1], `Lv.${pair[0]} 学会`]); });
+    return rows.map(([id, tag]) => moveRowHtml(id, tag)).join('');
+  }
+  function creatureMovesHtml(c) {
+    ensureCreatureMoves(c);
+    return c.moves.map((id) => moveRowHtml(id)).join('');
+  }
+  function movesSheetHtml(m, sheet) {
+    const c = creatureById(m, sheet.id); if (!c) return '';
+    ensureCreatureMoves(c);
+    const idx = clamp(Number(ui.moveSlot) || 0, 0, 3);
+    const slots = c.moves.map((id, i) => {
+      const mv = MOVES[id];
+      return `<button class="mha-move-slot ${i === idx ? 'sel' : ''}" data-mha-action="move-slot" data-idx="${i}">
+        <span class="mha-move-slot-no">招式 ${i + 1}${i === idx ? ' · 待替换' : ''}</span>
+        <span class="mha-move-slot-name">${esc(mv ? mv.name : '—')} ${mv && mv.type !== 'status' ? typeBadge(mv.type) : (mv ? '<span class="mha-type-badge status">变化</span>' : '')}</span>
+        <span class="mha-move-slot-desc">${esc(mv ? mv.desc : '')}</span>
+      </button>`;
     }).join('');
+    const bench = (c.learned || []).filter((id) => !c.moves.includes(id) && MOVES[id]);
+    const next = (SPECIES[c.sp].learn || []).filter((p) => Number(p[0]) > c.lvl).sort((a, b) => a[0] - b[0])[0];
+    const benchHtml = bench.length ? bench.map((id) => {
+      const mv = MOVES[id];
+      return `<button class="mha-option" data-mha-action="equip-move" data-move="${esc(id)}">
+        <div class="mha-option-emoji">${mv.type === 'status' ? '✦' : (TYPES[mv.type] ? TYPES[mv.type].emoji : '⚔️')}</div>
+        <div class="mha-option-main"><div class="mha-option-title">${esc(mv.name)} ${mv.type === 'status' ? '<span class="mha-type-badge status">变化</span>' : typeBadge(mv.type)} ${mv.cd > 0 ? `<span class="mha-mini-tag">冷却 ${mv.cd} 回合</span>` : ''}</div><div class="mha-option-desc">${esc(mv.desc)}</div></div>
+        <div class="mha-option-side">换上<br><span style="font-size:9px;color:#8fa3bd">替换招式 ${idx + 1}</span></div>
+      </button>`;
+    }).join('') : `<div class="mha-panel-note">没有可换上的新招式。${next ? `升到 Lv.${next[0]} 会学会「${esc((MOVES[next[1]] || {}).name || '新招')}」。` : '已经学会全部招式。'}</div>`;
+    return `<div class="mha-sheet-head"><div class="mha-sheet-title">⚔️ 调整招式 · ${esc(c.name)}</div><button class="mha-sheet-close" data-mha-action="close-sheet">×</button></div>
+      <div class="mha-panel-note" style="margin-bottom:8px">先点一个要换下的招式位，再从下面挑一个已学会的招式换上。出战时只会带这 4 个招式。</div>
+      <div class="mha-move-slots">${slots}</div>
+      <div class="mha-panel-title" style="margin:10px 0 6px">其他已学会的招式</div>
+      ${benchHtml}`;
   }
   function speciesDetailHtml(sp, owned) {
     const x = SPECIES[sp]; const d = ensure(st()).dex[sp] || {}; const seen = (d.seen || 0) > 0, caught = (d.caught || 0) > 0;
@@ -743,27 +1386,32 @@
       return `<div class="mha-detail-hero" style="filter: grayscale(1);opacity:.7">${imgOf(sp)}</div>
         <div class="mha-detail-name" style="text-align:center">？？？</div>
         <div class="mha-detail-kicker" style="text-align:center">NO.${x.no} · 尚未遇见</div>
-        <div class="mha-panel" style="margin-top:10px"><div class="mha-panel-note">在探索里遇到它之后，图鉴才会记下它的名字、属性和习性。<br>出没线索：${esc(x.hints.join('；'))}。</div></div>`;
+        <div class="mha-panel" style="margin-top:10px"><div class="mha-panel-note">在地图上遇到它之后，图鉴才会记下它的名字、属性和习性。<br>出没线索：${esc((x.hints || []).join('；'))}。</div></div>`;
     }
-    return `<div class="mha-detail-hero">${imgOf(sp)}<div class="mha-detail-name">${esc(x.name)}</div><div class="mha-detail-kicker">NO.${x.no} · ${esc(x.alias)} · ${typeBadge(x.type)}</div></div>
-      <div class="mha-panel"><div class="mha-panel-note">${esc(x.intro)}</div></div>
+    return `<div class="mha-detail-hero">${imgOf(sp)}<div class="mha-detail-name">${esc(x.name)}</div><div class="mha-detail-kicker">NO.${x.no} · ${esc(x.alias || '')} · ${typeBadge(x.type)}</div></div>
+      <div class="mha-panel"><div class="mha-panel-note">${esc(x.intro || '')}</div></div>
       <div class="mha-panel"><div class="mha-panel-head"><div class="mha-panel-title">📊 Lv.5 基础能力</div></div>${statBarsHtml(sp, 5, 'calm')}</div>
-      <div class="mha-panel"><div class="mha-panel-head"><div class="mha-panel-title">✨ 特性 · ${esc(x.abilityName)}</div></div><div class="mha-panel-note">${esc(x.abilityDesc)}</div></div>
-      <div class="mha-panel"><div class="mha-panel-head"><div class="mha-panel-title">⚔️ 招式</div></div>${movesHtml(sp)}</div>
-      <div class="mha-panel"><div class="mha-panel-head"><div class="mha-panel-title">🗺️ 常出没</div></div><div class="mha-panel-note">${esc(x.hints.join('；'))}。</div></div>
+      <div class="mha-panel"><div class="mha-panel-head"><div class="mha-panel-title">✨ 特性 · ${esc(x.abilityName || '')}</div></div><div class="mha-panel-note">${esc(x.abilityDesc || '')}</div></div>
+      <div class="mha-panel"><div class="mha-panel-head"><div class="mha-panel-title">⚔️ 招式 <span class="mha-mini-tag">${(x.moves || []).length + (x.learn || []).length} 个</span></div></div>${movesHtml(sp)}</div>
+      <div class="mha-panel"><div class="mha-panel-head"><div class="mha-panel-title">🗺️ 常出没</div></div><div class="mha-panel-note">${esc((x.hints || []).join('；'))}。</div></div>
       ${caught ? `<div class="mha-panel-note" style="text-align:center;color:#5eead4">已收服 ${d.caught} 只</div>` : ''}`;
   }
   function creatureDetailHtml(m, c) {
     const sp = SPECIES[c.sp]; const pr = PERSONALITIES[c.pers] || PERSONALITIES.calm; const inTeam = m.team.includes(c.id);
+    ensureCreatureMoves(c);
     const today = dayKey(st().clock); const fed = c.fedDay === today;
     const reactions = c.reactions || [];
+    const next = (sp.learn || []).filter((p) => Number(p[0]) > c.lvl).sort((a, b) => a[0] - b[0])[0];
     return `<div class="mha-detail-hero">${imgOf(c.sp)}<div class="mha-detail-name">${esc(c.name)}</div><div class="mha-detail-kicker">Lv.${c.lvl} · ${typeBadge(sp.type)} <span class="mha-mini-tag">${esc(pr.name)}</span></div></div>
       <div class="mha-panel"><div class="mha-panel-head"><div class="mha-panel-title">现在</div><span class="mha-mini-tag">${inTeam ? '队伍中' : '盒子里'}</span></div>
         <div class="mha-panel-note">${esc(pr.desc)}<br>它现在的样子：<b>${esc(c.mood || pr.mood)}</b>${fed ? ' · 今天已经喂过' : ' · 今天还没喂'}</div>
         ${statBarsHtml(c.sp, c.lvl, c.pers)}
       </div>
       <div class="mha-panel"><div class="mha-panel-head"><div class="mha-panel-title">✨ 特性 · ${esc(sp.abilityName)}</div></div><div class="mha-panel-note">${esc(sp.abilityDesc)}</div></div>
-      <div class="mha-panel"><div class="mha-panel-head"><div class="mha-panel-title">⚔️ 招式</div></div>${movesHtml(c.sp)}</div>
+      <div class="mha-panel"><div class="mha-panel-head"><div class="mha-panel-title">⚔️ 出战招式 <span class="mha-mini-tag">${c.moves.length}/4</span></div><button class="mha-btn ghost" style="padding:5px 9px;font-size:10.5px" data-mha-action="edit-moves" data-id="${esc(c.id)}">调整招式</button></div>
+        ${creatureMovesHtml(c)}
+        <div class="mha-panel-note" style="margin-top:6px">${next ? `下一招：Lv.${next[0]} 学会「${esc((MOVES[next[1]] || {}).name || '新招')}」。` : '已经学会全部招式。'}</div>
+      </div>
       <div class="mha-panel"><div class="mha-panel-head"><div class="mha-panel-title">🍃 它的小反应</div></div>
         ${reactions.length ? reactions.slice(0, 4).map((r) => `<div class="mha-reaction" style="margin-top:6px"><span class="mha-reaction-tag">${r.source === 'ai' ? 'AI 即兴' : '小反应'}</span>${esc(r.text)}</div>`).join('') : '<div class="mha-panel-note">还没有投喂记录。喂它一次，它会留下一个小反应。</div>'}
       </div>
@@ -791,8 +1439,17 @@
       if (!c) { ui.sheet = null; return ''; }
       title = esc(c.name); body = `<div class="mha-sheet-head"><div class="mha-sheet-title">${title}</div><button class="mha-sheet-close" data-mha-action="close-sheet">×</button></div>${creatureDetailHtml(m, c)}`;
     }
+    else if (sheet.type === 'moves') {
+      body = movesSheetHtml(m, sheet);
+    }
+    else if (sheet.type === 'trainer') {
+      body = trainerSheetHtml(m, sheet.id);
+    }
+    else if (sheet.type === 'chat') {
+      body = chatSheetHtml(m, sheet);
+    }
     else if (sheet.type === 'species') {
-      const x = SPECIES[sheet.sp];
+      const x = SPECIES[sheet.sp]; if (!x) { ui.sheet = null; return ''; }
       title = (m.dex[sheet.sp] && m.dex[sheet.sp].seen) ? x.name : '？？？';
       body = `<div class="mha-sheet-head"><div class="mha-sheet-title">${esc(title)}</div><button class="mha-sheet-close" data-mha-action="close-sheet">×</button></div>${speciesDetailHtml(sheet.sp)}`;
     }
@@ -811,7 +1468,8 @@
       return battleSheetHtml(m);
     }
     if (!body) return '';
-    return `<div class="mha-overlay"><div class="mha-sheet">${body.indexOf('mha-sheet-head') >= 0 ? body : `<div class="mha-sheet-head"><div class="mha-sheet-title">${esc(title)}</div><button class="mha-sheet-close" data-mha-action="close-sheet">×</button></div>${body}`}</div></div>`;
+    const cls = sheet.type === 'chat' ? 'mha-sheet mha-chat-sheet' : 'mha-sheet';
+    return `<div class="mha-overlay"><div class="${cls}">${body.indexOf('mha-sheet-head') >= 0 ? body : `<div class="mha-sheet-head"><div class="mha-sheet-title">${esc(title)}</div><button class="mha-sheet-close" data-mha-action="close-sheet">×</button></div>${body}`}</div></div>`;
   }
 
   /* ================= 渲染：主入口 ================= */
@@ -819,8 +1477,10 @@
     const app = document.getElementById('app-mha'); if (!app) return;
     const s = st(); if (!s) return;
     const m = ensure(s);
-    if (!m.starterChosen) { app.innerHTML = starterHtml(); return; }
+    app.classList.toggle('mha-mono', artStyle(m) === 'mono');
+    if (!m.starterChosen) { stopMap(); app.innerHTML = starterHtml(); return; }
     if (battle) {
+      stopMap();
       app.innerHTML = battleHtml() + sheetHtml(m);
       const log = $('#mha-battle-log'); if (log) log.scrollTop = log.scrollHeight;
       return;
@@ -830,11 +1490,16 @@
     else if (ui.tab === 'dex') content = dexHtml(m);
     else if (ui.tab === 'battle') content = battleTabHtml(m);
     else content = exploreHtml(m);
+    const mapMode = ui.tab === 'explore';
+    if (!mapMode) stopMap();
     app.innerHTML = `<div class="mha-shell">
       ${headerHtml(m)}
-      <div class="mha-content">${content}</div>
+      <div class="mha-content ${mapMode ? 'mha-content-map' : ''}">${content}</div>
       ${tabbarHtml()}
     </div>${sheetHtml(m)}`;
+    if (mapMode) mountMap();
+    const chatLog = document.getElementById('mha-chat-log');
+    if (chatLog) chatLog.scrollTop = chatLog.scrollHeight;
   }
   function render() { try { renderMhaApp(); } catch (e) { console.warn('[mha] render error', e); } }
 
@@ -842,11 +1507,13 @@
   function makeUnit(c, isWild) {
     const sp = c.sp; const lvl = c.lvl;
     const stt = statsOf(sp, lvl, c.pers);
+    const unitMoves = ((c.moves && c.moves.length ? c.moves : defaultMoves(sp)) || []).filter((id) => MOVES[id]).slice(0, 4);
+    if (!unitMoves.length) unitMoves.push('struggle');
     return {
       id: c.id, sp, name: c.name || SPECIES[sp].name, lvl, pers: c.pers || 'calm', isWild: !!isWild,
-      side: isWild ? 'foe' : 'ally', stats: { ...stt }, hp: stt.hp, maxHp: stt.hp,
+      side: isWild ? 'foe' : 'ally', stats: { ...stt }, hp: stt.hp, maxHp: stt.hp, moves: unitMoves,
       charge: 0, form: sp === 'shoto_cat' ? 'ice' : '', formSwitched: false,
-      hardened: false, slowedTurn: -1, inherited: null, lastMove: null, cd: {}, used: {}
+      hardened: false, shield: 0, burnTurns: 0, armorTurns: 0, slowedTurn: -1, inherited: null, lastMove: null, cd: {}, used: {}
     };
   }
   function currentAlly() { return battle ? battle.allyTeam[battle.allyIdx] : null; }
@@ -866,6 +1533,9 @@
     if (u.sp === 'dynamy') arr.push(`<span class="mha-status hot">蓄爆 ${u.charge || 0}/3</span>`);
     if (u.sp === 'shoto_cat') arr.push(`<span class="mha-status ${u.form === 'burn' ? 'hot' : 'cold'}">${u.form === 'burn' ? '燃烧形态' : '冷静形态'}</span>`);
     if (u.hardened) arr.push('<span class="mha-status pink">硬化中</span>');
+    if (u.shield > 0) arr.push('<span class="mha-status cold">护盾</span>');
+    if (u.burnTurns > 0) arr.push(`<span class="mha-status hot">灼烧 ${u.burnTurns}</span>`);
+    if (u.armorTurns > 0) arr.push(`<span class="mha-status">破甲 ${u.armorTurns}</span>`);
     if (u.inherited) arr.push(`<span class="mha-status">继承 · ${esc(u.inherited.name)}</span>`);
     if (u.slowedTurn === (battle ? battle.turn : -1)) arr.push('<span class="mha-status">迟缓</span>');
     return arr.join('');
@@ -881,6 +1551,16 @@
     }
     return `<div class="mha-ally-card">${imgOf(u.sp, 'mha-ally-img')}<div class="mha-ally-info"><div class="mha-unit-name">${esc(u.name)} <span style="font-size:10.5px;color:#9fb2ca;font-weight:600">Lv.${u.lvl}</span> ${typeBadge(sp.type)}</div><div class="mha-unit-sub">${esc(pr.name)} · 你的伙伴</div>${hp}<div class="mha-statuses">${statusChips(u)}</div></div></div>`;
   }
+  function pixelIntroSrc(sp) {
+    const x = SPECIES[sp] || {};
+    return (x.pixelImg || ('mha/pixel/' + sp + '.svg'));
+  }
+  function clearBattleIntro() {
+    if (battle) battle.introSp = null;
+    const el = document.querySelector('.mha-pixel-intro'); if (el) el.remove();
+    const b = document.querySelector('.mha-battle'); if (b) b.classList.remove('mha-battle-intro');
+  }
+  function scheduleClearBattleIntro() { setTimeout(clearBattleIntro, 920); }
   function battleTitle() {
     if (!battle) return '';
     if (battle.kind === 'wild') return `野生 · ${SPECIES[battle.foeTeam[battle.foeIdx].sp].name}`;
@@ -904,7 +1584,9 @@
           <button class="mha-btn purple" data-mha-action="battle-open-feed"><i>🍃</i>投喂</button>
         </div>
         <div class="mha-battle-tip">${battle.canRun === false ? '' : '打不过可以点右上角认输/逃跑。'}</div>`;
-    return `<div class="mha-battle">
+    const introHtml = battle.introSp ? `<div class="mha-pixel-intro"><img class="mha-intro-img" src="${pixelIntroSrc(battle.introSp)}" alt=""></div>` : '';
+    return `<div class="mha-battle ${battle.introSp ? 'mha-battle-intro' : ''}">
+      ${introHtml}
       <div class="mha-battle-head">
         <button data-mha-action="battle-run" aria-label="离开">${battle.kind === 'wild' ? '🏃' : '🏳️'}</button>
         <div class="mha-battle-title">${esc(battleTitle())} · 第 ${battle.turn} 回合</div>
@@ -924,7 +1606,7 @@
     const ally = currentAlly(); const foe = currentFoe();
     let inner = '';
     if (sheet.type === 'battleMoves' && ally) {
-      const normalIds = SPECIES[ally.sp].moves;
+      const normalIds = (ally.moves || defaultMoves(ally.sp)).filter((id) => MOVES[id]);
       const anyUsable = normalIds.some((id) => (ally.cd[id] || 0) <= 0);
       const moveIds = anyUsable ? normalIds : ['struggle'];
       inner = `<div class="mha-sheet-head"><div class="mha-sheet-title">⚔️ 选一招</div><button class="mha-sheet-close" data-mha-action="close-sheet">×</button></div>
@@ -950,7 +1632,7 @@
       return `<div class="mha-overlay"><div class="mha-sheet">${inner}</div></div>`;
     }
     if (sheet.type === 'battleBalls') {
-      if (battle.kind !== 'wild') return `<div class="mha-overlay"><div class="mha-sheet"><div class="mha-sheet-head"><div class="mha-sheet-title">🔴 精灵球</div><button class="mha-sheet-close" data-mha-action="close-sheet">×</button></div><div class="mha-panel-note">训练家的伙伴不能捕捉。想收服新伙伴，去探索页找野生的英雄兽吧。</div></div></div>`;
+      if (battle.kind !== 'wild') return `<div class="mha-overlay"><div class="mha-sheet"><div class="mha-sheet-head"><div class="mha-sheet-title">🔴 精灵球</div><button class="mha-sheet-close" data-mha-action="close-sheet">×</button></div><div class="mha-panel-note">训练家的伙伴不能捕捉。想收服新伙伴，去地图的草丛里找野生的英雄兽吧。</div></div></div>`;
       ui.sheet = { type: 'balls', ctx: 'battle' }; // 复用弹层内容
       const html = ballsSheetHtml(m, ui.sheet);
       ui.sheet = { type: 'battleBalls' };
@@ -1003,28 +1685,28 @@
     battle = {
       kind: 'wild', trainer: null, cupRound: 0, foeTeam: [foe], foeIdx: 0, allyTeam: allies, allyIdx: 0,
       turn: 1, busy: false, over: false, needSwitch: false, log: [], reaction: '', reactionSource: 'local',
-      result: null, participants: [allies[0].id], startedAt: Date.now()
+      result: null, participants: [allies[0].id], startedAt: Date.now(), introSp: w.sp
     };
     ui.sheet = null; ui.tab = 'explore';
     addLog(`野生的<b>${esc(foe.name)}</b>（Lv.${foe.lvl}）跳了出来！`);
-    save(); render();
+    save(); render(); scheduleClearBattleIntro();
   }
   function startTrainerBattle(id) {
     const m = ensure(st()); const tr = TRAINERS.find((t) => t.id === id); if (!tr) return;
     if (busy || battle) return;
     const team = teamOf(m); if (!team.length) { toast('队伍里没有伙伴'); return; }
-    const foeTeam = trainerTeam(tr).map((x) => makeUnit({ id: 'foe_' + x.sp + Math.random(), sp: x.sp, name: SPECIES[x.sp].name, lvl: x.lvl, pers: x.pers }, true));
+    const foeTeam = trainerTeam(tr).map((x) => { const u = makeUnit({ id: 'foe_' + x.sp + Math.random(), sp: x.sp, name: SPECIES[x.sp].name, lvl: x.lvl, pers: x.pers }, true); u.isWild = false; return u; });
     const allies = team.map((c) => makeUnit(c, false));
     lastBattleConfig = { type: 'trainer', id };
     battle = {
       kind: 'trainer', trainer: tr, cupRound: 0, foeTeam, foeIdx: 0, allyTeam: allies, allyIdx: 0,
       turn: 1, busy: false, over: false, needSwitch: false, log: [], reaction: '', reactionSource: 'local',
-      result: null, participants: [allies[0].id], startedAt: Date.now()
+      result: null, participants: [allies[0].id], startedAt: Date.now(), introSp: foeTeam[0].sp
     };
-    ui.sheet = null;
+    ui.sheet = null; ui.tab = 'explore';
     addLog(`${tr.name}向你发起了挑战！`);
     addLog(`<b>${esc(tr.name)}</b>：「${esc(tr.intro)}」`);
-    save(); render();
+    save(); render(); scheduleClearBattleIntro();
   }
   function startCupFlow(forceRestart) {
     const m = ensure(st()); if (busy || battle) return;
@@ -1035,26 +1717,26 @@
     const m = ensure(st()); const idx = clamp(m.cup.wins || 0, 0, 4); const def = CUP_FOES[idx];
     const team = teamOf(m); if (!team.length) { toast('队伍里没有伙伴'); return; }
     const tl = cupTeam(def);
-    const foeTeam = tl.map((x) => makeUnit({ id: 'cup_' + x.sp + Math.random(), sp: x.sp, name: SPECIES[x.sp].name, lvl: x.lvl, pers: x.pers }, true));
+    const foeTeam = tl.map((x) => { const u = makeUnit({ id: 'cup_' + x.sp + Math.random(), sp: x.sp, name: SPECIES[x.sp].name, lvl: x.lvl, pers: x.pers }, true); u.isWild = false; return u; });
     const allies = team.map((c) => makeUnit(c, false));
     lastBattleConfig = { type: 'cup', round: idx };
     const tr = { id: 'cup_' + idx, name: def.name, title: def.title, avatar: def.avatar, color: def.color, intro: def.intro, winLine: def.winLine, loseLine: def.loseLine, moment: def.moment, reward: 0 };
     battle = {
       kind: 'cup', trainer: tr, cupRound: idx, foeTeam, foeIdx: 0, allyTeam: allies, allyIdx: 0,
       turn: 1, busy: false, over: false, needSwitch: false, log: [], reaction: '', reactionSource: 'local',
-      result: null, participants: [allies[0].id], startedAt: Date.now()
+      result: null, participants: [allies[0].id], startedAt: Date.now(), introSp: foeTeam[0].sp
     };
     ui.sheet = null; ui.tab = 'battle';
     addLog(`新秀杯第 ${idx + 1} 轮：<b>${esc(def.name)}</b> 站到了对面！`);
     addLog(`<b>${esc(def.name)}</b>：「${esc(def.intro)}」`);
-    save(); render();
+    save(); render(); scheduleClearBattleIntro();
   }
 
   /* ================= 战斗：出招与结算 ================= */
   function speedOf(u) { return u.stats.spd * (u.slowedTurn === battle.turn ? 0.5 : 1); }
   function usableMoves(u) {
-    const all = SPECIES[u.sp].moves.concat('struggle');
-    return all.filter((id) => (u.cd[id] || 0) <= 0);
+    const all = ((u.moves && u.moves.length ? u.moves : defaultMoves(u.sp)) || []).concat('struggle');
+    return all.filter((id, i, arr) => MOVES[id] && arr.indexOf(id) === i && (u.cd[id] || 0) <= 0);
   }
   function aiChoose() {
     const foe = currentFoe(), ally = currentAlly();
@@ -1069,6 +1751,18 @@
     if (foe.sp === 'kirishima_dog' && has('harden') && !foe.hardened && hpR < 0.72 && Math.random() < 0.68) return { type: 'move', moveId: 'harden' };
     if (foe.sp === 'shoto_cat' && has('breathe') && !foe.formSwitched && battle.turn >= 2 && Math.random() < 0.42) return { type: 'move', moveId: 'breathe' };
     if (foe.sp === 'dynamy' && has('fuse') && (foe.charge || 0) < 2 && Math.random() < 0.28) return { type: 'move', moveId: 'fuse' };
+    if (!foe.shield && hpR < 0.66) {
+      const shieldMove = usable.find((id) => MOVES[id] && MOVES[id].effect === 'shield');
+      if (shieldMove && Math.random() < 0.24) return { type: 'move', moveId: shieldMove };
+    }
+    if (ally.burnTurns <= 0) {
+      const burnMove = usable.find((id) => MOVES[id] && MOVES[id].effect === 'burn');
+      if (burnMove && Math.random() < 0.34) return { type: 'move', moveId: burnMove };
+    }
+    if (ally.armorTurns <= 0) {
+      const brk = usable.find((id) => MOVES[id] && MOVES[id].effect === 'armorBreak');
+      if (brk && Math.random() < 0.3) return { type: 'move', moveId: brk };
+    }
     const dmg = usable.filter((id) => MOVES[id] && MOVES[id].power > 0);
     if (!dmg.length) return { type: 'move', moveId: usable[0] };
     const scored = dmg.map((id) => {
@@ -1090,7 +1784,6 @@
     if (before < 3 && u.charge >= 3) addLog(`<b>${esc(u.name)}</b>的引信亮了起来——蓄爆已满！`, 'good');
   }
   function dealDamage(attacker, defender, move, mvId) {
-    const prA = PERSONALITIES[attacker.pers] || PERSONALITIES.calm;
     let typeEff = typeMul(move.type, SPECIES[defender.sp].type);
     let stab = move.type === SPECIES[attacker.sp].type ? 1.15 : 1;
     let abilityMul = 1;
@@ -1108,14 +1801,21 @@
       else abilityMul *= 1.08;
     }
     if (defender.hardened) abilityMul *= 0.5;
+    const blocked = (defender.shield || 0) > 0;
+    if (blocked) abilityMul *= 0.5;
+    const defStat = Math.max(1, defender.stats.def * (defender.armorTurns > 0 ? 0.75 : 1));
     const crit = Math.random() < 0.08 ? 1.5 : 1;
     const variance = 0.9 + Math.random() * 0.2;
-    const base = ((2 * attacker.lvl / 5 + 2) * (move.power || 30) * attacker.stats.atk / Math.max(1, defender.stats.def)) / 50 + 2;
+    const base = ((2 * attacker.lvl / 5 + 2) * (move.power || 30) * attacker.stats.atk / defStat) / 50 + 2;
     let dmg = Math.max(1, Math.round(base * typeEff * stab * crit * variance * abilityMul));
     if (burst) addLog(`<b>${esc(attacker.name)}</b>把三层蓄爆全压进了这一招！`, 'good');
     defender.hp = Math.max(0, defender.hp - dmg);
     const effText = typeEff > 1.01 ? '，效果拔群' : typeEff < 0.99 ? '，效果一般' : '';
     addLog(`<b>${esc(attacker.name)}</b>的「${esc(move.name)}」命中 <b>${esc(defender.name)}</b> <span class="hit">-${dmg}</span>${effText}${crit > 1 ? '（会心）' : ''}。`);
+    if (blocked) {
+      defender.shield = 0;
+      addLog(`<b>${esc(defender.name)}</b>的护盾碎掉，挡下了这一下的大半伤害。`, 'good');
+    }
     if (move.power > 0 && defender.sp === 'dynamy' && defender.hp > 0) addCharge(defender, 1, '受击');
     if (move.power > 0 && attacker.sp === 'dynamy' && move.type === 'blast' && attacker.hp > 0) addCharge(attacker, 1, '爆破');
     if (move.power > 0 && defender.hardened && attacker.hp > 0) {
@@ -1143,6 +1843,9 @@
       } else if (move.effect === 'harden') {
         attacker.hardened = true; attacker.slowedTurn = battle.turn + 1;
         addLog(`<b>${esc(attacker.name)}</b>把全身硬化成了岩块，本回合减伤并反震，下一回合会慢半拍。`, 'good');
+      } else if (move.effect === 'shield') {
+        if ((attacker.shield || 0) > 0) addLog(`<b>${esc(attacker.name)}</b>的护盾还在，稳稳挡着。`);
+        else { attacker.shield = 0.5; addLog(`<b>${esc(attacker.name)}</b>撑起了一层护盾，下一次挨打只受一半伤害。`, 'good'); }
       }
       return;
     }
@@ -1152,9 +1855,18 @@
       dealDamage(attacker, defender, move, moveId);
     }
     if (move.power > 0) attacker.lastMove = moveId;
-    if (move.effect === 'slow' && defender.hp > 0 && Math.random() < (move.effectChance || 0.25)) {
+    if (defender.hp <= 0) return;
+    if (move.effect === 'slow' && Math.random() < (move.effectChance || 0.25)) {
       defender.slowedTurn = battle.turn + 1;
       addLog(`<b>${esc(defender.name)}</b>被绊住了，下一回合会慢半拍。`);
+    }
+    if (move.effect === 'burn' && Math.random() < (move.effectChance || 0.3)) {
+      defender.burnTurns = 2;
+      addLog(`<b>${esc(defender.name)}</b>被烫伤了——接下来 2 回合每回合末掉一点体力。`, 'bad');
+    }
+    if (move.effect === 'armorBreak' && Math.random() < (move.effectChance || 0.35)) {
+      defender.armorTurns = 2;
+      addLog(`<b>${esc(defender.name)}</b>的防御被敲裂了——接下来 2 回合防御下降。`, 'bad');
     }
   }
   async function execFoeTurn(action) {
@@ -1211,6 +1923,18 @@
       Object.keys(u.cd).forEach((k) => { if (u.cd[k] > 0) u.cd[k] -= 1; });
     });
   }
+  function tickStatuses() {
+    if (!battle || battle.over) return;
+    [currentAlly(), currentFoe()].forEach((u) => {
+      if (!u || u.hp <= 0) return;
+      if ((u.burnTurns || 0) > 0) {
+        const d = Math.max(1, Math.round(u.maxHp * 0.06));
+        u.hp = Math.max(0, u.hp - d); u.burnTurns -= 1;
+        addLog(`<b>${esc(u.name)}</b>被灼烧着，失去了 <span class="hit">${d}</span> 点体力。`, 'bad');
+      }
+      if ((u.armorTurns || 0) > 0) u.armorTurns -= 1;
+    });
+  }
   function cleanupRound() {
     if (!battle) return;
     [currentAlly(), currentFoe()].forEach((u) => { if (u) u.hardened = false; });
@@ -1229,6 +1953,7 @@
       render();
       await sleep(420);
       await execFoeTurn(foeAction);
+      tickStatuses();
       cleanupRound();
       battle.turn++;
       const ft = resolveFaints();
@@ -1239,6 +1964,7 @@
       const ended = await attemptCapture(myAction.ball, true);
       if (!ended && battle && !battle.over) {
         await execFoeTurn(foeAction);
+        tickStatuses();
         cleanupRound();
         battle.turn++;
         resolveFaints();
@@ -1251,6 +1977,7 @@
       await execFeedInBattle(myAction.food);
       if (battle && !battle.over) {
         await execFoeTurn(foeAction);
+        tickStatuses();
         cleanupRound();
         battle.turn++;
         resolveFaints();
@@ -1273,8 +2000,9 @@
       const r1 = resolveFaints();
       if (battle.over) { battle.busy = false; save(); render(); return; }
       if (r1 === 'switch') { cleanupRound(); battle.turn++; battle.busy = false; save(); render(); return; }
-      if (currentFoe() && currentFoe().hp > 0) { await execFoeTurn(foeAction); resolveFaints(); }
+      if (currentFoe() && currentFoe().hp > 0) { await execFoeTurn(foeAction); tickStatuses(); resolveFaints(); }
     }
+    if (battle && battle.over) { battle.busy = false; save(); render(); return; }
     cleanupRound();
     battle.turn++;
     if (battle && !battle.over) battle.busy = false;
@@ -1331,7 +2059,7 @@
     const m = ensure(st());
     addLog('你收起精灵球，退出了这场遭遇。');
     battle.over = true; battle.busy = false; battle.result = null;
-    m.wild = null; m.nextSearchAt = st().clock + 2 * 60000;
+    clearWild(m); m.nextSearchAt = st().clock + 2 * 60000;
     battle = null; ui.tab = 'explore'; ui.sheet = null; save(); render();
     toast('你离开了，野生伙伴也钻进了草丛');
   }
@@ -1382,7 +2110,7 @@
       if (m.team.length < 3) { m.team.push(c.id); inTeam = true; }
       m.dex[w.sp] = m.dex[w.sp] || { seen: 0, caught: 0 }; m.dex[w.sp].caught = (m.dex[w.sp].caught || 0) + 1;
       const place = w.placeName || placeInfo().name;
-      m.wild = null; m.nextSearchAt = s.clock + 2 * 60000;
+      clearWild(m);
       try { if (host.addMemoryEvent) host.addMemoryEvent(`在英雄兽录里收服了一只${c.name}`); } catch (e) {}
       if (inBattle && battle) {
         const exp = 18 + (w.lvl || 5) * 6; const active = currentAlly();
@@ -1409,7 +2137,7 @@
       addLog(`精灵球晃了 ${shakes || 1} 下，被 <b>${esc(SPECIES[w.sp].name)}</b>弹开了……`, 'bad');
       if (Math.random() < 0.16) {
         addLog(`${esc(SPECIES[w.sp].name)}受惊钻进了草丛，不见了。`, 'bad');
-        m.wild = null; m.nextSearchAt = s.clock + 2 * 60000;
+        clearWild(m);
         finishBattle('fled');
         return true;
       }
@@ -1417,7 +2145,7 @@
       return false;
     } else {
       if (Math.random() < 0.2) {
-        m.wild = null; m.nextSearchAt = s.clock + 2 * 60000;
+        clearWild(m);
         toast(`${SPECIES[w.sp].name}受惊跑开了`, 2200);
       } else {
         w.mood = '警觉'; w.catchBoost = Math.max(0, (w.catchBoost || 0) - 0.03);
@@ -1503,7 +2231,7 @@
         lines = ['野生的伙伴退到了一边，喘着气看着你。', `出战的伙伴共获得 ${expRes.reduce((a, b) => a + b.exp, 0)} 点经验。`];
         if (ups.length) lines.push(ups.map((x) => `${x.c.name} 升到了 Lv.${x.c.lvl}`).join('，') + '。');
         if (Math.random() < 0.36) { m.items.food.berry = (m.items.food.berry || 0) + 1; rewards.push(chip('🫐 树莓小饼 ×1', 'teal')); }
-        m.wild = null; m.nextSearchAt = s.clock + 2 * 60000;
+        clearWild(m);
       } else if (battle.kind === 'trainer') {
         const tr = battle.trainer; const rec = trainerRecord(m, tr.id);
         rec.wins += 1; rec.lastMsg = tr.winLine;
@@ -1542,7 +2270,7 @@
       title = o.forfeit ? '已认输' : '战斗失败'; kicker = o.forfeit ? 'FORFEIT' : 'LOSE';
       if (battle.kind === 'wild') {
         art = battle.foeTeam[0].sp; lines = ['你和伙伴们退出了这场遭遇，在路边喘了口气。', '队伍已经恢复，下次可以把对方体力压低再捕捉。'];
-        m.wild = null; m.nextSearchAt = s.clock + 2 * 60000;
+        clearWild(m);
       } else if (battle.kind === 'trainer') {
         const tr = battle.trainer; const rec = trainerRecord(m, tr.id);
         rec.losses += 1; rec.lastMsg = tr.loseLine; trainerLine = tr.loseLine; art = tr.team[0][0];
@@ -1555,8 +2283,8 @@
       }
     } else if (outcome === 'fled') {
       title = '它跑掉了'; kicker = 'ESCAPED'; art = battle.foeTeam[0].sp;
-      lines = ['野生伙伴受惊钻进了草丛，这次没有收服成功。', '等一会儿再去附近找找吧。'];
-      m.wild = null; m.nextSearchAt = s.clock + 2 * 60000;
+      lines = ['野生伙伴受惊钻进了草丛，这次没有收服成功。', '等一会儿再去地图上找找吧。'];
+      clearWild(m);
     }
     battle.result = { outcome, title, kicker, lines, rewards, trainerLine, art, nextCup, retryCup, retryTrainer };
     save();
@@ -1568,10 +2296,6 @@
     const outcome = r && r.outcome;
     battle = null; ui.sheet = null;
     if (ui.tab !== 'party' && ui.tab !== 'dex' && ui.tab !== 'battle') ui.tab = 'explore';
-    const m = ensure(st());
-    if (ui.tab === 'explore' && !m.wild) {
-      if (st().clock >= (m.nextSearchAt || 0)) spawnWild();
-    }
     save(); render();
   }
   function handleResultRetry() {
@@ -1599,16 +2323,16 @@
     m.dex[sp] = { seen: 1, caught: 1 };
     if (!m.starterGiven) { ensureStarterStock(s, m); m.starterGiven = true; }
     m.starterChosen = true; m.nextSearchAt = 0;
+    ensureWilds(s, m);
     try { if (host.addMemoryEvent) host.addMemoryEvent(`在英雄兽录里选了${c.name}作为第一只伙伴`); } catch (e) {}
     maybeSeedMoments(m);
-    postNpcMoment('爆豪胜', '新秀杯的报名表我填了。别让我在半路碰到太弱的对手。', '💥', '#f97316');
+    postNpcMoment('爆豪胜己', '新秀杯的报名表我填了。别让我在半路碰到太弱的对手。', '💥', '#f97316');
     postNpcMoment('轰焦冻', '今天给轰猫换了冰形态。训练场的风很冷，它倒是很自在。', '❄️', '#3b82f6');
     save();
     maybeDailyNpcNotice();
-    spawnWild(true);
     ui.tab = 'explore'; ui.sheet = null;
     render();
-    toast(`你和${c.name}搭档了！先去附近看看有没有野生伙伴`, 3200);
+    toast(`你和${c.name}搭档了！去地图草丛里找找野生伙伴吧`, 3200);
   }
   function maybeSeedMoments(m) {
     if (m.seededMoments) return;
@@ -1617,10 +2341,10 @@
   function searchWild() {
     const s = st(); const m = ensure(s);
     if (busy) return;
+    if ((m.wilds || []).length >= 5) { toast('附近已经够热闹了，先去找地图上的伙伴吧'); return; }
     if (s.clock < (m.nextSearchAt || 0)) { toast('附近刚安静下来，再等一会儿'); return; }
-    const old = m.wild; m.wild = null;
-    const w = spawnWild(true);
-    if (!w) { m.wild = old; toast('附近暂时没有新的动静'); }
+    const ent = spawnWild(true, zoneOfPlayer(m));
+    if (!ent) { toast('附近暂时没有新的动静'); return; }
     ui.sheet = null; save(); render();
   }
   async function doOverworldFeed(foodKey, target, id) {
@@ -1706,10 +2430,7 @@
     const m = ensure(s);
     if (!m.starterChosen) { ui.tab = 'explore'; ui.sheet = null; render(); return; }
     maybeDailyNpcNotice();
-    if (!battle) {
-      if (!m.wild && s.clock >= (m.nextSearchAt || 0)) spawnWild(true);
-      if (ui.tab === 'explore' && !m.wild && s.clock >= (m.nextSearchAt || 0)) spawnWild(true);
-    }
+    ensureWilds(s, m);
     render();
   }
 
@@ -1719,6 +2440,9 @@
     if (!app || app.__mhaBound) return;
     app.__mhaBound = true;
     app.addEventListener('click', async (e) => {
+      if (mapRuntime && !e.target.closest('[data-mha-action], .mha-overlay, .mha-map-hud, .mha-wild-card, .mha-map-hint')) {
+        handleMapTap(e); return;
+      }
       const overlay = e.target.closest('.mha-overlay');
       if (overlay && e.target === overlay) {
         if (busy || (battle && battle.busy)) return;
@@ -1726,7 +2450,7 @@
       }
       const btn = e.target.closest('[data-mha-action]'); if (!btn) return;
       const action = btn.getAttribute('data-mha-action');
-      if (action !== 'close' && action !== 'close-sheet' && action !== 'select-starter' && action !== 'confirm-starter' && action !== 'battle-open-help' && action !== 'result-continue' && action !== 'result-cup-next' && action !== 'result-retry') {
+      if (action !== 'close' && action !== 'close-sheet' && action !== 'select-starter' && action !== 'confirm-starter' && action !== 'battle-open-help' && action !== 'result-continue' && action !== 'result-cup-next' && action !== 'result-retry' && action !== 'chat-send') {
         if (busy || (battle && battle.busy)) return;
       }
       switch (action) {
@@ -1778,24 +2502,51 @@
         case 'result-continue': handleResultContinue(); return;
         case 'result-cup-next': handleResultCupNext(); return;
         case 'result-retry': handleResultRetry(); return;
+        case 'toggle-style': {
+          const m = ensure(st()); m.artStyle = artStyle(m) === 'mono' ? 'color' : 'mono';
+          save(); render(); toast(m.artStyle === 'mono' ? '已切换为黑白画风' : '已切换为彩色画风', 1600); return;
+        }
+        case 'wild-tap': wildTap(btn.dataset.id); return;
+        case 'close-wild': closeWild(); return;
+        case 'trainer-tap': ui.sheet = { type: 'trainer', id: btn.dataset.id }; render(); return;
+        case 'chat-open': openChatFor(btn.dataset.target); return;
+        case 'chat-send': {
+          const m2 = ensure(st());
+          const txt = btn.dataset.text != null ? btn.dataset.text : '';
+          await sendChat(m2, txt); return;
+        }
+        case 'edit-moves': ui.moveSlot = 0; ui.sheet = { type: 'moves', id: btn.dataset.id }; render(); return;
+        case 'move-slot': ui.moveSlot = clamp(Number(btn.dataset.idx) || 0, 0, 3); render(); return;
+        case 'equip-move': equipMove(ensure(st()), btn.dataset.move); return;
         default: break;
       }
     });
-    /* 冷却倒计时刷新 */
-    setInterval(() => {
-      try {
-        const s = st(); const m = s && ensure(s); if (!s || !m) return;
-        const appEl = document.getElementById('app-mha');
-        if (!appEl || !appEl.classList.contains('open')) return;
-        if (busy || battle || ui.sheet || !m.starterChosen) return;
-        if (ui.tab === 'explore' && !m.wild && s.clock >= (m.nextSearchAt || 0)) {
-          const w = spawnWild(true); if (w) render();
-        } else if (ui.tab === 'explore' && !m.wild) {
-          const btn = appEl.querySelector('[data-mha-action="search"]');
-          if (btn && !btn.disabled) render();
-        }
-      } catch (e) {}
-    }, 5000);
+    /* 方向键：按住连续走 */
+    app.addEventListener('pointerdown', (e) => {
+      const btn = e.target.closest('[data-mha-dir]'); if (!btn) return;
+      e.preventDefault();
+      if (busy || battle || ui.sheet) return;
+      try { btn.setPointerCapture && btn.setPointerCapture(e.pointerId); } catch (err) {}
+      beginHold(btn.getAttribute('data-mha-dir'));
+    });
+    const endHoldEv = () => { endHold(); };
+    app.addEventListener('pointerup', endHoldEv);
+    app.addEventListener('pointercancel', endHoldEv);
+    app.addEventListener('pointerleave', endHoldEv, true);
+    /* 键盘：方向键/WASD 走地图，聊天框回车发送 */
+    document.addEventListener('keydown', (e) => {
+      if (!app.classList.contains('open')) return;
+      const tgt = e.target;
+      if (tgt && tgt.id === 'mha-chat-input') {
+        if (e.key === 'Enter') { e.preventDefault(); const m = ensure(st()); sendChat(m, tgt.value || ''); }
+        return;
+      }
+      if (battle || ui.sheet || !mapRuntime) return;
+      const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+      const dir = ({ ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', w: 'up', s: 'down', a: 'left', d: 'right' })[k];
+      if (!dir) return;
+      e.preventDefault(); stopPath(); stepPlayer(dir);
+    });
   }
 
   /* ================= 对外 ================= */

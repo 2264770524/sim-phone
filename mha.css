@@ -385,3 +385,173 @@
 .mha-option-emoji img { width: 34px; height: 34px; object-fit: contain; display: block; }
 button.mha-starter-card, button.mha-dex-card { font-family: inherit; color: inherit; }
 .mha-option-emoji { overflow: hidden; }
+
+/* ===== v2：像素地图 / 双画风 / 训练家与聊天 / 换招 ===== */
+.mha-top .mha-style-btn {
+  border: 1px solid rgba(148,163,184,.26); border-radius: 12px; padding: 7px 8px; background: rgba(148,163,184,.12);
+  color: #dbeafe; font-size: 11px; font-weight: 700; cursor: pointer; font-family: inherit; flex-shrink: 0;
+}
+.mha-top .mha-style-btn.mono { color: #e5e7eb; background: rgba(226,232,240,.16); }
+.mha-top .mha-bag { padding: 8px 8px; font-size: 11px; }
+#app-mha.mha-mono { filter: grayscale(1) contrast(1.08) brightness(1.04); }
+#app-mha.mha-mono .mha-type-badge { border: 1px solid rgba(255,255,255,.4); }
+
+.mha-content-map { padding: 0; overflow: hidden; position: relative; min-height: 0; }
+.mha-map-page { position: relative; width: 100%; height: 100%; }
+.mha-map-viewport {
+  position: absolute; inset: 0; overflow: hidden; background: #2f6b3c;
+  touch-action: none; user-select: none; -webkit-user-select: none; cursor: pointer;
+}
+.mha-map-world { position: absolute; left: 0; top: 0; width: 1280px; height: 768px; will-change: transform; }
+#mha-map-canvas { width: 1280px; height: 768px; display: block; image-rendering: pixelated; image-rendering: crisp-edges; }
+.mha-map-labels { position: absolute; inset: 0; pointer-events: none; z-index: 35; }
+.mha-zone-label {
+  position: absolute; transform: translateY(-4px); font-size: 10px; font-weight: 800; color: #fff7e6;
+  background: rgba(15,23,42,.66); border: 1px solid rgba(255,255,255,.18); border-radius: 8px; padding: 2px 6px;
+  text-shadow: 0 1px 2px rgba(0,0,0,.5); white-space: nowrap;
+}
+.mha-map-entities { position: absolute; inset: 0; z-index: 20; pointer-events: none; }
+.mha-entity {
+  position: absolute; width: 32px; height: 32px; left: 0; top: 0; padding: 0; border: 0; background: transparent;
+  font-family: inherit; pointer-events: auto; cursor: pointer; image-rendering: pixelated;
+  transition: transform .11s linear; will-change: transform;
+}
+.mha-entity-player { pointer-events: none; cursor: default; }
+.mha-entity .mha-pixel-img, .mha-entity .mha-entity-img, .mha-entity img {
+  width: 32px; height: 32px; display: block; object-fit: contain; image-rendering: pixelated;
+  filter: drop-shadow(0 2px 1px rgba(0,0,0,.32));
+}
+.mha-entity-tag {
+  position: absolute; left: 50%; bottom: -12px; transform: translateX(-50%); white-space: nowrap;
+  font-size: 8.5px; font-weight: 800; color: #f8fafc; background: rgba(15,23,42,.72); border-radius: 5px; padding: 1px 4px;
+  pointer-events: none; text-shadow: 0 1px 1px rgba(0,0,0,.5);
+}
+.mha-entity-wild { animation: mhaWildBob 1.8s ease-in-out infinite; }
+@keyframes mhaWildBob { 0%,100% { margin-top: 0; } 50% { margin-top: -2px; } }
+.mha-entity-wild.selected img { outline: 2px solid #fde047; outline-offset: 1px; border-radius: 4px; }
+.mha-entity-trainer { z-index: 30; }
+.mha-entity-trainer .mha-pixel-img { filter: drop-shadow(0 2px 2px rgba(0,0,0,.45)); }
+
+.mha-map-hud {
+  position: absolute; left: 8px; top: 8px; z-index: 60; display: flex; flex-wrap: wrap; gap: 4px; max-width: calc(100% - 16px);
+  pointer-events: none;
+}
+.mha-map-hud span {
+  font-size: 10px; font-weight: 700; color: #eef6ff; background: rgba(8,14,25,.72); border: 1px solid rgba(255,255,255,.16);
+  border-radius: 999px; padding: 3px 7px; white-space: nowrap; backdrop-filter: blur(4px);
+}
+.mha-map-hint {
+  position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 55; pointer-events: none;
+  font-size: 10px; color: #eef6ff; background: rgba(8,14,25,.56); border-radius: 999px; padding: 4px 10px; white-space: nowrap;
+  opacity: .9;
+}
+.mha-map-dpad {
+  position: absolute; left: 12px; bottom: 34px; z-index: 70; width: 108px; height: 108px;
+  display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); gap: 2px;
+}
+.mha-map-dpad button {
+  border: 1px solid rgba(255,255,255,.28); background: rgba(15,23,42,.68); color: #f1f5f9; border-radius: 10px;
+  font-size: 14px; line-height: 1; padding: 0; cursor: pointer; touch-action: none; font-family: inherit;
+  box-shadow: 0 3px 8px rgba(0,0,0,.3); display: flex; align-items: center; justify-content: center; -webkit-tap-highlight-color: transparent;
+}
+.mha-map-dpad button:active { background: rgba(45,212,191,.5); transform: scale(.95); }
+.mha-dpad-up { grid-column: 2; grid-row: 1; }
+.mha-dpad-left { grid-column: 1; grid-row: 2; }
+.mha-dpad-right { grid-column: 3; grid-row: 2; }
+.mha-dpad-down { grid-column: 2; grid-row: 3; }
+
+.mha-wild-card {
+  position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 90;
+  background: linear-gradient(160deg, rgba(16,29,48,.97), rgba(10,18,33,.97));
+  border: 1px solid rgba(94,234,212,.3); border-radius: 18px; padding: 11px 11px 10px;
+  box-shadow: 0 10px 28px rgba(0,0,0,.45); animation: mhaPop .2s ease-out;
+}
+.mha-wild-close {
+  position: absolute; right: 8px; top: 8px; width: 26px; height: 26px; border-radius: 50%; border: 0;
+  background: rgba(148,163,184,.18); color: #cbd5e1; font-size: 15px; line-height: 1; cursor: pointer;
+}
+.mha-wild-card-top { display: flex; align-items: center; gap: 10px; padding-right: 26px; }
+.mha-wild-card-top .mha-wild-pixel { width: 58px; height: 58px; object-fit: contain; image-rendering: pixelated; flex-shrink: 0; }
+.mha-wild-card-info { flex: 1; min-width: 0; }
+.mha-wild-card .mha-wild-name { font-size: 15px; font-weight: 900; display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+.mha-wild-card .mha-wild-name span { font-size: 11px; color: #9fb2ca; }
+.mha-wild-card-reaction { margin-top: 4px; font-size: 11px; line-height: 1.5; color: #d8e5f7; }
+.mha-wild-card-actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-top: 9px; }
+.mha-wild-card-actions .mha-btn { padding: 8px 2px; font-size: 11px; border-radius: 11px; gap: 2px; }
+
+/* 训练家与聊天 */
+.mha-trainer-meet { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.mha-trainer-pixel { width: 64px; height: 64px; object-fit: contain; image-rendering: pixelated; flex-shrink: 0; background: rgba(148,163,184,.1); border-radius: 14px; padding: 4px; }
+.mha-trainer-meet-main { flex: 1; min-width: 0; }
+.mha-trainer-dialogue { font-size: 12px; color: #d8e5f7; line-height: 1.6; margin-top: 5px; }
+.mha-trainer-actions { display: grid; grid-template-columns: 1.2fr 1fr 0.8fr; gap: 6px; }
+.mha-trainer-actions .mha-btn { padding: 9px 4px; font-size: 11.5px; }
+
+.mha-sheet.mha-chat-sheet { display: flex; flex-direction: column; max-height: 84%; overflow: hidden; }
+.mha-chat-log {
+  flex: 1; min-height: 150px; max-height: 42vh; overflow-y: auto; padding: 4px 2px 6px;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.mha-chat-msg {
+  max-width: 84%; border-radius: 14px; padding: 8px 10px; font-size: 12.5px; line-height: 1.55; word-break: break-word;
+  background: rgba(30,41,59,.78); border: 1px solid rgba(148,163,184,.16); align-self: flex-start;
+}
+.mha-chat-msg.me { align-self: flex-end; background: rgba(13,148,136,.3); border-color: rgba(94,234,212,.32); color: #ecfeff; }
+.mha-chat-msg.typing { display: flex; align-items: center; gap: 4px; padding: 10px 12px; }
+.mha-chat-msg.typing i { width: 5px; height: 5px; border-radius: 50%; background: #94a3b8; animation: mhaTyping 1s infinite ease-in-out; }
+.mha-chat-msg.typing i:nth-child(2) { animation-delay: .15s; }
+.mha-chat-msg.typing i:nth-child(3) { animation-delay: .3s; }
+@keyframes mhaTyping { 0%,80%,100% { opacity: .25; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
+.mha-chat-who { display: block; font-size: 9.5px; color: #8fa3bd; margin-bottom: 2px; font-weight: 700; }
+.mha-chat-msg.me .mha-chat-who { color: #99f6e4; text-align: right; }
+.mha-chat-quick-row { display: flex; gap: 6px; overflow-x: auto; padding: 4px 0 7px; flex-shrink: 0; }
+.mha-chat-quick-row::-webkit-scrollbar { height: 0; }
+.mha-chat-quick {
+  border: 1px solid rgba(148,163,184,.22); background: rgba(148,163,184,.1); color: #c7d6ea; border-radius: 999px;
+  padding: 5px 9px; font-size: 10.5px; white-space: nowrap; cursor: pointer; font-family: inherit; flex-shrink: 0;
+}
+.mha-chat-form { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
+.mha-chat-input {
+  flex: 1; min-width: 0; border: 1px solid rgba(148,163,184,.25); background: rgba(15,23,42,.7); color: #eef6ff;
+  border-radius: 12px; padding: 10px 10px; font-size: 12.5px; font-family: inherit; outline: none;
+}
+.mha-chat-input:focus { border-color: rgba(94,234,212,.55); }
+.mha-chat-form .mha-btn { padding: 10px 12px; font-size: 12px; flex-shrink: 0; }
+
+/* 换招 */
+.mha-move-slots { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+.mha-move-slot {
+  text-align: left; border: 1px solid rgba(148,163,184,.2); border-radius: 13px; padding: 8px; background: rgba(30,41,59,.66);
+  color: #e8eef8; font-family: inherit; cursor: pointer; display: flex; flex-direction: column; gap: 3px;
+}
+.mha-move-slot.sel { border-color: #5eead4; background: rgba(13,148,136,.2); box-shadow: 0 0 0 1px rgba(94,234,212,.25) inset; }
+.mha-move-slot-no { font-size: 9px; color: #8fa3bd; font-weight: 700; letter-spacing: .3px; }
+.mha-move-slot-name { font-size: 12px; font-weight: 800; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.mha-move-slot-desc { font-size: 9.5px; color: #93a8c2; line-height: 1.45; }
+
+/* 像素放大 → 高精 SVG 登场 */
+.mha-battle.mha-battle-intro .mha-arena { animation: mhaArenaIn .5s ease .4s both; }
+.mha-pixel-intro {
+  position: absolute; inset: 0; z-index: 80; display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(circle, #172a44 0%, #0b1220 68%); pointer-events: none;
+  animation: mhaIntroFade .92s ease forwards;
+}
+.mha-intro-img {
+  width: 104px; height: 104px; object-fit: contain; image-rendering: pixelated;
+  animation: mhaIntroZoom .92s cubic-bezier(.2,.7,.25,1) forwards;
+  filter: drop-shadow(0 10px 14px rgba(0,0,0,.4));
+}
+@keyframes mhaIntroZoom {
+  0% { transform: scale(1); width: 104px; height: 104px; opacity: 1; }
+  38% { transform: scale(1.35); width: 104px; height: 104px; opacity: 1; }
+  55% { transform: scale(1.2); width: 104px; height: 104px; opacity: 1; filter: brightness(2.2) drop-shadow(0 0 18px rgba(255,255,255,.9)); }
+  100% { transform: scale(1.9); width: 104px; height: 104px; opacity: 0; filter: brightness(3) drop-shadow(0 0 26px rgba(255,255,255,.9)); }
+}
+@keyframes mhaIntroFade { 0%,64% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
+@keyframes mhaArenaIn { from { opacity: 0; transform: scale(.985); } to { opacity: 1; transform: none; } }
+
+/* NPC 手机兽录的跟随灰阶 */
+.npc-mha-mono { filter: grayscale(1) contrast(1.06); }
+/* 弹层永远压在地图方向键和野遇卡之上 */
+#app-mha .mha-overlay { z-index: 200; }
+#app-mha .mha-ball-layer { z-index: 220; }

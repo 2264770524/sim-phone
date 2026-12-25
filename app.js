@@ -19489,7 +19489,7 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     { id: 'noise', name: '白噪音', emoji: '🌧️', color: 'linear-gradient(135deg,#14b8a6,#0f766e)', desc: '雨声、咖啡馆、柴火声，支持后台定时播放', size: '12.1 MB' },
     { id: 'steps', name: '计步', emoji: '👟', color: 'linear-gradient(135deg,#22c55e,#166534)', desc: '记录每天走了多少步，出门走走更健康', size: '3.2 MB' },
     { id: 'huajia', name: '画加', emoji: '🎨', color: 'linear-gradient(135deg,#8b5cf6,#ec4899)', desc: '约稿接单、和画师/买家聊稿、看作品集', size: '18.4 MB' },
-    { id: 'mha', name: '英雄兽录', emoji: '🐾', color: 'linear-gradient(135deg,#0d9488,#1d4ed8)', desc: '在附近找野生英雄兽，用精灵球收服、投喂和对战', size: '24.6 MB' }
+    { id: 'mha', name: '英雄兽录', emoji: '🐾', color: 'linear-gradient(135deg,#0d9488,#1d4ed8)', desc: '在像素地图上找野生英雄兽，投喂、聊天、用精灵球收服和对战', size: '24.6 MB' }
   ];
   function renderStore() {
     const box = $('#store-list');
@@ -23167,13 +23167,20 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     const o = (data && data.owner) || { name: s.name || 'TA' };
     const owner = o.name || 'TA';
     const seed = Math.abs(fanHash('npc-mha-team:' + owner)) || 0;
-    const all = [
-      { sp: 'deku_sheep', name: '绿谷羊', type: '草', emoji: '🐑', line: '记得每一场输掉的细节，赢了反而会先道歉。', img: 'mha/deku_sheep.svg' },
-      { sp: 'dynamy', name: '爆炸蛋子', type: '爆破', emoji: '💥', line: '不服输，输了会背对着人鼓半天引信。', img: 'mha/dynamy.svg' },
-      { sp: 'shoto_cat', name: '轰猫', type: '冰', emoji: '🐈‍⬛', line: '一半怕热一半怕冷，睡觉要占两个位置。', img: 'mha/shoto_cat.svg' },
-      { sp: 'kirishima_dog', name: '切岛狗', type: '岩', emoji: '🐕', line: '先冲上去再说，被夸就会尾巴停不下来。', img: 'mha/kirishima_dog.svg' }
-    ];
-    const first = all[seed % 4], second = all[(seed + 2) % 4];
+    const reg = (window.MHA && window.MHA.species) || {};
+    const emojiMap = { dynamy: '💥', deku_sheep: '🐑', shoto_cat: '🐈‍⬛', kirishima_dog: '🐕' };
+    const lineMap = {
+      deku_sheep: '记得每一场输掉的细节，赢了反而会先道歉。',
+      dynamy: '不服输，输了会背对着人鼓半天引信。',
+      shoto_cat: '一半怕热一半怕冷，睡觉要占两个位置。',
+      kirishima_dog: '先冲上去再说，被夸就会尾巴停不下来。'
+    };
+    const all = Object.keys(reg).filter((k) => reg[k] && reg[k].name).map((k) => {
+      const x = reg[k];
+      return { sp: k, name: x.name, type: (window.MHA.types && window.MHA.types[x.type] && window.MHA.types[x.type].name) || x.type || '', emoji: emojiMap[k] || '🐾', line: lineMap[k] || x.intro || x.kind || '', img: x.img || ('mha/' + k + '.svg') };
+    });
+    if (!all.length) all.push({ sp: 'dynamy', name: '爆炸蛋子', type: '爆破', emoji: '💥', line: '不服输。', img: 'mha/dynamy.svg' });
+    const first = all[seed % all.length], second = all[(seed + 2) % all.length];
     const lv1 = 6 + seed % 8, lv2 = 4 + Math.floor(seed / 8) % 7;
     const lines = [
       `今天和 <%=owner%> 的伙伴打了一场，输了。再练一下。`,
@@ -23183,7 +23190,8 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     ];
     const pickLine = lines[seed % lines.length].replace(/<%=owner%>/g, esc(owner)).replace(/<%=first%>/g, esc(first.name)).replace(/<%=second%>/g, esc(second.name));
     const card = (it, lv) => `<div class="npc-mha-card"><img src="${it.img}" alt=""><div><div class="nm">${esc(it.name)} · Lv.${lv}</div><div class="ds">${esc(it.emoji)} ${esc(it.type)}系 · ${esc(it.line)}</div></div></div>`;
-    const body = `<div class="npc-mha-wrap">
+    const mono = !!(state && state.mha && state.mha.artStyle === 'mono');
+    const body = `<div class="npc-mha-wrap ${mono ? 'npc-mha-mono' : ''}">
       <div class="npc-mha-head">${esc(owner)} 的兽录</div>
       ${card(first, lv1)}
       ${card(second, lv2)}
