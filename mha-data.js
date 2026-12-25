@@ -204,9 +204,12 @@
   ];
 
   M.foods = {
-    berry: { name: '树莓小饼', emoji: '🫐', price: 6, desc: '酸甜的小饼，几乎谁都爱吃。' },
-    fish: { name: '小鱼干', emoji: '🐟', price: 8, desc: '咸香耐嚼，适合嘴馋的伙伴。' },
-    honey: { name: '蜂蜜冻', emoji: '🍯', price: 8, desc: '甜丝丝的，吃完心情会变好。' }
+    berry: { name: '树莓小饼', emoji: '🫐', price: 6, desc: '酸甜的小饼，几乎谁都爱吃。', boost: 1 },
+    fish: { name: '小鱼干', emoji: '🐟', price: 8, desc: '咸香耐嚼，适合嘴馋的伙伴。', boost: 1.05 },
+    honey: { name: '蜂蜜冻', emoji: '🍯', price: 8, desc: '甜丝丝的，吃完心情会变好。', boost: 1.05 },
+    cutlet_rice: { name: '猪排饭', emoji: '🍛', price: 16, desc: '现炸猪排盖在热米饭上，分量很足，香味老远就闻得到。', boost: 1.25 },
+    mapo_tofu: { name: '麻婆豆腐', emoji: '🌶️', price: 13, desc: '麻辣烫口，吃完忍不住吸气，但越辣越想吃。', boost: 1.2 },
+    soba: { name: '荞麦面', emoji: '🍜', price: 14, desc: '清爽的荞麦面，吸溜一口，连心情都跟着静下来。', boost: 1.15 }
   };
   M.balls = {
     ball: { name: '精灵球', emoji: '🔴', price: 20, desc: '标准捕捉球，野外遇到伙伴时使用。' },

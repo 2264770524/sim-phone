@@ -416,7 +416,7 @@ button.mha-starter-card, button.mha-dex-card { font-family: inherit; color: inhe
   font-family: inherit; pointer-events: auto; cursor: pointer; image-rendering: pixelated;
   transition: transform .11s linear; will-change: transform;
 }
-.mha-entity-player { pointer-events: none; cursor: default; }
+.mha-entity-player { pointer-events: none; cursor: default; transition: none !important; }
 .mha-entity .mha-pixel-img, .mha-entity .mha-entity-img, .mha-entity img {
   width: 32px; height: 32px; display: block; object-fit: contain; image-rendering: pixelated;
   filter: drop-shadow(0 2px 1px rgba(0,0,0,.32));

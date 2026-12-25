@@ -52,16 +52,17 @@
   const SPECIES_IDS = () => Object.keys(SPECIES);
 
   /* ================= 存档 ================= */
-  const DEFAULT_ITEMS = () => ({ ball: 0, great: 0, food: { berry: 0, fish: 0, honey: 0 } });
+  const FOOD_KEYS = () => (Object.keys(FOODS).length ? Object.keys(FOODS) : ['berry', 'fish', 'honey']);
+  const DEFAULT_ITEMS = () => ({ ball: 0, great: 0, food: Object.fromEntries(FOOD_KEYS().map((k) => [k, 0])) });
   const DEFAULT_MAP = () => ({ x: 7, y: 6, dir: 'down', seeded: false });
   function ensure(s) {
     if (!s) return null;
     if (!s.mha || typeof s.mha !== 'object') s.mha = {};
     const m = s.mha;
     if (!m.items || typeof m.items !== 'object') m.items = DEFAULT_ITEMS();
-    if (!m.items.food || typeof m.items.food !== 'object') m.items.food = { berry: 0, fish: 0, honey: 0 };
+    if (!m.items.food || typeof m.items.food !== 'object') m.items.food = {};
     ['ball', 'great'].forEach((k) => { m.items[k] = Math.max(0, Number(m.items[k]) || 0); });
-    ['berry', 'fish', 'honey'].forEach((k) => { m.items.food[k] = Math.max(0, Number(m.items.food[k]) || 0); });
+    FOOD_KEYS().forEach((k) => { m.items.food[k] = Math.max(0, Number(m.items.food[k]) || 0); });
     if (!Array.isArray(m.creatures)) m.creatures = [];
     if (!Array.isArray(m.team)) m.team = [];
     m.team = m.team.filter((id) => m.creatures.some((c) => c.id === id)).slice(0, 3);
@@ -140,7 +141,10 @@
     return c;
   }
   function ensureStarterStock(s, m) {
-    m.items = { ball: 6, great: 1, food: { berry: 3, fish: 2, honey: 1 } };
+    const food = {};
+    FOOD_KEYS().forEach((k) => { food[k] = 0; });
+    Object.assign(food, { berry: 3, fish: 2, honey: 1, cutlet_rice: 1, mapo_tofu: 1, soba: 1 });
+    m.items = { ball: 6, great: 1, food };
   }
 
   /* ================= 尺寸与属性 ================= */
@@ -470,13 +474,17 @@
   };
   function localFeedReaction(ctx) {
     const sp = SPECIES[ctx.sp]; if (!sp) return '它凑过来吃了一口，尾巴轻轻晃了晃。';
-    const kinds = { berry: 'berry', fish: 'fish', honey: 'honey' };
-    const foodKind = kinds[ctx.foodKey] || 'berry';
+    const mealReactions = {
+      cutlet_rice: ['凑近闻了闻炸猪排的香味，一口咬下去，连尾巴都翘起来了。', '先小心舔了一下酥脆的外皮，然后大口大口吃了起来。'],
+      mapo_tofu: ['刚吃一口就猛地吸了口气，辣得直甩头，但又忍不住凑回来再吃。', '辣得耳朵都抖了，还是把整份吃得干干净净。'],
+      soba: ['低头吸溜了一大口面，细细嚼完，舒服地眯起了眼。', '闻了闻清爽的汤香，不紧不慢地把面条吃完了。']
+    };
     const pr = PERSONALITIES[ctx.pers] || PERSONALITIES.calm;
     if (ctx.context === 'wild' && ctx.firstFeed && Math.random() < 0.72) {
       return pick(PERS_REACTIONS[ctx.pers] || PERS_REACTIONS.calm);
     }
-    return pick((LOCAL_REACTIONS[ctx.sp] && LOCAL_REACTIONS[ctx.sp][foodKind]) || ['它凑过来闻了闻，小口吃了起来。']);
+    if (mealReactions[ctx.foodKey]) return pick(mealReactions[ctx.foodKey]);
+    return pick((LOCAL_REACTIONS[ctx.sp] && LOCAL_REACTIONS[ctx.sp][ctx.foodKey]) || ['它凑过来闻了闻，小口吃了起来。']);
   }
   function cleanReaction(t) {
     let s = String(t || '').replace(/\r/g, '').replace(/\n+/g, ' ').trim();
@@ -573,7 +581,7 @@
   }
   function localWildReply(w, text) {
     const t = String(text || '');
-    if (/吃|饿|零食|饼|鱼|蜂蜜|喂/.test(t)) return pick(WILD_FOOD_REPLIES);
+    if (/吃|饿|零食|饼|鱼|蜂蜜|喂|饭|面|豆腐|猪排|麻婆|荞麦/.test(t)) return pick(WILD_FOOD_REPLIES);
     if (/打|挑战|来一场|比/.test(t)) return pick(WILD_BATTLE_REPLIES);
     if (/跟我走|收服|一起|球|带走/.test(t)) return pick(WILD_FOLLOW_REPLIES);
     const sp = w.sp;
@@ -687,7 +695,7 @@
   function wildCardHtml(m) {
     const w = m.wild; if (!w) return '';
     const sp = SPECIES[w.sp]; const pr = PERSONALITIES[w.pers] || PERSONALITIES.calm;
-    const reaction = w.reaction ? `<div class="mha-wild-card-reaction"><span class="mha-reaction-tag">${w.reaction.source === 'ai' ? 'AI 即兴' : '小反应'}</span>${esc(w.reaction.text)}</div>` : '';
+    const reaction = w.reaction ? `<div class="mha-wild-card-reaction"><span class="mha-reaction-tag">小反应</span>${esc(w.reaction.text)}</div>` : '';
     return `<div class="mha-wild-card">
       <button class="mha-wild-close" data-mha-action="close-wild" aria-label="离开">×</button>
       <div class="mha-wild-card-top">
@@ -840,28 +848,44 @@
     const hs = document.getElementById('mha-head-sub');
     if (hs) hs.textContent = `${z.emoji} ${z.name} · ${timeLabel(st().clock)} · 图鉴 ${caughtCount(m)}/${Object.keys(SPECIES).length}`;
   }
+  const MAP_SPEED = 172; // 像素/秒（32px 一格，约 5.4 格/秒）
   function updateCamera() {
     if (!mapRuntime || !mapRuntime.viewport) return;
     const vw = mapRuntime.viewport.clientWidth, vh = mapRuntime.viewport.clientHeight;
-    const m = ensure(st()); if (!m) return;
-    const px = m.map.x * TILE + TILE / 2, py = m.map.y * TILE + TILE / 2;
-    mapRuntime.camX = clamp(px - vw / 2, 0, Math.max(0, MAP_PX_W - vw));
-    mapRuntime.camY = clamp(py - vh / 2, 0, Math.max(0, MAP_PX_H - vh));
-    mapRuntime.world.style.transform = `translate(${-Math.round(mapRuntime.camX)}px, ${-Math.round(mapRuntime.camY)}px)`;
+    if (!vw || !vh) return;
+    const px = mapRuntime.rx == null ? 0 : mapRuntime.rx;
+    const py = mapRuntime.ry == null ? 0 : mapRuntime.ry;
+    const camX = clamp(px + TILE / 2 - vw / 2, 0, Math.max(0, MAP_PX_W - vw));
+    const camY = clamp(py + TILE / 2 - vh / 2, 0, Math.max(0, MAP_PX_H - vh));
+    mapRuntime.camX = camX; mapRuntime.camY = camY;
+    mapRuntime.world.style.transform = `translate3d(${-camX}px, ${-camY}px, 0)`;
   }
   function positionEntity(el, x, y) {
     if (!el) return;
-    el.style.transform = `translate(${x * TILE}px, ${y * TILE}px)`;
+    el.style.transform = `translate3d(${x * TILE}px, ${y * TILE}px, 0)`;
     el.style.zIndex = String(20 + y);
+  }
+  function setPlayerFrame(frame) {
+    if (!mapRuntime || !mapRuntime.playerEl) return;
+    const f = frame ? 1 : 0;
+    if (mapRuntime.playerFrame === f) return;
+    mapRuntime.playerFrame = f;
+    const m = ensure(st()); if (!m) return;
+    const im = mapRuntime.playerEl.querySelector('img');
+    if (im) im.src = playerSpriteSrc(m.map.dir, f);
+  }
+  function drawPlayerAt(rx, ry) {
+    if (!mapRuntime || !mapRuntime.playerEl) return;
+    mapRuntime.rx = rx; mapRuntime.ry = ry;
+    mapRuntime.playerEl.style.transform = `translate3d(${rx}px, ${ry}px, 0)`;
+    mapRuntime.playerEl.style.zIndex = String(20 + Math.floor((ry + TILE / 2) / TILE));
+    updateCamera();
   }
   function refreshPlayerDom(frame) {
     if (!mapRuntime) return;
     const m = ensure(st()); if (!m) return;
-    if (mapRuntime.playerEl) {
-      positionEntity(mapRuntime.playerEl, m.map.x, m.map.y);
-      const im = mapRuntime.playerEl.querySelector('img');
-      if (im) im.src = playerSpriteSrc(m.map.dir, frame || 0);
-    }
+    if (!mapRuntime.step) drawPlayerAt(m.map.x * TILE, m.map.y * TILE);
+    setPlayerFrame(frame || 0);
     updateCamera(); updateMapHud();
   }
   function refreshNpcDom(id) {
@@ -873,8 +897,7 @@
   }
   function stopMap() {
     if (mapRuntime) {
-      if (mapRuntime.pathTimer) clearInterval(mapRuntime.pathTimer);
-      if (mapRuntime.holdTimer) clearInterval(mapRuntime.holdTimer);
+      if (mapRuntime.rafId) cancelAnimationFrame(mapRuntime.rafId);
       if (mapRuntime.npcTimer) clearInterval(mapRuntime.npcTimer);
       mapRuntime = null;
     }
@@ -901,7 +924,9 @@
     trainers.forEach((t) => { npcEls[t.id] = entities.querySelector(`.mha-entity-trainer[data-id="${t.id}"]`); });
     mapRuntime = {
       m, viewport, world, entities, playerEl, npcEls, camX: 0, camY: 0,
-      path: [], pathTimer: null, holdTimer: null, holdDir: null, npcTimer: null, lastZone: zoneOfPlayer(m)
+      rx: m.map.x * TILE, ry: m.map.y * TILE, playerFrame: 0,
+      step: null, path: [], holdDir: null, kbDir: null, rafId: null, lastTs: 0, animDist: 0,
+      npcTimer: null, lastZone: zoneOfPlayer(m)
     };
     refreshPlayerDom(0);
     trainers.forEach((t) => refreshNpcDom(t.id));
@@ -934,19 +959,89 @@
   }
   function facePlayer(dir) {
     const m = ensure(st()); if (!m) return;
-    m.map.dir = dir; saveMapSoon();
+    if (m.map.dir !== dir) { m.map.dir = dir; saveMapSoon(); }
   }
-  function stepPlayer(dir) {
-    if (mapInputBlocked()) return false;
+  function ensureMapLoop() {
+    if (!mapRuntime || mapRuntime.rafId) return;
+    mapRuntime.lastTs = 0;
+    mapRuntime.rafId = requestAnimationFrame(mapFrame);
+  }
+  function stopPath() {
+    if (!mapRuntime) return;
+    mapRuntime.path = [];
+  }
+  function tryStartStep(rt, dir, pathStep) {
     const m = ensure(st()); if (!m) return false;
     const d = DIRS[dir]; if (!d) return false;
-    facePlayer(dir);
     const nx = m.map.x + d.dx, ny = m.map.y + d.dy;
-    if (!walkable(nx, ny) || entityAt(m, nx, ny)) { refreshPlayerDom(0); return false; }
-    m.map.x = nx; m.map.y = ny;
-    refreshPlayerDom(1);
-    setTimeout(() => { if (mapRuntime) refreshPlayerDom(0); }, 170);
-    saveMapSoon();
+    if (!walkable(nx, ny) || entityAt(m, nx, ny)) {
+      if (pathStep) rt.path = [];
+      return false;
+    }
+    facePlayer(dir);
+    rt.step = { fx: m.map.x, fy: m.map.y, tx: nx, ty: ny, dist: 0, pathStep: !!pathStep };
+    return true;
+  }
+  function nextStepInput(rt, m) {
+    if (rt.holdDir) return { dir: rt.holdDir, pathStep: false };
+    if (rt.kbDir) return { dir: rt.kbDir, pathStep: false };
+    if (rt.path.length) {
+      const n = rt.path[0];
+      const dx = n.x - m.map.x, dy = n.y - m.map.y;
+      if (Math.abs(dx) + Math.abs(dy) !== 1) { rt.path = []; return null; }
+      const dir = dx > 0 ? 'right' : dx < 0 ? 'left' : dy > 0 ? 'down' : 'up';
+      return { dir, pathStep: true };
+    }
+    return null;
+  }
+  function mapFrame(ts) {
+    const rt = mapRuntime; if (!rt) return;
+    rt.rafId = null;
+    if (!rt.lastTs) rt.lastTs = ts;
+    let budget = Math.min(0.05, Math.max(0, (ts - rt.lastTs) / 1000));
+    rt.lastTs = ts;
+    let guard = 0;
+    while (budget > 0.00001 && guard++ < 8) {
+      if (!rt.step) {
+        if (mapInputBlocked()) break;
+        const m = ensure(st()); if (!m) break;
+        const nd = nextStepInput(rt, m);
+        if (!nd) break;
+        if (!tryStartStep(rt, nd.dir, nd.pathStep)) break;
+      }
+      const sp = rt.step;
+      const remain = TILE - sp.dist;
+      const move = Math.min(remain, MAP_SPEED * budget);
+      sp.dist += move;
+      budget -= move / MAP_SPEED;
+      rt.animDist += move;
+      const f = sp.dist / TILE;
+      drawPlayerAt((sp.fx + (sp.tx - sp.fx) * f) * TILE, (sp.fy + (sp.ty - sp.fy) * f) * TILE);
+      setPlayerFrame(sp.dist >= TILE - 0.0001 ? 0 : (Math.floor(rt.animDist / 14) % 2));
+      if (sp.dist >= TILE - 0.0001) {
+        const m = ensure(st());
+        m.map.x = sp.tx; m.map.y = sp.ty;
+        if (sp.pathStep && rt.path.length && rt.path[0].x === sp.tx && rt.path[0].y === sp.ty) rt.path.shift();
+        rt.step = null;
+        saveMapSoon();
+        updateMapHud();
+      }
+    }
+    if (rt.step || rt.path.length || rt.holdDir || rt.kbDir) {
+      rt.rafId = requestAnimationFrame(mapFrame);
+    } else {
+      rt.lastTs = 0;
+      setPlayerFrame(0);
+      updateMapHud();
+      try { save(); } catch (e) {}
+    }
+  }
+  function stepPlayer(dir) {
+    if (!mapRuntime) return false;
+    const m = ensure(st()); if (!m) return false;
+    mapRuntime.path = [];
+    mapRuntime.kbDir = dir;
+    ensureMapLoop();
     return true;
   }
   function bfsPath(sx, sy, tx, ty) {
@@ -978,30 +1073,16 @@
     path.reverse();
     return path;
   }
-  function stopPath() {
-    if (!mapRuntime) return;
-    if (mapRuntime.pathTimer) clearInterval(mapRuntime.pathTimer);
-    mapRuntime.pathTimer = null; mapRuntime.path = [];
-  }
   function startPath(tx, ty) {
     if (mapInputBlocked() || !mapRuntime) return;
     const m = ensure(st()); if (!m) return;
-    stopPath();
-    const path = bfsPath(m.map.x, m.map.y, tx, ty);
-    if (!path.length) return;
-    mapRuntime.path = path;
-    mapRuntime.pathTimer = setInterval(() => {
-      if (!mapRuntime || mapInputBlocked()) { stopPath(); return; }
-      const mm = ensure(st()); if (!mm) { stopPath(); return; }
-      const next = mapRuntime.path.shift(); if (!next) { stopPath(); refreshPlayerDom(0); try { save(); } catch (e) {} return; }
-      const dx = next.x - mm.map.x, dy = next.y - mm.map.y;
-      const dir = dx > 0 ? 'right' : dx < 0 ? 'left' : dy > 0 ? 'down' : 'up';
-      mm.map.dir = dir;
-      if (!walkable(next.x, next.y) || entityAt(mm, next.x, next.y)) { stopPath(); refreshPlayerDom(0); return; }
-      mm.map.x = next.x; mm.map.y = next.y;
-      refreshPlayerDom(1);
-      setTimeout(() => { if (mapRuntime) refreshPlayerDom(0); }, 120);
-    }, 125);
+    const rt = mapRuntime;
+    const sx = rt.step ? rt.step.tx : m.map.x;
+    const sy = rt.step ? rt.step.ty : m.map.y;
+    rt.holdDir = null; rt.kbDir = null;
+    rt.path = bfsPath(sx, sy, tx, ty);
+    if (!rt.path.length) return;
+    ensureMapLoop();
   }
   function handleMapTap(e) {
     if (!mapRuntime || mapInputBlocked()) return;
@@ -1014,19 +1095,13 @@
   }
   function beginHold(dir) {
     if (mapInputBlocked() || !mapRuntime) return;
-    stopPath();
+    mapRuntime.path = [];
     mapRuntime.holdDir = dir;
-    stepPlayer(dir);
-    if (mapRuntime.holdTimer) clearInterval(mapRuntime.holdTimer);
-    mapRuntime.holdTimer = setInterval(() => {
-      if (!mapRuntime || mapRuntime.holdDir !== dir) return;
-      if (!stepPlayer(dir)) { /* 撞墙就停 */ }
-    }, 145);
+    ensureMapLoop();
   }
   function endHold() {
     if (!mapRuntime) return;
     mapRuntime.holdDir = null;
-    if (mapRuntime.holdTimer) { clearInterval(mapRuntime.holdTimer); mapRuntime.holdTimer = null; }
   }
   function wildTap(id) {
     if (busy || battle || ui.sheet) return;
@@ -1086,7 +1161,7 @@
     if (!log.length) bubbles.push(`<div class="mha-chat-msg them"><span class="mha-chat-who">${esc(title)}</span>${esc(welcome)}</div>`);
     log.forEach((msg) => {
       const who = msg.role === 'me' ? '你' : title;
-      bubbles.push(`<div class="mha-chat-msg ${msg.role === 'me' ? 'me' : 'them'}"><span class="mha-chat-who">${esc(who)}${msg.source === 'ai' ? ' · AI 即兴' : ''}</span>${esc(msg.text)}</div>`);
+      bubbles.push(`<div class="mha-chat-msg ${msg.role === 'me' ? 'me' : 'them'}"><span class="mha-chat-who">${esc(who)}</span>${esc(msg.text)}</div>`);
     });
     if (ui.chatBusy) bubbles.push(`<div class="mha-chat-msg them typing"><span class="mha-chat-who">${esc(title)}</span><i></i><i></i><i></i></div>`);
     const quick = isTrainer ? (tr.quick || []) : ['饿了吗？', '想不想跟我走？', '来打一场？'];
@@ -1258,7 +1333,7 @@
         <div class="mha-type-chart">${typeChartHtml()}</div>
         <p style="margin-top:8px">克制 ×1.35，被抵抗 ×0.75；使用和自己属性相同的招式有 1.15 倍加成。</p>
         <p><b>特性</b>：爆炸蛋子「蓄爆」叠满 3 层后下一发爆破技增伤；绿谷羊「继承」在队友倒下时接住其最后一招并加攻；轰猫「半冷半燃」在冷静/燃烧形态间切换；切岛狗「硬化」先手减伤反伤，但下一回合会慢半拍。</p>
-        <p><b>投喂与精灵球</b>：野生伙伴最多喂 2 次，每次提高捕捉率并触发小反应（开启 API 时是 AI 即兴，失败自动本地兜底）。高级球比普通球多 18% 捕捉率。伙伴每天也能喂一次。</p>
+        <p><b>投喂与精灵球</b>：野生伙伴最多喂 2 次，每次提高捕捉率并触发小反应；不同的食物加成和反应都不一样。高级球比普通球多 18% 捕捉率。伙伴每天也能喂一次。</p>
         <p><b>画风</b>：右上角可以在彩色/黑白之间切换；黑白模式下地图、像素小人、野生伙伴、战斗高精度 SVG 和图鉴都会一起变灰。</p>
         <p><b>恢复与奖励</b>：战斗结束后队伍自动回满。训练家每天首次获胜有奖金；新秀杯 5 连胜有冠军奖励；看「看 TA 的手机」时，也能在别人的手机里看到兽录。</p>
       </div>`;
@@ -1268,9 +1343,10 @@
     const items = [
       { key: 'ball', kind: 'ball', name: '精灵球', emoji: '🔴', price: BALLS.ball.price, desc: '标准捕捉球，初始 6 个，用完来补。' },
       { key: 'great', kind: 'great', name: '高级球', emoji: '🔵', price: BALLS.great.price, desc: '捕捉率 +18%，球壳带一圈蓝色反光。' },
-      { key: 'berry', kind: 'food', name: '树莓小饼', emoji: '🫐', price: FOODS.berry.price, desc: '酸甜小饼，几乎所有伙伴都爱吃。' },
-      { key: 'fish', kind: 'food', name: '小鱼干', emoji: '🐟', price: FOODS.fish.price, desc: '咸香耐嚼，贪吃的伙伴会眼睛发亮。' },
-      { key: 'honey', kind: 'food', name: '蜂蜜冻', emoji: '🍯', price: FOODS.honey.price, desc: '甜丝丝的，吃完心情会变好。' }
+      ...Object.keys(FOODS).map((k) => {
+        const f = FOODS[k];
+        return { key: k, kind: 'food', name: f.name, emoji: f.emoji, price: f.price, desc: f.desc };
+      })
     ];
     return `<div class="mha-sheet-head"><div class="mha-sheet-title">🎒 补给站</div><button class="mha-sheet-close" data-mha-action="close-sheet">×</button></div>
       <div class="mha-wallet"><span>支付宝余额</span><b>¥${(Number(s.money) || 0).toFixed(2)}</b></div>
@@ -1413,7 +1489,7 @@
         <div class="mha-panel-note" style="margin-top:6px">${next ? `下一招：Lv.${next[0]} 学会「${esc((MOVES[next[1]] || {}).name || '新招')}」。` : '已经学会全部招式。'}</div>
       </div>
       <div class="mha-panel"><div class="mha-panel-head"><div class="mha-panel-title">🍃 它的小反应</div></div>
-        ${reactions.length ? reactions.slice(0, 4).map((r) => `<div class="mha-reaction" style="margin-top:6px"><span class="mha-reaction-tag">${r.source === 'ai' ? 'AI 即兴' : '小反应'}</span>${esc(r.text)}</div>`).join('') : '<div class="mha-panel-note">还没有投喂记录。喂它一次，它会留下一个小反应。</div>'}
+        ${reactions.length ? reactions.slice(0, 4).map((r) => `<div class="mha-reaction" style="margin-top:6px"><span class="mha-reaction-tag">小反应</span>${esc(r.text)}</div>`).join('') : '<div class="mha-panel-note">还没有投喂记录。喂它一次，它会留下一个小反应。</div>'}
       </div>
       <div style="display:flex;gap:8px;margin-bottom:8px">
         <button class="mha-btn blue" style="flex:1" data-mha-action="open-feed" data-target="${esc(c.id)}">🍃 ${fed ? '今天喂过了' : '投喂'}</button>
@@ -2079,7 +2155,7 @@
     m.items.food[foodKey] = Math.max(0, (m.items.food[foodKey] || 0) - 1);
     w.fedCount = (w.fedCount || 0) + 1;
     const pr = PERSONALITIES[w.pers] || PERSONALITIES.calm;
-    w.catchBoost = Math.min(0.4, (w.catchBoost || 0) + 0.11 * (pr.feedMul || 1));
+    w.catchBoost = Math.min(0.45, (w.catchBoost || 0) + 0.11 * (pr.feedMul || 1) * (food.boost || 1));
     w.mood = '放松了一点'; w.lastFeedTs = s.clock;
     battle.reaction = '它凑过来闻了闻……'; battle.reactionSource = 'local';
     addLog(`你把「${esc(food.name)}」递向 <b>${esc(SPECIES[w.sp].name)}</b>。`);
@@ -2357,7 +2433,7 @@
       if ((w.fedCount || 0) >= 2) { toast('它已经吃饱了'); return; }
       busy = true; m.items.food[foodKey]--; w.fedCount = (w.fedCount || 0) + 1;
       const pr = PERSONALITIES[w.pers] || PERSONALITIES.calm;
-      w.catchBoost = Math.min(0.4, (w.catchBoost || 0) + 0.11 * (pr.feedMul || 1));
+      w.catchBoost = Math.min(0.45, (w.catchBoost || 0) + 0.11 * (pr.feedMul || 1) * (food.boost || 1));
       w.mood = '放松了一点'; w.lastFeedTs = s.clock;
       w.reaction = { text: '它凑过来闻了闻……', source: 'local' };
       ui.sheet = null; render();
@@ -2533,7 +2609,11 @@
     app.addEventListener('pointerup', endHoldEv);
     app.addEventListener('pointercancel', endHoldEv);
     app.addEventListener('pointerleave', endHoldEv, true);
-    /* 键盘：方向键/WASD 走地图，聊天框回车发送 */
+    /* 键盘：方向键/WASD 按住连续走，聊天框回车发送 */
+    const keyDir = (e) => {
+      const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+      return ({ ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', w: 'up', s: 'down', a: 'left', d: 'right' })[k] || null;
+    };
     document.addEventListener('keydown', (e) => {
       if (!app.classList.contains('open')) return;
       const tgt = e.target;
@@ -2542,10 +2622,17 @@
         return;
       }
       if (battle || ui.sheet || !mapRuntime) return;
-      const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
-      const dir = ({ ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', w: 'up', s: 'down', a: 'left', d: 'right' })[k];
+      const dir = keyDir(e);
       if (!dir) return;
-      e.preventDefault(); stopPath(); stepPlayer(dir);
+      e.preventDefault(); stepPlayer(dir);
+    });
+    document.addEventListener('keyup', (e) => {
+      if (!app.classList.contains('open') || !mapRuntime) return;
+      const dir = keyDir(e);
+      if (dir && mapRuntime.kbDir === dir) mapRuntime.kbDir = null;
+    });
+    window.addEventListener('blur', () => {
+      if (mapRuntime) { mapRuntime.holdDir = null; mapRuntime.kbDir = null; }
     });
   }
 
