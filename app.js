@@ -2117,6 +2117,7 @@
       state.stats.mood = clamp(state.stats.mood - (1.8 * gmin) / 60, 0, 100);
     }
     try { if (typeof appointmentTick === 'function') appointmentTick(); } catch (e) {}
+    try { if (typeof window.__sportTick === 'function') window.__sportTick(state.clock); } catch (e) {}
     handleDayChange(prevKey);
     const act = getRoutine(state.clock);
     const rk = routineKey(state.clock);
@@ -2144,6 +2145,7 @@
       try { if (typeof round3Hourly === 'function') round3Hourly(hourNow); } catch (e) {}
       try { if (typeof round4Hourly === 'function') round4Hourly(hourNow); } catch (e) {}
       try { if (typeof npcGiftHourTry === 'function') npcGiftHourTry(hourNow); } catch (e) {}
+      try { if (typeof window.__sportHourly === 'function') window.__sportHourly(hourNow); } catch (e) {}
     }
     storyTick();
     checkRent();
@@ -5559,6 +5561,21 @@
     updateLockNotif();
     renderShade();
     saveState();
+  }
+  /* 其他 App（如雄英训练）以 NPC 本人身份往微信里发一条消息：小柚走主聊天，其他联系人走私聊 */
+  function sportPushWechat(name, text) {
+    try {
+      const nm = String(name || '').trim(); const msg = String(text || '').trim().slice(0, 90);
+      if (!nm || !msg) return false;
+      const c = (state.contacts || []).find(x => x && x.name === nm && !x.isChar);
+      if (c) {
+        pushContactMsg(c.id, { role: 'assistant', text: msg, time: fmtHM(state.clock), ts: state.clock, from: 'them' }, { incoming: true });
+      } else if (state.char && state.char.name === nm) {
+        pushAssistant(msg);
+      } else return false;
+      try { toast(`${nm} 发来一条消息`, 2000); } catch (e) {}
+      return true;
+    } catch (e) { return false; }
   }
   /* 玩家在跟别人聊天时，她会在意 */
   function noteOtherChat(c) {
@@ -37437,7 +37454,7 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
   window.__simPhone = {
     getState: () => state,
     saveState, addBill, addMemoryEvent, llmComplete,
-    npcEnsure, buildNpcContext, npcThink, npcNote, npcTrainingMem, npcRecall, npcMoodOf, npcMoodBump, npcMoodLabel, npcRelationToPlayer, npcBumpRelation, npcRelOf, npcRelBump, addNpcMemory, npcBusyNow, npcScheduleOf, npcActivityOf, npcAwakeNow, contactAwake, npcEvent, npcTraitClass, npcIntentOf, parseJsonLoose,
+    npcEnsure, buildNpcContext, npcThink, npcNote, npcTrainingMem, sportPushWechat, npcRecall, npcMoodOf, npcMoodBump, npcMoodLabel, npcRelationToPlayer, npcBumpRelation, npcRelOf, npcRelBump, addNpcMemory, npcBusyNow, npcScheduleOf, npcActivityOf, npcAwakeNow, contactAwake, npcEvent, npcTraitClass, npcIntentOf, parseJsonLoose,
     applyThemeClasses, applyTheme, buyTheme, renderThemeStore, openThemeStore, setThemeStoreTab,
     syncRingDraft, selectRingtone, playRingSnippet, stopRingPreview, setRingtone, startIncomingRingtone, stopIncomingRingtone,
     applyFontScale, setFontScale, renderFontPage,

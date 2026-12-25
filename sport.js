@@ -52,10 +52,14 @@
   /* ================= 存档 ================= */
   function freshSport() {
     return {
-      version: 3, best: {}, bestDetail: {}, plays: {}, sessions: 0, calories: 0, lastDay: '', streak: 0, bestStreak: 0,
+      version: 4, best: {}, bestDetail: {}, plays: {}, sessions: 0, calories: 0, lastDay: '', streak: 0, bestStreak: 0,
       daily: { day: '', games: 0, target: 2, done: false }, history: [],
       social: { watched: {}, feed: [] },
-      world: { day: '', sessions: [], seq: 0 }
+      world: { day: '', sessions: [], seq: 0 },
+      appointments: [], incoming: [], incomingSeq: 0,
+      festival: { lastDay: '', lastResult: null, run: null },
+      license: { passed: false, day: '', attempts: 0, lastTryDay: '', best: 0, last: null },
+      examRun: null
     };
   }
   function ensureSport(s) {
@@ -73,10 +77,10 @@
       };
       s.sport = Object.assign(freshSport(), keep);
     } else if (ver < 3) {
-      s.sport.version = 3;
+      s.sport.version = 4;
     }
     const sp = s.sport;
-    sp.version = 3;
+    sp.version = 4;
     if (!sp.best || typeof sp.best !== 'object') sp.best = {};
     if (!sp.bestDetail || typeof sp.bestDetail !== 'object') sp.bestDetail = {};
     if (!sp.plays || typeof sp.plays !== 'object') sp.plays = {};
@@ -105,6 +109,23 @@
       keys.slice(0, keys.length - 60).forEach(k => { delete sp.social.watched[k]; });
     }
     if (sp.social.feed.length > 24) sp.social.feed = sp.social.feed.slice(0, 24);
+    if (!Array.isArray(sp.appointments)) sp.appointments = [];
+    if (sp.appointments.length > 12) sp.appointments = sp.appointments.slice(-12);
+    if (!Array.isArray(sp.incoming)) sp.incoming = [];
+    if (sp.incoming.length > 12) sp.incoming = sp.incoming.slice(-12);
+    if (!Number.isFinite(sp.incomingSeq)) sp.incomingSeq = 0;
+    if (!sp.festival || typeof sp.festival !== 'object') sp.festival = { lastDay: '', lastResult: null, run: null };
+    if (typeof sp.festival.lastDay !== 'string') sp.festival.lastDay = '';
+    if (!('lastResult' in sp.festival)) sp.festival.lastResult = null;
+    if (!('run' in sp.festival)) sp.festival.run = null;
+    if (!sp.license || typeof sp.license !== 'object') sp.license = { passed: false, day: '', attempts: 0, lastTryDay: '', best: 0, last: null };
+    if (typeof sp.license.passed !== 'boolean') sp.license.passed = false;
+    if (typeof sp.license.day !== 'string') sp.license.day = '';
+    if (!Number.isFinite(sp.license.attempts)) sp.license.attempts = 0;
+    if (typeof sp.license.lastTryDay !== 'string') sp.license.lastTryDay = '';
+    if (!Number.isFinite(sp.license.best)) sp.license.best = 0;
+    if (!('last' in sp.license)) sp.license.last = null;
+    if (!('examRun' in sp)) sp.examRun = null;
     return sp;
   }
   function attrsOf(sp) {
@@ -164,7 +185,10 @@
       { id: 'power', icon: '🥎', name: '怪力投掷手', desc: '体测投掷评分达到 80', got: (best.throw || 0) >= 80 },
       { id: 'all', icon: '🧭', name: '全能训练生', desc: '四项训练都留下成绩', got: COURSE_ORDER.every((id) => (best[id] || 0) > 0) },
       { id: 'streak', icon: '🔥', name: '三日不辍', desc: '连续训练 3 天', got: (sp.bestStreak || 0) >= 3 },
-      { id: 'ace', icon: '⭐', name: '王牌候补', desc: '综合评级达到 B 以上', got: r.avg >= 55 }
+      { id: 'ace', icon: '⭐', name: '王牌候补', desc: '综合评级达到 B 以上', got: r.avg >= 55 },
+      { id: 'festival', icon: '🎪', name: '体育祭选手', desc: '参加一次雄英体育祭', got: !!(sp.festival && sp.festival.lastDay) },
+      { id: 'champ', icon: '🏆', name: '体育祭冠军', desc: '在雄英体育祭拿到第一名', got: !!(sp.festival && sp.festival.lastResult && sp.festival.lastResult.rank === 1) },
+      { id: 'license', icon: '🎓', name: '仮免許取得', desc: '通过执照模拟考', got: !!(sp.license && sp.license.passed) }
     ];
   }
 
@@ -180,7 +204,8 @@
   let ui = {
     tab: 'home', view: 'list', courseId: null, result: null,
     watchId: null, watchLoading: false,
-    inviteCourse: 'obstacle', inviteBusy: '', inviteReply: null, partner: null
+    inviteCourse: 'obstacle', inviteTime: 'now', inviteBusy: '', inviteReply: null, partner: null,
+    special: null, activeApptId: null
   };
   let game = null, rafId = 0, lastTs = 0, bound = false;
   let watchRt = null;
@@ -212,10 +237,12 @@
     if (ui.view === 'game') body = gameHtml();
     else if (ui.view === 'result') body = resultHtml();
     else if (ui.view === 'watch') body = watchHtml();
+    else if (ui.view === 'festival') body = festivalHtml(sp);
+    else if (ui.view === 'exam') body = examHtml(sp);
     else if (ui.tab === 'field') body = fieldHtml(sp);
     else if (ui.tab === 'archive') body = archiveHtml(sp);
     else body = homeHtml(sp);
-    const sub = ui.view === 'game' && game && ui.partner ? `和${ui.partner}一起练 · 跟着节奏来` : ui.view === 'game' && game ? '训练中 · 跟着教官的节奏' : ui.view === 'result' ? '训练结束 · 听教官点评' : ui.view === 'watch' ? '训练场 · 场边围观' : ui.tab === 'field' ? '线上训练场 · 看看谁在练' : ui.tab === 'archive' ? '训练档案' : '英雄科 · 每日训练计划';
+    const sub = ui.view === 'game' && game && ui.special === 'festival' ? '特别赛程 · 雄英体育祭' : ui.view === 'game' && game && ui.special === 'exam' ? '特别赛程 · 执照模拟考' : ui.view === 'game' && game && ui.partner ? `和${ui.partner}一起练 · 跟着节奏来` : ui.view === 'game' && game ? '训练中 · 跟着教官的节奏' : ui.view === 'result' ? '训练结束 · 听教官点评' : ui.view === 'watch' ? '训练场 · 场边围观' : ui.view === 'festival' ? '特别赛程 · 雄英体育祭' : ui.view === 'exam' ? '特别赛程 · 执照模拟考' : ui.tab === 'field' ? '线上训练场 · 看看谁在练' : ui.tab === 'archive' ? '训练档案' : '英雄科 · 每日训练计划';
     el.innerHTML = `<div class="sp-shell">
       <div class="sp-top">
         <button class="sp-back" data-sp-action="close" aria-label="返回桌面">←</button>
@@ -232,9 +259,11 @@
   }
   function openSport() {
     const s = st(); if (!s) return;
-    ensureSport(s);
+    const sp = ensureSport(s); if (!sp) return;
     stopGame(); ui.view = 'list'; ui.result = null; ui.tab = 'home'; ui.watchId = null; ui.watchLoading = false;
-    ui.inviteBusy = ''; ui.inviteReply = null; ui.partner = null;
+    ui.inviteBusy = ''; ui.inviteReply = null; ui.partner = null; ui.special = null; ui.activeApptId = null; ui.inviteTime = 'now';
+    try { appointmentsTick(true); } catch (e) {}
+    try { maybeNpcInvite(sp, new Date(simClock()).getHours()); } catch (e) {}
     render();
   }
 
@@ -257,6 +286,20 @@
       </button>`;
     }).join('');
     const hist = (sp.history || []).slice(0, 3).map((h) => histRow(h)).join('') || '<div class="sp-empty">还没有训练记录，挑一项训练开始吧。</div>';
+    const pend = incomingPending(sp);
+    const dueAppts = (sp.appointments || []).filter(a => a.status === 'pending' && apptStatus(a) === 'due');
+    let banners = '';
+    if (pend.length) {
+      const iv = pend[0]; const c = COURSES[iv.course] || COURSES.obstacle; const pc = contactOf(iv.npc);
+      banners += `<button class="sp-banner in" data-sp-action="goto-field"><span class="sp-avatar sm" style="background:${esc(pc.color || '#60a5fa')}">${esc(String(iv.npc).slice(0, 1))}</span><div><b>${esc(iv.npc)} 约你一起练</b><span>${c.icon} ${esc(c.name)}${iv.line ? ' · 「' + esc(iv.line) + '」' : ''}</span></div><em>去回应 ›</em></button>`;
+    }
+    if (dueAppts.length) {
+      const a = dueAppts[0]; const c = COURSES[a.course] || COURSES.obstacle;
+      banners += `<button class="sp-banner due" data-sp-action="goto-field"><span class="sp-banner-ico">⏰</span><div><b>和 ${esc(a.npc)} 约好的训练到点了</b><span>${c.icon} ${esc(c.name)} · ${esc(fmtApptWhen(a.at))}，去训练场开练吧</span></div><em>去训练场 ›</em></button>`;
+    }
+    const cd = festivalCooldown(sp); const frun = sp.festival && sp.festival.run && !sp.festival.run.finished;
+    const fspan = frun ? '比赛进行中' : (cd > 0 ? `下次还有 ${cd} 天` : (sp.festival && sp.festival.lastResult ? `上届第 ${sp.festival.lastResult.rank} 名` : '四项全能联赛'));
+    const licPassed = !!(sp.license && sp.license.passed);
     return `<div class="sp-page">
       <div class="sp-hero">
         <div class="sp-hero-glow"></div>
@@ -277,8 +320,14 @@
         <div class="sp-progress"><i style="width:${pct}%"></i></div>
         <div class="sp-hero-meta">累计训练 ${sp.sessions} 次 · 消耗约 ${Math.round(sp.calories || 0)} 千卡</div>
       </div>
+      ${banners}
       <div class="sp-sec-title"><span>训练项目</span><small>像 Switch 运动一样动手势</small></div>
       <div class="sp-grid">${cards}</div>
+      <div class="sp-sec-title"><span>特别赛程</span><small>体育祭 · 执照模拟考</small></div>
+      <div class="sp-event-grid">
+        <button class="sp-event-card fest" data-sp-action="open-festival"><div class="sp-event-ico">🎪</div><b>雄英体育祭</b><span>${esc(fspan)}</span><em>${frun ? '继续 ›' : '进入 ›'}</em></button>
+        <button class="sp-event-card exam" data-sp-action="open-exam"><div class="sp-event-ico">🎓</div><b>执照模拟考</b><span>${esc(licenseBrief(sp))}</span><em>${licPassed ? '已通过 ›' : '进入 ›'}</em></button>
+      </div>
       <div class="sp-sec-title"><span>最近训练</span></div>
       <div class="sp-panel sp-hist">${hist}</div>
     </div>`;
@@ -312,6 +361,12 @@
       const d = COURSES[w.course] || { name: '训练', icon: '🏟️', grad: 'linear-gradient(135deg,#64748b,#334155)' };
       return `<div class="sp-tmem-row"><span class="sp-hist-ico" style="background:${d.grad};width:30px;height:30px;font-size:15px">${d.icon}</span><div class="sp-tmem-main"><div class="sp-tmem-name">围观了 ${esc(w.npc)} 的${esc(d.name)} <small>${esc(w.day || '')}</small></div><div class="sp-tmem-text">${esc(w.memory || '你在场边看了一会儿，没打扰 TA。')}</div></div></div>`;
     }).join('');
+    const lic = sp.license || {};
+    const licBlock = lic.passed
+      ? `<div class="sp-cred-row"><span class="sp-cred-ico">🎓</span><div><b>仮免许（模拟）</b><small>${esc(lic.day || '')} 通过 · 最高平均 ${Number(lic.best) || 0} 分 · 考了 ${Number(lic.attempts) || 1} 次</small></div><em class="ok">已取得</em></div>`
+      : `<div class="sp-cred-row"><span class="sp-cred-ico lock">🎓</span><div><b>仮免许（模拟）</b><small>${esc(licenseStatusText(sp).text)}</small></div><em>${sp.examRun && !sp.examRun.finished && sp.examRun.day === todayKey() ? '进行中' : (licenseEligible(sp) ? '可报名' : '未解锁')}</em></div>`;
+    const fl = sp.festival && sp.festival.lastResult;
+    const festBlock = `<div class="sp-cred-row"><span class="sp-cred-ico">🎪</span><div><b>雄英体育祭</b><small>${fl ? `${esc(fl.day)} · 总分 ${fl.playerTotal}${fl.bonus ? ` · 奖金 ¥${fl.bonus}` : ''}` : '还没有参加过，去训练页报名'}</small></div><em class="${fl && fl.rank === 1 ? 'ok' : ''}">${fl ? `第 ${fl.rank} 名` : '未参加'}</em></div>`;
     const tip = pick([
       '障碍冲刺：先看障碍种类再动，矮栏上滑、低杆下滑、箱子就换道。',
       '救援行动：准星移到被困者身上再松手，靠得越准分越高。',
@@ -330,6 +385,7 @@
         </div>
       </div>
       <div class="sp-panel"><div class="sp-panel-title">📊 能力面板</div>${attrRows}</div>
+      <div class="sp-panel"><div class="sp-panel-title">🎓 资格与荣誉</div><div class="sp-cred-list">${licBlock}${festBlock}</div></div>
       <div class="sp-panel"><div class="sp-panel-title">🎖 训练徽章 <small>${achievementsOf(sp).filter((b) => b.got).length}/${achievementsOf(sp).length}</small></div><div class="sp-badges">${badges}</div></div>
       <div class="sp-panel"><div class="sp-panel-title">🏆 各项最佳</div>${bestRows}</div>
       <div class="sp-panel"><div class="sp-panel-title">📒 训练记录</div>${hist}</div>
@@ -687,23 +743,40 @@
     save();
     return res;
   }
-  function inviteDecision(name, courseId) {
+  function inviteDecision(name, courseId, timeMode) {
     const rel = num(host.npcRelationToPlayer ? host.npcRelationToPlayer(name) : 45, 45);
     const mood = num(host.npcMoodOf ? host.npcMoodOf(name) : 60, 60);
     let awake = true, busy = false;
     try { awake = host.npcAwakeNow ? host.npcAwakeNow(name) : true; busy = host.npcBusyNow ? host.npcBusyNow(name) : false; } catch (e) {}
+    const mode = timeMode || 'now';
+    const ti = mode !== 'now' ? apptTimeInfo(mode) : null;
+    const th = ti ? new Date(ti.at).getHours() : 0;
     let ch = 0.24 + rel / 200 + (mood - 50) / 220 + (npcTrainingAffinity(name) - 1) * 0.08;
     const hint = NPC_COURSE_HINT[name] || []; if (hint.indexOf(courseId) >= 0) ch += 0.06;
-    if (!awake) ch = 0.03; else if (busy) ch -= 0.28;
+    let reason = 'ok';
+    if (mode === 'now') {
+      if (!awake) ch = 0.03; else if (busy) ch -= 0.28;
+    } else {
+      if (th >= 23 || th < 7) ch = 0.04;
+      else { ch += 0.08; if (th >= 18 && th <= 21) ch += 0.04; if (busy || !awake) ch += 0.08; }
+    }
     ch = clamp(ch, 0.05, 0.9);
-    const rng = makeRng('invite:' + todayKey() + ':' + name + ':' + courseId + ':' + Math.floor(simClock() / 3600000));
+    const rng = makeRng('invite:' + todayKey() + ':' + name + ':' + courseId + ':' + mode + ':' + Math.floor(simClock() / 3600000));
     const accept = rng() < ch;
-    const reason = accept ? 'ok' : (!awake ? 'asleep' : busy ? 'busy' : (rel < 45 ? 'not_close' : 'mood'));
+    if (!accept) {
+      if (mode === 'now') reason = !awake ? 'asleep' : busy ? 'busy' : (rel < 45 ? 'not_close' : 'mood');
+      else reason = (th >= 23 || th < 7) ? 'asleep' : (rel < 45 ? 'not_close' : (mode === 'later' && busy ? 'busy' : 'mood'));
+    }
     return { accept, chance: ch, reason };
   }
-  function inviteFallbackLine(name, dec, courseId) {
+  function inviteFallbackLine(name, dec, courseId, timeMode) {
     const c = COURSES[courseId] || COURSES.obstacle;
+    const mode = timeMode || 'now';
     if (dec.accept) {
+      if (mode !== 'now') {
+        const ti = apptTimeInfo(mode);
+        return pick([`行，${ti.label}我上线，到时候一起练${c.name}。`, `${ti.label}是吧？可以，我记下了，别放我鸽子啊。`, `好，${ti.label}见，正好我先把别的事忙完。`]);
+      }
       const pool = [`可以啊，${c.name}是吧？我现在就上线。`, `行，正好想动一动，等我一下。`, `好啊，别嫌我拖后腿就行。`];
       return pick(pool);
     }
@@ -753,7 +826,11 @@
       if (host.npcEvent) host.npcEvent({ type: 'training', where: '雄英训练', actor: name, text: `和玩家一起练了${c.name}，${res.scoreText || ''}`, witnesses: [name] });
     } catch (e) {}
     const sp = ensureSport(st());
-    if (sp) { sp.social.feed.unshift({ day: todayKey(), ts: simClock(), text: memory }); sp.social.feed = sp.social.feed.slice(0, 24); }
+    if (sp) {
+      sp.social.feed.unshift({ day: todayKey(), ts: simClock(), text: memory });
+      sp.social.feed = sp.social.feed.slice(0, 24);
+      try { completeApptFor(name, courseId); } catch (e) {}
+    }
     save();
     if (ui.result && ui.result.partner && ui.result.partner.name === name && ui.view === 'result') {
       ui.result.partner.state = 'done'; ui.result.partner.line = line; ui.result.partner.memory = memory;
@@ -761,9 +838,12 @@
       if (box) { box.innerHTML = partnerResultHtml(ui.result.partner); }
     }
   }
-  async function sendInvite(name, courseId) {
+  async function sendInvite(name, courseId, timeMode) {
     if (!name || !COURSES[courseId] || ui.inviteBusy) return;
-    const dec = inviteDecision(name, courseId);
+    const mode = timeMode || 'now';
+    const ti = mode !== 'now' ? apptTimeInfo(mode) : null;
+    const whenTxt = ti ? `约在『${ti.label}（${fmtApptWhen(ti.at)}）』` : '现在立刻上线一起练';
+    const dec = inviteDecision(name, courseId, mode);
     ui.inviteBusy = name; ui.inviteReply = null;
     if (ui.view === 'list' && ui.tab === 'field') render();
     let line = '';
@@ -772,20 +852,484 @@
       if (stt && stt.settings && stt.settings.useLLM && typeof host.npcThink === 'function') {
         const c = COURSES[courseId];
         const scene = dec.accept
-          ? `玩家刚在《雄英训练》App 里邀请你一起在线联机练『${c.name}』（AR 体感训练，你决定答应）。`
-          : `玩家刚在《雄英训练》App 里邀请你一起在线联机练『${c.name}』（AR 体感训练，你决定婉拒：${dec.reason === 'asleep' ? '你已经准备睡了/太晚了' : dec.reason === 'busy' ? '你手头正忙走不开' : dec.reason === 'not_close' ? '你和玩家还不太熟，不想现在就答应' : '你今天有点累没心情'}）。`;
+          ? `玩家刚在《雄英训练》App 里邀请你一起在线联机练『${c.name}』（AR 体感训练，${whenTxt}，你决定答应）。`
+          : `玩家刚在《雄英训练》App 里邀请你一起在线联机练『${c.name}』（AR 体感训练，${whenTxt}，你决定婉拒：${dec.reason === 'asleep' ? '那个时间太晚了，你已经准备休息' : dec.reason === 'busy' ? '那个时间你手头有事走不开' : dec.reason === 'not_close' ? '你和玩家还不太熟，不想这么快答应' : '你今天有点累没心情'}）。`;
         const user = dec.accept
-          ? '请用你的口吻自然答应这次约练，15~35字口语，可以提一句你现在在做什么或马上就来；不要提规则判定。只输出回复文字。'
+          ? (ti ? `请用你的口吻自然答应这次约练，提到约好的时间（${ti.label}），15~35字口语；不要提规则判定。只输出回复文字。` : '请用你的口吻自然答应这次约练，15~35字口语，可以提一句你现在在做什么或马上就来；不要提规则判定。只输出回复文字。')
           : '请用你的口吻自然婉拒这次约练，15~35字口语，理由要自然，不要提规则判定。只输出回复文字。';
         const t = await withTimeout(host.npcThink(name, scene, { user, rules: '只输出要回复的微信式口语文字，不要引号、括号、旁白。', maxTokens: 80 }), 9000);
         line = cleanAiLine(t, 60);
       }
     } catch (e) {}
-    if (!line) line = inviteFallbackLine(name, dec, courseId);
+    if (!line) line = inviteFallbackLine(name, dec, courseId, mode);
     ui.inviteBusy = '';
-    ui.inviteReply = { name, course: courseId, accept: dec.accept, line };
+    ui.inviteReply = { name, course: courseId, accept: dec.accept, line, timeMode: mode };
     if (ui.view === 'list' && ui.tab === 'field') render();
   }
+  /* ================= 第二批：预约日程 / NPC 主动约练 / 体育祭 / 执照模拟考 ================= */
+  const APPT_MODES = [
+    { id: 'now', label: '现在' },
+    { id: 'later', label: '20 分钟后' },
+    { id: 'tonight', label: '今晚 20:00' },
+    { id: 'tomorrow', label: '明天 19:00' }
+  ];
+  const EXAM_STAGES = ['obstacle', 'rescue', 'duel'];
+  const EXAM_PASS_PER = 55;
+  const EXAM_PASS_AVG = 65;
+  let _lastSportTick = 0;
+
+  function dayKeyOf(ts) { const d = new Date(ts); return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; }
+  function dayDiffKeys(a, b) {
+    try { return Math.round((new Date(String(b) + 'T00:00:00').getTime() - new Date(String(a) + 'T00:00:00').getTime()) / 86400000); } catch (e) { return 99; }
+  }
+  function hmOf(ts) { const d = new Date(ts); return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`; }
+  function apptTimeInfo(mode) {
+    const now = simClock();
+    if (!mode || mode === 'now') return { mode: 'now', at: now, label: '现在' };
+    if (mode === 'later') return { mode: 'later', at: now + 20 * 60000, label: '20 分钟后' };
+    if (mode === 'tonight') {
+      const d = new Date(now); d.setHours(20, 0, 0, 0);
+      if (d.getTime() <= now + 15 * 60000) d.setDate(d.getDate() + 1);
+      const lbl = dayKeyOf(d.getTime()) === dayKeyOf(now) ? '今晚 20:00' : '明天 20:00';
+      return { mode: 'tonight', at: d.getTime(), label: lbl };
+    }
+    const d = new Date(now); d.setDate(d.getDate() + 1); d.setHours(19, 0, 0, 0);
+    return { mode: 'tomorrow', at: d.getTime(), label: '明天 19:00' };
+  }
+  function fmtApptWhen(at) {
+    const now = simClock(); const a = new Date(at); const hm = hmOf(at);
+    if (dayKeyOf(at) === dayKeyOf(now)) return `今天 ${hm}`;
+    const tmr = new Date(now); tmr.setDate(tmr.getDate() + 1);
+    if (dayKeyOf(at) === dayKeyOf(tmr.getTime())) return `明天 ${hm}`;
+    return `${a.getMonth() + 1}月${a.getDate()}日 ${hm}`;
+  }
+  function mmss(ms) { const m = Math.max(0, Math.ceil(ms / 60000)); return m >= 60 ? `${Math.floor(m / 60)} 小时 ${m % 60} 分` : `${m} 分钟`; }
+  function apptStatus(a) {
+    if (!a) return '';
+    if (a.status !== 'pending') return a.status;
+    const now = simClock();
+    if (now > a.at + 60 * 60000) return 'missed';
+    if (now >= a.at - 10 * 60000) return 'due';
+    return 'pending';
+  }
+  function apptLabel(a) {
+    const c = COURSES[a.course] || { name: '训练', icon: '🏃' };
+    return `${c.icon} ${c.name} · ${fmtApptWhen(a.at)}`;
+  }
+  function ensureAppointment(sp, name, course, timeInfo, note) {
+    const now = simClock();
+    sp.appointments.forEach(x => { if (x.status === 'pending' && x.npc === name && x.course === course) x.status = 'replaced'; });
+    const appt = { id: 'spa_' + now + '_' + (sp.appointments.length + 1), npc: name, course, at: timeInfo.at, day: dayKeyOf(timeInfo.at), created: now, status: 'pending', reminded: false, note: note || '' };
+    sp.appointments.push(appt);
+    if (sp.appointments.length > 12) sp.appointments = sp.appointments.slice(-12);
+    save();
+    const c = COURSES[course] || {};
+    try {
+      if (host.npcTrainingMem) host.npcTrainingMem(name, `和玩家约好${fmtApptWhen(timeInfo.at)}一起练${c.name || '训练'}`, { weight: 3, id: 'appt:' + appt.id });
+      if (host.npcEvent) host.npcEvent({ type: 'training', where: '雄英训练', actor: name, text: `和玩家约好${fmtApptWhen(timeInfo.at)}一起练${c.name || '训练'}`, witnesses: [name] });
+    } catch (e) {}
+    return appt;
+  }
+  function cancelAppointment(id) {
+    const sp = ensureSport(st()); if (!sp) return;
+    const a = sp.appointments.find(x => x.id === id); if (!a || a.status !== 'pending') return;
+    a.status = 'cancelled'; a.cancelledAt = simClock(); save();
+    const c = COURSES[a.course] || {};
+    try {
+      if (host.npcTrainingMem) host.npcTrainingMem(a.npc, `和玩家约好${fmtApptWhen(a.at)}一起练${c.name || '训练'}，玩家临时取消了`, { weight: 2, id: 'apptcancel:' + a.id });
+      if (host.npcBumpRelation) host.npcBumpRelation(a.npc, -1);
+      if (host.npcMoodBump) host.npcMoodBump(a.npc, -2);
+    } catch (e) {}
+    toast('已经取消了这次约定', 1800);
+    render();
+  }
+  function completeApptFor(npc, courseId) {
+    const sp = ensureSport(st()); if (!sp) return null;
+    const now = simClock();
+    const list = sp.appointments.filter(a => a.status === 'pending' && a.npc === npc && a.course === courseId).sort((a, b) => Math.abs(a.at - now) - Math.abs(b.at - now));
+    const a = list[0]; if (!a) return null;
+    a.status = 'done'; a.doneAt = now; a.doneLate = (now > a.at + 60 * 60000) ? (now - a.at) : 0; save();
+    return a;
+  }
+  function appointmentsTick(force) {
+    const s = st(); const sp = ensureSport(s); if (!sp) return;
+    const now = simClock();
+    if (!force && now - _lastSportTick < 4000) return;
+    _lastSportTick = now;
+    let changed = false; const newlyDue = [];
+    sp.appointments.forEach(a => {
+      if (a.status !== 'pending') return;
+      if (now > a.at + 60 * 60000) {
+        a.status = 'missed'; a.missedAt = now; changed = true;
+        const c = COURSES[a.course] || {};
+        try {
+          if (host.npcTrainingMem) host.npcTrainingMem(a.npc, `和玩家约好${fmtApptWhen(a.at)}一起练${c.name || '训练'}，结果玩家一直没来`, { weight: 3, id: 'apptmiss:' + a.id });
+          if (host.npcBumpRelation) host.npcBumpRelation(a.npc, -2);
+          if (host.npcMoodBump) host.npcMoodBump(a.npc, -4);
+        } catch (e) {}
+      } else if (now >= a.at - 10 * 60000 && !a.reminded) {
+        a.reminded = true; changed = true; newlyDue.push(a);
+      }
+    });
+    sp.incoming.forEach(iv => { if (iv.status === 'pending' && now > iv.expiresAt) { iv.status = 'expired'; changed = true; } });
+    if (changed) save();
+    if (newlyDue.length) {
+      const a = newlyDue[newlyDue.length - 1]; const c = COURSES[a.course] || {};
+      toast(`⏰ 和${a.npc}约好的${c.name || '训练'}到时间了`, 2800);
+      try { if (host.pushPhoneNotif) host.pushPhoneNotif('sport', '雄英训练', `和${a.npc}约好的${c.name || '训练'}到时间了，去训练场一起练吧`, '训练', {}); } catch (e) {}
+    }
+    if (changed) { const el = app(); if (el && el.classList.contains('open') && ui.view === 'list') render(); }
+  }
+
+  /* ---- NPC 主动约练 ---- */
+  function incomingPending(sp) { const now = simClock(); return ((sp && sp.incoming) || []).filter(x => x.status === 'pending' && now <= x.expiresAt); }
+  async function pushIncomingLine(iv) {
+    const c = COURSES[iv.course] || COURSES.obstacle;
+    let line = '';
+    try {
+      const stt = st();
+      if (stt && stt.settings && stt.settings.useLLM && typeof host.npcThink === 'function') {
+        const scene = `你在手机里的《雄英训练》AR 联机训练 App 上，想约玩家一起在线练『${c.name}』，现在要发一条微信消息问 TA。`;
+        const user = '用你的口吻发一条微信消息，15~35字，口语，邀请对方一起练这项训练，可以提一句你现在的情况；不要提规则，不要编造成绩。只输出消息文字。';
+        const t = await withTimeout(host.npcThink(iv.npc, scene, { user, rules: '只输出要发的微信消息，不要引号、括号、旁白。', maxTokens: 70 }), 8000);
+        line = cleanAiLine(t, 48);
+      }
+    } catch (e) {}
+    if (!line) line = pick([
+      `在吗？我正打算上线练会儿${c.name}，要不要一起？`,
+      `待会儿有空吗，陪我在雄英训练练一组${c.name}？`,
+      `刚换了身运动服，准备练${c.name}，缺个搭档，来不来？`
+    ]);
+    iv.line = line; save();
+    try { if (host.sportPushWechat) host.sportPushWechat(iv.npc, line); } catch (e) {}
+    const el = app(); if (el && el.classList.contains('open') && ui.view === 'list') render();
+  }
+  function maybeNpcInvite(sp, hour, opts) {
+    const o = opts || {}; const now = simClock(); const today = todayKey();
+    if (!sp || !sp.world) return null;
+    appointmentsTick(false);
+    if (!o.force) {
+      if (incomingPending(sp).length) return null;
+      if (sp.incoming.filter(x => x.day === today).length >= 2) return null;
+      const h0 = Number.isFinite(hour) ? hour : new Date(now).getHours();
+      if (h0 < 9 || h0 >= 22) return null;
+      const gate = makeRng('npc-invite:' + today + ':' + h0);
+      if (gate() > 0.3) return null;
+    }
+    const h = Number.isFinite(hour) ? hour : new Date(now).getHours();
+    if (!o.force && (h < 9 || h >= 22)) return null;
+    const pool = contactList().filter(c => {
+      if (npcTrainingAffinity(c.name) < 0.3) return false;
+      let rel = 40, awake = true, busy = false;
+      try {
+        rel = num(host.npcRelationToPlayer ? host.npcRelationToPlayer(c.name) : 42, 42);
+        awake = host.npcAwakeNow ? host.npcAwakeNow(c.name) : true;
+        busy = host.npcBusyNow ? host.npcBusyNow(c.name) : false;
+      } catch (e) {}
+      return rel >= 30 && awake && !busy;
+    });
+    const forced = o.name && contactList().some(c => c.name === o.name) ? o.name : '';
+    if (!pool.length && !forced) return null;
+    const rng = makeRng('npc-invite-pick:' + today + ':' + h + ':' + (sp.incomingSeq || 0));
+    let pickName = forced || (o.name && pool.some(c => c.name === o.name) ? o.name : '');
+    if (!pickName) {
+      let total = 0; pool.forEach(c => { total += Math.max(0.5, npcTrainingAffinity(c.name)); });
+      let r = rng() * total;
+      for (const c of pool) { r -= Math.max(0.5, npcTrainingAffinity(c.name)); if (r <= 0) { pickName = c.name; break; } }
+      if (!pickName) pickName = pool[0].name;
+    }
+    const courseId = o.course && COURSES[o.course] ? o.course : courseForNpc(pickName, rng);
+    sp.incomingSeq = (sp.incomingSeq || 0) + 1;
+    const iv = { id: 'spi_' + today.replace(/-/g, '') + '_' + sp.incomingSeq, npc: pickName, course: courseId, day: today, createdAt: now, expiresAt: now + 90 * 60000, status: 'pending', line: '' };
+    sp.incoming.push(iv);
+    if (sp.incoming.length > 12) sp.incoming = sp.incoming.slice(-12);
+    save();
+    pushIncomingLine(iv);
+    return iv;
+  }
+  function acceptIncoming(id) {
+    const sp = ensureSport(st()); if (!sp) return;
+    const iv = sp.incoming.find(x => x.id === id); if (!iv || iv.status !== 'pending') return;
+    iv.status = 'accepted'; iv.acceptedAt = simClock(); save();
+    try { if (host.npcMoodBump) host.npcMoodBump(iv.npc, 2); } catch (e) {}
+    startCourse(iv.course, iv.npc);
+  }
+  function declineIncoming(id) {
+    const sp = ensureSport(st()); if (!sp) return;
+    const iv = sp.incoming.find(x => x.id === id); if (!iv || iv.status !== 'pending') return;
+    iv.status = 'declined'; iv.declinedAt = simClock(); save();
+    try { if (host.npcMoodBump) host.npcMoodBump(iv.npc, -1); } catch (e) {}
+    toast('这次先不去了', 1600);
+    render();
+  }
+  function confirmAppt(name, courseId, timeMode) {
+    const sp = ensureSport(st()); if (!sp || !name || !COURSES[courseId]) return;
+    const ti = apptTimeInfo(timeMode || 'later');
+    if (ti.mode === 'now') { ui.inviteReply = null; startCourse(courseId, name); return; }
+    const note = ui.inviteReply && ui.inviteReply.line ? ui.inviteReply.line : '';
+    ensureAppointment(sp, name, courseId, ti, note);
+    ui.inviteReply = null; ui.inviteBusy = '';
+    toast(`已经和${name}约好${ti.label}一起练${COURSES[courseId].name}`, 2500);
+    ui.tab = 'field'; render();
+  }
+  function startAppt(id) {
+    const sp = ensureSport(st()); if (!sp) return;
+    appointmentsTick(true);
+    const a = sp.appointments.find(x => x.id === id); if (!a || a.status !== 'pending') { render(); return; }
+    const ast = apptStatus(a);
+    if (ast !== 'due') {
+      toast(ast === 'missed' ? '这个约定已经超时了，重新约一次吧' : `还没到时间，还有 ${mmss(a.at - simClock())}`, 2200);
+      return;
+    }
+    startCourse(a.course, a.npc);
+  }
+
+  /* ---- 雄英体育祭 ---- */
+  function festivalCooldown(sp) {
+    const last = sp.festival && sp.festival.lastDay; if (!last) return 0;
+    const diff = dayDiffKeys(last, todayKey());
+    return diff >= 7 ? 0 : Math.max(1, 7 - Math.max(0, diff));
+  }
+  function festivalNpcs(sp) {
+    const names = contactList().filter(c => npcTrainingAffinity(c.name) >= 0.3).map(c => c.name).slice(0, 5);
+    const today = todayKey();
+    return names.map(name => {
+      const rng = makeRng('festival:' + today + ':' + name);
+      const scores = {}; let total = 0;
+      const tr = ensureNpcTraining(name);
+      COURSE_ORDER.forEach(cid => {
+        const base = 52 + npcCourseBonus(name, cid) * 1.6 + Math.min(12, (tr.played[cid] || 0) * 2) + (rng() * 26 - 8);
+        const rt = clamp(Math.round(base), 30, 96);
+        scores[cid] = rt; total += rt;
+      });
+      return { npc: name, isPlayer: false, scores, total, avg: Math.round(total / 4) };
+    });
+  }
+  function startFestival() {
+    const sp = ensureSport(st()); if (!sp) return;
+    const run = sp.festival.run;
+    if (!run || run.finished) {
+      const cd = festivalCooldown(sp);
+      if (cd > 0) { toast(`距离下一届体育祭还有 ${cd} 天`, 2000); return; }
+      sp.festival.run = { day: todayKey(), events: {}, order: COURSE_ORDER.slice(), npcResults: festivalNpcs(sp), startedAt: simClock(), finished: false };
+      save();
+    }
+    ui.view = 'festival'; ui.special = null; ui.result = null; render();
+  }
+  function festivalPlay() {
+    const sp = ensureSport(st()); if (!sp) return;
+    const run = sp.festival.run; if (!run || run.finished) return;
+    const cur = run.order.find(cid => !run.events[cid]); if (!cur) return;
+    startCourse(cur, null, 'festival');
+  }
+  function handleFestivalFinish(sp, courseId, res) {
+    const run = sp.festival && sp.festival.run; if (!run) return false;
+    run.events[courseId] = { rating: clamp(Math.round(Number(res.rating) || 0), 0, 100), scoreText: res.scoreText || '', title: res.title || '' };
+    const remaining = run.order.filter(cid => !run.events[cid]);
+    if (remaining.length) {
+      save(); ui.view = 'festival'; ui.special = null; ui.result = null; ui.courseId = null; render();
+      toast(`${(COURSES[courseId] || {}).name || '项目'}完成，继续下一项`, 2000);
+      return true;
+    }
+    const playerScores = {}; let total = 0;
+    run.order.forEach(cid => { const v = run.events[cid] ? run.events[cid].rating : 0; playerScores[cid] = v; total += v; });
+    const pname = (st().player && st().player.name) || '我';
+    const playerRow = { npc: pname, isPlayer: true, scores: playerScores, total, avg: Math.round(total / 4) };
+    const rows = (run.npcResults || []).map(r => Object.assign({}, r)).concat([playerRow]).sort((a, b) => b.total - a.total || b.avg - a.avg);
+    rows.forEach((r, i) => { r.rank = i + 1; });
+    const rank = rows.find(r => r.isPlayer).rank;
+    const bonus = rank === 1 ? 180 : rank === 2 ? 80 : rank === 3 ? 30 : 0;
+    if (bonus > 0) {
+      try {
+        const s = st(); s.money = (Number(s.money) || 0) + bonus;
+        if (host.addBill) host.addBill('雄英体育祭 · 第' + rank + '名奖金', bonus, '🏆');
+        if (host.updateStatsUI) host.updateStatsUI();
+      } catch (e) {}
+    }
+    rows.filter(r => !r.isPlayer).forEach(r => {
+      try {
+        if (host.npcTrainingMem) host.npcTrainingMem(r.npc, `参加了雄英体育祭，四项总分 ${r.total}，在 ${rows.length} 人里排第 ${r.rank} 名（玩家排第 ${rank} 名）`, { weight: 4, id: 'festival:' + run.day + ':' + r.npc });
+        if (host.npcEvent) host.npcEvent({ type: 'training', where: '雄英体育祭', actor: r.npc, text: `参加雄英体育祭，总分 ${r.total}，排第 ${r.rank} 名`, witnesses: [r.npc] });
+      } catch (e) {}
+    });
+    sp.festival.lastDay = todayKey();
+    sp.festival.lastResult = { day: run.day, finishedAt: simClock(), rows, rank, bonus, playerTotal: total };
+    sp.festival.run = null;
+    save();
+    ui.view = 'festival'; ui.special = null; ui.courseId = null; ui.result = null; render();
+    toast(rank === 1 ? '🏆 雄英体育祭冠军！' : `体育祭结束，第 ${rank} 名`, 2800);
+    return true;
+  }
+
+  /* ---- 执照模拟考 ---- */
+  function licenseEligible(sp) {
+    const all = COURSE_ORDER.every(id => (sp.best[id] || 0) > 0);
+    return all && rankInfo(sp).avg >= 35;
+  }
+  function licenseStatusText(sp) {
+    const lic = sp.license || {};
+    if (lic.passed) return { code: 'passed', text: `已取得仮免许 · ${lic.day || ''}` };
+    if (!licenseEligible(sp)) {
+      const all = COURSE_ORDER.every(id => (sp.best[id] || 0) > 0);
+      return { code: 'locked', text: !all ? '需四项训练都有成绩，且综合评级达到 C' : '综合评级达到 C 才能报名' };
+    }
+    const run = sp.examRun && !sp.examRun.finished && sp.examRun.day === todayKey() ? sp.examRun : null;
+    if (run) return { code: 'resume', text: '考试进行中，可以接着考' };
+    if (lic.lastTryDay === todayKey()) return { code: 'cooldown', text: '今天已考过，明天再来补考' };
+    return { code: 'ready', text: '可以报名模拟考' };
+  }
+  function licenseBrief(sp) {
+    const lic = sp.license || {};
+    if (lic.passed) return '已取得仮免许';
+    if (!licenseEligible(sp)) return '需综合 C 且四项有成绩';
+    if (lic.lastTryDay === todayKey()) return '今天未通过 · 明天补考';
+    if (sp.examRun && !sp.examRun.finished && sp.examRun.day === todayKey()) return '考试进行中';
+    return '三科连考 · 可报名';
+  }
+  function startExam() {
+    const sp = ensureSport(st()); if (!sp) return;
+    const stt = licenseStatusText(sp);
+    if (stt.code !== 'ready' && stt.code !== 'resume') { toast(stt.text, 2200); return; }
+    if (!sp.examRun || sp.examRun.finished || sp.examRun.day !== todayKey()) {
+      sp.examRun = { day: todayKey(), idx: 0, results: {}, scores: {}, failed: false, finished: false, startedAt: simClock() };
+      save();
+    }
+    ui.view = 'exam'; ui.special = null; ui.result = null; render();
+  }
+  function examPlay() {
+    const sp = ensureSport(st()); if (!sp) return;
+    const run = sp.examRun; if (!run || run.finished || run.day !== todayKey()) return;
+    const stage = EXAM_STAGES[run.idx]; if (!stage) return;
+    startCourse(stage, null, 'exam');
+  }
+  function handleExamFinish(sp, courseId, res) {
+    const run = sp.examRun; if (!run || run.finished) return false;
+    const rating = clamp(Math.round(Number(res.rating) || 0), 0, 100);
+    run.results[courseId] = { rating, scoreText: res.scoreText || '', title: res.title || '' };
+    run.scores[courseId] = rating;
+    run.idx = (run.idx || 0) + 1;
+    const failedNow = rating < EXAM_PASS_PER;
+    if (failedNow) { run.failed = true; run.failedStage = courseId; }
+    const doneAll = EXAM_STAGES.every(id => !!run.results[id]);
+    let msg = '';
+    if (failedNow || doneAll) {
+      run.finished = true;
+      const list = EXAM_STAGES.map(id => run.scores[id]).filter(v => Number.isFinite(v));
+      const avg = list.length ? Math.round(list.reduce((a, b) => a + b, 0) / list.length) : 0;
+      const passed = !run.failed && list.length === EXAM_STAGES.length && avg >= EXAM_PASS_AVG;
+      run.passed = passed; run.avg = avg;
+      const lic = sp.license;
+      lic.lastTryDay = todayKey(); lic.attempts = (Number(lic.attempts) || 0) + 1; lic.best = Math.max(Number(lic.best) || 0, avg);
+      lic.last = { day: todayKey(), passed, avg, scores: Object.assign({}, run.scores), failedStage: failedNow ? courseId : '' };
+      if (passed) { lic.passed = true; lic.day = todayKey(); }
+      save();
+      msg = passed ? `🎓 执照模拟考合格！平均 ${avg} 分` : (failedNow ? `${(COURSES[courseId] || {}).name || '这一科'}没到 ${EXAM_PASS_PER} 分，这次不合格` : `平均 ${avg} 分，还差一点`);
+    } else save();
+    ui.view = 'exam'; ui.special = null; ui.result = null; ui.courseId = null; render();
+    toast(msg, 2600);
+    return true;
+  }
+
+  /* ---- 体育祭 / 模拟考 页面 ---- */
+  function festivalHtml(sp) {
+    const run = sp.festival && sp.festival.run && !sp.festival.run.finished ? sp.festival.run : null;
+    const last = sp.festival && sp.festival.lastResult;
+    const cd = festivalCooldown(sp);
+    const back = `<button class="sp-game-back" data-sp-action="festival-back">← 返回</button>`;
+    if (run) {
+      const cur = run.order.find(cid => !run.events[cid]);
+      const doneN = Object.keys(run.events || {}).length;
+      const rows = run.order.map((cid, i) => {
+        const d = COURSES[cid]; const ev = run.events[cid];
+        return `<div class="sp-ev-row ${ev ? 'done' : ''} ${cid === cur ? 'cur' : ''}"><span class="sp-rec-ico" style="background:${d.grad}">${d.icon}</span><div class="sp-ev-main"><b>${i + 1}. ${esc(d.name)} <small>${esc(d.type)}</small></b><span>${esc(d.tutor)} · ${ev ? esc(ev.title || ev.scoreText) : (cid === cur ? '等待开始' : '待进行')}</span></div><div class="sp-ev-score ${ev ? '' : (cid === cur ? 'cur' : '')}">${ev ? `${ev.rating} 分` : (cid === cur ? '下一项' : '—')}</div></div>`;
+      }).join('');
+      return `<div class="sp-page sp-fest-page">
+        <div class="sp-fest-hero"><div class="sp-fest-kicker">雄英高校 · 特别赛程</div><div class="sp-fest-title">雄英体育祭</div><span>四项全能 · 一次排名 · 成绩会和联系人一起上榜</span></div>
+        <div class="sp-panel"><div class="sp-panel-title">📋 赛程 <small>已完成 ${doneN}/${run.order.length}</small></div>${rows}</div>
+        <div class="sp-panel sp-fest-note"><b>比赛规则</b><span>四项依次完成，按总分排名；中途退出会保留进度，可以回来接着比。</span></div>
+        <button class="sp-btn primary" data-sp-action="festival-play" ${cur ? '' : 'disabled'}>${cur ? `开始第 ${run.order.indexOf(cur) + 1} 项 · ${esc(COURSES[cur].name)}` : '结算中…'}</button>
+        ${back}
+      </div>`;
+    }
+    const participants = contactList().filter(c => npcTrainingAffinity(c.name) >= 0.3).slice(0, 5);
+    const avatars = participants.map(c => `<span class="sp-avatar sm" style="background:${esc(c.color || '#60a5fa')}">${esc(String(c.name).slice(0, 1))}</span>`).join('');
+    let resultBlock = '';
+    if (last && last.rows) {
+      const rows = last.rows.map(r => `<div class="sp-rank-row ${r.isPlayer ? 'me' : ''}"><span class="sp-rank-no r${r.rank}">${r.rank}</span>${r.isPlayer ? '<span class="sp-avatar sm" style="background:#f59e0b">我</span>' : avatarHtml(r.npc, 'sm')}<div class="sp-rank-main"><b>${esc(r.npc)}${r.isPlayer ? '（你）' : ''}</b><small>体术 ${r.scores.obstacle} · 救助 ${r.scores.rescue} · 战斗 ${r.scores.duel} · 力量 ${r.scores.throw}</small></div><div class="sp-rank-total"><b>${r.total}</b><small>总分</small></div></div>`).join('');
+      resultBlock = `<div class="sp-panel"><div class="sp-panel-title">🏆 上届成绩 <small>${esc(last.day)}</small></div><div class="sp-rank-list">${rows}</div><div class="sp-fest-reward">你的名次：第 ${last.rank} 名${last.bonus ? ` · 奖金 ¥${last.bonus}` : ''}</div></div>`;
+    }
+    const action = cd > 0
+      ? `<div class="sp-fest-cd">距离下一届体育祭还有 ${cd} 天</div>`
+      : `<button class="sp-btn primary" data-sp-action="festival-start">参加本届雄英体育祭</button>`;
+    return `<div class="sp-page sp-fest-page">
+      <div class="sp-fest-hero"><div class="sp-fest-kicker">雄英高校 · 特别赛程</div><div class="sp-fest-title">雄英体育祭</div><span>四项全能 · 一次排名 · 成绩会和联系人一起上榜</span></div>
+      ${resultBlock}
+      <div class="sp-panel"><div class="sp-panel-title">👥 本届对手 <small>来自你手机里的联系人</small></div><div class="sp-fest-opps">${avatars}<span>${esc(participants.map(c => c.name).join('、'))}</span></div></div>
+      <div class="sp-panel sp-fest-note"><b>四门项目</b><span>障碍冲刺 → 救援行动 → 个性对决 → 体测投掷，按四科总分排名。冠军 ¥180、亚军 ¥80、季军 ¥30；赛后每个人都会记住这次体育祭。</span></div>
+      ${action}
+      ${back}
+    </div>`;
+  }
+
+  function examHtml(sp) {
+    const lic = sp.license || {}; const run = sp.examRun;
+    const active = run && !run.finished && run.day === todayKey();
+    const lastRun = run && run.day === todayKey() ? run : null;
+    const back = `<button class="sp-game-back" data-sp-action="exam-back">← 返回</button>`;
+    const head = `<div class="sp-fest-hero sp-exam-hero"><div class="sp-fest-kicker">雄英高校 · 特别赛程</div><div class="sp-fest-title">执照模拟考</div><span>模拟仮免许可考试：体术、救助、实战三科连考</span></div>`;
+    const stageList = (scores, curId, failedStage) => EXAM_STAGES.map((cid, i) => {
+      const d = COURSES[cid]; const sc = scores ? scores[cid] : undefined;
+      const isFail = failedStage === cid;
+      return `<div class="sp-ev-row ${Number.isFinite(sc) ? 'done' : ''} ${cid === curId ? 'cur' : ''}"><span class="sp-rec-ico" style="background:${d.grad}">${d.icon}</span><div class="sp-ev-main"><b>第 ${i + 1} 科 · ${esc(d.name)} <small>${esc(d.type)}</small></b><span>${isFail ? '没到合格线' : (Number.isFinite(sc) ? (sc >= EXAM_PASS_PER ? '已通过这一科' : '这一科没到合格线') : (cid === curId ? '现在开考' : '每科 ≥ ' + EXAM_PASS_PER + ' 分'))}</span></div><div class="sp-ev-score ${Number.isFinite(sc) ? (sc >= EXAM_PASS_PER ? '' : 'fail') : (cid === curId ? 'cur' : '')}">${Number.isFinite(sc) ? `${sc} 分` : (cid === curId ? '待考' : '—')}</div></div>`;
+    }).join('');
+    if (active) {
+      const cur = EXAM_STAGES[run.idx];
+      return `<div class="sp-page sp-fest-page">
+        ${head}
+        <div class="sp-panel"><div class="sp-panel-title">📋 考试科目 <small>已考 ${Object.keys(run.results || {}).length}/${EXAM_STAGES.length}</small></div>${stageList(run.scores, cur, '')}</div>
+        <div class="sp-panel sp-fest-note"><b>合格标准</b><span>三科都要考，每科评分不低于 ${EXAM_PASS_PER} 分，三科平均不低于 ${EXAM_PASS_AVG} 分。中途退出会保留已考成绩。</span></div>
+        <button class="sp-btn primary" data-sp-action="exam-play">${cur ? `开始第 ${run.idx + 1} 科 · ${esc(COURSES[cur].name)}` : '结算中…'}</button>
+        ${back}
+      </div>`;
+    }
+    if (lastRun && lastRun.finished) {
+      const passed = !!lastRun.passed;
+      const avg = Number(lastRun.avg) || 0;
+      return `<div class="sp-page sp-fest-page">
+        ${head}
+        <div class="sp-panel ${passed ? 'sp-exam-pass' : 'sp-exam-fail'}">
+          <div class="sp-exam-result-ico">${passed ? '🎓' : '📄'}</div>
+          <div class="sp-exam-result-title">${passed ? '模拟考合格' : '这次不合格'}</div>
+          <div class="sp-exam-result-sub">${passed ? `平均 ${avg} 分 · 仮免许（模拟）已记入档案` : (lastRun.failed ? '有一科没到合格线，考试中止' : `平均 ${avg} 分，离 ${EXAM_PASS_AVG} 分还差一点`) }</div>
+        </div>
+        <div class="sp-panel"><div class="sp-panel-title">📋 各科成绩</div>${stageList(lastRun.scores, '', lastRun.failedStage || '')}</div>
+        <div class="sp-panel sp-fest-note"><b>${passed ? '之后' : '补考'}</b><span>${passed ? '执照已记录在训练档案里；带朋友一起练、继续提升综合评级都会更稳。' : '每天可以考一次，明天再来补考；先把弱项练稳。'}</span></div>
+        ${back}
+      </div>`;
+    }
+    if (lic.passed) {
+      const scores = (lic.last && lic.last.scores) || {};
+      return `<div class="sp-page sp-fest-page">
+        ${head}
+        <div class="sp-panel sp-exam-pass"><div class="sp-exam-result-ico">🎓</div><div class="sp-exam-result-title">仮免许（模拟）已取得</div><div class="sp-exam-result-sub">${esc(lic.day || '')} 通过 · 最高平均 ${Number(lic.best) || 0} 分 · 考了 ${lic.attempts || 1} 次</div></div>
+        <div class="sp-panel"><div class="sp-panel-title">📋 通过时的成绩</div>${stageList(scores, '', '')}</div>
+        ${back}
+      </div>`;
+    }
+    const stt = licenseStatusText(sp);
+    const can = stt.code === 'ready';
+    const r = rankInfo(sp);
+    const four = COURSE_ORDER.filter(id => (sp.best[id] || 0) > 0).length;
+    return `<div class="sp-page sp-fest-page">
+      ${head}
+      <div class="sp-panel"><div class="sp-panel-title">📋 考试科目</div>${stageList({}, '', '')}</div>
+      <div class="sp-panel sp-fest-note"><b>合格标准</b><span>三科都要考，每科评分不低于 ${EXAM_PASS_PER} 分，三科平均不低于 ${EXAM_PASS_AVG} 分。每天一次机会，不合格第二天补考。</span></div>
+      ${can ? '' : `<div class="sp-fest-lock">🔒 ${esc(stt.text)}<small>当前：综合评级 ${esc(r.code)}（平均 ${Math.round(r.avg)} 分）· 已有成绩 ${four}/4 项</small></div>`}
+      <button class="sp-btn primary" data-sp-action="exam-start" ${can ? '' : 'disabled'}>${can ? '报名并开始模拟考' : '暂不可报名'}</button>
+      ${back}
+    </div>`;
+  }
+
   function fieldHtml(sp) {
     ensureWorld(sp);
     const now = simClock();
@@ -810,12 +1354,33 @@
       const c = COURSES[x.course] || COURSES.obstacle;
       return `<button class="sp-done-row" data-sp-action="watch" data-id="${esc(x.id)}">${avatarHtml(x.npc, 'sm')}<div class="sp-done-main"><b>${esc(x.npc)} · ${esc(c.name)}</b><small>${esc(x.scoreText)}</small></div><span class="sp-done-go">回放 ›</span></button>`;
     }).join('');
-    const inviteReply = ui.inviteReply ? `<div class="sp-panel sp-invite-reply">
-      <div class="sp-invite-say">${avatarHtml(ui.inviteReply.name, 'sm')}<div><b>${esc(ui.inviteReply.name)}</b><span>「${esc(ui.inviteReply.line)}」</span></div></div>
+    const ir = ui.inviteReply;
+    const irSched = !!(ir && ir.accept && ir.timeMode && ir.timeMode !== 'now');
+    const inviteReply = ir ? `<div class="sp-panel sp-invite-reply">
+      <div class="sp-invite-say">${avatarHtml(ir.name, 'sm')}<div><b>${esc(ir.name)}</b><span>「${esc(ir.line)}」</span></div></div>
       <div class="sp-invite-reply-btns">
-        ${ui.inviteReply.accept ? `<button class="sp-btn primary" data-sp-action="start-partner" data-course="${esc(ui.inviteReply.course)}" data-name="${esc(ui.inviteReply.name)}">现在一起练</button><button class="sp-btn ghost" data-sp-action="dismiss-invite">先不了</button>` : `<button class="sp-btn ghost" data-sp-action="dismiss-invite">知道了，换个人约</button>`}
+        ${ir.accept
+          ? (irSched
+            ? `<button class="sp-btn primary" data-sp-action="confirm-appt" data-course="${esc(ir.course)}" data-name="${esc(ir.name)}" data-time="${esc(ir.timeMode)}">定下这个约</button><button class="sp-btn ghost" data-sp-action="dismiss-invite">先不定</button>`
+            : `<button class="sp-btn primary" data-sp-action="start-partner" data-course="${esc(ir.course)}" data-name="${esc(ir.name)}">现在一起练</button><button class="sp-btn ghost" data-sp-action="dismiss-invite">先不了</button>`)
+          : `<button class="sp-btn ghost" data-sp-action="dismiss-invite">知道了，换个人约</button>`}
       </div>
     </div>` : '';
+    const incList = incomingPending(sp).map((iv) => {
+      const c = COURSES[iv.course] || COURSES.obstacle; const pc = contactOf(iv.npc);
+      return `<div class="sp-panel sp-incoming-panel">
+        <div class="sp-incoming-head"><span class="sp-avatar sm" style="background:${esc(pc.color || '#60a5fa')}">${esc(String(iv.npc).slice(0, 1))}</span><div><b>${esc(iv.npc)} 约你一起练</b><small>${c.icon} ${esc(c.name)} · 发来一条约练消息</small></div><span class="sp-incoming-tag">约练</span></div>
+        <div class="sp-incoming-say">「${esc(iv.line || '在吗？一起来练一组？')}」</div>
+        <div class="sp-invite-reply-btns"><button class="sp-btn primary" data-sp-action="accept-incoming" data-id="${esc(iv.id)}">答应，现在就练</button><button class="sp-btn ghost" data-sp-action="decline-incoming" data-id="${esc(iv.id)}">下次吧</button></div>
+      </div>`;
+    }).join('');
+    const apptList = (sp.appointments || []).filter(a => a.status === 'pending').sort((a, b) => a.at - b.at).map((a) => {
+      const c = COURSES[a.course] || COURSES.obstacle; const pc = contactOf(a.npc); const ast = apptStatus(a); const due = ast === 'due';
+      const sub = due ? '到点了，可以开练' : `还有 ${mmss(a.at - now)}`;
+      return `<div class="sp-appt-row ${due ? 'due' : ''}"><span class="sp-avatar sm" style="background:${esc(pc.color || '#60a5fa')}">${esc(String(a.npc).slice(0, 1))}</span><div class="sp-appt-main"><b>和 ${esc(a.npc)} 约好 · ${esc(c.name)}</b><small>${esc(fmtApptWhen(a.at))} · ${esc(sub)}</small></div>${due ? `<button class="sp-mini-btn" data-sp-action="start-appt" data-id="${esc(a.id)}">开始一起练</button>` : `<button class="sp-mini-btn ghost" data-sp-action="cancel-appt" data-id="${esc(a.id)}">取消</button>`}</div>`;
+    }).join('');
+    const apptPanel = apptList ? `<div class="sp-panel sp-appt-panel"><div class="sp-panel-title">⏰ 约好的训练 <small>到点来训练场开练</small></div>${apptList}</div>` : '';
+    const timeChips = APPT_MODES.map((m) => `<button class="sp-chip ${((ui.inviteTime || 'now') === m.id) ? 'on' : ''}" data-sp-action="invite-time" data-time="${m.id}">${esc(m.label)}</button>`).join('');
     const courseChips = COURSE_ORDER.map((id) => {
       const d = COURSES[id];
       return `<button class="sp-chip ${ui.inviteCourse === id ? 'on' : ''}" data-sp-action="invite-course" data-course="${id}">${d.icon} ${esc(d.name)}</button>`;
@@ -829,6 +1394,7 @@
     const emptyLive = live.length ? '' : `<div class="sp-panel sp-empty-panel"><div class="sp-empty">此刻训练场没人，可能都在忙自己的事。<br>可以等一会儿，或者直接约个人来练。</div><button class="sp-btn ghost" data-sp-action="field-refresh">刷新训练场</button></div>`;
     return `<div class="sp-page sp-field-page">
       <div class="sp-field-head"><div><b>🏟️ 雄英训练场</b><span>线上 AR 联机训练场 · 路过就看看谁在练</span></div><span class="sp-field-head-tag">围观不用动手</span></div>
+      ${incList}${apptPanel}
       <div class="sp-sec-title"><span>现在在练</span><small>${live.length ? live.length + ' 人在训练' : '暂时空着'}</small></div>
       ${emptyLive || `<div class="sp-field-list">${liveCards}</div>`}
       ${done.length ? `<div class="sp-sec-title"><span>今天练过的</span><small>点开可以看回放</small></div><div class="sp-panel sp-done-list">${doneRows}</div>` : ''}
@@ -836,6 +1402,8 @@
       <div class="sp-panel sp-invite-panel">
         <div class="sp-panel-title">🤝 约人一起练 <small>联机同步练，异地也能约</small></div>
         <div class="sp-chiprow">${courseChips}</div>
+        <div class="sp-time-label">时间</div>
+        <div class="sp-chiprow sp-time-row">${timeChips}</div>
         <div class="sp-invite-list">${contactRows}</div>
       </div>
     </div>`;
@@ -982,13 +1550,17 @@
 
   function gameHtml() {
     const d = COURSES[ui.courseId] || COURSES.obstacle;
+    const spx = ensureSport(st());
+    let specialTag = '';
+    if (ui.special === 'festival' && spx && spx.festival && spx.festival.run) specialTag = `体育祭 · 第 ${Math.min(4, Object.keys(spx.festival.run.events || {}).length + 1)} 项`;
+    else if (ui.special === 'exam' && spx && spx.examRun) specialTag = `执照模拟考 · 第 ${Math.min(EXAM_STAGES.length, (spx.examRun.idx || 0) + 1)} 科`;
     const pc = ui.partner ? contactOf(ui.partner) : null;
     const partnerBar = pc ? `<div class="sp-partner-bar"><span class="sp-avatar sm" style="background:${esc(pc.color || '#60a5fa')}">${esc(String(pc.name).slice(0, 1))}</span><div class="sp-partner-info"><b>和 ${esc(pc.name)} 一起练</b><small>${esc(pc.relation || '同练搭档')} · TA 正在线上同步训练</small></div><span class="sp-partner-tag">联机同练</span></div>` : '';
     return `<div class="sp-game">
       <div class="sp-game-top">
         <button class="sp-game-back" data-sp-action="leave-game">← 返回</button>
-        <div class="sp-game-name">${d.icon} ${esc(d.name)} <span class="sp-game-type">${esc(d.type)}</span></div>
-        <div class="sp-game-live">● 训练中</div>
+        <div class="sp-game-name">${d.icon} ${esc(d.name)} <span class="sp-game-type">${esc(specialTag || d.type)}</span></div>
+        <div class="sp-game-live">${specialTag ? '● 进行中' : '● 训练中'}</div>
       </div>
       ${partnerBar}
       <div class="sp-stage-wrap">
@@ -1025,18 +1597,24 @@
     if (!game) return;
     const courseId = ui.courseId;
     const partner = ui.partner || '';
+    const special = ui.special || null;
     stopGame();
     const rec = recordSession(courseId, { ...res, partner }) || {};
     ui.partner = null;
+    const spNow = ensureSport(st());
+    if (special === 'festival' && spNow) { handleFestivalFinish(spNow, courseId, res); return; }
+    if (special === 'exam' && spNow) { handleExamFinish(spNow, courseId, res); return; }
+    ui.special = null;
     ui.view = 'result';
     ui.result = { ...res, sportId: courseId, best: rec.best, daily: rec.daily, rankUp: rec.rankUp, partner: partner ? { name: partner, state: 'loading', line: '', memory: '', score: null } : null };
     render();
     if (partner) { ui.result.partner.score = simulatePartnerScore(partner, courseId); finalizePartnerTraining(partner, courseId, res, rec); }
   }
-  function startCourse(id, partnerName) {
+  function startCourse(id, partnerName, special) {
     if (!COURSES[id]) return;
     stopGame(); watchRt = null; ui.watchId = null; ui.watchLoading = false;
     if (partnerName) ui.partner = partnerName; else ui.partner = null;
+    ui.special = special || null;
     ui.courseId = id; ui.view = 'game'; ui.result = null;
     render();
     const cv = document.getElementById('sp-canvas');
@@ -1053,7 +1631,10 @@
     startLoop();
   }
   function leaveGameToList() {
-    stopGame(); ui.partner = null; watchRt = null; ui.view = 'list'; ui.tab = 'home'; ui.watchId = null; ui.watchLoading = false; render();
+    const special = ui.special || null;
+    stopGame(); ui.partner = null; watchRt = null; ui.watchId = null; ui.watchLoading = false; ui.special = null;
+    if (special === 'festival' || special === 'exam') { ui.view = special; ui.tab = 'home'; ui.result = null; ui.courseId = null; render(); return; }
+    ui.view = 'list'; ui.tab = 'home'; ui.result = null; render();
   }
 
   /* ================= 画布公共工具 ================= */
@@ -2949,7 +3530,7 @@
       if (!btn) return;
       const act = btn.dataset.spAction;
       if (act === 'close') {
-        stopGame(); watchRt = null; try { if (host.closeAllApps) host.closeAllApps(); } catch (err) {}
+        stopGame(); watchRt = null; ui.special = null; try { if (host.closeAllApps) host.closeAllApps(); } catch (err) {}
         return;
       }
       if (act === 'play') { startCourse(btn.dataset.sport); return; }
@@ -2967,8 +3548,23 @@
       if (act === 'watch-act') { watchAct(btn.dataset.act); return; }
       if (act === 'field-refresh') { const sp = ensureSport(st()); if (sp) ensureWorld(sp); render(); return; }
       if (act === 'invite-course') { if (ui.inviteBusy) return; ui.inviteCourse = btn.dataset.course || 'obstacle'; ui.inviteReply = null; render(); return; }
-      if (act === 'invite') { sendInvite(btn.dataset.name, ui.inviteCourse); return; }
+      if (act === 'invite-time') { if (ui.inviteBusy) return; ui.inviteTime = btn.dataset.time || 'now'; ui.inviteReply = null; render(); return; }
+      if (act === 'invite') { sendInvite(btn.dataset.name, ui.inviteCourse, ui.inviteTime || 'now'); return; }
       if (act === 'dismiss-invite') { ui.inviteReply = null; render(); return; }
+      if (act === 'confirm-appt') { confirmAppt(btn.dataset.name, btn.dataset.course, btn.dataset.time); return; }
+      if (act === 'goto-field') { ui.tab = 'field'; render(); return; }
+      if (act === 'start-appt') { startAppt(btn.dataset.id); return; }
+      if (act === 'cancel-appt') { cancelAppointment(btn.dataset.id); return; }
+      if (act === 'accept-incoming') { acceptIncoming(btn.dataset.id); return; }
+      if (act === 'decline-incoming') { declineIncoming(btn.dataset.id); return; }
+      if (act === 'open-festival') { ui.view = 'festival'; ui.special = null; ui.result = null; render(); return; }
+      if (act === 'festival-start') { startFestival(); return; }
+      if (act === 'festival-play') { festivalPlay(); return; }
+      if (act === 'festival-back') { ui.view = 'list'; ui.tab = 'home'; render(); return; }
+      if (act === 'open-exam') { ui.view = 'exam'; ui.special = null; ui.result = null; render(); return; }
+      if (act === 'exam-start') { startExam(); return; }
+      if (act === 'exam-play') { examPlay(); return; }
+      if (act === 'exam-back') { ui.view = 'list'; ui.tab = 'home'; render(); return; }
       if (act === 'start-partner') { const nm = btn.dataset.name, cid = btn.dataset.course || ui.inviteCourse; ui.inviteReply = null; if (COURSES[cid] && nm) startCourse(cid, nm); return; }
     });
     window.addEventListener('blur', () => { if (game && game.drag) game.drag.active = false; });
@@ -2979,6 +3575,17 @@
 
   window.renderSportApp = function renderSportApp() {
     try { openSport(); } catch (err) { console.error('[sport] open failed', err); toast('雄英训练加载失败：' + (err && err.message ? err.message : err), 3000); }
+  };
+  /* 外部（app.js）定时钩子：训练预约到点提醒 + NPC 主动约练（每小时） */
+  window.__sportTick = function () {
+    try { appointmentsTick(false); } catch (e) {}
+  };
+  window.__sportHourly = function (hour) {
+    try {
+      const sp = ensureSport(st()); if (!sp) return;
+      appointmentsTick(true);
+      maybeNpcInvite(sp, hour);
+    } catch (e) {}
   };
   if (window.__SPORT_DEBUG__) {
     window.__spDebug = {
@@ -2991,7 +3598,9 @@
         if (ui.view !== 'game') return false;
         finishGame(res || { rating: 85, scoreText: '救出 5/5', title: '完美救援', line: '测试结算', won: true, kcal: 40 });
         return true;
-      }
+      },
+      forceIncoming(name, course) { const sp = ensureSport(st()); return sp ? maybeNpcInvite(sp, 12, { force: true, name, course }) : null; },
+      forceApptDue(id) { const sp = ensureSport(st()); if (!sp) return false; const a = sp.appointments.find(x => x.id === id) || sp.appointments.filter(x => x.status === 'pending').sort((x, y) => x.at - y.at)[0]; if (!a) return false; a.at = simClock() - 1000; save(); appointmentsTick(true); return true; }
     };
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind);
