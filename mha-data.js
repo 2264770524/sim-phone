@@ -92,12 +92,17 @@
   M.registerMove('double_tackle', { name: '双重冲撞', type: 'rock', power: 32, hits: 2, cd: 1, desc: '结实利落地撞两下。' });
   M.registerMove('boulder_drop', { name: '落石', type: 'rock', power: 78, acc: 88, cd: 2, desc: '砸下一块大石头，威力很高，但容易落空。' });
 
+  M.registerMove('dizzy_bite', { name: '炸毛咬', type: 'fight', power: 56, acc: 95, cd: 1, desc: '扑上去凶巴巴地咬一口，个子小但牙口很硬。' });
+  M.registerMove('note_smash', { name: '笔记重拳', type: 'fight', power: 60, acc: 94, cd: 1, desc: '把记下来的要点全压进一拳，简单直接。' });
+  M.registerMove('spicy_spark', { name: '辣味火花', type: 'blast', power: 54, acc: 95, cd: 1, effect: 'burn', effectChance: 0.25, desc: '带辣味的火星溅出去，有机会让对手灼烧。' });
+  M.registerMove('frost_slide', { name: '冰面滑步', type: 'ice', power: 54, acc: 95, cd: 1, effect: 'slow', effectChance: 0.25, desc: '踩着薄冰滑过去撞一下，有机会让对手慢半拍。' });
+
   M.registerMove('struggle', { name: '挣扎', type: 'fight', power: 32, desc: '实在没招了，只能硬来一下。' });
 
   /* ================= 伙伴物种 ================= */
   M.registerSpecies('dynamy', {
     no: '001', name: '爆炸蛋子', alias: 'だいなまちゃん', type: 'blast', kind: '手榴弹身体的小家伙',
-    battleImg: 'mha/dynamy.svg', pixelImg: 'mha/pixel/dynamy.svg', catchRate: 0.44,
+    battleImg: 'mha/dynamy.svg', pixelImg: 'mha/pixel/dynamy.svg', catchRate: 0.44, abilityKey: 'charge', owner: 'bakugo', likes: ['spicy'],
     stats: { hp: 68, atk: 17, def: 10, spd: 15 },
     abilityName: '蓄爆', abilityDesc: '每次受到攻击或使用爆破技会叠 1 层蓄爆（最多 3 层）；满层后下一发爆破技会消耗层数并大幅增伤。',
     moves: ['blast_burst', 'double_pop', 'grenade_roll', 'fuse'],
@@ -109,7 +114,7 @@
   });
   M.registerSpecies('deku_sheep', {
     no: '002', name: '绿谷羊', alias: 'Deku Sheep', type: 'grass', kind: '四足蓬松羊毛羊',
-    battleImg: 'mha/deku_sheep.svg', pixelImg: 'mha/pixel/deku_sheep.svg', catchRate: 0.48,
+    battleImg: 'mha/deku_sheep.svg', pixelImg: 'mha/pixel/deku_sheep.svg', catchRate: 0.48, abilityKey: 'inherit', owner: 'deku', likes: ['cutlet_rice'],
     stats: { hp: 76, atk: 14, def: 13, spd: 12 },
     abilityName: '继承', abilityDesc: '队伍里有伙伴倒下时，会接住它最后一招并获得加攻；之后使用继承来的招式伤害更高。',
     moves: ['wool_charge', 'vine_wrap', 'heal_wool', 'relay_leap'],
@@ -121,7 +126,7 @@
   });
   M.registerSpecies('shoto_cat', {
     no: '003', name: '轰猫', alias: 'Shortcat', type: 'ice', kind: '半冷半燃的异色瞳猫',
-    battleImg: 'mha/shoto_cat.svg', pixelImg: 'mha/pixel/shoto_cat.svg', catchRate: 0.42,
+    battleImg: 'mha/shoto_cat.svg', pixelImg: 'mha/pixel/shoto_cat.svg', catchRate: 0.42, abilityKey: 'form', owner: 'shoto', likes: ['soba'],
     stats: { hp: 64, atk: 16, def: 10, spd: 17 },
     abilityName: '半冷半燃', abilityDesc: '可在冷静/燃烧形态间切换：冷静形态更耐打、冰系技能更强；燃烧形态攻击更凶，但自己也会更脆。切换消耗一回合。',
     moves: ['ice_claw', 'flame_tail', 'frost_breath', 'breathe'],
@@ -133,7 +138,7 @@
   });
   M.registerSpecies('kirishima_dog', {
     no: '004', name: '切岛狗', alias: 'Red Riot Dog', type: 'rock', kind: '把身体硬化成岩块的狗',
-    battleImg: 'mha/kirishima_dog.svg', pixelImg: 'mha/pixel/kirishima_dog.svg', catchRate: 0.46,
+    battleImg: 'mha/kirishima_dog.svg', pixelImg: 'mha/pixel/kirishima_dog.svg', catchRate: 0.46, abilityKey: 'harden', owner: 'kirishima', likes: [],
     stats: { hp: 82, atk: 14, def: 16, spd: 9 },
     abilityName: '硬化', abilityDesc: '主动使用「硬化」时先手减伤并在本回合反伤，但下一回合速度会减半。越挨打越站得住。',
     moves: ['rock_wall', 'rock_fist', 'harden', 'rend'],
@@ -142,6 +147,55 @@
     intro: '红色刺猬头，颈圈上挂着 R 字领牌，背和肩头长着几块小岩片。看起来凶，其实很容易被夸得尾巴停不下来。',
     hints: ['白天的河坊街、孤山公园', '跑步或走动多的地方'],
     chatLines: ['汪！今天也要硬气一点！', '岩石味道的风，闻着就踏实。', '你夸我一句，我能走快两步。', '有我在，别怕。']
+  });
+
+  M.registerSpecies('bakudog', {
+    no: '005', name: '爆吉', alias: '爆豪吉娃娃', type: 'blast', kind: '奶白色的大耳吉娃娃',
+    battleImg: 'mha/bakudog.svg', pixelImg: 'mha/pixel/bakudog.svg', catchRate: 0.38, abilityKey: 'charge', owner: 'bakugo', likes: ['spicy'],
+    stats: { hp: 62, atk: 17, def: 11, spd: 18 },
+    abilityName: '爆脾气', abilityDesc: '每次受到攻击或使用爆破技会叠 1 层蓄爆（最多 3 层）；满层后下一发爆破技会消耗层数并大幅增伤。',
+    moves: ['blast_burst', 'dizzy_bite', 'double_pop', 'fuse'],
+    learn: [[8, 'smoke_bomb'], [12, 'chain_bomb'], [16, 'big_bang']],
+    habitat: { home: 20, street: 30, park: 12, lake: 8 },
+    intro: '奶白色的吉娃娃，一对粉色大耳朵几乎竖到头顶，橙色眼罩纹配锯齿嘴，前腿套着绿色手榴弹护具，后脚是黑橙小靴。个子小，脾气很大。',
+    hints: ['河坊街、家·小区', '夜里更容易遇到'],
+    chatLines: ['汪！看什么看，想打架吗？', '别摸头，会炸的。', '这么点路就累了？跟紧我。', '哼，今天心情还行。']
+  });
+  M.registerSpecies('chimi_deku', {
+    no: '006', name: '麻chimi', alias: 'Midoriya Chimi', type: 'grass', kind: '穿绿色猫耳连体衣的小绿谷',
+    battleImg: 'mha/chimi_deku.svg', pixelImg: 'mha/pixel/chimi_deku.svg', catchRate: 0.46, abilityKey: 'inherit', owner: 'deku', likes: ['cutlet_rice'],
+    stats: { hp: 72, atk: 14, def: 12, spd: 13 },
+    abilityName: '笔记继承', abilityDesc: '队伍里有伙伴倒下时，会接住它最后一招并获得加攻；之后使用继承来的招式伤害更高。',
+    moves: ['note_smash', 'wool_charge', 'vine_wrap', 'relay_leap'],
+    learn: [[8, 'leaf_guard'], [12, 'root_bind'], [16, 'leap_kick']],
+    habitat: { home: 12, street: 8, park: 32, lake: 20 },
+    intro: '一整只裹在绿色猫耳连体衣里的小绿谷，乱蓬蓬的绿发从帽檐下翘出来，圆眼睛、雀斑、小小的笑，坐下时像个会咕噜噜滚走的毛绒挂件。',
+    hints: ['孤山公园、西湖边', '清晨和白天更容易遇到'],
+    chatLines: ['我、我会努力的！', '刚才那个对手，我记下来了。', '你走前面，我跟着你。', '唔……有点饿，想吃猪排饭。']
+  });
+  M.registerSpecies('chimi_bakugo', {
+    no: '007', name: '猴chimi', alias: 'Bakugo Chimi', type: 'blast', kind: '穿橙色小猴连体衣的小爆豪',
+    battleImg: 'mha/chimi_bakugo.svg', pixelImg: 'mha/pixel/chimi_bakugo.svg', catchRate: 0.40, abilityKey: 'charge', owner: 'bakugo', likes: ['spicy'],
+    stats: { hp: 64, atk: 17, def: 10, spd: 17 },
+    abilityName: '炸毛引信', abilityDesc: '每次受到攻击或使用爆破技会叠 1 层蓄爆（最多 3 层）；满层后下一发爆破技会消耗层数并大幅增伤。',
+    moves: ['blast_burst', 'spicy_spark', 'double_pop', 'fuse'],
+    learn: [[8, 'dizzy_bite'], [12, 'chain_bomb'], [16, 'big_bang']],
+    habitat: { home: 18, street: 30, park: 10, lake: 8 },
+    intro: '橙色小猴连体衣裹得圆滚滚，圆耳朵贴在帽子两侧，金色刺猬头和红眼睛露在外面，嘴角往下撇着，身后还翘着一条卷卷的猴尾巴。',
+    hints: ['河坊街、家·小区', '夜里更容易遇到'],
+    chatLines: ['哈？连体衣怎么了，很暖和啊。', '别揪我的尾巴，会炸。', '要打就打，别磨蹭。', '辣的东西才够劲。']
+  });
+  M.registerSpecies('chimi_shoto', {
+    no: '008', name: '轰chimi', alias: 'Todoroki Chimi', type: 'ice', kind: '半白半红的猫耳连体衣小轰',
+    battleImg: 'mha/chimi_shoto.svg', pixelImg: 'mha/pixel/chimi_shoto.svg', catchRate: 0.38, abilityKey: 'form', owner: 'shoto', likes: ['soba'],
+    stats: { hp: 66, atk: 15, def: 12, spd: 15 },
+    abilityName: '半冷半燃', abilityDesc: '可在冷静/燃烧形态间切换：冷静形态更耐打、冰系技能更强；燃烧形态攻击更凶，但自己也会更脆。切换消耗一回合。',
+    moves: ['ice_claw', 'flame_tail', 'frost_slide', 'breathe'],
+    learn: [[8, 'ice_wall'], [12, 'heat_wave'], [16, 'ice_shard']],
+    habitat: { home: 18, street: 8, park: 10, lake: 32 },
+    intro: '左边连体衣雪白、右边深红，帽子上的两只猫耳也是一白一红；白发垂在灰蓝眼睛旁，红发下露出带旧痕的蓝眼，安安静静地坐着，尾巴一半凉一半暖。',
+    hints: ['西湖边、家·小区', '下雨下雪天更容易遇到'],
+    chatLines: ['……湖边很安静。', '一半冷，一半暖，习惯了。', '荞麦面，还不错。', '你在看什么？']
   });
 
   /* ================= 地图区域（四个连通区块） ================= */
@@ -208,7 +262,7 @@
     fish: { name: '小鱼干', emoji: '🐟', price: 8, desc: '咸香耐嚼，适合嘴馋的伙伴。', boost: 1.05 },
     honey: { name: '蜂蜜冻', emoji: '🍯', price: 8, desc: '甜丝丝的，吃完心情会变好。', boost: 1.05 },
     cutlet_rice: { name: '猪排饭', emoji: '🍛', price: 16, desc: '现炸猪排盖在热米饭上，分量很足，香味老远就闻得到。', boost: 1.25 },
-    mapo_tofu: { name: '麻婆豆腐', emoji: '🌶️', price: 13, desc: '麻辣烫口，吃完忍不住吸气，但越辣越想吃。', boost: 1.2 },
+    mapo_tofu: { name: '麻婆豆腐', emoji: '🌶️', price: 13, desc: '麻辣烫口，吃完忍不住吸气，但越辣越想吃。', boost: 1.2, spicy: true },
     soba: { name: '荞麦面', emoji: '🍜', price: 14, desc: '清爽的荞麦面，吸溜一口，连心情都跟着静下来。', boost: 1.15 }
   };
   M.balls = {

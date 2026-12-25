@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="爆吉 Bakudog · 爆豪胜己">
+<title>爆吉 Bakudog · 爆豪胜己</title>
+<defs>
+<linearGradient id="bd-cream" x1="0" y1="0" x2="0.15" y2="1"><stop offset="0" stop-color="#fff8e8"/><stop offset="0.6" stop-color="#f3e2c3"/><stop offset="1" stop-color="#dcc29a"/></linearGradient>
+<linearGradient id="bd-pink" x1="0" y1="0" x2="0.2" y2="1"><stop offset="0" stop-color="#ffd3dd"/><stop offset="1" stop-color="#f29eb6"/></linearGradient>
+<linearGradient id="bd-orange" x1="0" y1="0" x2="0.2" y2="1"><stop offset="0" stop-color="#ffb347"/><stop offset="1" stop-color="#e9650d"/></linearGradient>
+<linearGradient id="bd-green" x1="0" y1="0" x2="0.2" y2="1"><stop offset="0" stop-color="#6fe0a2"/><stop offset="1" stop-color="#22885a"/></linearGradient>
+<linearGradient id="bd-mouth" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a51d20"/><stop offset="1" stop-color="#6b1114"/></linearGradient>
+<linearGradient id="bd-boot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f3a4a"/><stop offset="1" stop-color="#111827"/></linearGradient>
+</defs>
+<ellipse cx="256" cy="476" rx="158" ry="16" fill="#203b34" opacity="0.16"/>
+<!-- hind boots behind body -->
+<g stroke="#3a2a22" stroke-width="9" stroke-linejoin="round">
+  <path d="M126 414 C118 444 130 468 162 470 L196 470 C204 450 196 426 180 414 Z" fill="url(#bd-boot)"/>
+  <path d="M386 414 C394 444 382 468 350 470 L316 470 C308 450 316 426 332 414 Z" fill="url(#bd-boot)"/>
+</g>
+<path d="M136 444 L188 432" stroke="#fb923c" stroke-width="9" stroke-linecap="round"/>
+<path d="M376 444 L324 432" stroke="#fb923c" stroke-width="9" stroke-linecap="round"/>
+<!-- tail behind right hip -->
+<path d="M338 386 C392 406 438 392 456 350 C466 326 450 310 436 324 C422 338 414 364 370 372 Z" fill="#1f2937" stroke="#3a2a22" stroke-width="9" stroke-linejoin="round"/>
+<path d="M402 380 C420 368 432 348 436 332" fill="none" stroke="#fb923c" stroke-width="10" stroke-linecap="round"/>
+<!-- body -->
+<path d="M256 286 C326 286 370 346 372 408 C374 450 330 464 256 464 C182 464 138 450 140 408 C142 346 186 286 256 286 Z" fill="url(#bd-cream)" stroke="#3a2a22" stroke-width="9" stroke-linejoin="round"/>
+<ellipse cx="256" cy="404" rx="72" ry="46" fill="#fffdf5" opacity="0.55"/>
+<!-- ears behind head -->
+<g stroke="#3a2a22" stroke-width="9" stroke-linejoin="round">
+  <path d="M128 180 C96 142 64 76 74 24 C120 32 184 68 216 118 Z" fill="url(#bd-cream)"/>
+  <path d="M384 180 C416 142 448 76 438 24 C392 32 328 68 296 118 Z" fill="url(#bd-cream)"/>
+  <path d="M134 146 C112 114 96 76 98 52 C128 64 168 88 192 116 Z" fill="url(#bd-pink)" stroke-width="6"/>
+  <path d="M378 146 C400 114 416 76 414 52 C384 64 344 88 320 116 Z" fill="url(#bd-pink)" stroke-width="6"/>
+</g>
+<!-- head -->
+<ellipse cx="256" cy="224" rx="150" ry="128" fill="url(#bd-cream)" stroke="#3a2a22" stroke-width="9"/>
+<!-- forehead creases -->
+<path d="M238 176 C244 168 250 168 256 176 C262 168 268 168 274 176" fill="none" stroke="#b59a6e" stroke-width="6" stroke-linecap="round"/>
+<!-- orange masks -->
+<g stroke="#5a2410" stroke-width="7" stroke-linejoin="round">
+  <path d="M136 198 C152 164 212 158 234 188 C244 204 236 230 218 242 C190 260 148 248 134 224 C130 214 131 206 136 198 Z" fill="url(#bd-orange)"/>
+  <path d="M376 198 C360 164 300 158 278 188 C268 204 276 230 294 242 C322 260 364 248 378 224 C382 214 381 206 376 198 Z" fill="url(#bd-orange)"/>
+</g>
+<!-- eyes inside masks -->
+<path d="M160 210 Q188 194 216 210 Q194 228 166 220 Z" fill="#2b1a12"/>
+<path d="M352 210 Q324 194 296 210 Q318 228 346 220 Z" fill="#2b1a12"/>
+<circle cx="188" cy="204" r="7" fill="#fff7ed"/><circle cx="204" cy="203" r="4" fill="#fff7ed"/>
+<circle cx="324" cy="204" r="7" fill="#fff7ed"/><circle cx="308" cy="203" r="4" fill="#fff7ed"/>
+<!-- nose -->
+<ellipse cx="256" cy="248" rx="15" ry="11" fill="#241712"/>
+<ellipse cx="251" cy="244" rx="4" ry="2.5" fill="#6b4a3a"/>
+<!-- jagged mouth -->
+<path d="M160 272 C202 292 310 292 352 272 C350 324 312 352 256 352 C200 352 162 324 160 272 Z" fill="url(#bd-mouth)" stroke="#3a1512" stroke-width="8" stroke-linejoin="round"/>
+<path d="M172 279 L190 300 L204 282 L220 306 L236 286 L252 310 L268 286 L284 306 L300 282 L314 300 L340 279" fill="none" stroke="#fffaf0" stroke-width="11" stroke-linejoin="miter" stroke-linecap="butt"/>
+<path d="M190 330 L208 316 L224 334 L242 318 L256 336 L270 318 L288 334 L304 316 L322 330" fill="none" stroke="#fffaf0" stroke-width="8" stroke-linejoin="miter" stroke-linecap="butt"/>
+<!-- front green grenade gauntlets -->
+<g stroke="#173d2e" stroke-width="8" stroke-linejoin="round">
+  <rect x="116" y="370" width="92" height="88" rx="30" fill="url(#bd-green)"/>
+  <rect x="304" y="370" width="92" height="88" rx="30" fill="url(#bd-green)"/>
+</g>
+<g stroke="#14523a" stroke-width="5" opacity="0.75">
+  <path d="M138 374 L138 454 M160 372 L160 456 M184 372 L184 456 M120 398 C142 406 182 406 206 398 M120 430 C142 438 182 438 206 430"/>
+  <path d="M328 374 L328 454 M350 372 L350 456 M374 372 L374 456 M306 398 C328 406 368 406 396 398 M306 430 C328 438 368 438 396 430"/>
+</g>
+<rect x="118" y="440" width="88" height="18" rx="9" fill="#1f2937" stroke="#173d2e" stroke-width="7"/>
+<rect x="306" y="440" width="88" height="18" rx="9" fill="#1f2937" stroke="#173d2e" stroke-width="7"/>
+<!-- small cream paws peeking out -->
+<ellipse cx="162" cy="462" rx="30" ry="18" fill="url(#bd-cream)" stroke="#3a2a22" stroke-width="8"/>
+<ellipse cx="350" cy="462" rx="30" ry="18" fill="url(#bd-cream)" stroke="#3a2a22" stroke-width="8"/>
+<path d="M152 464 L152 472 M170 464 L170 472 M342 464 L342 472 M360 464 L360 472" stroke="#3a2a22" stroke-width="4" stroke-linecap="round"/>
+</svg>

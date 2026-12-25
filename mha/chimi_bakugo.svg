@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="猴chimi · 爆豪胜己">
+<title>猴chimi · 爆豪胜己</title>
+<defs>
+<linearGradient id="bk-hood" x1="0" y1="0" x2="0.2" y2="1"><stop offset="0" stop-color="#ffb054"/><stop offset="0.6" stop-color="#f27a1a"/><stop offset="1" stop-color="#bf4b0a"/></linearGradient>
+<linearGradient id="bk-hair" x1="0" y1="0" x2="0.2" y2="1"><stop offset="0" stop-color="#fbe6a8"/><stop offset="1" stop-color="#cfa44e"/></linearGradient>
+<linearGradient id="bk-skin" x1="0" y1="0" x2="0.2" y2="1"><stop offset="0" stop-color="#ffe2c6"/><stop offset="1" stop-color="#f2bf98"/></linearGradient>
+<linearGradient id="bk-ear" x1="0" y1="0" x2="0.2" y2="1"><stop offset="0" stop-color="#ffd3b0"/><stop offset="1" stop-color="#e89a72"/></linearGradient>
+<linearGradient id="bk-eye" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ef4444"/><stop offset="1" stop-color="#991b1b"/></linearGradient>
+<clipPath id="bk-face"><ellipse cx="256" cy="224" rx="90" ry="82"/></clipPath>
+</defs>
+<ellipse cx="256" cy="478" rx="150" ry="15" fill="#3b1c0c" opacity="0.16"/>
+<!-- curled monkey tail -->
+<g fill="none" stroke-linecap="round">
+  <path d="M344 410 C394 432 448 408 440 362 C434 330 398 322 382 344 C370 360 386 378 404 368" stroke="#4a2410" stroke-width="42"/>
+  <path d="M344 410 C394 432 448 408 440 362 C434 330 398 322 382 344 C370 360 386 378 404 368" stroke="#f27a1a" stroke-width="28"/>
+  <path d="M372 398 C402 406 424 392 430 370" stroke="#ffc178" stroke-width="7" opacity="0.65"/>
+</g>
+<!-- round monkey ears -->
+<g stroke="#4a2410" stroke-width="9">
+  <circle cx="116" cy="110" r="54" fill="url(#bk-hood)"/>
+  <circle cx="396" cy="110" r="54" fill="url(#bk-hood)"/>
+  <circle cx="116" cy="110" r="32" fill="url(#bk-ear)" stroke-width="6"/>
+  <circle cx="396" cy="110" r="32" fill="url(#bk-ear)" stroke-width="6"/>
+</g>
+<!-- stubby arms -->
+<g stroke="#4a2410" stroke-width="9">
+  <ellipse cx="98" cy="372" rx="44" ry="29" transform="rotate(34 98 372)" fill="url(#bk-hood)"/>
+  <ellipse cx="414" cy="372" rx="44" ry="29" transform="rotate(-34 414 372)" fill="url(#bk-hood)"/>
+</g>
+<path d="M64 392 C70 380 78 370 88 364" fill="none" stroke="#ffd08f" stroke-width="6" stroke-linecap="round" opacity="0.55"/>
+<path d="M448 392 C442 380 434 370 424 364" fill="none" stroke="#ffd08f" stroke-width="6" stroke-linecap="round" opacity="0.55"/>
+<!-- onesie body + hood -->
+<path d="M256 76 C352 76 414 142 414 226 C414 268 404 300 392 322 C398 376 386 424 346 442 C332 448 326 446 318 452 C304 468 276 468 262 452 C258 448 254 448 250 452 C236 468 208 468 194 452 C186 446 180 448 166 442 C126 424 114 376 120 322 C108 300 98 268 98 226 C98 142 160 76 256 76 Z" fill="url(#bk-hood)" stroke="#4a2410" stroke-width="10" stroke-linejoin="round"/>
+<!-- top hair curl on hood -->
+<path d="M236 80 C238 54 262 44 280 58 C292 68 288 86 274 88 C264 90 258 82 264 76" fill="url(#bk-hair)" stroke="#6b4a1c" stroke-width="6" stroke-linecap="round"/>
+<path d="M156 340 C176 420 206 444 256 444 C306 444 336 420 356 340" fill="none" stroke="#9c3d08" stroke-width="7" stroke-linecap="round" opacity="0.35"/>
+<!-- face cutout -->
+<ellipse cx="256" cy="224" rx="92" ry="84" fill="url(#bk-skin)" stroke="#4a2410" stroke-width="8"/>
+<!-- spiky ash-blond hair -->
+<g clip-path="url(#bk-face)">
+  <path d="M156 234 C156 160 200 118 256 118 C312 118 356 160 356 234 L344 194 L336 222 L324 172 L312 212 L298 160 L286 206 L272 152 L258 204 L246 150 L232 206 L218 160 L204 212 L190 172 L180 222 L168 194 Z" fill="url(#bk-hair)" stroke="#6b4a1c" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M216 158 C232 144 250 140 266 142 M308 170 C298 160 288 154 276 152" fill="none" stroke="#fff3c9" stroke-width="6" stroke-linecap="round" opacity="0.75"/>
+  <ellipse cx="256" cy="302" rx="72" ry="12" fill="#e08f6a" opacity="0.2"/>
+</g>
+<!-- angry red eyes -->
+<g>
+  <path d="M198 216 L244 228 M314 216 L268 228" stroke="#3d2814" stroke-width="8" stroke-linecap="round"/>
+  <ellipse cx="223" cy="246" rx="20" ry="17" fill="#fffdf8" stroke="#2c1a0e" stroke-width="5"/>
+  <ellipse cx="289" cy="246" rx="20" ry="17" fill="#fffdf8" stroke="#2c1a0e" stroke-width="5"/>
+  <ellipse cx="226" cy="247" rx="11" ry="13" fill="url(#bk-eye)"/>
+  <ellipse cx="286" cy="247" rx="11" ry="13" fill="url(#bk-eye)"/>
+  <ellipse cx="226" cy="248" rx="5" ry="8" fill="#2a0b0b"/>
+  <ellipse cx="286" cy="248" rx="5" ry="8" fill="#2a0b0b"/>
+  <circle cx="221" cy="240" r="4.5" fill="#ffffff"/>
+  <circle cx="281" cy="240" r="4.5" fill="#ffffff"/>
+  <path d="M203 234 Q223 229 243 238 M309 234 Q289 229 269 238" fill="none" stroke="#2c1a0e" stroke-width="5" stroke-linecap="round"/>
+</g>
+<!-- nose & snarling mouth -->
+<path d="M252 272 Q256 275 260 272" fill="none" stroke="#c27b52" stroke-width="4" stroke-linecap="round"/>
+<path d="M218 290 Q256 274 294 290 Q286 316 256 320 Q226 316 218 290 Z" fill="#7c2222" stroke="#3a1512" stroke-width="6" stroke-linejoin="round"/>
+<path d="M228 291 L238 303 L248 290 L256 301 L264 290 L274 303 L284 291" fill="none" stroke="#fffaf0" stroke-width="6" stroke-linejoin="miter" stroke-linecap="butt"/>
+<path d="M240 312 Q256 318 272 312" fill="none" stroke="#e77c7c" stroke-width="4" stroke-linecap="round"/>
+<!-- top ball chain -->
+<g fill="#d4dae3" stroke="#6b7280" stroke-width="3">
+  <circle cx="212" cy="34" r="7"/><circle cx="214" cy="50" r="6"/><circle cx="224" cy="62" r="6"/><circle cx="240" cy="68" r="6"/><circle cx="256" cy="70" r="6"/><circle cx="272" cy="68" r="6"/><circle cx="288" cy="62" r="6"/><circle cx="298" cy="50" r="6"/><circle cx="300" cy="34" r="7"/>
+</g>
+</svg>

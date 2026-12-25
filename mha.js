@@ -53,6 +53,20 @@
 
   /* ================= 存档 ================= */
   const FOOD_KEYS = () => (Object.keys(FOODS).length ? Object.keys(FOODS) : ['berry', 'fish', 'honey']);
+  function abilityKeyOf(x) {
+    if (!x) return '';
+    const sp = SPECIES[x.sp || x] || {};
+    if (sp.abilityKey) return sp.abilityKey;
+    return ({ dynamy: 'charge', deku_sheep: 'inherit', shoto_cat: 'form', kirishima_dog: 'harden' })[x.sp || x] || '';
+  }
+  function likesFood(sp, foodKey) {
+    const x = SPECIES[sp]; const f = FOODS[foodKey];
+    if (!x || !f || !Array.isArray(x.likes)) return false;
+    return x.likes.includes(foodKey) || (f.spicy && x.likes.includes('spicy'));
+  }
+  function likedFoodNames(sp) {
+    return FOOD_KEYS().filter((k) => likesFood(sp, k)).map((k) => FOODS[k].name);
+  }
   const DEFAULT_ITEMS = () => ({ ball: 0, great: 0, food: Object.fromEntries(FOOD_KEYS().map((k) => [k, 0])) });
   const DEFAULT_MAP = () => ({ x: 7, y: 6, dir: 'down', seeded: false });
   function ensure(s) {
@@ -331,7 +345,11 @@
       if ((h >= 21 || h < 6) && id === 'shoto_cat') wt += 10;
       if (h >= 6 && h < 11 && id === 'deku_sheep') wt += 14;
       if (h >= 6 && h < 18 && id === 'kirishima_dog') wt += 8;
+      if ((h >= 21 || h < 6) && id === 'bakudog') wt += 12;
+      if ((h >= 21 || h < 6) && id === 'chimi_bakugo') wt += 14;
+      if (h >= 6 && h < 18 && id === 'chimi_deku') wt += 10;
       if (w && (w.rain || w.snow) && id === 'shoto_cat') wt += 22;
+      if (w && (w.rain || w.snow) && id === 'chimi_shoto') wt += 18;
       weights[id] = wt;
     });
     let ids = Object.keys(weights);
@@ -462,6 +480,26 @@
       berry: ['尾巴先甩了起来，一口吞掉半块，吃完还意犹未尽地舔鼻子。', '用鼻子把饼顶起来接住，嚼得咔嚓响，看起来特别满足。', '吃得很快，吃完转了个圈，背上的小岩片都跟着晃。'],
       fish: ['眼睛一下亮了，叼起鱼干三两口吃完，尾巴把地面拍得啪啪响。', '凑过来一口叼走，吃完还抬头盯着你，像在问“还有吗”。', '嚼得津津有味，脖子上的 R 字领牌跟着一颠一颠。'],
       honey: ['先舔了一口，整只狗愣住，然后尾巴甩成了残影。', '吃得很小心，生怕滴到领牌上，吃完还低头检查了一遍。', '吃完用脑袋拱了拱你的手心，力气大得差点把你拱退一步。']
+    },
+    bakudog: {
+      berry: ['用鼻尖顶了顶小饼，确认没毒才咔嚓咬开，粉色大耳朵跟着一抖。', '叼着饼退到墙角，吃得腮帮子鼓鼓的，还警惕地斜眼看你。', '一口吞掉半块，吃完舔了舔锯齿嘴边，喉咙里发出一声很轻的哼。'],
+      fish: ['扑上去按住小鱼干，像在制服什么对手，然后才低头啃起来。', '咬得咔嚓响，绿色护手在地上蹭了两下，尾巴翘得老高。', '吃完还用鼻尖把碟子往前推了推，一副“再来点”的架势。'],
+      honey: ['舔了一口，橙色眼罩下的眼睛猛地睁圆，尾巴一下竖了起来。', '吃得嘴边黏糊糊的，想摆出凶脸又没忍住晃了晃尾巴。', '把蜂蜜冻护在两只前爪之间，一口一口认真舔干净。']
+    },
+    chimi_deku: {
+      berry: ['两只小短手捧着饼，小口小口啃，吃两口就抬头看看你。', '低头认真吃完，连掉在连体衣上的碎屑都想伸手拍掉。', '先把饼举到眼前研究了半天，才小心地咬下去。'],
+      fish: ['闻到咸香味，眼睛一下亮了，凑近时球链轻轻晃了一下。', '小口撕着鱼干吃，吃完还下意识擦了擦嘴角。', '把鱼干叼到一边慢慢吃，耳朵一直留意着你的动静。'],
+      honey: ['舔了一口，眼睛弯起来，连帽上的猫耳都像跟着放松了。', '吃得很珍惜，一小口一小口，最后还把碟子边都舔干净。', '吃完后有点不好意思地看了你一眼，轻轻点了点头。']
+    },
+    chimi_bakugo: {
+      berry: ['皱着脸闻了闻，还是叼走吃了，吃完立刻板起脸装作不在意。', '一口咬掉大半，边嚼边瞥你，像是怕你觉得它好打发。', '吃得很快，尾巴卷来卷去，最后还用小手抹了下嘴。'],
+      fish: ['眼睛一亮，张嘴就咬，边吃边发出护食的低哼。', '叼起鱼干转过身去，几口吃完又若无其事地转回来。', '一口接一口嚼得咔嚓响，吃完还扬起下巴哼了一声。'],
+      honey: ['舔了一口，红色眼睛瞪圆，随即别过脸假装什么都没发生。', '吃得嘴角亮晶晶的，想擦又嫌麻烦，尾巴却诚实地晃快了。', '把蜂蜜冻捧起来舔了两下，表情明显松动了些。']
+    },
+    chimi_shoto: {
+      berry: ['安静地低头咬了一口，吃完看一眼你，又看一眼剩下的。', '小口吃完，左右两半连体衣像一边放松、一边还端着。', '用鼻尖碰了碰饼，确认温度刚好，才慢吞吞吃起来。'],
+      fish: ['吃相很安静，只有半白半红的尾巴尖轻轻动了一下。', '低头闻了闻，然后不紧不慢地吃完，连碎屑都没剩下。', '咬住鱼干慢慢嚼，异色的两只眼睛偶尔抬起来看你。'],
+      honey: ['舔了一口，冰的那半边眯起眼，红的那半边尾巴尖暖了一些。', '吃得很慢，像在分辨甜味，吃完还安静地舔了舔嘴角。', '把蜂蜜冻按在爪子下，小口小口舔干净，神情柔和了一点。']
     }
   };
   const PERS_REACTIONS = {
@@ -480,7 +518,7 @@
       soba: ['低头吸溜了一大口面，细细嚼完，舒服地眯起了眼。', '闻了闻清爽的汤香，不紧不慢地把面条吃完了。']
     };
     const pr = PERSONALITIES[ctx.pers] || PERSONALITIES.calm;
-    if (ctx.context === 'wild' && ctx.firstFeed && Math.random() < 0.72) {
+    if (ctx.context === 'wild' && ctx.firstFeed && !likesFood(ctx.sp, ctx.foodKey) && Math.random() < 0.72) {
       return pick(PERS_REACTIONS[ctx.pers] || PERS_REACTIONS.calm);
     }
     if (mealReactions[ctx.foodKey]) return pick(mealReactions[ctx.foodKey]);
@@ -497,7 +535,8 @@
     const s = st();
     if (!s || !(s.settings && s.settings.useLLM) || typeof host.llmComplete !== 'function') return { text: local, source: 'local' };
     const sp = SPECIES[ctx.sp]; const pr = PERSONALITIES[ctx.pers] || PERSONALITIES.calm;
-    const sys = `你在一部模拟手机里扮演一只「${sp.name}」。它的种类是「${sp.kind}」，性格是「${pr.name}」：${pr.desc.replace(/[。；].*$/, '')}。现在有人递给它一份「${ctx.food.name}」。请只写它闻到或吃完后的一个细小反应，一句话，20~42个汉字。要像小动物，不要写成人台词，不要引号，不要解释，不要提“玩家”“AI”或游戏系统。`;
+    const liked = likesFood(ctx.sp, ctx.foodKey);
+    const sys = `你在一部模拟手机里扮演一只「${sp.name}」。它的种类是「${sp.kind}」，性格是「${pr.name}」：${pr.desc.replace(/[。；].*$/, '')}。现在有人递给它一份「${ctx.food.name}」${liked ? '，这是它最爱吃的食物' : ''}。请只写它闻到或吃完后的一个细小反应，一句话，20~42个汉字。要像小动物，不要写成人台词，不要引号，不要解释，不要提“玩家”“AI”或游戏系统。`;
     const user = ctx.context === 'wild' ? '它第一次在野外遇到这个人，还有点警惕。写出它此刻的小反应。' : ctx.context === 'battle' ? '它正在和对方交手，却被这份食物分了神。写出它此刻的小反应。' : '这是养它的人递来的加餐，它已经很熟悉对方。写出它此刻的小反应。';
     try {
       const txt = await withTimeout(host.llmComplete(sys, user, 70), 6500);
@@ -512,7 +551,11 @@
     dynamy: ['引信轻轻晃了晃，它仰头盯着你，像在判断你有没有威胁。', '它往草丛里缩了半颗，又忍不住探出来看你。', '喉咙里发出低低的咕噜声，尾巴上的拉环叮了一下。', '它绕着你转了半圈，停了下来，明显是在等你先开口。'],
     deku_sheep: ['它把耳朵转向你，咩了一声，声音很轻。', '它往你脚边挪了半步，又有点不好意思地低下头。', '羊毛抖了抖，它抬头看你，眼睛亮亮的。', '它用鼻尖碰了碰你的鞋尖，然后退回去站好。'],
     shoto_cat: ['它安静地看着你，尾巴尖一半冒冷气一半冒小火苗。', '它眨了眨异色的眼睛，没有躲开。', '它歪了歪头，像是在认真听你说话。', '它把尾巴收回来，慢条斯理地舔了一下爪子。'],
-    kirishima_dog: ['它尾巴先甩了起来，又努力摆出一副很硬气的样子。', '它往前凑了一步，脖子上的领牌轻轻碰响。', '它低低地汪了一声，背上的岩片抖了抖。', '它围着你转了一圈，最后在你面前坐下。']
+    kirishima_dog: ['它尾巴先甩了起来，又努力摆出一副很硬气的样子。', '它往前凑了一步，脖子上的领牌轻轻碰响。', '它低低地汪了一声，背上的岩片抖了抖。', '它围着你转了一圈，最后在你面前坐下。'],
+    bakudog: ['它把粉色大耳朵转向你，喉咙里滚出一声不服气的低哼。', '它咧开锯齿嘴冲你呲了呲牙，绿色的小护手在身侧轻轻碰了一下。', '它绕着你的脚边走了半圈，尾巴绷得直直的。', '它仰起头盯着你，橙色眼罩下的眼睛一眨不眨。'],
+    chimi_deku: ['它把小短手贴在身侧，仰着脸认真看你。', '它头上的球链轻轻晃了晃，眼睛里写满了认真。', '它往你脚边挪了一小步，又停下来攥了攥小拳头。', '它飞快地看了你一眼，脸颊上的雀斑跟着动了动。'],
+    chimi_bakugo: ['它从圆耳朵底下瞪着你，嘴角明显撇着。', '它卷起小尾巴，喉咙里咕哝了一声，像是在嫌你慢。', '它哼了一声别过脸，过了一秒又偷偷瞟回来。', '它抬起小短手冲你比划了一下，一副随时要炸毛的样子。'],
+    chimi_shoto: ['它半白半红的连体衣下，尾巴尖一边冒着凉气一边透着暖意。', '它用异色的两只眼睛安静地看着你，表情没什么变化。', '它歪了歪头，左眼旁的旧伤疤在毛绒帽檐下露了一点。', '它慢吞吞地眨了下眼，像是在等你先开口。']
   };
   const WILD_FOOD_REPLIES = ['听到“吃的”，它的耳朵一下竖了起来。', '它往你手边看了看，又假装不在意地移开视线。', '它咽了一下口水，尾巴明显晃快了。'];
   const WILD_BATTLE_REPLIES = ['它压低身子，尾巴绷紧，摆出了迎战的姿势。', '它往后退了半步，又有点不服气地看回来。', '它轻轻叫了一声，像是在说“来就来”。'];
@@ -1367,21 +1410,24 @@
       if ((w.fedCount || 0) >= 2) { note = '它已经吃得差不多了，再喂也吃不下；现在扔球或开打吧。'; disabledAll = true; }
       else {
         const pr = PERSONALITIES[w.pers] || PERSONALITIES.calm;
-        note = `${esc(SPECIES[w.sp].name)}（${pr.name}）现在${esc(wildMood(w))}。最多还能喂 ${2 - (w.fedCount || 0)} 次；每喂一次都会提高捕捉率，也会触发它的小反应。`;
+        const lk = likedFoodNames(w.sp);
+        note = `${esc(SPECIES[w.sp].name)}（${pr.name}）现在${esc(wildMood(w))}。最多还能喂 ${2 - (w.fedCount || 0)} 次；每喂一次都会提高捕捉率，也会触发它的小反应。${lk.length ? `它最爱吃：${esc(lk.join('、'))}。` : ''}`;
       }
     } else {
       const c = creatureById(m, sheet.id);
       if (!c) return '';
       title = `🍃 给 ${esc(c.name)} 加餐`;
       const today = dayKey(s.clock);
+      const lk = likedFoodNames(c.sp);
       if (c.fedDay === today) { note = `${esc(c.name)}今天已经吃过了，明天再喂吧。它的小反应还留在伙伴页里。`; disabledAll = true; }
-      else note = `今天还没喂过。每个伙伴每天只能喂一次，吃什么会决定它留下怎样的小反应。`;
+      else note = `今天还没喂过。每个伙伴每天只能喂一次，吃什么会决定它留下怎样的小反应。${lk.length ? `它最爱吃：${esc(lk.join('、'))}。` : ''}`;
     }
+    const targetSp = isWild ? (w && w.sp) : (creatureById(m, sheet.id) || {}).sp;
     const rows = Object.keys(FOODS).map((k) => {
-      const f = FOODS[k]; const count = m.items.food[k] || 0;
+      const f = FOODS[k]; const count = m.items.food[k] || 0; const fav = likesFood(targetSp, k);
       return `<button class="mha-option" data-mha-action="${sheet.ctx === 'battle' ? 'battle-feed' : 'feed'}" data-food="${k}" ${sheet.ctx === 'battle' ? '' : (isWild ? 'data-target="wild"' : `data-target="owned" data-id="${esc(sheet.id || '')}"`)} ${disabledAll || count <= 0 ? 'disabled' : ''}>
         <div class="mha-option-emoji">${f.emoji}</div>
-        <div class="mha-option-main"><div class="mha-option-title">${esc(f.name)} <span class="mha-mini-tag">×${count}</span></div><div class="mha-option-desc">${esc(f.desc)}</div></div>
+        <div class="mha-option-main"><div class="mha-option-title">${esc(f.name)} <span class="mha-mini-tag">×${count}</span>${fav ? '<span class="mha-mini-tag">爱吃</span>' : ''}</div><div class="mha-option-desc">${esc(f.desc)}</div></div>
         <div class="mha-option-side">${count > 0 ? '喂它' : '没有了'}</div>
       </button>`;
     }).join('');
@@ -1467,7 +1513,7 @@
     return `<div class="mha-detail-hero">${imgOf(sp)}<div class="mha-detail-name">${esc(x.name)}</div><div class="mha-detail-kicker">NO.${x.no} · ${esc(x.alias || '')} · ${typeBadge(x.type)}</div></div>
       <div class="mha-panel"><div class="mha-panel-note">${esc(x.intro || '')}</div></div>
       <div class="mha-panel"><div class="mha-panel-head"><div class="mha-panel-title">📊 Lv.5 基础能力</div></div>${statBarsHtml(sp, 5, 'calm')}</div>
-      <div class="mha-panel"><div class="mha-panel-head"><div class="mha-panel-title">✨ 特性 · ${esc(x.abilityName || '')}</div></div><div class="mha-panel-note">${esc(x.abilityDesc || '')}</div></div>
+      <div class="mha-panel"><div class="mha-panel-head"><div class="mha-panel-title">✨ 特性 · ${esc(x.abilityName || '')}</div></div><div class="mha-panel-note">${esc(x.abilityDesc || '')}</div>${likedFoodNames(sp).length ? `<div class="mha-panel-note" style="margin-top:6px">🍽️ 最爱吃：${esc(likedFoodNames(sp).join('、'))}</div>` : ''}</div>
       <div class="mha-panel"><div class="mha-panel-head"><div class="mha-panel-title">⚔️ 招式 <span class="mha-mini-tag">${(x.moves || []).length + (x.learn || []).length} 个</span></div></div>${movesHtml(sp)}</div>
       <div class="mha-panel"><div class="mha-panel-head"><div class="mha-panel-title">🗺️ 常出没</div></div><div class="mha-panel-note">${esc((x.hints || []).join('；'))}。</div></div>
       ${caught ? `<div class="mha-panel-note" style="text-align:center;color:#5eead4">已收服 ${d.caught} 只</div>` : ''}`;
@@ -1483,7 +1529,7 @@
         <div class="mha-panel-note">${esc(pr.desc)}<br>它现在的样子：<b>${esc(c.mood || pr.mood)}</b>${fed ? ' · 今天已经喂过' : ' · 今天还没喂'}</div>
         ${statBarsHtml(c.sp, c.lvl, c.pers)}
       </div>
-      <div class="mha-panel"><div class="mha-panel-head"><div class="mha-panel-title">✨ 特性 · ${esc(sp.abilityName)}</div></div><div class="mha-panel-note">${esc(sp.abilityDesc)}</div></div>
+      <div class="mha-panel"><div class="mha-panel-head"><div class="mha-panel-title">✨ 特性 · ${esc(sp.abilityName)}</div></div><div class="mha-panel-note">${esc(sp.abilityDesc)}</div>${likedFoodNames(c.sp).length ? `<div class="mha-panel-note" style="margin-top:6px">🍽️ 最爱吃：${esc(likedFoodNames(c.sp).join('、'))}</div>` : ''}</div>
       <div class="mha-panel"><div class="mha-panel-head"><div class="mha-panel-title">⚔️ 出战招式 <span class="mha-mini-tag">${c.moves.length}/4</span></div><button class="mha-btn ghost" style="padding:5px 9px;font-size:10.5px" data-mha-action="edit-moves" data-id="${esc(c.id)}">调整招式</button></div>
         ${creatureMovesHtml(c)}
         <div class="mha-panel-note" style="margin-top:6px">${next ? `下一招：Lv.${next[0]} 学会「${esc((MOVES[next[1]] || {}).name || '新招')}」。` : '已经学会全部招式。'}</div>
@@ -1588,7 +1634,7 @@
     return {
       id: c.id, sp, name: c.name || SPECIES[sp].name, lvl, pers: c.pers || 'calm', isWild: !!isWild,
       side: isWild ? 'foe' : 'ally', stats: { ...stt }, hp: stt.hp, maxHp: stt.hp, moves: unitMoves,
-      charge: 0, form: sp === 'shoto_cat' ? 'ice' : '', formSwitched: false,
+      charge: 0, form: abilityKeyOf(sp) === 'form' ? 'ice' : '', formSwitched: false,
       hardened: false, shield: 0, burnTurns: 0, armorTurns: 0, slowedTurn: -1, inherited: null, lastMove: null, cd: {}, used: {}
     };
   }
@@ -1606,8 +1652,8 @@
   function statusChips(u) {
     if (!u) return '';
     const arr = [];
-    if (u.sp === 'dynamy') arr.push(`<span class="mha-status hot">蓄爆 ${u.charge || 0}/3</span>`);
-    if (u.sp === 'shoto_cat') arr.push(`<span class="mha-status ${u.form === 'burn' ? 'hot' : 'cold'}">${u.form === 'burn' ? '燃烧形态' : '冷静形态'}</span>`);
+    if (abilityKeyOf(u) === 'charge') arr.push(`<span class="mha-status hot">蓄爆 ${u.charge || 0}/3</span>`);
+    if (abilityKeyOf(u) === 'form') arr.push(`<span class="mha-status ${u.form === 'burn' ? 'hot' : 'cold'}">${u.form === 'burn' ? '燃烧形态' : '冷静形态'}</span>`);
     if (u.hardened) arr.push('<span class="mha-status pink">硬化中</span>');
     if (u.shield > 0) arr.push('<span class="mha-status cold">护盾</span>');
     if (u.burnTurns > 0) arr.push(`<span class="mha-status hot">灼烧 ${u.burnTurns}</span>`);
@@ -1823,10 +1869,10 @@
     if (pr.doze && Math.random() < pr.doze) return { type: 'doze' };
     const hpR = foe.hp / foe.maxHp;
     const has = (id) => usable.includes(id);
-    if (foe.sp === 'deku_sheep' && has('heal_wool') && hpR < 0.46 && Math.random() < 0.72) return { type: 'move', moveId: 'heal_wool' };
-    if (foe.sp === 'kirishima_dog' && has('harden') && !foe.hardened && hpR < 0.72 && Math.random() < 0.68) return { type: 'move', moveId: 'harden' };
-    if (foe.sp === 'shoto_cat' && has('breathe') && !foe.formSwitched && battle.turn >= 2 && Math.random() < 0.42) return { type: 'move', moveId: 'breathe' };
-    if (foe.sp === 'dynamy' && has('fuse') && (foe.charge || 0) < 2 && Math.random() < 0.28) return { type: 'move', moveId: 'fuse' };
+    if (abilityKeyOf(foe) === 'inherit' && has('heal_wool') && hpR < 0.46 && Math.random() < 0.72) return { type: 'move', moveId: 'heal_wool' };
+    if (abilityKeyOf(foe) === 'harden' && has('harden') && !foe.hardened && hpR < 0.72 && Math.random() < 0.68) return { type: 'move', moveId: 'harden' };
+    if (abilityKeyOf(foe) === 'form' && has('breathe') && !foe.formSwitched && battle.turn >= 2 && Math.random() < 0.42) return { type: 'move', moveId: 'breathe' };
+    if (abilityKeyOf(foe) === 'charge' && has('fuse') && (foe.charge || 0) < 2 && Math.random() < 0.28) return { type: 'move', moveId: 'fuse' };
     if (!foe.shield && hpR < 0.66) {
       const shieldMove = usable.find((id) => MOVES[id] && MOVES[id].effect === 'shield');
       if (shieldMove && Math.random() < 0.24) return { type: 'move', moveId: shieldMove };
@@ -1845,8 +1891,8 @@
       const mv = MOVES[id]; const eff = typeMul(mv.type, SPECIES[ally.sp].type);
       const stab = mv.type === SPECIES[foe.sp].type ? 1.12 : 1;
       let sc = (mv.power * (mv.hits || 1)) * eff * stab * (mv.acc / 100);
-      if (foe.sp === 'shoto_cat' && foe.form === 'burn') sc *= 1.1;
-      if (foe.sp === 'dynamy' && (foe.charge || 0) >= 3 && mv.type === 'blast') sc *= 1.5;
+      if (abilityKeyOf(foe) === 'form' && foe.form === 'burn') sc *= 1.1;
+      if (abilityKeyOf(foe) === 'charge' && (foe.charge || 0) >= 3 && mv.type === 'blast') sc *= 1.5;
       return { id, sc };
     }).sort((a, b) => b.sc - a.sc);
     if (pr.ai === 'aggr') return { type: 'move', moveId: scored[0].id };
@@ -1854,7 +1900,7 @@
     return { type: 'move', moveId: Math.random() < 0.68 ? scored[0].id : pick(scored).id };
   }
   function addCharge(u, n, why) {
-    if (!u || u.sp !== 'dynamy' || u.hp <= 0) return;
+    if (!u || abilityKeyOf(u) !== 'charge' || u.hp <= 0) return;
     const before = u.charge || 0;
     u.charge = Math.min(3, before + n);
     if (before < 3 && u.charge >= 3) addLog(`<b>${esc(u.name)}</b>的引信亮了起来——蓄爆已满！`, 'good');
@@ -1864,15 +1910,15 @@
     let stab = move.type === SPECIES[attacker.sp].type ? 1.15 : 1;
     let abilityMul = 1;
     let burst = false;
-    if (attacker.sp === 'shoto_cat') {
+    if (abilityKeyOf(attacker) === 'form') {
       if (attacker.form === 'burn') abilityMul *= 1.22;
       if (attacker.form === 'ice' && move.type === 'ice') abilityMul *= 1.2;
     }
-    if (attacker.sp === 'dynamy' && move.type === 'blast' && (attacker.charge || 0) >= 3) {
+    if (abilityKeyOf(attacker) === 'charge' && move.type === 'blast' && (attacker.charge || 0) >= 3) {
       attacker.charge = 0; abilityMul *= 1.65; burst = true;
     }
     if (attacker.inherited && attacker.inherited.moveId === mvId) abilityMul *= 1.3;
-    if (defender.sp === 'shoto_cat') {
+    if (abilityKeyOf(defender) === 'form') {
       if (defender.form === 'ice') abilityMul *= 0.82;
       else abilityMul *= 1.08;
     }
@@ -1892,8 +1938,8 @@
       defender.shield = 0;
       addLog(`<b>${esc(defender.name)}</b>的护盾碎掉，挡下了这一下的大半伤害。`, 'good');
     }
-    if (move.power > 0 && defender.sp === 'dynamy' && defender.hp > 0) addCharge(defender, 1, '受击');
-    if (move.power > 0 && attacker.sp === 'dynamy' && move.type === 'blast' && attacker.hp > 0) addCharge(attacker, 1, '爆破');
+    if (move.power > 0 && abilityKeyOf(defender) === 'charge' && defender.hp > 0) addCharge(defender, 1, '受击');
+    if (move.power > 0 && abilityKeyOf(attacker) === 'charge' && move.type === 'blast' && attacker.hp > 0) addCharge(attacker, 1, '爆破');
     if (move.power > 0 && defender.hardened && attacker.hp > 0) {
       const reflect = Math.max(1, Math.round(dmg * 0.3));
       attacker.hp = Math.max(0, attacker.hp - reflect);
@@ -1961,7 +2007,7 @@
   }
   function onAllyFaint(dead) {
     if (!battle || !dead || dead.side !== 'ally') return;
-    const deku = battle.allyTeam.find((u) => u.sp === 'deku_sheep' && u.hp > 0 && u.id !== dead.id);
+    const deku = battle.allyTeam.find((u) => abilityKeyOf(u) === 'inherit' && u.hp > 0 && u.id !== dead.id);
     if (!deku || deku.inherited) return;
     const mvId = dead.lastMove;
     if (!mvId || !MOVES[mvId] || !MOVES[mvId].power) return;
@@ -2155,7 +2201,7 @@
     m.items.food[foodKey] = Math.max(0, (m.items.food[foodKey] || 0) - 1);
     w.fedCount = (w.fedCount || 0) + 1;
     const pr = PERSONALITIES[w.pers] || PERSONALITIES.calm;
-    w.catchBoost = Math.min(0.45, (w.catchBoost || 0) + 0.11 * (pr.feedMul || 1) * (food.boost || 1));
+    w.catchBoost = Math.min(0.5, (w.catchBoost || 0) + 0.11 * (pr.feedMul || 1) * (food.boost || 1) * (likesFood(w.sp, foodKey) ? 1.35 : 1));
     w.mood = '放松了一点'; w.lastFeedTs = s.clock;
     battle.reaction = '它凑过来闻了闻……'; battle.reactionSource = 'local';
     addLog(`你把「${esc(food.name)}」递向 <b>${esc(SPECIES[w.sp].name)}</b>。`);
@@ -2433,7 +2479,7 @@
       if ((w.fedCount || 0) >= 2) { toast('它已经吃饱了'); return; }
       busy = true; m.items.food[foodKey]--; w.fedCount = (w.fedCount || 0) + 1;
       const pr = PERSONALITIES[w.pers] || PERSONALITIES.calm;
-      w.catchBoost = Math.min(0.45, (w.catchBoost || 0) + 0.11 * (pr.feedMul || 1) * (food.boost || 1));
+      w.catchBoost = Math.min(0.5, (w.catchBoost || 0) + 0.11 * (pr.feedMul || 1) * (food.boost || 1) * (likesFood(w.sp, foodKey) ? 1.35 : 1));
       w.mood = '放松了一点'; w.lastFeedTs = s.clock;
       w.reaction = { text: '它凑过来闻了闻……', source: 'local' };
       ui.sheet = null; render();
