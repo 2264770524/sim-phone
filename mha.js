@@ -5,6 +5,21 @@
 (() => {
   'use strict';
   const host = window.__simPhone || {};
+  // 英雄兽录图片偶发 CDN 503 时自动重试一次
+  document.addEventListener('error', (ev) => {
+    const el = ev.target;
+    if (!el || el.tagName !== 'IMG') return;
+    const raw = el.getAttribute('src') || '';
+    if (!/(^|\/)mha\//.test(raw) || el.dataset.mhaRetry) return;
+    el.dataset.mhaRetry = '1';
+    setTimeout(() => {
+      try {
+        const u = new URL(raw, location.href);
+        u.searchParams.set('r', String(Date.now()));
+        el.src = u.href;
+      } catch (e) {}
+    }, 350);
+  }, true);
   const $ = (sel, root = document) => root.querySelector(sel);
   const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
