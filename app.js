@@ -1293,7 +1293,7 @@
     const dk = dayKey(state.clock);
     const d = new Date(state.clock);
     const md = String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-    Object.keys(CONTACT_BIRTHDAYS).forEach(name => {
+    if (!(state && state.world)) Object.keys(CONTACT_BIRTHDAYS).forEach(name => {
       if (CONTACT_BIRTHDAYS[name] !== md) return;
       const c = contactByName(name); if (!c) return;
       const r = relOf(c.id);
@@ -1312,7 +1312,7 @@
         state.meta.lastAnniv = dk;
         const line = `今天是我们认识第 ${days} 天诶……时间过得好快。谢谢你一直在。`;
         setTimeout(() => { pushAssistant(line); toast(`${state.char.name} 提起今天是认识纪念日`, 2600); }, delayMs(2800, 4200));
-        addMemoryEvent(`和小柚认识第 ${days} 天`);
+        addMemoryEvent(`和${state.char.name}认识第 ${days} 天`);
       }
     }
     const m = memBox();
@@ -1329,6 +1329,7 @@
   }
   function maybeContactConflict(hour) {
     if (!state.openingDone || activitySleeping()) return;
+    if (state && state.world) return; /* 默认角色之间的固定冲突不套用到自定义开局 */
     const dk = dayKey(state.clock);
     if (state.conflict && state.conflict.day !== dk) state.conflict = null;
     if (state.conflict || hour < 10 || hour > 19 || state.lastConflictDay === dk) return;
@@ -1716,7 +1717,8 @@
     ['画到一半就画不下去了，脑子里乱糟糟的。', 'linear-gradient(135deg,#ddd6fe,#fbcfe8)', '🎨']
   ];
   function charSulkPost() {
-    const t = pick(CHAR_SULK_POSTS);
+    const _pool = (state && state.world) ? CHAR_SULK_POSTS.filter(x => !/画/.test(String(x[0] || ''))) : CHAR_SULK_POSTS;
+    const t = pick(_pool.length ? _pool : CHAR_SULK_POSTS);
     const nm = state.char.name;
     state.moments.unshift({ author: nm, avatar: nm.slice(0, 1), color: '#ff7aa2', text: t[0], time: fmtHM(state.clock), ts: state.clock, image: { grad: t[1], emoji: t[2] }, likes: Math.floor(Math.random() * 3), liked: false, comments: [] });
     state.badges.moments = (state.badges.moments || 0) + 1;
@@ -1725,6 +1727,7 @@
     saveState();
   }
   function maybeCharIncome(hour) {
+    if (state && state.world) return; /* 默认画师接单/稿费梗不套用到自定义角色 */
     const di = dayIndex(state.clock);
     if (!state.charIncome) {
       if (hour >= 19 && hour <= 22 && Math.random() < 0.05) {
@@ -1746,7 +1749,10 @@
     if (r.mode === 'sleep') return;
     const day = dayKey(state.clock);
     const rr = relOf('c_char');
-    if (Math.random() < 0.1) sendCharVoice(pick(['刚才想你了，就发条语音。', '我这边下雨了，你那边呢？', '记得吃饭呀，别又忙忘了。', '今天画了张挺满意的图，想第一个给你看。', '晚安，做个好梦。']));
+    const _voicePool = (state && state.world)
+      ? ['刚才想你了，就发条语音。', '我这边下雨了，你那边呢？', '记得吃饭呀，别又忙忘了。', '今天遇到件挺开心的事，想第一个告诉你。', '晚安，做个好梦。']
+      : ['刚才想你了，就发条语音。', '我这边下雨了，你那边呢？', '记得吃饭呀，别又忙忘了。', '今天画了张挺满意的图，想第一个给你看。', '晚安，做个好梦。'];
+    if (Math.random() < 0.1) sendCharVoice(pick(_voicePool));
     if (Math.random() < 0.14) askPlayerFact();
     if (rr.upset >= 55 && state.charSulkDay !== day && Math.random() < 0.5) {
       state.charSulkDay = day;
@@ -1776,14 +1782,26 @@
       text: '运营商短信：您的话费余额不足，已欠费 ¥58.00，手机即将停机。\n信号格已经空了，微信也刷不出来——得想办法把话费交上。',
       choices: [{ label: '马上充值 ¥100', act: 'pay' }, { label: '先拖着，过两天再说', act: 'delay', ghost: true }]
     };
-    if (t === 'landlord_repair') return {
-      type: t, ico: '🚰', title: '水管漏水了',
-      text: '房东王阿姨发来语音：“小沈啊，楼下说卫生间水管好像在渗水，你看是找人来看看，还是你先拧一拧？”',
-      choices: [{ label: '花钱请师傅修 ¥120', act: 'pay' }, { label: '自己动手拧一拧', act: 'diy', ghost: true }]
-    };
+    if (t === 'landlord_repair') {
+      if (state && state.world) {
+        const lc = (state.contacts || []).find(c => !c.isChar && /房东|房租|宿管/.test(String(c.relation || '') + ' ' + String(c.note || '') + ' ' + String(c.group || '')));
+        const lnm = lc ? lc.name : '房东';
+        return {
+          type: t, ico: '🚰', title: '水管漏水了',
+          text: `${lnm}发来消息：“楼下说卫生间水管好像在渗水，你看是找人来看看，还是你先拧一拧？”`,
+          choices: [{ label: '花钱请师傅修 ¥120', act: 'pay' }, { label: '自己动手拧一拧', act: 'diy', ghost: true }]
+        };
+      }
+      return {
+        type: t, ico: '🚰', title: '水管漏水了',
+        text: '房东王阿姨发来语音：“小沈啊，楼下说卫生间水管好像在渗水，你看是找人来看看，还是你先拧一拧？”',
+        choices: [{ label: '花钱请师傅修 ¥120', act: 'pay' }, { label: '自己动手拧一拧', act: 'diy', ghost: true }]
+      };
+    }
     if (t === 'friend_loan') {
-      const c = lifeContact('陆野') || lifeContact('陈默') || lifeContact('苏晴');
-      const nm = c ? c.name : '陆野';
+      const c = lifeContact('陆野') || lifeContact('陈默') || lifeContact('苏晴')
+        || ((state && state.world) ? (state.contacts || []).find(x => !x.isChar && customContactRelKind(x) === 'friend') : null);
+      const nm = c ? c.name : ((state && state.world) ? '朋友' : '陆野');
       return {
         type: t, ico: '💬', title: `${nm} 想借点钱`,
         text: `${nm} 发来一条微信：“最近手头有点紧，能不能先借我 ¥300 周转一下？发工资就还你。”`,
@@ -1796,6 +1814,15 @@
       text: '半夜开始喉咙痛，早上起来头有点晕，整个人发冷。\n可能是昨天吹了风，染上感冒了。',
       choices: [{ label: '去医院看看 ¥80', act: 'doctor' }, { label: '扛一扛，多喝热水', act: 'endure', ghost: true }]
     };
+    if (state && state.world) {
+      const fam = (state.contacts || []).find(c => !c.isChar && customContactRelKind(c) === 'elder') || (state.contacts || []).find(c => !c.isChar && c.group === '家人');
+      const fnm = fam ? fam.name : '家里人';
+      return {
+        type: 'family_visit', ico: '🏠', title: `${fnm}问你回不回家`,
+        text: `${fnm}发来消息，问你这周末回不回家吃饭。最后还补了一句：“忙的话也没事啊。”`,
+        choices: [{ label: '回：周末回家吃饭', act: 'home' }, { label: '最近有点忙，下次吧', act: 'busy', ghost: true }]
+      };
+    }
     return {
       type: 'family_visit', ico: '🏠', title: '妈妈问你回不回家',
       text: '妈妈发来一条语音，说花店进了新的向日葵，问你这周末回不回家吃饭。语音最后还补了一句：“忙的话也没事啊。”',
@@ -1846,17 +1873,18 @@
           toast('手机停机了：没有信号和网络', 2400);
         }
       } else if (ev.type === 'landlord_repair') {
-        const c = lifeContact('房东王阿姨');
+        const _cw = !!(state && state.world);
+        const c = lifeContact('房东王阿姨') || (_cw ? (state.contacts || []).find(x => !x.isChar && /房东|房租|宿管/.test(String(x.relation || '') + ' ' + String(x.note || '') + ' ' + String(x.group || ''))) : null);
         if (ch.act === 'pay') {
           if (state.money < 120) return toast('余额不足 ¥120');
           state.money -= 120; addBill('水管维修', -120, '🔧');
-          notifyContact(c || 'c_landlord', '师傅已经修好啦，辛苦小沈破费了，下次房租给你少算点。', 1000);
+          notifyContact(c || 'c_landlord', _cw ? '修好了，谢谢你，改天碰面再说。' : '师傅已经修好啦，辛苦小沈破费了，下次房租给你少算点。', 1000);
           toast('师傅修好了水管', 2000);
         } else {
           if (!state.lifeFlags) state.lifeFlags = {};
           state.lifeFlags.leakDay = dk;
           state.stats.mood = clamp(state.stats.mood - 7, 0, 100);
-          notifyContact(c || 'c_landlord', '哎呀你这孩子，别自己弄了，回头阿姨找人看看吧。', 1000);
+          notifyContact(c || 'c_landlord', _cw ? '哎呀别自己弄了，还是找人来看看吧。' : '哎呀你这孩子，别自己弄了，回头阿姨找人看看吧。', 1000);
           toast('自己拧了半天，弄得满手水，心情 -7', 2400);
         }
       } else if (ev.type === 'friend_loan') {
@@ -1884,15 +1912,16 @@
           toast('省下了钱，但人越来越沉', 2400);
         }
       } else {
-        const c = lifeContact('妈妈');
+        const _cw = !!(state && state.world);
+        const c = lifeContact('妈妈') || (_cw ? ((state.contacts || []).find(x => !x.isChar && customContactRelKind(x) === 'elder') || (state.contacts || []).find(x => !x.isChar && x.group === '家人')) : null);
         if (ch.act === 'home') {
-          if (c) { pushContactMsg(c.id, { role: 'assistant', text: '太好了！妈给你炖汤，你爸还说要给你露一手。', time: fmtHM(state.clock), ts: state.clock }, { incoming: true }); const r = relOf(c.id); r.upset = Math.max(0, (r.upset || 0) - 15); bumpRel(c.id, 2); }
+          if (c) { pushContactMsg(c.id, { role: 'assistant', text: _cw ? '好呀，那我周末等你回来。' : '太好了！妈给你炖汤，你爸还说要给你露一手。', time: fmtHM(state.clock), ts: state.clock }, { incoming: true }); const r = relOf(c.id); r.upset = Math.max(0, (r.upset || 0) - 15); bumpRel(c.id, 2); }
           addMemoryPromise('周末回家吃饭'); state.stats.mood = clamp(state.stats.mood + 6, 0, 100);
-          toast('答应妈妈周末回家', 2200);
+          toast(_cw ? '答应周末回家' : '答应妈妈周末回家', 2200);
         } else {
           if (c) { pushContactMsg(c.id, { role: 'assistant', text: '没事，工作要紧，自己照顾好自己啊。', time: fmtHM(state.clock), ts: state.clock }, { incoming: true }); const r = relOf(c.id); r.upset = Math.min(100, (r.upset || 0) + 9); }
           state.stats.mood = clamp(state.stats.mood - 3, 0, 100);
-          toast('妈妈说没事，但语气有点失落', 2400);
+          toast(_cw ? '对方说没事，但语气有点失落' : '妈妈说没事，但语气有点失落', 2400);
         }
       }
       updateStatsUI(); renderAlipay(); saveState();
@@ -3833,7 +3862,142 @@
     if (/[？?]$/.test(text)) return pick(['嗯，怎么了？', '不太清楚。', '你觉得呢？']);
     return pick(['嗯。', '然后呢？', '知道了。', '行。', '你说的我记下了。']);
   }
+  /* ===== 自定义开局：本地兜底也按人设说话，不写死默认角色/城市/梗 ===== */
+  function customCharacterPersona() {
+    return String((state.char && (state.char.persona || state.char.note)) || '');
+  }
+  function customPersonaKind(p) {
+    const s = String(p || '');
+    if (/画|插画|原画|美术|设计|漫画/.test(s)) return 'art';
+    if (/代码|程序|开发|工程师|前端|后端|IT|编程/.test(s)) return 'code';
+    if (/店主|开了家|开了个|开了店|老板|咖啡店|酒馆|餐厅|小吃店|奶茶店|便利店|做生意|经营/.test(s)) return 'shop';
+    if (/学生|读书|大学|考研|研究生|学校|论文|高中|上课/.test(s)) return 'study';
+    if (/写作|作者|小说|文案|编辑|编剧/.test(s)) return 'write';
+    if (/护士|医生|医院|护工/.test(s)) return 'med';
+    if (/老师|教师|家教|教练/.test(s)) return 'teach';
+    if (/摄影|拍照|摄像|剪辑/.test(s)) return 'media';
+    if (/外卖|骑手|快递|司机|送货/.test(s)) return 'gig';
+    if (/木工|手作|手工|裁缝|维修|手艺人/.test(s)) return 'craft';
+    return '';
+  }
+  function customPersonaLine(kind) {
+    if (kind === 'art') return pick(['最近在画东西，有点占时间。', '手上还有张画没弄完，晚点聊。']);
+    if (kind === 'code') return pick(['在改代码，脑子快转不动了。', '最近在忙项目，晚点细说。']);
+    if (kind === 'study') return pick(['最近课挺多的，作业也堆着。', '刚看完书，眼睛有点酸。']);
+    if (kind === 'shop') return pick(['店里今天还行，不算太忙。', '刚忙完一阵，喘口气。']);
+    if (kind === 'write') return pick(['最近在写点东西，卡住了。', '在码字呢，进度一般。']);
+    if (kind === 'med') return pick(['刚忙完，腿有点酸。', '今天班上事情不少。']);
+    if (kind === 'teach') return pick(['刚上完课，嗓子有点干。', '最近课排得挺满。']);
+    if (kind === 'media') return pick(['最近在拍东西/剪片子。', '刚剪完一段，眼睛花了。']);
+    if (kind === 'gig') return pick(['刚跑完一趟，歇会儿。', '今天单子还行，不算累。']);
+    if (kind === 'craft') return pick(['刚弄完手里的活，歇会儿。', '手上还有点活，慢慢做。']);
+    return '';
+  }
+  function customContactRelKind(c) {
+    const s = String((c && c.relation) || '') + ' ' + String((c && c.group) || '') + ' ' + String((c && c.name) || '');
+    if (/房东|房租|宿管|物业/.test(s)) return 'landlord';
+    if (/妈妈|母亲|爸爸|父亲|爷爷|奶奶|外婆|姥姥|外公|长辈|父母/.test(s)) return 'elder';
+    if (/妹妹|弟弟|女儿|儿子|姐姐|哥哥|表妹|表弟|表姐|表哥|晚辈|孩子/.test(s)) return 'younger';
+    if (/室友|合租|舍友/.test(s)) return 'roommate';
+    if (/老板|店长|领导|主管|上司|经理|同事|合作/.test(s)) return 'work';
+    if (/同学|朋友|发小|闺蜜|兄弟|死党|网友|搭子|熟人/.test(s)) return 'friend';
+    return '';
+  }
+  function customContactReply(c, text) {
+    const t = String(text || '');
+    const rr = relOf(c.id);
+    const rel = customContactRelKind(c);
+    const p = c.persona || c.note || '';
+    if (rr.upset >= 55 && !isApology(t)) return coldReply(c);
+    if (/钱|转账|红包/.test(t)) {
+      if (rel === 'elder') return pick(['心意收到了，钱你自己留着用。', '不用给我转，自己够花就行。']);
+      if (rel === 'younger') return pick(['谢谢！我收下啦。', '哇，真的给我呀？谢谢！']);
+      if (rel === 'landlord') return pick(['收到了，谢谢。', '嗯，收到了，房租的事不急。']);
+      return pick(['收到啦，谢谢你。', '谢啦，回头我请你。']);
+    }
+    if (isApology(t)) return pick(['……好吧，这次就算了。', '嗯，我没生气了。', '知道了，下不为例。', '其实我也没真生气。']);
+    if (/吃|饭|外卖|饿/.test(t)) return pick(['吃过了，你也别忘了吃。', '别老凑合，记得按时吃饭。', '我这边也准备吃了。']);
+    if (/累|困|睡|晚安/.test(t)) return pick(['那你早点歇着。', '别太累，身体要紧。', '困了就睡会儿，晚安。']);
+    if (/谢谢|麻烦/.test(t)) return pick(['客气什么。', '小事。', '不用谢。']);
+    if (/在吗|干嘛|在忙|做什么|做什么呢|最近怎么样/.test(t)) {
+      if (rel === 'elder') return pick(['家里都挺好，你顾好自己。', '我还行，你最近怎么样？', '别惦记我，忙你的。']);
+      if (rel === 'younger') return pick(['在呢，怎么啦？', '我最近还行呀，你呢？', '刚忙完，正想找你呢。']);
+      const fl = customPersonaLine(customPersonaKind(p)); if (fl) return fl;
+      return pick(['老样子，还行。', '在呢，怎么了？', '最近挺好的，你呢？']);
+    }
+    const fl = customPersonaLine(customPersonaKind(p));
+    if (rel === 'elder') return pick(['吃了吗？别老凑合。', '最近还好吧？别太累。', '有事就跟家里说。']);
+    if (rel === 'younger') return pick(['怎么啦？', '好呀好呀！', '我这边挺好的。']);
+    if (rel === 'landlord') return pick(['嗯，有事跟我说就行。', '好的，我记下了。', '天气变了记得关好窗。']);
+    if (rel === 'work') return pick(['嗯，收到。', '这事我回头看一下。', '辛苦了。']);
+    if (rel === 'roommate') return pick(['我在呢，怎么了？', '刚回来，晚点聊。', '家里这边挺好的。']);
+    if (rel === 'friend') return fl || pick(['最近怎么样？', '有空出来坐坐。', '哈哈，是嘛。']);
+    if (/[？?]|吗|呢/.test(t)) return pick(['怎么了？', '我想想。', '应该吧，你呢？']);
+    return fl || pick(['嗯嗯，我在听。', '然后呢？', '好呀。', '收到。']);
+  }
+  function customCharReply(text) {
+    const t = String(text || '');
+    const r = getRoutine(state.clock);
+    if (typeof charIsAway === 'function' && charIsAway()) return pick(['我在外面，晚点回你。', '现在不太方便看手机，回去说。']);
+    if (state.crisis && state.crisis.active) return pick(['……嗯。', '我想一个人待会儿。', '先这样吧。']);
+    const rr = relOf('c_char');
+    if (rr.upset >= 55 && !isApology(t)) return pick(['……嗯。', '哦。', '先这样吧。', '回头再说。']);
+    if (r.mode === 'sleep') return '我睡了，明早再说。';
+    const fl = customPersonaLine(customPersonaKind(customCharacterPersona()));
+    if (/在忙|干嘛|做什么|干什么/.test(t)) {
+      if (r.mode === 'busy') return pick(['在忙手头的事，晚点跟你说。', '现在有点事，等我一下。']);
+      return fl || pick(['没干嘛，歇着呢。', '在发呆，你呢？']);
+    }
+    if (r.mode === 'busy') return pick(['在忙点事，晚点细聊。', '手上还有事，等我一下下。']);
+    if (/饿|吃|饭|外卖|面/.test(t)) return pick(['去吃啊，别饿着自己。', '我也正准备吃呢。', '记得吃点热的，别凑合。']);
+    if (/累|困|睡|晚安/.test(t)) return pick(['累了就歇会儿。', '困了就早点睡，别硬撑。', '晚安，明天见。']);
+    if (/想你|喜欢|爱|抱|亲|贴贴/.test(t)) return state.char.relation >= 60 ? pick(['……突然这么说，我会害羞的。', '我也想你。', '那你可要说话算话。']) : pick(['唔……你这么说我有点不知道怎么接。', '真的吗？那我记住了。', '嘿嘿。']);
+    if (/在吗|你好|嗨|早安|早上好|晚上好/.test(t)) return pick(['在的，今天怎么样？', '我在呀，刚忙完。', '嗨，等你好久了。']);
+    if (/工作|上班|打工|钱|工资/.test(t)) return pick(['辛苦啦，也要顾着身体。', '今天也努力了，早点休息。', '别太拼了。']);
+    if (state.stats.hunger < 30) return '你是不是还没吃饭？先吃点东西再聊。';
+    if (state.stats.energy < 30) return '你听起来好累，要不要去睡一会儿。';
+    return pick(['嗯嗯，然后呢？', '我在听，你慢慢说。', '哈哈，是这样吗。', '我记着呢。']);
+  }
+  function customAmbientText(c, hour) {
+    const p = String((c && (c.persona || c.note)) || '');
+    const fl = customPersonaLine(customPersonaKind(p));
+    const rk = customContactRelKind(c);
+    const base = hour < 5 ? '这么晚还没睡？'
+      : hour < 9 ? (rk === 'elder' ? '早，起了没？' : '早，刚醒。')
+      : hour < 12 ? '上午好，今天忙吗？'
+      : hour < 14 ? '午饭吃了吗？'
+      : hour < 18 ? '下午有点犯困，你在干嘛？'
+      : hour < 23 ? '今天过得怎么样？'
+      : '早点休息，别熬夜。';
+    if (fl && rk !== 'elder' && hour >= 8 && hour < 23 && Math.random() < 0.55) return fl;
+    return base;
+  }
+  function customGroupPlan(kind, text, replyTo, add) {
+    const t = String(text || '');
+    const members = (groupMemberNames(kind) || []).slice(0, 8);
+    if (!members.length) { add('群友', '嗯嗯，回头聊。', 900); return; }
+    const chosen = [];
+    if (replyTo && members.indexOf(replyTo) >= 0) chosen.push(replyTo);
+    let guard = 0;
+    while (chosen.length < Math.min(3, members.length) && guard++ < 20) {
+      const nm = pick(members);
+      if (chosen.indexOf(nm) < 0) chosen.push(nm);
+      if (chosen.length >= 2 && Math.random() < 0.3) break;
+    }
+    const lineFor = nm => {
+      const c = contactByName(nm);
+      const p = c ? (c.persona || c.note || '') : (nm === state.char.name ? customCharacterPersona() : '');
+      const fl = customPersonaLine(customPersonaKind(p));
+      if (/吃|饭|外卖/.test(t)) return pick(['我都可以，你们定。', '想吃点热乎的。', '别太辣就行。']);
+      if (/累|忙|加班/.test(t)) return pick(['辛苦啦，早点歇着。', '别太拼了。', '忙完记得吃饭。']);
+      if (/谢谢|麻烦/.test(t)) return pick(['客气啥。', '小事。']);
+      if (fl && /在忙|干嘛|最近|怎么样/.test(t)) return fl;
+      return pick(['哈哈，可以呀。', '我听着呢。', '这个我赞同。', '回头细说？', '嗯嗯，我在。']);
+    };
+    chosen.forEach((nm, i) => add(nm, lineFor(nm), delayMs(900, 1600) + i * delayMs(700, 1200)));
+  }
   function localReply(text) {
+    if (state && state.world) return customCharReply(text);
     if (typeof charRomanceOn === 'function' && !charRomanceOn()) return localReplyPlain(text);
     const r = getRoutine(state.clock);
     if (typeof charIsAway === 'function' && charIsAway()) return pick(['我在外面呢，晚点回去细聊～', '现在有点不方便看手机，等我回去回你。', '在外面办事，回去再慢慢说。']);
@@ -3941,6 +4105,7 @@
   const CHAR_RECALL_EXCUSE = ['刚才手滑了，别在意。', '……没什么。', '输入法抽风，你当没看到。', '（假装没发生）'];
   function busyExcuse() {
     if (typeof charRomanceOn === 'function' && !charRomanceOn()) return pick(['刚才在忙，才看到。', '手机没在身边，刚看到。', '在忙别的，刚腾出手。', '刚处理完事情，看到消息了。']);
+    if (state && state.world) return pick(['刚在忙，才看到消息。', '手机扣在桌上没看，刚拿起来。', '刚才在忙别的，没顾上看手机。', '刚下楼取了个快递，回来才看到。']);
     return pick(BUSY_EXCUSE);
   }
   let forceNextSend = false, forceNextPersonSend = false;
@@ -4119,7 +4284,8 @@
     }
     /* 偶尔说漏了一句心里话，然后赶紧撤回 */
     if (ur.upset < 55 && Math.random() < 0.14) {
-      const m = { role: 'assistant', text: pick(CHAR_REGRET), time: fmtHM(state.clock), ts: state.clock };
+      const _regretPool = (state && state.world) ? ['刚才那句……算了，没什么。', '其实我今天有想到你。', '说起来有点不好意思，我今天好几次想找你说话。'] : CHAR_REGRET;
+      const m = { role: 'assistant', text: pick(_regretPool), time: fmtHM(state.clock), ts: state.clock };
       state.chat.push(m);
       renderChat(); renderWxList(); saveState();
       recallMsg('char', m, state.char.name, delayMs(2400, 4800), pick(CHAR_RECALL_EXCUSE));
@@ -4188,6 +4354,7 @@
       if (nu) return netLocalReply(nu, t);
       return pick(['哈哈，是呀。', '嗯嗯，我也这么觉得。', '然后呢然后呢？', '有机会多聊聊呀。']);
     }
+    if (state && state.world) return customContactReply(c, t);
     const rr = relOf(c.id);
     if (rr.upset >= 55 && !isApology(t)) return coldReply(c);
     if (/钱|转账|红包/.test(t)) {
@@ -4866,7 +5033,9 @@
         '苏晴': ['配色真好看。', '进步很大呀。'],
         '房东王阿姨': ['小沈真棒！', '注意休息呀。']
       };
-      const text = pick(textPool[c.name] || ['赞一个！', '不错不错。']);
+      const text = (state && state.world)
+        ? (['elder', 'landlord', 'work'].indexOf(customContactRelKind(c)) >= 0 ? pick(['看到了，挺好的。', '注意休息，别太累。']) : pick(['赞一个！', '不错不错。', '看到了～']))
+        : pick(textPool[c.name] || ['赞一个！', '不错不错。']);
       if (kind === 'weibo') {
         if (!Array.isArray(item.comments)) item.comments = [];
         item.comments.push({ author: c.name, avatar: c.name.slice(0, 1), color: c.color || '#888', text, time: fmtHM(state.clock), ts: state.clock, likes: 0, liked: false });
@@ -4901,6 +5070,7 @@
   const NETWORK_PAIRS = { '妈妈': '妹妹', '妹妹': '妈妈', '陆野': '陈默', '陈默': '陆野', '苏晴': '小柚', '房东王阿姨': '妈妈' };
   function scheduleNetworkGossip(kind, item, c) {
     if (!c || !item) return;
+    if (state && state.world) return; /* 固定关系网梗只用于默认开局 */
     if (Math.random() > 0.22) return;
     const partnerName = NETWORK_PAIRS[c.name];
     if (!partnerName) return;
@@ -4970,7 +5140,8 @@
       if (negMention) {
         r2.upset = Math.min(100, (r2.upset || 0) + 19);
         bumpRel(other.id, -1);
-        line = other.name === '妹妹' ? `${from.name}刚才把你私下说的话转给我了……哥，你真觉得我烦啊？`
+        line = (state && state.world) ? `${from.name}跟我说了你的想法，我听着有点不是滋味。有什么直接跟我说就好。`
+          : other.name === '妹妹' ? `${from.name}刚才把你私下说的话转给我了……哥，你真觉得我烦啊？`
           : other.name === '妈妈' ? `${from.name}跟我说了你的想法，妈心里有点不好受。要是觉得妈哪里做得不对，你直接跟妈讲。`
           : `${from.name}跟我说了，你对我好像有点意见？有事可以当面说，别在背后讲。`;
         try { pushPhoneNotif('wechat', other.name + ' 知道了你私下说的话', `你在和${from.name}私聊时说的关于${other.name}的话，被转述给了ta。`, '微信'); } catch (e) {}
@@ -4978,11 +5149,13 @@
         setTimeout(() => toast(`${other.name} 知道了你和${from.name}私下说的话，气氛有点僵`, 2800), 500);
       } else if (posMention) {
         bumpRel(other.id, 1);
-        line = other.name === '妹妹' ? `${from.name}把你夸我的话转给我了哈哈，谢谢哥！`
+        line = (state && state.world) ? `${from.name}跟我说你提到我了，还说了好话——谢谢你呀。`
+          : other.name === '妹妹' ? `${from.name}把你夸我的话转给我了哈哈，谢谢哥！`
           : other.name === '妈妈' ? `${from.name}跟我说你夸妈了，妈心里美滋滋的，有空回家吃饭。`
           : `${from.name}跟我说你提起我了，还说我好话——够意思，改天请你。`;
         try { addMemoryEvent(`${from.name}把你夸${other.name}的话转述了过去`); } catch (e) {}
-      } else if (other.name === '妹妹') line = `${from.name}刚给我发消息，说你问起我了？哥你怎么不直接问我呀。`;
+      } else if (state && state.world) line = `${from.name}刚跟我聊到你，最近怎么样？`;
+      else if (other.name === '妹妹') line = `${from.name}刚给我发消息，说你问起我了？哥你怎么不直接问我呀。`;
       else if (other.name === '妈妈') line = `${from.name}刚跟我说你提到我了。家里都好，你别操心，记得吃饭。`;
       else if (other.name === '爸爸') line = `${from.name}跟我说了，你忙你的，注意休息。`;
       else if (other.name === '陆野') line = `${from.name}跟我说你提到我了？有空来店里坐坐，新豆子给你留着。`;
@@ -4994,6 +5167,7 @@
   }
   function scheduleGroupPrivateDM(kind, text) {
     if (activitySleeping()) return;
+    if (state && state.world) return; /* 默认家庭/朋友群的固定私聊台词不套用 */
     const dk = dayKey(state.clock);
     if (state.lastGroupDmDay === dk) return;
     if (Math.random() > 0.46) return;
@@ -5465,13 +5639,17 @@
         .filter(m => m.role === 'user' || m.role === 'assistant')
         .map(m => `${m.role === 'user' ? (state.player.name || '我') : state.char.name}: ${m.text}`).join('\n');
       const prevReplies = state.chat.filter(m => m.role === 'assistant').slice(-8).map(m => m.text);
-      const fallbackPool = amount >= 1000
-        ? ['这么多？！你是不是最近接了大单呀，我都不敢收了。', '等等，转这么多给我干嘛呀？先说好，我不会乱花的。', '你也太大方了吧……我收下会有点心虚的。']
-        : amount >= 520
-          ? ['520 呀……你知道这个数字是什么意思吧？', '转这个数，我会多想哦。', '怎么突然转这么多呀，请我喝奶茶也用不了这么多～']
-          : amount >= 100
-            ? ['突然给我转钱干什么呀？我都有点不好意思了。', '这么多？你自己留着用呀。', '谢谢知行，不过下次别突然转钱啦。']
-            : ['收到啦，谢谢你呀～怎么突然想起给我转钱？', '咦，给我转钱干嘛呀？', '哇谢谢～我收下啦，回头请你喝奶茶。'];
+      const fallbackPool = (state && state.world)
+        ? (amount >= 520
+          ? ['这么多？你自己也留着点用呀。', '突然转这么多，我都有点不好意思了。', '这也太多了……我先收下，但你别乱花钱。']
+          : ['收到啦，谢谢你～', '怎么突然给我转钱呀？', '哇，谢谢，我收下啦。'])
+        : (amount >= 1000
+          ? ['这么多？！你是不是最近接了大单呀，我都不敢收了。', '等等，转这么多给我干嘛呀？先说好，我不会乱花的。', '你也太大方了吧……我收下会有点心虚的。']
+          : amount >= 520
+            ? ['520 呀……你知道这个数字是什么意思吧？', '转这个数，我会多想哦。', '怎么突然转这么多呀，请我喝奶茶也用不了这么多～']
+            : amount >= 100
+              ? ['突然给我转钱干什么呀？我都有点不好意思了。', '这么多？你自己留着用呀。', '谢谢知行，不过下次别突然转钱啦。']
+              : ['收到啦，谢谢你呀～怎么突然想起给我转钱？', '咦，给我转钱干嘛呀？', '哇谢谢～我收下啦，回头请你喝奶茶。']);
       const pickAvoid = pool => {
         let t = pick(pool);
         for (let i = 0; i < 8 && prevReplies.some(a => a === t); i++) t = pick(pool);
@@ -5501,7 +5679,13 @@
     setTimeout(() => {
       const rel = contact.relation || '';
       let text;
-      if (/妈妈|母亲/.test(rel)) {
+      if (state && state.world) {
+        const rk = customContactRelKind(contact);
+        if (rk === 'elder') text = pick(['心意收到了，钱你自己留着用。', '不用给我转，自己够花就行。']);
+        else if (rk === 'younger') text = pick(['谢谢！我收下啦。', '哇，真的给我呀？谢谢！']);
+        else if (rk === 'landlord') text = pick(['收到了，谢谢。', '嗯，收到了，房租的事不急。']);
+        else text = pick(['收到啦，谢谢你。', '谢啦，回头我请你。']);
+      } else if (/妈妈|母亲/.test(rel)) {
         if (amount >= 500) {
           text = '钱妈给你退回去，自己留着用，别乱花。';
           state.money += amount;
@@ -5655,7 +5839,7 @@
       <article class="wb-card" data-wb-card="${i}">
         <div class="wb-head" data-wb-author="${esc(p.author)}" style="cursor:pointer">
           <div class="avatar" style="background:${p.color || avatarBg(p.author)}">${esc(p.avatar || p.author.slice(0, 1))}</div>
-          <div><div class="wb-author">${esc(p.author)}</div><div class="wb-meta">${esc(fmtWhen(p.ts, p.time))} · 来自 ${['iPhone 15', 'iPhone 14', 'Android', 'iPad'][(String(p.author || 'x').length + String(p.text || '').length) % 4]} · 杭州</div></div>
+          <div><div class="wb-author">${esc(p.author)}</div><div class="wb-meta">${esc(fmtWhen(p.ts, p.time))} · 来自 ${['iPhone 15', 'iPhone 14', 'Android', 'iPad'][(String(p.author || 'x').length + String(p.text || '').length) % 4]} · ${esc(worldCity())}</div></div>
         </div>
         <p class="wb-text">${esc(p.text)}</p>
         ${imgs.length > 1
@@ -6192,7 +6376,18 @@
     try { added = await generateXhsBatchViaLLM(); }
     catch (e) { console.warn('[xhs] LLM batch failed:', e); }
     if (!added) {
-      const pool = [
+      const _cw = !!(state && state.world);
+      const _city = (state && state.world && state.world.city) ? state.world.city : '杭州';
+      const pool = _cw ? [
+        ['周末的慢生活记录', '一只橘子', '睡到自然醒，煮了碗面，下午出门走了走，风挺舒服的。'],
+        [_city + '周末散步路线', '南风', '随便挑了一条街走，路过小店就进去看看，不赶时间。'],
+        ['最近在听的歌单', '木木', '循环了好几首老歌，适合安静待着的时候听。'],
+        ['房间收纳小改造', '小满', '把桌子和柜子重新摆了一遍，空间一下舒服多了。'],
+        ['便利店新品测评', '阿青', '这次的新品还不错，随手记一下。'],
+        ['深夜的一碗热汤面', '一只橘子', '忙完吃口热的，整个人都缓过来了。'],
+        ['手机拍照的几个小技巧', '南风', '光线和角度比滤镜更重要，多试几次就有感觉了。'],
+        ['周末书店打卡', '木木', '藏在巷子里的旧书店，安安静静待了一下午。']
+      ] : [
         ['独居画师的早餐记录', '小柚', '早上给自己煎了个溏心蛋，配一杯热牛奶，今天也要好好开始。'],
         ['杭州周末散步路线', '春日散步指南', '从老小区走到河边，一路都是桂花味，走累了就找家咖啡店坐坐。'],
         ['画稿时的歌单分享', '阿岛', '最近循环的三首歌，适合安静画一下午。'],
@@ -6204,9 +6399,9 @@
       ];
       const seenTitles = new Set((state.xhs || []).map(n => String(n.title || '').trim()));
       const fresh = pool.filter(t => !seenTitles.has(t[0]));
-      const topics = ['周末', '下班后', '降温天', '一个人住', '早上', '深夜', '雨天', '搬来杭州的第三个月', '换季', '考试周'];
-      const deeds = ['煮了一碗面', '逛了趟菜市场', '画完一张小稿', '把画桌收拾了一遍', '去旧书店待了一下午', '给自己冲了杯手冲', '拍到了很好看的晚霞', '给阳台添了把椅子'];
-      const authors = ['小柚', '阿岛', '林林', '春日散步指南', '奶茶脑袋'];
+      const topics = _cw ? ['周末', '下班后', '降温天', '一个人住', '早上', '深夜', '雨天', '搬来这座城市的第三个月', '换季', '休息日'] : ['周末', '下班后', '降温天', '一个人住', '早上', '深夜', '雨天', '搬来杭州的第三个月', '换季', '考试周'];
+      const deeds = _cw ? ['煮了一碗面', '逛了趟菜市场', '收拾了一遍房间', '把桌子整理了一下', '去旧书店待了一下午', '给自己泡了杯茶', '拍到了很好看的晚霞', '给阳台添了把椅子'] : ['煮了一碗面', '逛了趟菜市场', '画完一张小稿', '把画桌收拾了一遍', '去旧书店待了一下午', '给自己冲了杯手冲', '拍到了很好看的晚霞', '给阳台添了把椅子'];
+      const authors = _cw ? ['一只橘子', '木木', '南风', '小满', '阿青'] : ['小柚', '阿岛', '林林', '春日散步指南', '奶茶脑袋'];
       const combos = [];
       topics.forEach(top => deeds.forEach(d => { const t = top + d; if (!seenTitles.has(t)) combos.push([t, pick(authors), `${top}，${d}。`]); }));
       const bag = (fresh.length >= 4 ? fresh : fresh.concat(combos)).slice();
@@ -6222,7 +6417,7 @@
           cover: c[0], emoji: c[1], title: t[0], author: t[1], likes: formatCount(likeCount),
           likeCount, collectCount: Math.round(likeCount * 0.55), liked: false, collected: false,
           content: t[2], gallery: [{ grad: c[0], emoji: c[1] }, { grad: pick(XHS_COVERS)[0], emoji: pick(XHS_COVERS)[1] }],
-          comments: [{ author: pick(['奶茶脑袋', '阿岛', '小柚', '林林']), text: pick(['好看！', '收藏了～', '周末就去', '好治愈']), time: fmtHM(state.clock), ts: state.clock, likes: Math.floor(Math.random() * 10), liked: false }]
+          comments: [{ author: pick(authors), text: pick(['好看！', '收藏了～', '周末就去', '好治愈']), time: fmtHM(state.clock), ts: state.clock, likes: Math.floor(Math.random() * 10), liked: false }]
         });
         made++;
       }
@@ -10818,6 +11013,7 @@
   }
   function storyTick() {
     if (!state.openingDone || sleeping) return;
+    if (state && state.world) return; /* 自定义开局不走固定连载故事 */
     const today = dayIndex(state.clock);
     const hour = new Date(state.clock).getHours();
     const st = state.story;
@@ -13228,6 +13424,10 @@
         }
       } catch (e) { console.warn('[group] LLM 失败，用本地台词:', e); }
     }
+    if (state && state.world) {
+      customGroupPlan(kind, t, replyTo, add);
+      return plan;
+    }
     if (kind === 'family') {
       /* 妈妈：永远第一个，先问吃没吃 */
       let momLine;
@@ -14170,7 +14370,7 @@
     let photoMsg = '';
     if (p.photo && Math.random() < 0.65) {
       const svg = fallbackSvg(p.name);
-      const ph = { id: uid('photo'), svg, title: p.name + '随手拍', prompt: p.name, time: fmtHM(state.clock), ts: state.clock, date: fmtYMD(new Date(state.clock)), loc: '杭州 · ' + p.name };
+      const ph = { id: uid('photo'), svg, title: p.name + '随手拍', prompt: p.name, time: fmtHM(state.clock), ts: state.clock, date: fmtYMD(new Date(state.clock)), loc: worldCity() + ' · ' + p.name };
       if (!Array.isArray(state.photos)) state.photos = [];
       state.photos.unshift(ph);
       if (state.photos.length > 30) state.photos = state.photos.slice(0, 30);
@@ -16106,7 +16306,7 @@
         extra.innerHTML = `<div class="gallery-info">这张照片在「最近删除」里，约 ${leftH} 小时后会被永久清除。</div><button class="gallery-del grestore" data-grestore="${esc(g.id)}">恢复这张照片</button><button class="gallery-del" data-gpurge="${esc(g.id)}">彻底删除</button>`;
       } else {
         extra.innerHTML = (g.photoId
-          ? `<div class="gallery-info">📅 ${esc(g.date || '今天')} ${esc(g.time || '')}<br>${g.shot ? '📱 手机截屏' : g.work ? '🏪 打工时留下的手艺作品照' : g.video ? '🎬 相机录制的视频 · ' + fmtCallDur(g.durSec || 1) : '📍 ' + esc(g.loc || '杭州 · 西湖区') + ' · 相机拍摄'}${state.rainDay === dayKey(state.clock) ? ' · 雨天' : ''}</div>${g.video ? `<button class="gallery-edit" data-gvideo="1">▶ 播放视频 · ${fmtCallDur(g.durSec || 1)}</button>` : ''}<button class="gallery-del" data-gdel="${esc(g.photoId)}">删除这张照片</button>`
+          ? `<div class="gallery-info">📅 ${esc(g.date || '今天')} ${esc(g.time || '')}<br>${g.shot ? '📱 手机截屏' : g.work ? '🏪 打工时留下的手艺作品照' : g.video ? '🎬 相机录制的视频 · ' + fmtCallDur(g.durSec || 1) : '📍 ' + esc(g.loc || ((state && state.world && (state.world.home || state.world.city)) ? (state.world.home || state.world.city) : '杭州 · 西湖区')) + ' · 相机拍摄'}${state.rainDay === dayKey(state.clock) ? ' · 雨天' : ''}</div>${g.video ? `<button class="gallery-edit" data-gvideo="1">▶ 播放视频 · ${fmtCallDur(g.durSec || 1)}</button>` : ''}<button class="gallery-del" data-gdel="${esc(g.photoId)}">删除这张照片</button>`
           : '') + (g.video ? '' : `<button class="gallery-edit" data-gedit="1">🎨 编辑照片 · 滤镜 / 旋转 / 缩放 / 水印</button>`) + shareRow;
         if (g.photoId) {
           const ph = (state.photos || []).find(x => x.id === g.photoId);
@@ -16140,6 +16340,7 @@
     return contactAwake(c, h) ? '🟢 在线' : '🌙 休息中';
   }
   function ambientText(c, hour) {
+    if (state && state.world) return customAmbientText(c, hour);
     const rel = c.relation || '';
     if (/妈妈|母亲/.test(rel)) return hour < 10 ? '早饭吃了吗？别空着肚子。' : hour < 14 ? '中午记得吃饭，别总点外卖。' : hour < 18 ? '今天画画累不累？' : '晚上早点休息，别熬夜。';
     if (/爸爸|父亲/.test(rel)) return hour < 10 ? '早，今天有什么安排？' : hour < 18 ? '工作还顺利吗？' : '别熬太晚，注意身体。';
@@ -16193,6 +16394,7 @@
   let lastAmbientHour = -1;
   /* 他们之间也会互相提起，而不是各自孤立 */
   function xrefLine(c) {
+    if (state && state.world) return '';
     const key = String(c.name || '') + String(c.relation || '');
     const st = state.story || {};
     const sisBusy = st.key === 'sister_thesis';
@@ -21111,7 +21313,9 @@
     const bucket = Math.floor(hour / 4);
     let seed = bucket * 7 + 3;
     for (let i = 0; i < dk.length; i++) seed += dk.charCodeAt(i);
-    return CHAR_MOODS[seed % CHAR_MOODS.length];
+    const m = CHAR_MOODS[seed % CHAR_MOODS.length];
+    if (state && state.world && m.id === 'focused') return Object.assign({}, m, { emoji: '✏️', label: '在认真做事' });
+    return m;
   }
   function charIsAway() { const l = ensureCharLife(); return l.awayUntil > state.clock; }
   function charAwayReason() { const l = ensureCharLife(); return l.awayReason || '在外面忙'; }
@@ -21130,7 +21334,7 @@
     else if (m.tone === 'happy') { if (!/[～!！]$/.test(r) && Math.random() < 0.45) r += '～'; }
     else if (m.tone === 'quiet') { if (Math.random() < 0.35) r += '……先让我安静一会儿。'; }
     else if (m.tone === 'soft') { if (Math.random() < 0.28) r += ' 你在的话就更好了。'; }
-    else if (m.tone === 'focused') { if (Math.random() < 0.3) r = '（盯着画布）' + r; }
+    else if (m.tone === 'focused') { if (Math.random() < 0.3) r = ((state && state.world) ? '（手里正忙着）' : '（盯着画布）') + r; }
     return r;
   }
   function pushAssistantRich(m) {
@@ -21218,7 +21422,9 @@
     }
     if (!l.awayUntil && hour >= 9 && hour <= 21 && !activitySleeping() && state.clock - (l.lastAwayAt || 0) > 60 * 60000 && Math.random() < 0.0025) {
       l.lastAwayAt = state.clock;
-      l.awayReason = pick(['去交稿了', '和朋友吃饭', '去逛画材店', '在回家的路上', '去画室收拾东西']);
+      l.awayReason = (state && state.world)
+        ? pick(['出去办点事', '和朋友吃饭', '在回家的路上', '出门走走', '去买点东西'])
+        : pick(['去交稿了', '和朋友吃饭', '去逛画材店', '在回家的路上', '去画室收拾东西']);
       l.awayUntil = state.clock + delayMs(40, 80) * 60000;
       if (Math.random() < 0.55) {
         const reason = l.awayReason;
@@ -21936,7 +22142,7 @@
       if (existing.length) {
         items.push({ icon: '📦', text: `你还有 ${existing.length} 个快递在转角便利店快递柜，取件码 ${existing[0].code}。`, sub: '转角便利店 · 快递柜', app: 'services', tab: 'map', goPlace: 'store', goText: '去便利店' });
       } else if (hasForce || Math.random() < 0.9) {
-        const parcel = { id: uid('parcel'), title: pick(['快递 · 一盒暖宝宝', '快递 · 新画笔套装', '快递 · 猫粮试吃装', '快递 · 手机支架']), code: '3-2-' + String(1000 + Math.floor(Math.random() * 9000)), place: 'store', status: 'ready', addedAt: newClock, time: fmtHM(newClock), day: dayKey(newClock) };
+        const parcel = { id: uid('parcel'), title: (state && state.world ? pick(['快递 · 一盒暖宝宝', '快递 · 日用百货', '快递 · 猫粮试吃装', '快递 · 手机支架']) : pick(['快递 · 一盒暖宝宝', '快递 · 新画笔套装', '快递 · 猫粮试吃装', '快递 · 手机支架'])), code: '3-2-' + String(1000 + Math.floor(Math.random() * 9000)), place: 'store', status: 'ready', addedAt: newClock, time: fmtHM(newClock), day: dayKey(newClock) };
         state.parcels.unshift(parcel);
         if (state.parcels.length > 8) state.parcels = state.parcels.slice(0, 8);
         items.push({ icon: '📦', text: `快递到了，被放进转角便利店快递柜，取件码 ${parcel.code}。`, sub: '转角便利店 · 快递柜', app: 'services', tab: 'map', goPlace: 'store', goText: '去便利店' });
@@ -27985,7 +28191,10 @@
     const isElder = /妈妈|爸爸|房东/.test(relText);
     if (neg && roleAbout) {
       R.upset = Math.min(100, (R.upset || 0) + 22);
-      const line = c.name === '房东王阿姨' ? '小沈，阿姨刷到你发的了。房子的事有哪里不满意咱私下说，发到网上阿姨心里不太好受。'
+      const _isCustomWorld = !!(state && state.world);
+      const line = _isCustomWorld
+        ? (isElder ? '看到你发的了……是不是有什么不开心？有空跟我说说。' : `${c.name}看到你发的了，私下问你最近是不是有什么想法。`)
+        : c.name === '房东王阿姨' ? '小沈，阿姨刷到你发的了。房子的事有哪里不满意咱私下说，发到网上阿姨心里不太好受。'
         : /妈妈/.test(c.name) ? '妈看到你发的了……是不是家里给你的压力太大了？有时间给妈回个电话。'
         : /爸爸/.test(c.name) ? '看到你发的那条了。有什么想法可以直说，别憋在心里。'
         : c.name === '陆野' ? '刷到你发的了……我是不是哪里没做好？你直接跟我说就行。'
@@ -28002,7 +28211,8 @@
       if (!isElder && Math.random() < 0.45) setTimeout(() => { if (activitySleeping && activitySleeping()) return; pushContactMsg(c.id, { role: 'assistant', text: pick(['看到你发的了，别自己憋着，我陪你聊会儿。', '是不是今天遇到什么不顺心的事了？跟我说说。']), time: fmtHM(state.clock), ts: state.clock }, { incoming: true }); }, delayMs(2800, 5200));
       toast(`${c.name} 刷到了你的动态，有点担心`, 2200);
     } else if (pos) {
-      const praise = { '妈妈': '我家孩子就是棒，妈给你点个赞。', '爸爸': '不错，继续加油。', '陆野': '可以啊，这状态挺好。', '陈默': '厉害厉害，改天请我喝一杯。', '苏晴': '喜欢就好，你开心最重要。', '房东王阿姨': '小沈发的东西真有意思，阿姨也给你点赞。' }[c.name] || pick(['真好，替你开心。', '看到这条心情都变好了。']);
+      const praise = (state && state.world) ? pick(['真好，替你开心。', '看到这条心情都变好了。', '赞一个！'])
+        : ({ '妈妈': '我家孩子就是棒，妈给你点个赞。', '爸爸': '不错，继续加油。', '陆野': '可以啊，这状态挺好。', '陈默': '厉害厉害，改天请我喝一杯。', '苏晴': '喜欢就好，你开心最重要。', '房东王阿姨': '小沈发的东西真有意思，阿姨也给你点赞。' }[c.name] || pick(['真好，替你开心。', '看到这条心情都变好了。']));
       pushCommentToPost(kind, item, c, pick([praise, '刷到你发的了，赞一个。', '这条我喜欢！']));
       if (Math.random() < 0.35) bumpRel(c.id, 1);
       toast(`${c.name} 刷到了你的${kind === 'weibo' ? '微博' : kind === 'xhs' ? '笔记' : '动态'}`, 2200);
@@ -28334,7 +28544,7 @@
     }
     /* 快递到了 */
     if (!rl.parcel && Math.random() < 0.16) {
-      rl.parcel = { name: pick(['快递 · 换季衣服', '快递 · 画材补货', '包裹 · 网购小物', '快递 · 书和本子']), code: '8-' + (1000 + Math.floor(Math.random() * 8999)), day: dayKey(state.clock) };
+      rl.parcel = { name: (state && state.world ? pick(['快递 · 换季衣服', '快递 · 日用品补货', '包裹 · 网购小物', '快递 · 书和本子']) : pick(['快递 · 换季衣服', '快递 · 画材补货', '包裹 · 网购小物', '快递 · 书和本子'])), code: '8-' + (1000 + Math.floor(Math.random() * 8999)), day: dayKey(state.clock) };
       pushPhoneNotif('life', '快递到了', `${rl.parcel.name} 已放在小区驿站，取件码 ${rl.parcel.code}。`, '生活');
     }
     if (rl.parcel && rl.parcel.day && dayKey(state.clock) !== rl.parcel.day && Math.random() < 0.35) { h.roommateNote = '室友说驿站催取件了，你的快递再放下去要被退回。'; }
@@ -29360,7 +29570,7 @@
     if (cmd === 'fans') { openXhsFans(); return; }
     if (cmd === 'fan') {
       const add = 1 + Math.floor(Math.random() * 5); creatorFansAdd(add);
-      const _fan = pickCreatorFan(); creatorFanInteract(_fan, 2); c.fanMsg = { from: _fan.name, text: r2pick(['被你回复了！开心！', '你的画风我真的好喜欢。', '会一直看你更新的。', '今天也来打卡了。']), time: fmtHM(state.clock), ts: state.clock };
+      const _fan = pickCreatorFan(); creatorFanInteract(_fan, 2); c.fanMsg = { from: _fan.name, text: r2pick((state && state.world) ? ['被你回复了！开心！', '你发的东西我真的好喜欢。', '会一直看你更新的。', '今天也来打卡了。'] : ['被你回复了！开心！', '你的画风我真的好喜欢。', '会一直看你更新的。', '今天也来打卡了。']), time: fmtHM(state.clock), ts: state.clock };
       state.stats.mood = clamp((state.stats.mood || 0) + 3, 0, 100);
       addMemoryEvent('在小红书和读者聊了几句');
       toast(`💬 和读者聊了几句，关注者 +${add}`, 2200);
@@ -31452,7 +31662,7 @@
     ensureDev, applyDevOptions, renderDevOptions, openDevOptions, closeDevOptions, tapVersion, renderTweakSettingsUI,
     algoProfile, algoMakeXhs, algoMakeDy, algoEnsure, algoRecordSignal, algoRecordOpen, algoRecordView, algoAfterLoad, algoSortXhs, algoSortDouyin, algoFresh, algoToggle, algoResetAll, renderAlgoBar, renderAlgoSheet, openAlgoSheet, closeAlgoSheet,
     renderCityPageHtml, renderCityPage, citySignup, cityBuddyRequest, openBuddySheet, closeBuddySheet, sendBuddyMsg, cityClaimPerk,
-    charMoodNow, charIsAway, charAwayReason, charStyleReply, charLifeShare, maybeCharLifeTick, pushAssistantRich, buildRecentSnapshot, renderRecents, markColdApp, markAppVisit, consumeColdLaunch, bindLifeFeatures, localReply, renderWxList,
+    charMoodNow, charIsAway, charAwayReason, charStyleReply, charLifeShare, maybeCharLifeTick, pushAssistantRich, buildRecentSnapshot, renderRecents, markColdApp, markAppVisit, consumeColdLaunch, bindLifeFeatures, localReply, localContactReply, ambientText, ambientTextSmart, loadMoreXhs, renderWxList,
     checkOfflineWorld, forceOfflineReturn, showWorldBrief, closeWorldBrief, renderWorldBrief, worldBriefEntryHtml, placeOfflineTick, placeSvcHtml, onPlaceArrivalHook, connectPlaceWifi, openPlaceMenu, buyPlaceItem, pickupPlaceOrder, openPlaceMemberQr, openPlaceShareSheet, sharePlaceTo, stopLocationShare, openPlaceLocker, openParcel, updateSharedLocation,
     openGroupJielongSheet, openGroupPaySheet, createGroupJielong, createGroupPayment, groupPaymentRemind, groupPaymentMarkPaid, groupJielongJoin, groupJielongClose, clearPhoneCache, ensureFileCache, cacheFmt, syncRainCity, isRainingNow,
     renderJobs, jbStartJob, jbChooseOption, jbChoosePay, jbChooseChange, jbCompleteCurrent, jbSortAnswer, jbScanItem, jbStoryChoose, jbStoryNext, jbFinishShift, jbTick, getJobSession: () => jobSession, JB_JOBS, jbOpenPrep, jbOpenApply, jbApplyAnswer, jbScheduleAction, jbPublishWork, jbAddRegularFriend, jbInboxAction, jbWageAdvance, jbBorrowFriend, jbWorldOf, jbWorldAfterShift, jbEnsureSchedule, jbGoodsAction, jbRegularLine, jbRegularRespond, jbPeople, jbColleague, jbAdvancePeopleAfterShift, renderBank, bankMove, ensureBankState, jbMaybePayday, jbRentInfo, jbRegular, jbRegularDef,
