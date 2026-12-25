@@ -5,8 +5,8 @@
 <linearGradient id="bk-face" x1="0" y1="0" x2="0.1" y2="1"><stop offset="0" stop-color="#fff7ea"/><stop offset="1" stop-color="#ffe8cd"/></linearGradient>
 <radialGradient id="bk-bead" cx="0.38" cy="0.32" r="0.75"><stop offset="0" stop-color="#ffffff"/><stop offset="0.65" stop-color="#e8edf3"/><stop offset="1" stop-color="#c4ccd7"/></radialGradient>
 <clipPath id="bk-faceclip"><ellipse cx="256" cy="226" rx="82" ry="66"/></clipPath>
-<clipPath id="bk-eyeL"><path d="M197 222 L244 246 L201 253 Z"/></clipPath>
-<clipPath id="bk-eyeR"><path d="M315 222 L268 246 L311 253 Z"/></clipPath>
+<clipPath id="bk-eyeL"><path d="M197 222 C215 226 233 236 243 245 C243 248 240 253 233 256 C221 261 206 260 199 252 C194 247 193 238 197 222 Z"/></clipPath>
+<clipPath id="bk-eyeR"><path d="M315 222 C297 226 279 236 269 245 C269 248 272 253 279 256 C291 261 306 260 313 252 C318 247 319 238 315 222 Z"/></clipPath>
 </defs>
 
 <ellipse cx="256" cy="448" rx="124" ry="13" fill="#1b3a33" opacity="0.13"/>
@@ -47,19 +47,19 @@
   <ellipse cx="256" cy="286" rx="60" ry="9" fill="#e59a72" opacity="0.22"/>
 </g>
 <g>
-  <path d="M197 222 L244 246 L201 253 Z" fill="#fffdf8" stroke="#3b2a1a" stroke-width="4.5" stroke-linejoin="round"/>
-  <path d="M315 222 L268 246 L311 253 Z" fill="#fffdf8" stroke="#3b2a1a" stroke-width="4.5" stroke-linejoin="round"/>
+  <path d="M197 222 C215 226 233 236 243 245 C243 248 240 253 233 256 C221 261 206 260 199 252 C194 247 193 238 197 222 Z" fill="#fffdf8" stroke="#3b2a1a" stroke-width="4.5" stroke-linejoin="round"/>
+  <path d="M315 222 C297 226 279 236 269 245 C269 248 272 253 279 256 C291 261 306 260 313 252 C318 247 319 238 315 222 Z" fill="#fffdf8" stroke="#3b2a1a" stroke-width="4.5" stroke-linejoin="round"/>
   <g clip-path="url(#bk-eyeL)">
-    <ellipse cx="216" cy="243" rx="11" ry="13" fill="#b73737"/>
+    <ellipse cx="216" cy="243" rx="12" ry="12.5" fill="#b73737"/>
     <ellipse cx="216" cy="244" rx="5" ry="8" fill="#3a1212"/>
     <circle cx="210" cy="235" r="4.5" fill="#ffffff"/>
   </g>
   <g clip-path="url(#bk-eyeR)">
-    <ellipse cx="296" cy="243" rx="11" ry="13" fill="#b73737"/>
+    <ellipse cx="296" cy="243" rx="12" ry="12.5" fill="#b73737"/>
     <ellipse cx="296" cy="244" rx="5" ry="8" fill="#3a1212"/>
     <circle cx="302" cy="235" r="4.5" fill="#ffffff"/>
   </g>
-  <path d="M194 220 L246 246 M318 220 L266 246" stroke="#4a3520" stroke-width="6.5" stroke-linecap="round"/>
+  <path d="M193 219 C214 223 235 235 247 245 M319 219 C298 223 277 235 265 245" fill="none" stroke="#4a3520" stroke-width="6.5" stroke-linecap="round"/>
 </g>
 <path d="M246 272 Q256 267 266 272" fill="none" stroke="#7a4535" stroke-width="5" stroke-linecap="round"/>
 
