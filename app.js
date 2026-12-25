@@ -829,6 +829,8 @@
   let xhsSelectedCover = 0;
   const XHS_TOPICS = ['#插画日常', '#手绘过程', '#杭州探店', '#手工手账', '#猫猫日常', '#周末去哪儿', '#兼职打工', '#记录生活'];
   let xhsSelectedTopics = [];
+  let pickedLifePost = { moments: '', weibo: '', xhs: '' };
+  let xhsDraftCover = null;
 
   let pendingOnboarding = null;
   let groupBusy = false;
@@ -6477,9 +6479,9 @@
         </div>
         <p class="wb-text">${esc(p.text)}</p>
         ${imgs.length > 1
-          ? `<div class="wb-imgs">${imgs.map(im => `<div class="wb-img" style="background:${im.grad}">${esc(im.emoji || '🖼️')}</div>`).join('')}</div>`
+          ? `<div class="wb-imgs">${imgs.map(im => momentImgHtml(im, 'wb-img')).join('')}</div>`
           : imgs.length === 1
-            ? `<div class="wb-img" style="background:${imgs[0].grad}">${esc(imgs[0].emoji || '🖼️')}</div>`
+            ? momentImgHtml(imgs[0], 'wb-img')
             : ''}
         ${detail ? `
         <div class="wb-detail-actions">
@@ -6553,6 +6555,7 @@
     feed.innerHTML = _peopleHtml + (list.map(({ p, i }) => wbCardHtml(p, i, false)).join('') || `<div style="text-align:center;color:#9aa0a6;font-size:13px;padding:30px 0">${wbQuery ? '没有搜到相关微博' : '暂无内容'}</div>`);
     renderWbMe();
     if (currentWb >= 0 && !$('#wb-detail-pane').classList.contains('hidden')) renderWbDetail();
+    try { renderLifePostableStrip('weibo'); } catch (e) {}
   }
   function renderHot() {
     const box = $('#weibo-hot');
@@ -6827,8 +6830,10 @@
       image: wbSelectedImages.length ? { ...wbSelectedImages[0] } : null
     };
     state.weibo.unshift(post);
+    markLifePostablePosted('weibo', post);
     input.value = '';
     wbSelectedImages = [];
+    pickedLifePost.weibo = '';
     renderWbPicker();
     state.stats.mood = clamp(state.stats.mood + 2, 0, 100);
     renderWeibo(); updateStatsUI(); saveState();
@@ -6861,7 +6866,7 @@
     const likes = (n.likeCount || 0) + (n.liked ? 1 : 0);
     return `
       <article class="xhs-card" data-xhs="${i}">
-        <div class="xhs-cover" style="background:${n.cover}">${n.limited ? '<span class="xhs-limit-tag">限流中</span>' : ''}${n.algoTopic ? '<span class="xhs-limit-tag" style="background:rgba(255,36,66,.86)">猜你喜欢</span>' : ''}<span>${esc(n.emoji || '📷')}</span><span class="likes">❤️ ${formatCount(likes)}</span></div>
+        <div class="xhs-cover" style="background:${n.cover}">${n.limited ? '<span class="xhs-limit-tag">限流中</span>' : ''}${n.algoTopic ? '<span class="xhs-limit-tag" style="background:rgba(255,36,66,.86)">猜你喜欢</span>' : ''}${n.coverSvg ? `<img src="${svgDataUri(n.coverSvg)}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit">` : `<span>${esc(n.emoji || '📷')}</span>`}<span class="likes">❤️ ${formatCount(likes)}</span></div>
         <div class="xhs-body"><div class="xhs-title">${esc(n.title)}</div><div class="xhs-author">${esc(n.author)}</div>${n.algoTopic ? `<div class="xhs-algo-note">📈 因为你最近在关注「${esc(n.algoTopicName || '这个')}」</div>` : ''}</div>
       </article>`;
   }
@@ -7340,9 +7345,12 @@
     $('#xhs-compose-pane').classList.remove('hidden');
     $('#xhs-input').value = '';
     xhsSelectedCover = 0;
+    xhsDraftCover = null;
+    pickedLifePost.xhs = '';
     xhsSelectedTopics = [];
     renderXhsCoverPicker();
     renderXhsTopics();
+    renderLifePostableStrip('xhs');
   }
   function renderXhsTopics() {
     const row = $('#xhs-topic-row');
@@ -7363,18 +7371,23 @@
     const input = $('#xhs-input');
     const text = input.value.trim();
     if (!text) return toast('先写点笔记内容吧');
-    const c = XHS_COVERS[clamp(xhsSelectedCover, 0, XHS_COVERS.length - 1)] || pick(XHS_COVERS);
+    const dc = xhsDraftCover;
+    const c = dc ? [dc.grad, dc.emoji] : (XHS_COVERS[clamp(xhsSelectedCover, 0, XHS_COVERS.length - 1)] || pick(XHS_COVERS));
     const c2 = pick(XHS_COVERS);
     const nm = state.player.name || '我';
     const note = {
       id: uid('xhs'),
-      cover: c[0], emoji: c[1], title: text, author: nm, likes: '0', mine: true,
+      cover: c[0], emoji: c[1], coverSvg: dc && dc.svg ? dc.svg : '',
+      title: text, author: nm, likes: '0', mine: true,
       likeCount: 0, collectCount: 0, liked: false, collected: false, content: text,
-      gallery: [{ grad: c[0], emoji: c[1] }, { grad: c2[0], emoji: c2[1] }],
+      gallery: dc ? [{ grad: dc.grad, emoji: dc.emoji, svg: dc.svg || '' }] : [{ grad: c[0], emoji: c[1] }, { grad: c2[0], emoji: c2[1] }],
       comments: [], topics: xhsSelectedTopics.slice()
     };
     state.xhs.unshift(note);
+    markLifePostablePosted('xhs', note);
     input.value = '';
+    pickedLifePost.xhs = '';
+    xhsDraftCover = null;
     state.stats.mood = clamp(state.stats.mood + 2, 0, 100);
     closeXhsCompose();
     renderXhs(); updateStatsUI(); saveState();
@@ -7391,9 +7404,10 @@
     const g = n.gallery[currentGalleryItem];
     const cover = $('#xhs-detail-cover');
     cover.style.background = g.grad;
-    cover.textContent = g.emoji || n.emoji || '📷';
+    if (g.svg) { cover.innerHTML = `<img src="${svgDataUri(g.svg)}" alt="" style="width:100%;height:100%;object-fit:cover;display:block">`; }
+    else { cover.innerHTML = ''; cover.textContent = g.emoji || n.emoji || '📷'; }
     const gal = $('#xhs-detail-gallery');
-    gal.innerHTML = n.gallery.map((x, gi) => `<button data-xhs-gallery="${gi}" class="${gi === currentGalleryItem ? 'active' : ''}" style="background:${x.grad}">${esc(x.emoji || '📷')}</button>`).join('');
+    gal.innerHTML = n.gallery.map((x, gi) => `<button data-xhs-gallery="${gi}" class="${gi === currentGalleryItem ? 'active' : ''}" style="background:${x.grad};overflow:hidden;padding:0">${x.svg ? `<img src="${svgDataUri(x.svg)}" alt="" style="width:100%;height:100%;object-fit:cover;display:block">` : esc(x.emoji || '📷')}</button>`).join('');
     $('#xhs-detail-title').textContent = n.title;
     $('#xhs-detail-text').textContent = n.content || n.title;
     const _dt = $('#xhs-detail-topics');
@@ -8184,6 +8198,7 @@
       state.stats.energy = clamp((state.stats.energy || 0) + 6, 0, 100);
       advanceMinutes(35);
       lifeTrace('meal', '在家做了顿热饭', { place: '家', tags: ['做饭', '厨房', '吃饭', '在家'], tone: 'warm', weight: 1, detail: '自己做的热饭', sourceKey: 'life:meal:home' });
+      addLifePostable({ kind: 'meal', sourceKey: 'post:meal:home', title: '在家做了顿热饭', text: pick(['今天没点外卖，自己下厨做了顿热饭，厨房里终于有点烟火气了。', '给自己做了顿热饭，卖相居然还行。', '忙完坐下来吃口热的，感觉整个人都缓过来了。']), grad: 'linear-gradient(135deg,#fdba74,#f97316)', emoji: '🍳', topics: ['#记录生活'] });
       h.roommateNote = pick(['你做饭的香味飘到客厅了，室友问你是不是放了葱。', '室友说今天厨房归你，记得关火。']);
       toast('🍳 做了顿热饭，饱腹 +45 · 心情 +5', 2000);
     } else if (kind === 'lunchbox') {
@@ -8191,6 +8206,7 @@
       if (h.lunchbox) return toast('今天的便当已经装好了', 1500);
       consume(2); h.lunchbox = true; h.lunchboxDay = dayKey(state.clock);
       lifeTrace('meal', '多做了点饭，装好了明天的便当', { place: '家', tags: ['便当', '带饭', '上班', '做饭'], tone: 'neutral', weight: 1, detail: '便当', sourceKey: 'life:meal:lunchbox' });
+      addLifePostable({ kind: 'meal', sourceKey: 'post:meal:lunchbox', title: '装好了明天的便当', text: pick(['多做了点菜，顺手装成明天的便当，明天的午饭稳了。', '明天的便当装好了，比点外卖踏实一点。', '给自己装了份便当，明天带到店里去。']), grad: 'linear-gradient(135deg,#fcd34d,#84cc16)', emoji: '🍱', topics: ['#记录生活'] });
       toast('🍱 便当装好了，下一班带去能省一顿外卖', 2000);
     } else if (kind === 'eye') {
       if (b.eyeDrops <= 0) return toast('眼药水用完了，去补个护理包', 1600);
@@ -8569,6 +8585,119 @@
     try { saveState(); } catch (e) {}
     return entry;
   }
+  /* ===== 生活内容可发：只生成素材草稿，绝不自动发布；玩家在发布页自己选用 ===== */
+  function ensureLifePostables() {
+    if (!Array.isArray(state.lifePostables)) state.lifePostables = [];
+    return state.lifePostables;
+  }
+  function addLifePostable(o) {
+    try {
+      if (!o || !o.title || !state || !state.clock) return null;
+      const arr = ensureLifePostables();
+      const dk = dayKey(state.clock);
+      const key = String(o.sourceKey || o.title);
+      const old = arr.find(x => x && x.day === dk && x.sourceKey === key);
+      if (old) return old;
+      const cover = o.cover || {};
+      const d = {
+        id: uid('lp'),
+        day: dk,
+        ts: state.clock,
+        kind: o.kind || 'life',
+        title: String(o.title).slice(0, 28),
+        text: String(o.text || o.title).slice(0, 280),
+        cover: {
+          grad: cover.grad || o.grad || 'linear-gradient(135deg,#fbc2eb,#a6c1ee)',
+          emoji: cover.emoji || o.emoji || '📷',
+          svg: cover.svg || o.svg || ''
+        },
+        topics: (Array.isArray(o.topics) ? o.topics : []).filter(t => XHS_TOPICS.indexOf(t) >= 0).slice(0, 3),
+        sourceKey: key,
+        used: {}
+      };
+      arr.unshift(d);
+      if (arr.length > 18) arr.splice(18);
+      try { saveState(); } catch (e) {}
+      try { renderLifePostableStrip('moments'); renderLifePostableStrip('weibo'); renderLifePostableStrip('xhs'); } catch (e) {}
+      try { renderLifeLog(); } catch (e) {}
+      return d;
+    } catch (e) { return null; }
+  }
+  function lifePostableUnusedCount() {
+    try {
+      return ensureLifePostables().filter(d => d && (!d.used || Object.keys(d.used).length === 0)).length;
+    } catch (e) { return 0; }
+  }
+  function postImageFromDraft(d) {
+    const c = (d && d.cover) || {};
+    return { grad: c.grad || 'linear-gradient(135deg,#fbc2eb,#a6c1ee)', emoji: c.emoji || '📷', svg: c.svg || '' };
+  }
+  function renderLifePostableStrip(which) {
+    try {
+      const box = $('#' + (which === 'moments' ? 'moment-life-strip' : which + '-life-strip'));
+      if (!box) return;
+      const arr = ensureLifePostables().filter(d => d && !(d.used && d.used[which]));
+      if (!arr.length) {
+        box.classList.add('hidden');
+        box.innerHTML = '';
+        return;
+      }
+      const list = arr.slice(0, 4);
+      const sel = pickedLifePost[which] ? ensureLifePostables().find(d => d.id === pickedLifePost[which]) : null;
+      box.classList.remove('hidden');
+      box.innerHTML = `<div class="lps-head"><b>从生活里选一条</b><span>只填入，不会自动发</span></div><div class="lps-row">${list.map(d => `<button type="button" class="lps-item${pickedLifePost[which] === d.id ? ' sel' : ''}" data-lifepost="${which}:${esc(d.id)}"><i style="background:${d.cover.grad}">${d.cover.svg ? `<img src="${svgDataUri(d.cover.svg)}" alt="">` : esc(d.cover.emoji)}</i><span>${esc(d.title)}</span></button>`).join('')}</div>${sel ? `<div class="lps-note">已带入「${esc(sel.title)}」的文字和配图，可以继续改；不想发也没关系</div>` : ''}`;
+    } catch (e) {}
+  }
+  function renderAllLifePostableStrips() {
+    ['moments', 'weibo', 'xhs'].forEach(renderLifePostableStrip);
+  }
+  function pickLifePostable(which, id) {
+    try {
+      const d = ensureLifePostables().find(x => x && x.id === id);
+      if (!d) return;
+      pickedLifePost[which] = id;
+      const text = String(d.text || d.title || '');
+      const img = postImageFromDraft(d);
+      if (which === 'moments') {
+        const inp = $('#moment-input'); if (inp) inp.value = text.slice(0, 200);
+        momentSelectedImages = [img];
+        momentSelectedImage = img;
+        try { renderMomentPicker(); } catch (e) {}
+      } else if (which === 'weibo') {
+        const inp = $('#weibo-input'); if (inp) inp.value = text.slice(0, 280);
+        wbSelectedImages = [img];
+        try { const row = $('#wb-image-row'); if (row) row.classList.remove('hidden'); renderWbPicker(); } catch (e) {}
+      } else if (which === 'xhs') {
+        const inp = $('#xhs-input'); if (inp) inp.value = text.slice(0, 120);
+        xhsDraftCover = img;
+        xhsSelectedTopics = (Array.isArray(d.topics) ? d.topics : []).filter(t => XHS_TOPICS.indexOf(t) >= 0).slice(0, 3);
+        try { renderXhsTopics(); } catch (e) {}
+        try { renderXhsCoverPicker(); } catch (e) {}
+      }
+      renderLifePostableStrip(which);
+      toast('已带入这条生活，改完再点发布', 1600);
+    } catch (e) {}
+  }
+  function markLifePostablePosted(which, post) {
+    try {
+      const id = pickedLifePost[which];
+      if (!id) return null;
+      const d = ensureLifePostables().find(x => x && x.id === id);
+      if (d) {
+        d.used = d.used || {};
+        d.used[which] = true;
+        d.lastUsedTs = state.clock;
+        if (post) post.lifeDraft = { id: d.id, kind: d.kind, title: d.title };
+        const where = which === 'moments' ? '朋友圈' : which === 'weibo' ? '微博' : '小红书';
+        lifeTrace('social', `把「${d.title}」发到了${where}`, { social: false, tags: ['分享', where, d.kind || '生活'], detail: d.title, sourceKey: 'life:post:' + d.id + ':' + which });
+      }
+      pickedLifePost[which] = '';
+      if (which === 'xhs') xhsDraftCover = null;
+      renderLifePostableStrip(which);
+      try { saveState(); } catch (e) {}
+      return d;
+    } catch (e) { return null; }
+  }
   function renderLifeNowCard() {
     try {
       const box = $('#life-now-card'); if (!box || !state || !state.stats) return;
@@ -8642,6 +8771,10 @@
       } catch (e) {}
       try { const fb = document.getElementById('life-fest-btn'); if (fb) { const f = festivalOfDay(state.clock); fb.style.display = f ? '' : 'none'; if (f) { const tt = fb.querySelector('.t'); const dd = fb.querySelector('.d'); const isXmas = f.id === 'xmas' || f.id === 'xmasEve'; if (tt) tt.textContent = isXmas ? (f.eve ? '🎄 平安夜' : '🎄 圣诞节') : (f.emoji || '🎉') + ' ' + f.name; if (dd) dd.textContent = isXmas ? '包个平安果、做顿热乎的，或者看看消息' : (f.short || '今天过节，生活页看看怎么过'); } } } catch (e) {}
       renderLifeNowCard();
+      try {
+        const sub = $('#life-log-sub');
+        if (sub) { const un = lifePostableUnusedCount(); sub.textContent = un ? `做了什么都记在这一本 · 有 ${un} 条可以发` : '做了什么都记在这一本'; }
+      } catch (e) {}
       const box = $('#life-log-list'); if (!box) return;
       const icons = { meal: '🍽️', work: '💼', outing: '🚶', transport: '🚕', health: '💊', rest: '😴', social: '💌', money: '💳', place: '📍', daily: '·' };
       const feed = Array.isArray(state.lifeFeed) ? state.lifeFeed.slice(-6).reverse() : null;
@@ -8693,6 +8826,8 @@
       state.stats.hunger = clamp((state.stats.hunger || 0) - 5, 0, 100);
       advanceMinutes(40);
       lifeLogPush(`出门去${pl.name} · 心情 +${pl.mood}${pl.cost ? ' · -¥' + pl.cost : ''}`);
+      const _outGrads = { cafe: 'linear-gradient(135deg,#d6a06a,#8b5e3c)', book: 'linear-gradient(135deg,#93c5fd,#6366f1)', store: 'linear-gradient(135deg,#86efac,#22c55e)', park: 'linear-gradient(135deg,#86efac,#16a34a)', mall: 'linear-gradient(135deg,#f9a8d4,#f472b6)', live: 'linear-gradient(135deg,#c084fc,#7c3aed)', net: 'linear-gradient(135deg,#38bdf8,#1d4ed8)', dessert: 'linear-gradient(135deg,#fda4af,#fb7185)' };
+      addLifePostable({ kind: 'outing', sourceKey: 'post:outing:' + pl.key, title: pl.name, text: pick([`在${pl.name}待了一会儿，整个人都松快了点。`, `今天出门去了${pl.name}，算是给自己放了个小假。`, `${pl.name}打卡，日常里的一点小离开。`]), grad: _outGrads[pl.key] || 'linear-gradient(135deg,#fdba74,#f97316)', emoji: pl.emoji || '🚶', topics: ['#周末去哪儿', '#记录生活'] });
       toast(`去了${pl.name}，心情 +${pl.mood}`, 1800);
       try { const ev = cityEventToday(); if (ev && Math.random() < 0.3) { toast('城中见闻：' + ev.title.split('。')[0].slice(0, 24), 2600); lifeLogPush('城中见闻：' + ev.title.split('。')[0].slice(0, 20)); } } catch (e) {}
       const cands = [state.char && state.char.name].concat((state.contacts || []).filter(c => !c.isChar && c.group !== '家人').map(c => c.name)).filter(Boolean).filter(nm => { try { return npcAwakeNow(nm) && !npcBusyNow(nm); } catch (e) { return false; } });
@@ -9461,11 +9596,7 @@
       xmasDoneMap().dinner = 1;
       xmasTraceMark('homeCooked', null, { menu: `${m.name}+${sd.name}+${actualDr.name}` });
       const caption = `圣诞大餐：${m.name} + ${sd.name} + ${actualDr.name}。自己做的，仪式感拉满～`;
-      try {
-        const mo = { author: state.player.name || '我', avatar: (state.player.name || '我').slice(0, 1), color: '#60a5fa', text: caption, time: fmtHM(state.clock), ts: state.clock, image: { grad: 'linear-gradient(135deg,#fde68a,#dc2626)', emoji: '🍽️' }, likes: 0, liked: false, comments: [] };
-        state.moments.unshift(mo);
-        try { if (typeof scheduleCharReaction === 'function') scheduleCharReaction('moments', mo); } catch (e) {}
-      } catch (e) {}
+      addLifePostable({ kind: 'meal', sourceKey: 'post:xmas:dinner', title: '圣诞大餐', text: caption, grad: 'linear-gradient(135deg,#fde68a,#dc2626)', emoji: '🍽️', topics: ['#周末去哪儿', '#记录生活'] });
       lifeLogPush(`圣诞大餐 · ${m.name}+${sd.name}+${actualDr.name} · 饱腹 +45 · 心情 +10 · -¥${cost}`);
       saveState(); try { updateStatsUI(); renderLifeLog(); renderMoments(); } catch (e) {}
       const inv = xmasInviteCandidates().slice(0, 4);
@@ -9697,10 +9828,12 @@
           const _b = ensureBodyState(); _b.caffeineUntil = state.clock + 5 * 3600000;
           toast('这么晚喝咖啡……精神了但有点心慌', 1900);
           lifeTrace('meal', '深夜喝了杯咖啡 · ¥18', { money: 18, tags: ['咖啡', '熬夜', '失眠', '提神'], tone: 'neutral', weight: 1, detail: '深夜的咖啡', sourceKey: 'life:meal:coffee' });
+          addLifePostable({ kind: 'daily', sourceKey: 'post:coffee', title: '深夜的咖啡', text: pick(['这么晚还是买了杯咖啡，今晚大概又要晚睡了。', '深夜的咖啡，配着还没做完的事。']), grad: 'linear-gradient(135deg,#d6a06a,#8b5e3c)', emoji: '☕', topics: ['#记录生活'] });
         } else {
           state.stats.energy = clamp(state.stats.energy + 22, 0, 100);
           toast('咖啡下肚，精力 +22');
           lifeTrace('meal', '喝了杯咖啡 · ¥18', { money: 18, tags: ['咖啡', '提神', '下午茶'], tone: 'neutral', weight: 1, detail: '咖啡', sourceKey: 'life:meal:coffee' });
+          addLifePostable({ kind: 'daily', sourceKey: 'post:coffee', title: '来杯咖啡', text: pick(['今天的咖啡因是这杯给的。', '路过买了杯咖啡，坐了一会儿。', '一杯咖啡，把下午续上了。']), grad: 'linear-gradient(135deg,#d6a06a,#8b5e3c)', emoji: '☕', topics: ['#记录生活'] });
         }
         break;
       }
@@ -9741,14 +9874,7 @@
           const _great = Math.random() < 0.3;
           if (_great) { state.stats.mood = clamp(state.stats.mood + 6, 0, 100); toast('这顿做得意外好吃！心情 +6', 1900); lifeLogPush('自己做了一顿大餐 · 饱腹 +34 · 心情 +6'); }
           else { toast('自己做了顿饭，饱腹 +34，心情 +4', 1800); lifeLogPush('自己做饭 · 饱腹 +34 · 心情 +4'); }
-          if (_great && Math.random() < 0.5) {
-            try {
-              const _pmo = { author: state.player.name || '我', avatar: (state.player.name || '我').slice(0, 1), color: '#60a5fa', text: pick(['今天自己下厨，卖相居然还不错。', '一个人的晚饭，也要好好吃。', '试了新菜谱，成功！']), time: fmtHM(state.clock), ts: state.clock, image: { grad: 'linear-gradient(135deg,#fde68a,#f97316)', emoji: '🍳' }, likes: 0, liked: false, comments: [] };
-              state.moments.unshift(_pmo);
-              toast('顺手发了一条朋友圈', 1800);
-              try { if (typeof scheduleCharReaction === 'function') scheduleCharReaction('moments', _pmo); } catch (e) {}
-            } catch (e) {}
-          }
+          addLifePostable({ kind: 'meal', sourceKey: 'post:meal:home', title: _great ? '今天下厨超常发挥' : '在家做了顿饭', text: _great ? pick(['今天自己下厨，卖相居然还不错。', '试了新菜谱，居然成功了。']) : pick(['自己做了顿饭，普通但踏实。', '一个人的晚饭，也要好好吃。']), grad: 'linear-gradient(135deg,#fde68a,#f97316)', emoji: '🍳', topics: ['#记录生活'] });
         }
         lifeNpcReact('cook', '自己在家做了顿饭'); break;
       }
@@ -13298,8 +13424,10 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
       momentVisScope = 'all';
       momentHiddenFrom = [];
       $('#moment-input').value = '';
+      pickedLifePost.moments = '';
       renderMomentPicker();
       renderMomentVis();
+      renderLifePostableStrip('moments');
       $('#wx-moments-compose').classList.remove('hidden');
     });
     $('#moment-back').addEventListener('click', () => {
@@ -13333,6 +13461,14 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
       if (i >= 0) momentHiddenFrom.splice(i, 1); else momentHiddenFrom.push(nm);
       renderMomentVis();
     });
+    document.addEventListener('click', e => {
+      const lp = e.target.closest('[data-lifepost]');
+      if (!lp) return;
+      const raw = String(lp.dataset.lifepost || '');
+      const cut = raw.indexOf(':');
+      if (cut <= 0) return;
+      pickLifePostable(raw.slice(0, cut), raw.slice(cut + 1));
+    });
     $('#moment-publish').addEventListener('click', () => {
       const text = $('#moment-input').value.trim();
       if (!text) return toast('先写点内容吧');
@@ -13345,7 +13481,9 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
         hiddenFrom: momentVisScope === 'hide' ? momentHiddenFrom.slice() : []
       };
       state.moments.unshift(post);
+      markLifePostablePosted('moments', post);
       state.stats.mood = clamp(state.stats.mood + 2, 0, 100);
+      pickedLifePost.moments = '';
       $('#wx-moments-compose').classList.add('hidden');
       $('#wx-moments-pane').classList.remove('hidden');
       renderMoments(); updateStatsUI(); saveState(); toast('已发布朋友圈');
@@ -13752,6 +13890,8 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     $('#xhs-cover-row').addEventListener('click', e => {
       const b = e.target.closest('[data-xhscov]');
       if (!b) return;
+      if (b.dataset.xhscov === 'draft') return;
+      xhsDraftCover = null;
       xhsSelectedCover = Number(b.dataset.xhscov) || 0;
       renderXhsCoverPicker();
     });
@@ -14393,11 +14533,15 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
   function renderXhsCoverPicker() {
     const row = $('#xhs-cover-row');
     if (!row) return;
-    if (!row.dataset.built) {
-      row.innerHTML = XHS_COVERS.map((c, i) => `<button type="button" data-xhscov="${i}" style="background:${c[0]}">${c[1]}</button>`).join('');
-      row.dataset.built = '1';
+    const key = xhsDraftCover ? ('draft:' + String(xhsDraftCover.svg || '').length + ':' + xhsDraftCover.emoji + ':' + xhsDraftCover.grad) : 'std';
+    if (row.dataset.built !== key) {
+      row.innerHTML = (xhsDraftCover ? `<button type="button" data-xhscov="draft" style="background:${xhsDraftCover.grad};overflow:hidden;padding:0">${xhsDraftCover.svg ? `<img src="${svgDataUri(xhsDraftCover.svg)}" alt="" style="width:100%;height:100%;object-fit:cover;display:block">` : esc(xhsDraftCover.emoji || '📷')}</button>` : '') + XHS_COVERS.map((c, i) => `<button type="button" data-xhscov="${i}" style="background:${c[0]}">${c[1]}</button>`).join('');
+      row.dataset.built = key;
     }
-    $$('#xhs-cover-row button').forEach(b => b.classList.toggle('sel', Number(b.dataset.xhscov) === xhsSelectedCover));
+    $$('#xhs-cover-row button').forEach(b => {
+      const isDraft = b.dataset.xhscov === 'draft';
+      b.classList.toggle('sel', isDraft ? !!xhsDraftCover : (!xhsDraftCover && Number(b.dataset.xhscov) === xhsSelectedCover));
+    });
   }
   /* ===== 群聊：不是随机抽台词，是各自按性格接话 ===== */
   function groupNames(kind) {
@@ -15398,6 +15542,7 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     if (currentApp === 'services') renderServices();
     toast(`🛵 外卖到了：${o.name}，饱腹 +${it.hunger}`, 2600);
     lifeTrace('meal', `点了外卖：${o.name}`, { money: Number(o.paid) || 0, place: '外卖', tags: ['外卖', '吃饭', '饿了', o.name], tone: 'neutral', weight: 1, detail: o.name, sourceKey: 'life:meal:food' });
+    addLifePostable({ kind: 'meal', sourceKey: 'post:meal:delivery', title: '外卖：' + o.name, text: pick([`今天不想做饭，点了${o.name}。`, `外卖到了：${o.name}，先吃为敬。`, `${o.name}，配着现在的天气刚刚好。`]), grad: 'linear-gradient(135deg,#fca5a5,#fb923c)', emoji: (it && it.emoji) || '🍱', topics: ['#记录生活'] });
     if (!state.poweredOff && Math.random() < 0.6 && typeof showIncomingCall === 'function') {
       const rd = o.rider || {};
       setTimeout(() => { if (state.poweredOff) return; const ov = document.getElementById('ic-overlay'); if (ov && ov.classList.contains('hidden')) showIncomingCall({ name: (rd.name || '骑手') + '（外卖骑手）', tag: '外卖骑手 · ' + o.name + ' 订单来电', tagCls: 'food', avatar: '🛵', sub: (rd.phone || '138****0000') + ' · ' + (rd.rating ? '评分 ' + rd.rating : '平台认证骑手'), say: pick(['您好，您的外卖到了，放门口还是给您送上去？', '你好，我到楼下了，这会儿方便下来拿吗？']) }); }, 1500);
@@ -16871,7 +17016,9 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     const text = shareTextFor(p);
     if (act === 'weibo') {
       openApp('weibo');
+      pickedLifePost.weibo = '';
       const inp = $('#weibo-input'); if (inp) { inp.value = text.slice(0, 280); }
+      try { renderLifePostableStrip('weibo'); } catch (e) {}
       toast('已填入微博，改一下就能发', 1800);
     } else if (act === 'xhs') {
       openApp('xhs');
@@ -16884,7 +17031,7 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
       const pane = $('#wx-moments-pane'); if (pane) pane.classList.add('hidden');
       const mc = $('#wx-moments-compose'); if (mc) mc.classList.remove('hidden');
       const inp = $('#moment-input'); if (inp) inp.value = text.slice(0, 300);
-      try { momentSelectedImage = null; momentSelectedImages = []; if (typeof renderMomentPicker === 'function') renderMomentPicker(); } catch (e) {}
+      try { pickedLifePost.moments = ''; momentSelectedImage = null; momentSelectedImages = []; if (typeof renderMomentPicker === 'function') renderMomentPicker(); renderLifePostableStrip('moments'); } catch (e) {}
       toast('已填入朋友圈，改一下再发', 1800);
     }
   }
@@ -23103,6 +23250,8 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     if (['cafe', 'store', 'street', 'bookstore'].includes(o.placeId)) state.stats.hunger = clamp((state.stats.hunger || 0) + 6, 0, 100);
     const _pname = (PLACE_DEFS[o.placeId] && PLACE_DEFS[o.placeId].name) || '店里';
     lifeTrace('meal', `在${_pname}取了${o.name}`, { money: Number(o.price) || 0, place: _pname, tags: ['到店', _pname, '吃', o.name], tone: 'neutral', weight: 1, social: false, detail: o.name, sourceKey: 'life:placefood:' + o.placeId });
+    const _pGrad = ({ cafe: 'linear-gradient(135deg,#d6a06a,#8b5e3c)', bookstore: 'linear-gradient(135deg,#a7b8c9,#6b7280)', street: 'linear-gradient(135deg,#f97316,#dc2626)', store: 'linear-gradient(135deg,#60a5fa,#34d399)', xihu: 'linear-gradient(135deg,#7dd3fc,#3b82f6)', gushan: 'linear-gradient(135deg,#86efac,#16a34a)', studio: 'linear-gradient(135deg,#c4b5fd,#7c3aed)' }[o.placeId]) || 'linear-gradient(135deg,#fcd34d,#fb923c)';
+    addLifePostable({ kind: 'meal', sourceKey: 'post:place:' + o.placeId + ':' + o.name, title: `在${_pname}点了${o.name}`, text: pick([`在${_pname}点了一份${o.name}，坐下来慢慢待了一会儿。`, `${_pname}的${o.name}，今天的小确幸。`, `${_pname}打卡：${o.name}。`]), grad: _pGrad, emoji: o.emoji || '🍽️', topics: ['#周末去哪儿', '#记录生活'] });
     try { updateStatsUI(); } catch (e) {}
     saveState();
     if (currentApp === 'services' && servicesTab === 'map') { try { renderServices(); } catch (e) {} }
@@ -30181,6 +30330,7 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     state.city.doneEvents.push(ev.id); if (state.city.doneEvents.length > 60) state.city.doneEvents = state.city.doneEvents.slice(-60);
     const p = archivePhoto({ svg: makeMomentSvg(ev.title, ev.emoji, ev.grad[0], ev.grad[1], ev.place), title: ev.title, prompt: '同城活动', loc: (worldCity() || '本地') + ' · ' + ev.place, source: '同城活动' });
     lifeTrace('outing', `去参加了「${ev.title}」（${ev.place}）`, { money: ev.fee || 0, place: ev.place, tags: ['同城', '活动', ev.title, ev.place, '出门'], tone: 'warm', weight: 2, detail: ev.title, sourceKey: 'life:event:' + ev.id });
+    addLifePostable({ kind: 'outing', sourceKey: 'post:event:' + ev.id, title: ev.title, text: pick([`去参加了「${ev.title}」，比想象中有意思。`, `今天的「${ev.title}」，现场还挺热闹的。`, `「${ev.title}」打卡，今天没白出门。`]), grad: `linear-gradient(135deg,${ev.grad[0]},${ev.grad[1]})`, emoji: ev.emoji, svg: p && p.svg ? p.svg : '', topics: ['#周末去哪儿'] });
     pushPhoneNotif('life', '同城活动', `去过了「${ev.title}」，拍了一张照片收进相册。`, '生活');
     renderCityPage(); updateStatsUI(); if (typeof renderAlipay === 'function') renderAlipay(); saveState();
     toast(`${ev.emoji} 去了「${ev.title}」，心情 +8 · 照片收进相册了`, 2800);
@@ -33471,7 +33621,7 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     checkOfflineWorld, forceOfflineReturn, showWorldBrief, closeWorldBrief, renderWorldBrief, worldBriefEntryHtml, placeOfflineTick, placeSvcHtml, onPlaceArrivalHook, connectPlaceWifi, openPlaceMenu, buyPlaceItem, pickupPlaceOrder, openPlaceMemberQr, openPlaceShareSheet, sharePlaceTo, stopLocationShare, openPlaceLocker, openParcel, updateSharedLocation,
     openGroupJielongSheet, openGroupPaySheet, createGroupJielong, createGroupPayment, groupPaymentRemind, groupPaymentMarkPaid, groupJielongJoin, groupJielongClose, clearPhoneCache, ensureFileCache, cacheFmt, syncRainCity, isRainingNow,
     renderJobs, jbStartJob, jbChooseOption, jbChoosePay, jbChooseChange, jbCompleteCurrent, jbSortAnswer, jbScanItem, jbStoryChoose, jbStoryNext, jbFinishShift, jbTick, getJobSession: () => jobSession, JB_JOBS, jbOpenPrep, jbOpenApply, jbApplyAnswer, jbScheduleAction, jbPublishWork, jbAddRegularFriend, jbInboxAction, jbWageAdvance, jbBorrowFriend, jbWorldOf, jbWorldAfterShift, jbEnsureSchedule, jbGoodsAction, jbRegularLine, jbRegularRespond, jbPeople, jbColleague, jbAdvancePeopleAfterShift, renderBank, bankMove, ensureBankState, jbMaybePayday, jbRentInfo, jbRegular, jbRegularDef,
-    lifeTrace, lifeLogPush, renderLifeNowCard, runLifeQuick, openLifeService, renderHomeLife, homeAction, ensureHomeState, ensureBodyState, ensurePasses, bodyPenaltyInfo, homeDailyEvents, pushPhoneNotif, renderShade, updateLockNotif, jbOpenSlip, jbLongMemoryDaily, orderFood, bankUpcomingBills, bankPassAction, phoneBillsReminder, jbHolidayToday, jbCommuteOptions, doSleep, openXmasHub, openXmasGame, xmasStart, xmasInvite, xmasEchoAdd, xmasEchoLine, isXmasDay, xmasWrapOpen, xmasWrapSwitch, xmasWrapSticker, xmasAppleSvg, xmasAppleKeep, xmasDinnerRoute, xmasLuyeDinner, xmasTakeoutOn, XMAS_STICKERS, XMAS_TAKEOUT,
+    openXhsCompose, publishXhs, lifeTrace, lifeLogPush, addLifePostable, renderLifePostableStrip, renderAllLifePostableStrips, pickLifePostable, markLifePostablePosted, renderLifeNowCard, runLifeQuick, openLifeService, renderHomeLife, homeAction, ensureHomeState, ensureBodyState, ensurePasses, bodyPenaltyInfo, homeDailyEvents, pushPhoneNotif, renderShade, updateLockNotif, jbOpenSlip, jbLongMemoryDaily, orderFood, bankUpcomingBills, bankPassAction, phoneBillsReminder, jbHolidayToday, jbCommuteOptions, doSleep, openXmasHub, openXmasGame, xmasStart, xmasInvite, xmasEchoAdd, xmasEchoLine, isXmasDay, xmasWrapOpen, xmasWrapSwitch, xmasWrapSticker, xmasAppleSvg, xmasAppleKeep, xmasDinnerRoute, xmasLuyeDinner, xmasTakeoutOn, XMAS_STICKERS, XMAS_TAKEOUT,
     weatherNow, seasonOf, weatherTempAt, renderWeather, weatherOutingCheck, weatherJobMod,
     ensureRentLife, rentLifeDaily, rentLifeAction, renderRentLifeCard, rentDaysLeft, rentMovesForState, rentLandlordContact,
     contactRoutine, contactAwake, contactBusyNow, contactReplyDelay, customPersonaKind, customContactRelKind, customStoryLocalDef, customStoryPickTarget, startCustomStory, customStoryFireBeat, customStoryPromptFor, customStoryLLMDef, applyCustomNetLexicon, customAlgoTopic, fanNoteTag,

@@ -3682,3 +3682,17 @@
 .life-fold .routine-card { margin-top: 10px; }
 .life-fold .home-card { box-shadow: none; padding: 10px 0; border-top: 1px solid #f2f4f7; background: transparent; }
 .life-fold .home-card:first-of-type { border-top: 0; }
+
+/* 生活内容可发：发布页的“从生活里选一条”素材条（只填入，不自动发） */
+.life-post-strip { margin: 0 0 10px; padding: 10px 10px 8px; border-radius: 14px; background: #f7f6ff; border: 1px solid #e9e6fb; }
+.life-post-strip.hidden { display: none !important; }
+.lps-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 8px; }
+.lps-head b { font-size: 12.5px; font-weight: 700; color: #3f3d56; }
+.lps-head span { font-size: 10.5px; color: #9ca3af; }
+.lps-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; -webkit-overflow-scrolling: touch; }
+.lps-item { flex: 0 0 auto; width: 98px; border: 1px solid #ece9ff; background: #fff; border-radius: 12px; padding: 6px; text-align: left; font-family: inherit; cursor: pointer; display: flex; flex-direction: column; gap: 5px; }
+.lps-item.sel { border-color: #f472b6; box-shadow: 0 0 0 2px rgba(244, 114, 182, .15); }
+.lps-item i { display: flex; align-items: center; justify-content: center; width: 100%; height: 54px; border-radius: 8px; overflow: hidden; font-style: normal; font-size: 24px; }
+.lps-item i img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.lps-item span { font-size: 11px; color: #4b5563; line-height: 1.3; height: 2.6em; overflow: hidden; }
+.lps-note { margin-top: 6px; font-size: 11px; color: #9a7b8f; line-height: 1.4; }
