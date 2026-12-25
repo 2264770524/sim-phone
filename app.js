@@ -589,7 +589,13 @@
     { id: 'm7', title: '沙发上睡着', artist: '懒人俱乐部', dur: '2:56', grad: 'linear-gradient(135deg,#fcd34d,#b45309)', emoji: '🛋️', mood: '困了就听这个' }
   ];
   const CHAR_SONG_IDS = ['m2', 'm6', 'm4'];
-  function songById(id) { return MUSIC_SONGS.find(s => s.id === id) || null; }
+  const XMAS_SONGS = [
+    { id: 'xm1', title: '圣诞夜散步', artist: '青柠汽水', dur: '3:36', grad: 'linear-gradient(135deg,#dc2626,#166534)', emoji: '🎄', mood: '适合裹紧围巾慢慢走' },
+    { id: 'xm2', title: '壁炉边的热可可', artist: '小岛乐队', dur: '3:20', grad: 'linear-gradient(135deg,#ffd6a5,#b45309)', emoji: '☕', mood: '听着像屋里亮着一盏暖灯' },
+    { id: 'xm3', title: '雪落在窗外', artist: '海上钢琴', dur: '4:12', grad: 'linear-gradient(135deg,#a1c4fd,#1e3a8a)', emoji: '❄️', mood: '下雪的晚上，不开灯也可以听' }
+  ];
+  function xmasMusicOn() { try { return isXmasEveOrDay(); } catch (e) { return false; } }
+  function songById(id) { return MUSIC_SONGS.find(s => s.id === id) || XMAS_SONGS.find(s => s.id === id) || null; }
 
   /* ================= 礼物 ================= */
   const GIFT_LIST = [
@@ -1209,6 +1215,11 @@
      ['#lock-date', dateStr], ['#widget-date', dateStr], ['#shade-date', dateStr]].forEach(([sel, val]) => {
       const el = $(sel); if (el) el.textContent = val;
     });
+    const xl = (typeof xmasDateLabel === 'function') ? xmasDateLabel(d.getTime()) : '';
+    if (xl) {
+      const ld = $('#lock-date'); if (ld) ld.textContent = dateStr + ' · ' + xl;
+      const wd = $('#widget-date'); if (wd) wd.textContent = dateStr + ' · ' + xl;
+    }
     if (typeof renderHomeWidgets === 'function') renderHomeWidgets();
     if (typeof renderLockMusic === 'function') renderLockMusic();
     if (typeof renderLockMemory === 'function') renderLockMemory();
@@ -4053,7 +4064,9 @@
     if (usedLocalReply) {
       try {
         const xe = (typeof xmasEchoLine === 'function' && state.xmasEcho && state.xmasEcho.some(e => e && e.name === state.char.name && !e.used)) ? xmasEchoLine(state.char.name) : '';
-        if (xe) reply = xe + reply;
+        let xc = '';
+        if (!xe && typeof xmasChatLine === 'function') { try { xc = xmasChatLine(state.char.name, text) || ''; } catch (e2) {} }
+        if (xe || xc) reply = (xe || xc) + reply;
       } catch (e) {}
     }
     /* 正在忙的时候，先来解释一句，而不是一口气把话说完 */
@@ -4165,6 +4178,7 @@
     if (state.xmasEcho && state.xmasEcho.some(e => e && e.name === c.name && !e.used)) {
       const xe = xmasEchoLine(c.name); if (xe) return xe;
     }
+    try { const xc = (typeof xmasChatLine === 'function') ? xmasChatLine(c.name, t) : ''; if (xc) return xc; } catch (e) {}
     if (!c.isNet && !/^(嗯|哦|好|哈哈|在吗|你好)[。！!～~]*$/.test(t)) {
       const hint = playerFactHint(0.13, t);
       if (hint) return hint;
@@ -7015,6 +7029,7 @@
       </div>
       <div class="bk-panel">
         <h4>📒 最近明细 <span>自动记账</span></h4>
+        ${(() => { const xb = (typeof xmasBillSummary === 'function') ? xmasBillSummary() : { count: 0, sum: 0 }; return (xb.count && ((isXmasEveOrDay && isXmasEveOrDay()) || (typeof xmasAfterglowWindow === 'function' && xmasAfterglowWindow()))) ? `<div class="bk-tip" style="margin:0 0 8px;color:#be185d;background:#fff7fb">🎄 圣诞夜这笔账：${xb.count} 笔，共 ¥${xb.sum.toFixed(2)}。过节的钱已经记进流水里了。</div>` : ''; })()}
         ${flows}
       </div>
       <div class="bk-tip">发薪、预支、还钱、房租、通勤和外卖都会记进这里。余额不够时，银行卡页面会提醒你先留房租。</div>
@@ -7077,12 +7092,14 @@
         else { out += -a; const k = b.icon || '💳'; cats[k] = (cats[k] || 0) + (-a); }
       });
       const top = Object.entries(cats).sort((a, b) => b[1] - a[1]).slice(0, 3);
+      const xb = (typeof xmasBillSummary === 'function') ? xmasBillSummary() : { count: 0, sum: 0 };
+      const xbHtml = (xb.count && ((isXmasEveOrDay && isXmasEveOrDay()) || (typeof xmasAfterglowWindow === 'function' && xmasAfterglowWindow()))) ? `<div style="font-size:12px;color:#be185d;margin-top:10px;background:#fff7fb;border-radius:9px;padding:7px 9px">🎄 圣诞夜这笔账：${xb.count} 笔，共 ¥${xb.sum.toFixed(2)}。都是过节花出去的。</div>` : '';
       sum.innerHTML = `<h4>本月账单小结</h4>
         <div class="as-row"><span>本月支出</span><b>¥${out.toFixed(2)}</b></div>
         <div class="as-row"><span>本月收入</span><b style="color:#07a94a">¥${inc.toFixed(2)}</b></div>
         <div class="as-row"><span>结余</span><b>¥${(inc - out).toFixed(2)}</b></div>
         <div style="font-size:12px;color:#8a8f99;margin-top:10px">支出分类</div>
-        ${top.map(([ic, v]) => `<div style="display:flex;justify-content:space-between;font-size:12px;color:#6b7280;margin-top:8px"><span>${esc(ic)} 支出</span><span>¥${v.toFixed(2)}</span></div><div class="ali-bar"><i style="width:${Math.min(100, Math.round(v / Math.max(out, 1) * 100))}%"></i></div>`).join('') || '<div style="font-size:12px;color:#9aa0a6;padding:6px 0">本月还没有支出</div>'}`;
+        ${top.map(([ic, v]) => `<div style="display:flex;justify-content:space-between;font-size:12px;color:#6b7280;margin-top:8px"><span>${esc(ic)} 支出</span><span>¥${v.toFixed(2)}</span></div><div class="ali-bar"><i style="width:${Math.min(100, Math.round(v / Math.max(out, 1) * 100))}%"></i></div>`).join('') || '<div style="font-size:12px;color:#9aa0a6;padding:6px 0">本月还没有支出</div>'}${xbHtml}`;
     }
     if (typeof renderSubsCard === 'function') renderSubsCard();
     const bHome = $('#ali-bills-home'); if (bHome) bHome.innerHTML = billsHtml('all', 5);
@@ -7249,8 +7266,8 @@
     chips.push(`<span class="home-body-chip">💊 感冒药 ${b.coldMeds}</span>`);
     const passLine = `🚌 公交月卡 ${p.transitMonth === ym ? '已开通' : '未开通'} · 🚲 单车月卡 ${p.bikeMonth === ym ? '已开通' : '未开通'}`;
     const wNow = weatherNow();
-    const wTip = `外面 ${wNow.temp}° ${wNow.cond}${wNow.rain ? (h.umbrella ? ' · 带伞了' : ' · 没伞，出门会淋湿') : ''}${(b.wetUntil || 0) > state.clock ? ' · 衣服还湿着' : ''}`;
-    box.innerHTML = `<div class="home-card">
+    const wTip = `外面 ${wNow.temp}° ${wNow.cond}${wNow.rain ? (h.umbrella ? ' · 带伞了' : (wNow.xmasSnow ? ' · 没伞，雪落在身上会湿' : ' · 没伞，出门会淋湿')) : ''}${(b.wetUntil || 0) > state.clock ? ' · 衣服还湿着' : ''}`;
+    box.innerHTML = `${typeof xmasAfterglowCardHtml === 'function' ? xmasAfterglowCardHtml() : ''}<div class="home-card">
       <h4>🌦️ 今天的天气 <span>${esc(wNow.season.name)}季 · ${esc(wTip)}</span></h4>
       <div class="home-note">${esc(wNow.tip)}</div>
       <div class="home-actions">
@@ -7652,7 +7669,7 @@
           tip.textContent = parts.join(' · ');
         } catch (e) {}
       }
-      try { const fb = document.getElementById('life-fest-btn'); if (fb) { const f = festivalOfDay(state.clock); fb.style.display = f ? '' : 'none'; if (f) { const tt = fb.querySelector('.t'); const dd = fb.querySelector('.d'); const isXmas = f.id === 'xmas' || f.id === 'xmasEve'; if (tt) tt.textContent = isXmas ? (f.id === 'xmasEve' ? '🎄 平安夜' : '🎄 圣诞夜') : ('🎉 ' + f.name + ' 限定活动'); if (dd) dd.textContent = isXmas ? '包个平安果、做顿热乎的，或者看看消息' : '今天有节日小游戏 · 答对得奖励'; } } } catch (e) {}
+      try { const fb = document.getElementById('life-fest-btn'); if (fb) { const f = festivalOfDay(state.clock); fb.style.display = f ? '' : 'none'; if (f) { const tt = fb.querySelector('.t'); const dd = fb.querySelector('.d'); const isXmas = f.id === 'xmas' || f.id === 'xmasEve'; if (tt) tt.textContent = isXmas ? (f.id === 'xmasEve' ? '🎄 平安夜' : '🎄 圣诞节') : ('🎉 ' + f.name + ' 限定活动'); if (dd) dd.textContent = isXmas ? ((function () { const ph = xmasTimePhase(); return ph ? ph.short + ' · 今晚想怎么过？' : '包个平安果、做顿热乎的，或者看看消息'; })()) : '今天有节日小游戏 · 答对得奖励'; } } } catch (e) {}
       const box = $('#life-log-list'); if (!box) return;
       const list = (state.lifeLog || []).slice(-6).reverse();
       box.innerHTML = list.length ? list.map(x => `<div style="display:flex;justify-content:space-between;gap:8px;padding:2px 0"><span>${esc(x.text)}</span><span style="opacity:.6;flex-shrink:0">${esc(x.t || '')}</span></div>`).join('') : '还没有记录。';
@@ -7776,6 +7793,250 @@
   let _xw = null;
   function isXmasDay(ts) { try { const d = new Date(ts || state.clock); return d.getMonth() === 11 && d.getDate() === 25; } catch (e) { return false; } }
   function isXmasEveOrDay(ts) { try { const d = new Date(ts || state.clock); return d.getMonth() === 11 && (d.getDate() === 24 || d.getDate() === 25); } catch (e) { return false; } }
+  function xmasHash(str) { let h = 0; for (const ch of String(str || '')) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; }
+  function xmasDateLabel(ts) {
+    try { const d = new Date(ts || state.clock); const md = (d.getMonth() + 1) + '-' + d.getDate(); if (md === '12-24') return '平安夜'; if (md === '12-25') return '圣诞节'; } catch (e) {}
+    return '';
+  }
+  function xmasSnowAllowed() {
+    try {
+      const city = String((state.world && state.world.city) || '').trim();
+      if (!city) return true;
+      return !/广州|深圳|珠海|佛山|东莞|中山|惠州|江门|湛江|海南|海口|三亚|厦门|泉州|福州|南宁|桂林|柳州|昆明|西双版纳|香港|澳门|台北|高雄|广东|广西|福建|云南/.test(city);
+    } catch (e) { return true; }
+  }
+  function xmasTimePhase(ts) {
+    try {
+      const d = new Date(ts || state.clock); const m = d.getMonth() + 1, day = d.getDate(), h = d.getHours();
+      if (m === 12 && day === 24) {
+        if (h < 18) return { key: 'eveDay', tag: '平安夜', short: '平安夜 · 白天', line: '平安夜白天，街上已经有人捧着小礼盒，店里在往窗户上贴装饰。' };
+        if (h < 21) return { key: 'eveEvening', tag: '平安夜', short: '平安夜 · 傍晚', line: '平安夜傍晚，天已经黑了，路边橱窗的灯串亮起来。' };
+        return { key: 'eveLate', tag: '平安夜', short: '平安夜 · 夜深', line: '平安夜深了，路上的行人慢慢变少，远处还有人在笑。' };
+      }
+      if (m === 12 && day === 25) {
+        if (h < 6) return { key: 'lateNight', tag: '圣诞节', short: '圣诞节 · 凌晨', line: '圣诞夜凌晨，街上安静下来，只剩零星灯串还亮着。' };
+        if (h < 12) return { key: 'morning', tag: '圣诞节', short: '圣诞节 · 上午', line: '圣诞节上午，外面比昨晚安静，不少店还没开门。' };
+        if (h < 18) return { key: 'afternoon', tag: '圣诞节', short: '圣诞节 · 下午', line: '圣诞节下午，商场和咖啡店开始排队，风里有点冷。' };
+        if (h < 21) return { key: 'evening', tag: '圣诞节', short: '圣诞节 · 傍晚', line: '圣诞夜，街上的灯全亮了，店里陆续满座，外卖和车都慢。' };
+        if (h < 23) return { key: 'night', tag: '圣诞节', short: '圣诞节 · 夜里', line: '圣诞夜后半场，风有点冷，路上的人还舍不得散。' };
+        return { key: 'last', tag: '圣诞节', short: '圣诞节 · 快零点', line: '快到零点了，路灯下只剩零星的人，店开始收摊。' };
+      }
+    } catch (e) {}
+    return null;
+  }
+  function xmasContactList() {
+    const out = [], seen = {};
+    try {
+      const pname = state.player && state.player.name;
+      if (state.char && state.char.name && state.char.name !== pname) { out.push({ name: state.char.name, isChar: true, group: '星标朋友', relation: state.char.relation || '', persona: state.char.persona || state.char.desc || '', note: '' }); seen[state.char.name] = 1; }
+      (state.contacts || []).forEach(c => {
+        if (!c || !c.name || c.isNet) return;
+        if (c.isChar || seen[c.name] || c.name === pname) return;
+        seen[c.name] = 1; out.push(c);
+      });
+    } catch (e) {}
+    return out;
+  }
+  function xmasTextOf(c) { return c ? [c.name, c.realName, c.relation, c.group, c.persona, c.note, c.signature].filter(Boolean).join(' ') : ''; }
+  function xmasContactByName(name) { return xmasContactList().find(c => c.name === name) || null; }
+  function xmasRoleOf(c) {
+    if (!c) return 'other';
+    if (c.isChar) return 'char';
+    const t = xmasTextOf(c);
+    if (/咖啡店|咖啡厅|咖啡馆|清吧|酒吧|小酒馆|酒馆|livehouse|live house|驻唱|乐队|(?:开|经营)[^。；，,]{0,8}(?:咖啡|酒吧|酒馆)/.test(t)) return 'cafe';
+    if (/妹妹|弟弟|表妹|表弟|堂妹|堂弟/.test(t) || (/学生|读研|大学|高中/.test(t) && !/老师|教授/.test(t))) return 'younger';
+    if (/妈妈|母亲|爸爸|父亲|奶奶|爷爷|外婆|外公|姨|叔|舅|姑/.test(t) || c.group === '家人') return 'elder';
+    if (c.group === '朋友' || /朋友|发小|室友|同事|闺蜜|兄弟|同学/.test(t)) return 'friend';
+    return 'other';
+  }
+  function xmasCafeFriend() { try { const c = xmasContactList().find(x => !x.isChar && xmasRoleOf(x) === 'cafe'); return c ? c.name : ''; } catch (e) { return ''; } }
+  function xmasGameSenderObj() {
+    try {
+      const list = xmasContactList().filter(c => !c.isChar);
+      return list.find(c => xmasRoleOf(c) === 'younger') || list.find(c => xmasRoleOf(c) === 'friend') || list.find(c => xmasRoleOf(c) === 'cafe') || list[0] || null;
+    } catch (e) { return null; }
+  }
+  function xmasInviteCandidates() {
+    const out = [];
+    try {
+      if (state.char && state.char.name) out.push(state.char.name);
+      const list = xmasContactList().filter(c => !c.isChar);
+      ['younger', 'cafe', 'friend', 'elder', 'other'].forEach(r => {
+        list.filter(c => xmasRoleOf(c) === r).forEach(c => { if (out.length < 4 && out.indexOf(c.name) < 0) out.push(c.name); });
+      });
+    } catch (e) {}
+    return out;
+  }
+  function xmasGreetingFor(c) {
+    const role = xmasRoleOf(c);
+    if (role === 'younger') return '圣诞快乐！你那边有什么好吃的吗～';
+    if (role === 'elder') return '圣诞快乐，外面冷，晚上记得吃点热乎的。';
+    if (role === 'cafe') return '圣诞快乐，今晚店里有小活动，有空来坐坐？';
+    if (role === 'friend') return '圣诞快乐，今天怎么过？';
+    return '圣诞快乐。';
+  }
+  function xmasGreetingTargets() {
+    const list = xmasContactList().filter(c => !c.isChar), picked = [];
+    const add = r => { const c = list.find(x => xmasRoleOf(x) === r && picked.indexOf(x) < 0); if (c) picked.push(c); };
+    add('younger'); add('elder'); add('cafe'); if (picked.length < 2) add('friend'); if (!picked.length && list.length) picked.push(list[0]);
+    return picked.slice(0, 3);
+  }
+  function xmasOwnPlanFor(c) {
+    const role = xmasRoleOf(c), t = xmasTextOf(c), k = xmasHash((c && c.name || '') + dayKey(state.clock));
+    const pickBy = arr => arr[k % arr.length];
+    if (role === 'char') {
+      if (/画|插画|美术|设计|手绘/.test(t)) return { text: pickBy(['下午画了张圣诞小涂鸦，越画越像贺卡。', '把画室收拾了一下，窗上贴了张自己画的小画。', '画了会儿画，颜料蹭到手背上，像过节留的记号。']), moment: pickBy(['画了张圣诞小涂鸦，配色比平时大胆。', '把画室窗上贴了张自己的小画，屋里一下有了过节的样子。']), emoji: '🎨', grad: 'linear-gradient(135deg,#f9a8d4,#7c3aed)' };
+      if (/写|代码|程序|开发|编程/.test(t)) return { text: pickBy(['下午改了两行代码，就着热饮坐了一晚上。', '把电脑桌清了一下，给自己泡了杯热的。', '睡前才想起来今天是圣诞，给屏幕换了个深色主题。']), moment: pickBy(['电脑桌上放着热饮，窗外都是过节的人。', '改完一小段代码，才发现外面天已经黑了。']), emoji: '💻', grad: 'linear-gradient(135deg,#60a5fa,#1e3a8a)' };
+      if (/音乐|吉他|唱|乐队|钢琴/.test(t)) return { text: pickBy(['练了会儿琴，窗外有人路过停下听了一小段。', '戴着耳机把喜欢的歌单循环了一遍。', '弹了几首熟悉的曲子，屋里比平时暖。']), moment: pickBy(['练了会儿琴，窗外的灯串一闪一闪。', '耳机里循环着旧歌单，今天不想太热闹。']), emoji: '🎧', grad: 'linear-gradient(135deg,#818cf8,#312e81)' };
+      if (/咖啡|茶|开店|店主/.test(t)) return { text: pickBy(['店里从傍晚就忙起来了，热饮比平时卖得快。', '煮了一壶热可可，给自己留了最后一杯。', '收店的时候发现门口被人放了一根小拐杖糖。']), moment: pickBy(['店里今晚灯串全开了，热可可卖得比平时快。', '收店前给自己留了杯热的，窗外的风很冷。']), emoji: '☕', grad: 'linear-gradient(135deg,#f59e0b,#7c2d12)' };
+      return { text: pickBy(['下午把房间收拾了一遍，窗上贴了张圣诞贴纸。', '晚上出去走了一圈，路边的店都在放歌。', '在家煮了碗热汤面，外面太热闹，反而想安静一会儿。']), moment: pickBy(['出门走了一圈，路边的树都挂上灯了。', '在家煮了碗热汤面，窗外远远能听见笑声。']), emoji: '🎄', grad: 'linear-gradient(135deg,#0f172a,#f472b6)' };
+    }
+    if (role === 'younger') return { text: pickBy(['下午和同学去逛了商场，回来路上买了杯热饮，人挤人。', '本来想宅着，结果被拉去凑了个火锅局。', '和同学约了顿饭，拍了张照说下次还要去。']), moment: pickBy(['和同学逛了一下午，商场里全是过节的人。', '被拉去凑了个火锅局，回来路上风好冷。']), emoji: '🛍️', grad: 'linear-gradient(135deg,#fbc2eb,#a6c1ee)' };
+    if (role === 'elder') return { text: pickBy(['早上去了趟菜市场，晚上家里炖了汤，街上都是年轻人过节。', '白天把家里收拾了一下，晚上做了一桌热乎的。', '给亲戚打了几个电话，家里比平时热闹一点。']), moment: pickBy(['去菜市场买了点菜，晚上家里炖了汤。', '把家里收拾了一下，窗台上摆了盆小绿植。']), emoji: '🍲', grad: 'linear-gradient(135deg,#fde68a,#f59e0b)' };
+    if (role === 'cafe') return { text: pickBy(['店里从傍晚就没停过，热饮卖得比平时快，唱到后半场嗓子都哑了。', '今晚店里有小活动，忙得只来得及喝了两口水。', '客人比平时多，打烊的时候门口还站着几个人聊天。']), moment: pickBy(['今晚店里有小型 live，热红酒煮上了，座位不多。', '店里忙到现在才坐下，杯子还没洗完。']), emoji: '🎸', grad: 'linear-gradient(135deg,#7c2d12,#f59e0b)' };
+    if (role === 'friend') return { text: pickBy(['跟朋友随便吃了顿饭，没搞什么仪式感。', '加完班出来，街上已经全是过节的人了。', '晚上出去走了走，在路边买了份热乎的小吃。']), moment: pickBy(['和朋友吃了顿便饭，没搞什么仪式感。', '下班出来发现街上全是过节的人，顺手拍了张路灯。']), emoji: '🍽️', grad: 'linear-gradient(135deg,#34d399,#065f46)' };
+    return { text: '今天照常过，晚上给自己弄了点热乎的。', moment: '今天照常过，晚上给自己弄了点热乎的。', emoji: '🌙', grad: 'linear-gradient(135deg,#94a3b8,#475569)' };
+  }
+  function ensureXmasOwnPlans() {
+    try {
+      const dk = dayKey(state.clock);
+      if (!state.xmasOwn || typeof state.xmasOwn !== 'object') state.xmasOwn = {};
+      if (!state.xmasOwn[dk]) state.xmasOwn[dk] = {};
+      const b = state.xmasOwn[dk];
+      xmasContactList().slice(0, 12).forEach(c => { if (!b[c.name]) b[c.name] = Object.assign(xmasOwnPlanFor(c), { used: false, ts: state.clock }); });
+      return b;
+    } catch (e) { return {}; }
+  }
+  function xmasOwnLine(name) {
+    try {
+      if (!isXmasEveOrDay()) return '';
+      const b = ensureXmasOwnPlans(); const own = b[name];
+      if (!own || own.used) return '';
+      own.used = true;
+      return own.text || '';
+    } catch (e) { return ''; }
+  }
+  function xmasTraceMark(kind, name, val) {
+    try {
+      const dk = dayKey(state.clock);
+      if (!state.xmasTrace || typeof state.xmasTrace !== 'object') state.xmasTrace = {};
+      if (!state.xmasTrace[dk]) state.xmasTrace[dk] = { ts: state.clock };
+      const tr = state.xmasTrace[dk];
+      if (name) { if (!tr[kind] || typeof tr[kind] !== 'object') tr[kind] = {}; tr[kind][name] = val === undefined ? true : val; }
+      else tr[kind] = val === undefined ? true : val;
+      return tr;
+    } catch (e) { return {}; }
+  }
+  function xmasAfterglowTrace() {
+    const out = {};
+    try {
+      Object.keys(state.xmasTrace || {}).forEach(dk => {
+        const m = /^(\d+)-(\d+)-(\d+)$/.exec(dk); if (!m) return;
+        if (+m[2] !== 12 || (+m[3] !== 24 && +m[3] !== 25)) return;
+        const tr = state.xmasTrace[dk] || {};
+        Object.keys(tr).forEach(k => {
+          if (k === 'ts' || tr[k] === undefined) return;
+          if (tr[k] && typeof tr[k] === 'object' && !Array.isArray(tr[k]) && out[k] && typeof out[k] === 'object') Object.assign(out[k], tr[k]);
+          else out[k] = tr[k];
+        });
+      });
+    } catch (e) {}
+    return out;
+  }
+  function xmasAfterglowWindow(ts) { try { const d = new Date(ts || state.clock); return d.getMonth() === 11 && (d.getDate() === 26 || d.getDate() === 27); } catch (e) { return false; } }
+  function xmasAfterglowCardHtml() {
+    try {
+      if (!xmasAfterglowWindow()) return '';
+      const tr = xmasAfterglowTrace(), lines = [];
+      if (tr.homeCooked && tr.homeCooked.menu) lines.push(`冰箱里还留着昨晚没吃完的${tr.homeCooked.menu}，热一热还能当一顿。`);
+      if (tr.takeout && tr.takeout.name) lines.push(`门口的袋子里还放着昨晚的外卖盒——${tr.takeout.name}，还没顾上扔。`);
+      if (tr.appleMade) lines.push('桌上还摊着包平安果剩下的包装纸，丝带卷在一边。');
+      if (tr.cafeDinner && tr.cafeDinner.name) lines.push(`昨晚在${tr.cafeDinner.name}店里吃的圣诞套餐，外套上好像还沾着一点烟火气。`);
+      if (tr.invited) { const yes = Object.keys(tr.invited).filter(n => tr.invited[n] && tr.invited[n].yes); if (yes.length) lines.push('昨晚多摆的那副碗筷还没收，今天洗干净放回了柜子。'); }
+      if (!lines.length) lines.push('圣诞过完了，街上的彩灯还没撤，今天和平时一样。');
+      return `<div class="home-card"><h4>🎄 圣诞过后的余温 <span>${new Date(state.clock).getDate() === 26 ? '12月26日' : '12月27日'}</span></h4>${lines.slice(0, 3).map(x => `<div class="home-note">${esc(x)}</div>`).join('')}</div>`;
+    } catch (e) { return ''; }
+  }
+  function xmasAfterglowLine(name, userText) {
+    try {
+      if (!xmasAfterglowWindow()) return '';
+      const t = String(userText || '');
+      if (!/昨天|昨晚|圣诞|平安夜|礼物|苹果|剩|吃了|饭|回来/.test(t)) return '';
+      const tr = xmasAfterglowTrace();
+      if (tr.giftTo && tr.giftTo[name]) {
+        const g = tr.giftTo[name];
+        if (g.hit > 0) return `你送我的那个${g.item}我昨天就拆了，真的很喜欢。`;
+        if (g.hit < 0) return `你送我的那个${g.item}我还收着呢，虽然有点特别。`;
+        return `你送我的${g.item}我放在桌上了，还没舍得用。`;
+      }
+      if (tr.appleTo && tr.appleTo[name]) {
+        const ap = tr.appleTo[name];
+        return `你包的平安果我昨天就吃了，${ap.note ? '标签上那句“' + ap.note + '”我还记着。' : '包装纸我还留着呢。'}`;
+      }
+      if (tr.invited && tr.invited[name]) {
+        const iv = tr.invited[name];
+        if (iv.yes) return tr.homeCooked ? '昨晚那顿饭吃得挺饱的，谢谢你叫我。' : '昨晚答应你的，今天想起来还挺开心。';
+        return '昨晚实在没赶上，今天补你一句：谢谢你叫我。';
+      }
+      const prev = state.xmasOwn && state.xmasOwn[dayKey(state.clock - 86400000)];
+      const op = prev && prev[name];
+      if (op && op.text) return '昨天' + op.text;
+    } catch (e) {}
+    return '';
+  }
+  function xmasChatLine(name, userText) {
+    try {
+      const t = String(userText || '');
+      if (!t || !name) return '';
+      const c = xmasContactByName(name);
+      if (c && c.isNet) return '';
+      if (isXmasEveOrDay()) {
+        if (!/圣诞|平安夜|过节|礼物|晚上|今天|怎么过|干嘛|做什么|吃了|在哪/.test(t)) return '';
+        if (Math.random() > 0.42) return '';
+        return xmasOwnLine(name);
+      }
+      if (xmasAfterglowWindow()) {
+        if (Math.random() > 0.45) return '';
+        return xmasAfterglowLine(name, t);
+      }
+    } catch (e) {}
+    return '';
+  }
+  function xmasFamilyGroupTarget() {
+    try {
+      const fam = xmasContactList().filter(c => !c.isChar && xmasRoleOf(c) === 'elder');
+      const wantName = state.world && state.world.groupNames && state.world.groupNames.family;
+      const cg = (state.customGroups || []).find(g => (wantName && g.name === wantName) || (Array.isArray(g.members) && fam.length && g.members.some(id => fam.some(c => c.id === id || c.name === id))));
+      if (cg) return 'cg:' + cg.id;
+      if (Array.isArray(state.familyChat) && state.familyChat.length) return 'family';
+      const cg2 = (state.customGroups || []).find(g => /家庭|家人|一家|家族/.test(g.name || ''));
+      if (cg2) return 'cg:' + cg2.id;
+    } catch (e) {}
+    return '';
+  }
+  function xmasFamilyGroupPost() {
+    try {
+      const key = xmasFamilyGroupTarget(); if (!key) return;
+      const members = groupMemberNames(key);
+      const fam = xmasContactList().filter(c => !c.isChar && xmasRoleOf(c) === 'elder' && (!members.length || members.indexOf(c.name) >= 0));
+      const sender = fam[0] || xmasContactList().find(c => !c.isChar && (!members.length || members.indexOf(c.name) >= 0));
+      if (!sender) return;
+      const lines = xmasRoleOf(sender) === 'elder'
+        ? ['圣诞快乐，晚上家里做了点热乎的，你在外面也记得吃饭。', '圣诞快乐，今天家里挺热闹的，你那边吃什么了？', '圣诞快乐，天冷了，出门多穿点。']
+        : ['圣诞快乐，今天怎么过的？', '圣诞快乐，晚上有空出来坐坐？'];
+      const text = lines[xmasHash(sender.name + dayKey(state.clock)) % lines.length];
+      r4PushGroup(key, sender.name, text);
+      try { if (typeof renderGroupChat === 'function') renderGroupChat(); } catch (e) {}
+      try { saveState(); } catch (e) {}
+    } catch (e) {}
+  }
+  function xmasBillSummary() {
+    try {
+      const list = (state.bills || []).filter(b => { const d = new Date(b.ts || state.clock); return d.getMonth() === 11 && (d.getDate() === 24 || d.getDate() === 25) && Number(b.amount) < 0; });
+      const sum = Math.round(list.reduce((a, b) => a + Math.abs(Number(b.amount) || 0), 0) * 100) / 100;
+      return { count: list.length, sum };
+    } catch (e) { return { count: 0, sum: 0 }; }
+  }
   function xmasEchoAdd(name, text) {
     try {
       if (!name || !text) return;
@@ -7805,8 +8066,11 @@
         { act: 'dinner', emoji: '🍗', name: '做顿圣诞晚饭', desc: '主菜 + 配菜 + 饮品，花点时间和食材钱' },
         { act: 'gift', emoji: '🎁', name: '准备一份礼物', desc: '挑一份送人，喜不喜欢看对方的口味' }
       ];
-      const html = `<div style="padding:6px 14px 16px;font-size:13px;line-height:1.6"><div style="font-size:12px;color:#6b7280;margin-bottom:9px">圣诞夜。外面不少店会早关，外卖和车也会慢一点。今晚想怎么过？</div>${rows.map(r => `<button type="button" data-xmas-act="${r.act}" style="display:block;width:100%;text-align:left;border:1px solid #e5e7eb;background:#fff;border-radius:12px;padding:10px 12px;margin-bottom:8px;font-family:inherit;font-size:13px"><b>${r.emoji} ${r.name}</b><div style="font-size:11.5px;color:#6b7280;margin-top:3px">${r.desc}</div></button>`).join('')}<button type="button" data-xmas-open-game="1" style="display:block;width:100%;text-align:left;border:1px dashed #fca5a5;background:#fff7f7;border-radius:12px;padding:9px 12px;margin-bottom:4px;font-family:inherit;font-size:12.5px;color:#9f1239"><b>🎮 圣诞接礼物</b><div style="font-size:11px;color:#b4535d;margin-top:2px">妹妹在微信里发来的 12 秒小游戏</div></button><div style="font-size:11.5px;color:#9aa0a6;margin-top:6px">圣诞快乐 🎄</div></div>`;
-      openGtSheet(isXmasDay() ? '🎄 圣诞夜' : '🎄 平安夜', html);
+      const ph = xmasTimePhase();
+      const sender = xmasGameSenderObj();
+      const gameBtn = sender ? `<button type="button" data-xmas-open-game="1" style="display:block;width:100%;text-align:left;border:1px dashed #fca5a5;background:#fff7f7;border-radius:12px;padding:9px 12px;margin-bottom:4px;font-family:inherit;font-size:12.5px;color:#9f1239"><b>🎮 圣诞接礼物</b><div style="font-size:11px;color:#b4535d;margin-top:2px">${esc(sender.name)}在微信里发来的 12 秒小游戏</div></button>` : '';
+      const html = `<div style="padding:6px 14px 16px;font-size:13px;line-height:1.6"><div style="font-size:12px;color:#6b7280;margin-bottom:9px">${esc((ph ? ph.line : '圣诞夜。') + ' 今晚想怎么过？')}</div>${rows.map(r => `<button type="button" data-xmas-act="${r.act}" style="display:block;width:100%;text-align:left;border:1px solid #e5e7eb;background:#fff;border-radius:12px;padding:10px 12px;margin-bottom:8px;font-family:inherit;font-size:13px"><b>${r.emoji} ${r.name}</b><div style="font-size:11.5px;color:#6b7280;margin-top:3px">${r.desc}</div></button>`).join('')}${gameBtn}<div style="font-size:11.5px;color:#9aa0a6;margin-top:6px">${xmasDateLabel() || '圣诞'}快乐 🎄</div></div>`;
+      openGtSheet(xmasDateLabel() === '平安夜' ? '🎄 平安夜' : '🎄 圣诞节', html);
     } catch (e) {}
   }
   function xmasGiftPick() {
@@ -7834,6 +8098,7 @@
       state.stats.mood = clamp((state.stats.mood || 0) + (hit > 0 ? 5 : 2), 0, 100);
       try { npcNote(nm, `圣诞收到玩家送的「${g.name}」（${hit > 0 ? '很喜欢' : hit < 0 ? '不太喜欢' : '礼貌收下'}）`); npcEvent({ type: 'gift', where: '微信', actor: state.player.name || '玩家', text: `送了${nm}一份「${g.name}」`, witnesses: [nm] }); } catch (e) {}
       xmasDoneMap().gift = 1;
+      xmasTraceMark('giftTo', nm, { item: g.name, hit });
       saveState(); try { updateStatsUI(); renderLifeLog(); } catch (e) {}
       const reTxt = hit > 0 ? '对方很喜欢' : hit < 0 ? `对方不太习惯这个（${taboo || '某样东西'}），场面微微有点尴尬` : '对方礼貌地收下了';
       try {
@@ -7857,7 +8122,7 @@
   }
   function xmasAppleWrap(appleKey) {
     const a = XMAS_APPLES.find(x => x.key === appleKey); if (!a) return;
-    _xmasAct = { type: 'apple', apple: appleKey, wrap: 'film', note: '' };
+    _xmasAct = { type: 'apple', apple: appleKey, wrap: 'film', note: '', traits: null };
     xmasWrapOpen();
   }
   function xwSheetCss(w, wrapped) {
@@ -7879,7 +8144,7 @@
   function xmasWrapOpen() {
     const st = _xmasAct; if (!st || st.type !== 'apple') return;
     const a = XMAS_APPLES.find(x => x.key === st.apple) || XMAS_APPLES[0];
-    _xw = { allow: 'apple' };
+    _xw = { allow: 'apple', traits: null };
     const html = `<div style="padding:6px 14px 16px;font-size:13px">
       <div style="font-size:12px;color:#6b7280;margin-bottom:7px">${a.emoji} ${esc(a.name)} · 挑张包装纸，然后自己动手包（放苹果 → 折四角 → 系丝带 → 贴标签）</div>
       <div style="display:flex;gap:6px;margin-bottom:9px">${XMAS_WRAPS.map(w => `<button type="button" data-xw-wrap="${w.key}" style="flex:1;border:1px solid #e5e7eb;background:#fff;border-radius:10px;padding:6px 2px;font-family:inherit;font-size:11px;line-height:1.3">${w.emoji} ${esc(w.name)}<br><span style="font-size:10px;color:#9aa0a6">¥${w.cost}</span></button>`).join('')}</div>
@@ -7920,6 +8185,13 @@
     $$('#gt-sheet-body [data-xw-wrap]').forEach(b => { const on = b.getAttribute('data-xw-wrap') === w.key; b.style.border = on ? '2px solid #f472b6' : '1px solid #e5e7eb'; b.style.background = on ? '#fff0f5' : '#fff'; b.style.fontWeight = on ? '800' : '500'; });
     const lbl = document.getElementById('xw-wrap-label'); if (lbl) lbl.textContent = '当前包装：' + w.name + '（¥' + w.cost + '）';
     if (!silent) { try { toast('换成 ' + w.name, 900); } catch (e) {} }
+  }
+  function xmasMakeTraits() {
+    const pool = ['纸角一边大一边小', '丝带系得有点歪', '标签贴斜了一点', '包装纸上多了一道折痕'];
+    if (Math.random() < 0.22) return [];
+    const n = Math.random() < 0.68 ? 1 : 2, arr = pool.slice(), out = [];
+    while (out.length < n && arr.length) out.push(arr.splice(Math.floor(Math.random() * arr.length), 1)[0]);
+    return out;
   }
   function xmasWrapSticker(sym) {
     const st = _xmasAct; if (!st || st.type !== 'apple') return;
@@ -8044,7 +8316,9 @@
       });
       bindDrag('tag', el => {
         done.tag = true; el.style.zIndex = '6';
-        if (hint) hint.textContent = '⑤ 挑张贴纸，写句想说的话，包好了';
+        if (_xmasAct && !Array.isArray(_xmasAct.traits)) _xmasAct.traits = xmasMakeTraits();
+        const tr = (_xmasAct && _xmasAct.traits) || [];
+        if (hint) hint.textContent = tr.length ? '⑤ 包好了，' + tr[0] + '——挑张贴纸，写句想说的话' : '⑤ 包得出奇地整齐——挑张贴纸，写句想说的话';
         setAllow('');
         const row = document.getElementById('xw-note-row'); if (row) row.classList.remove('hidden');
         xmasWrapSticker((_xmasAct && _xmasAct.sticker) || XMAS_STICKERS[0]);
@@ -8059,13 +8333,19 @@
     const html = `<div style="padding:6px 14px 16px;font-size:13px"><div style="font-size:12px;color:#6b7280;margin-bottom:8px">平安果要送给谁？（或者自己吃掉）</div>${xmasBtn('🍎 自己吃掉', 'data-xmas-self="1"', '心情 +5 · 饱腹 +10')}${recips.map(nm => xmasBtn('🍎 送给 ' + esc(nm), `data-xmas-recip2="${esc(nm)}"`)).join('')}<button type="button" data-xmas-act="apple" style="border:0;background:none;color:#6b7280;font-size:12px;font-family:inherit;padding:4px 0">← 重新挑苹果</button></div>`;
     openGtSheet('🍎 平安果送谁', html);
   }
-  function xmasAppleSvg(a, w, note, sticker) {
+  function xmasAppleSvg(a, w, note, sticker, traits) {
+    const tr = Array.isArray(traits) ? traits : [];
+    const badCorner = tr.indexOf('纸角一边大一边小') >= 0, badRibbon = tr.indexOf('丝带系得有点歪') >= 0, badTag = tr.indexOf('标签贴斜了一点') >= 0, crease = tr.indexOf('包装纸上多了一道折痕') >= 0;
     const pal = w.key === 'box' ? ['#be123c', '#f59e0b'] : (w.key === 'kraft' ? ['#8b5e34', '#e7c9a0'] : ['#f9a8d4', '#fde68a']);
     const wrapFill = w.key === 'box' ? '#ef4444' : (w.key === 'kraft' ? '#c9a06c' : 'rgba(255,255,255,.86)');
     const wrapStroke = w.key === 'box' ? '#fde68a' : (w.key === 'kraft' ? '#6b4423' : '#f472b6');
     const ribbon = w.key === 'box' ? '#fbbf24' : (w.key === 'kraft' ? '#7c4a1e' : '#f472b6');
     const nt = String(note || '平安快乐').slice(0, 18);
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 360"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${pal[0]}"/><stop offset="1" stop-color="${pal[1]}"/></linearGradient></defs><rect width="360" height="360" fill="url(#bg)"/><circle cx="310" cy="52" r="58" fill="rgba(255,255,255,.16)"/><circle cx="44" cy="310" r="72" fill="rgba(255,255,255,.12)"/><text x="28" y="38" font-size="14" font-weight="700" fill="rgba(255,255,255,.92)" font-family="sans-serif">手作平安果 · 圣诞夜</text><rect x="82" y="86" width="196" height="196" rx="36" fill="${wrapFill}" stroke="${wrapStroke}" stroke-width="4"/><rect x="166" y="86" width="28" height="196" fill="${ribbon}" opacity=".85"/><rect x="82" y="170" width="196" height="28" fill="${ribbon}" opacity=".85"/><circle cx="180" cy="184" r="56" fill="rgba(255,255,255,.34)"/><text x="180" y="224" font-size="98" text-anchor="middle" font-family="sans-serif">${a.emoji || '🍎'}</text><text x="180" y="166" font-size="52" text-anchor="middle" font-family="sans-serif">🎀</text><g transform="rotate(-7 250 262)"><rect x="196" y="236" width="112" height="52" rx="10" fill="#fff7ed" stroke="#f59e0b" stroke-width="2"/><text x="210" y="259" font-size="18" font-family="sans-serif">${esc(sticker || '⭐')}</text><text x="230" y="259" font-size="12" fill="#78350f" font-family="sans-serif">${esc(nt)}</text><text x="210" y="277" font-size="9" fill="#b45309" font-family="sans-serif">${esc(w.name)}</text></g><text x="180" y="326" font-size="13" text-anchor="middle" fill="rgba(255,255,255,.9)" font-family="sans-serif">${esc(a.name)}</text></svg>`;
+    const tagRot = badTag ? -15 : -7, tagDy = badTag ? 4 : 0;
+    const band = `<g transform="rotate(${badRibbon ? 4 : 0} 180 184)"><rect x="166" y="86" width="28" height="196" fill="${ribbon}" opacity=".85"/><rect x="82" y="170" width="196" height="28" fill="${ribbon}" opacity=".85"/></g>`;
+    const cornerMark = badCorner ? `<path d="M94 106 Q122 112 114 144" stroke="rgba(0,0,0,.13)" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M246 274 Q252 252 276 248" stroke="rgba(0,0,0,.1)" stroke-width="3" fill="none" stroke-linecap="round"/>` : '';
+    const creaseMark = crease ? `<path d="M226 94 L262 108" stroke="rgba(255,255,255,.4)" stroke-width="3" fill="none"/><path d="M104 250 L128 270" stroke="rgba(255,255,255,.28)" stroke-width="2" fill="none"/>` : '';
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 360"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${pal[0]}"/><stop offset="1" stop-color="${pal[1]}"/></linearGradient></defs><rect width="360" height="360" fill="url(#bg)"/><circle cx="310" cy="52" r="58" fill="rgba(255,255,255,.16)"/><circle cx="44" cy="310" r="72" fill="rgba(255,255,255,.12)"/><text x="28" y="38" font-size="14" font-weight="700" fill="rgba(255,255,255,.92)" font-family="sans-serif">手作平安果 · 圣诞夜</text><rect x="82" y="86" width="196" height="196" rx="36" fill="${wrapFill}" stroke="${wrapStroke}" stroke-width="4"/>${cornerMark}${creaseMark}${band}<circle cx="180" cy="184" r="56" fill="rgba(255,255,255,.34)"/><text x="180" y="224" font-size="98" text-anchor="middle" font-family="sans-serif">${a.emoji || '🍎'}</text><text x="${badRibbon ? 173 : 180}" y="${badRibbon ? 163 : 166}" font-size="${badRibbon ? 47 : 52}" text-anchor="middle" font-family="sans-serif">🎀</text><g transform="rotate(${tagRot} 250 ${262 + tagDy})"><rect x="196" y="${236 + tagDy}" width="112" height="52" rx="10" fill="#fff7ed" stroke="#f59e0b" stroke-width="2"/><text x="210" y="${259 + tagDy}" font-size="18" font-family="sans-serif">${esc(sticker || '⭐')}</text><text x="230" y="${259 + tagDy}" font-size="12" fill="#78350f" font-family="sans-serif">${esc(nt)}</text><text x="210" y="${277 + tagDy}" font-size="9" fill="#b45309" font-family="sans-serif">${esc(w.name)}</text></g><text x="180" y="326" font-size="13" text-anchor="middle" fill="rgba(255,255,255,.9)" font-family="sans-serif">${esc(a.name)}</text></svg>`;
   }
   function xmasAppleKeep(kind) {
     try {
@@ -8074,7 +8354,7 @@
       const w = XMAS_WRAPS.find(x => x.key === st.wrap) || XMAS_WRAPS[0];
       const note = String(st.note || '').trim().slice(0, 18);
       const sticker = st.sticker || XMAS_STICKERS[0];
-      const svg = xmasAppleSvg(a, w, note, sticker);
+      const svg = xmasAppleSvg(a, w, note, sticker, st.traits || []);
       if (kind === 'save') {
         if (st.saved) return toast('已经在相册里了', 1200);
         try { archivePhoto({ svg, title: '我包的平安果', prompt: '手作平安果', loc: '家' }); } catch (e) {}
@@ -8113,15 +8393,20 @@
       if ((Number(state.money) || 0) < cost) return toast('钱不够买平安果了', 1600);
       state.money -= cost; try { addBill('平安果 · ' + a.name + '（' + w.name + '）', -cost, '🍎'); } catch (e) {}
       xmasDoneMap().apple = 1;
-      const svg = xmasAppleSvg(a, w, note, sticker);
+      const traits = Array.isArray(st.traits) ? st.traits : [];
+      xmasTraceMark('appleMade', null, true);
+      const svg = xmasAppleSvg(a, w, note, sticker, traits);
       const preview = `<div style="margin:8px auto 4px;width:168px;height:168px;border-radius:15px;overflow:hidden;box-shadow:0 4px 14px rgba(190,24,93,.18)"><img src="${svgDataUri(svg)}" alt="" style="width:100%;height:100%;object-fit:cover;display:block"></div>`;
+      const traitLine = traits.length ? `<div style="font-size:11.5px;color:#9f1239;margin-top:3px">手作痕迹：${esc(traits.join('、'))}</div>` : '<div style="font-size:11.5px;color:#6b7280;margin-top:3px">包得出奇地整齐。</div>';
       if (recip === 'self') {
+        xmasTraceMark('appleSelf', null, true);
         state.stats.mood = clamp((state.stats.mood || 0) + 5, 0, 100); state.stats.hunger = clamp((state.stats.hunger || 0) + 10, 0, 100);
         lifeLogPush(`自己吃了${a.name}（${w.name}）· 心情 +5 · 饱腹 +10`);
         saveState(); try { updateStatsUI(); renderLifeLog(); } catch (e) {}
-        openGtSheet('🍎 平安果', `<div style="padding:10px 14px 16px;text-align:center;font-size:13px;line-height:1.8">${preview}<b>自己吃掉了${esc(a.name)}</b><div style="font-size:12px;color:#6b7280">心情 +5 · 饱腹 +10${note ? ' · 标签上写着：“' + esc(note) + '”' : ''}</div>${xmasAppleResultBtns()}<div style="margin-top:10px"><button type="button" data-xmas-hub="1" style="border:1px solid #e5e7eb;border-radius:10px;padding:9px 16px;background:#fff;font-family:inherit">回到圣诞夜</button></div></div>`);
+        openGtSheet('🍎 平安果', `<div style="padding:10px 14px 16px;text-align:center;font-size:13px;line-height:1.8">${preview}<b>自己吃掉了${esc(a.name)}</b><div style="font-size:12px;color:#6b7280">心情 +5 · 饱腹 +10${note ? ' · 标签上写着：“' + esc(note) + '”' : ''}</div>${traitLine}${xmasAppleResultBtns()}<div style="margin-top:10px"><button type="button" data-xmas-hub="1" style="border:1px solid #e5e7eb;border-radius:10px;padding:9px 16px;background:#fff;font-family:inherit">回到圣诞夜</button></div></div>`);
         return;
       }
+      xmasTraceMark('appleTo', recip, { name: a.name, note, sticker });
       try {
         npcBumpRelation(recip, 2);
         npcNote(recip, `平安夜收到玩家亲手包的平安果「${a.name}」（${w.name}）${note ? '，标签上写着“' + note + '”' : ''}`);
@@ -8134,16 +8419,16 @@
       if (reply) { try { npcSendPrivate(recip, reply); } catch (e) {} }
       lifeLogPush(`平安果送给${recip}（${a.name} · ${w.name}）`);
       saveState(); try { updateStatsUI(); renderLifeLog(); } catch (e) {}
-      openGtSheet('🍎 平安果', `<div style="padding:10px 14px 16px;text-align:center;font-size:13px;line-height:1.8">${preview}<b>${esc(a.name)}（${esc(w.name)}）送给了「${esc(recip)}」</b>${note ? `<div style="font-size:12px;color:#b45309;margin-top:3px">标签上写着：“${esc(note)}” ${esc(sticker)}</div>` : ''}${reply ? `<div style="margin-top:8px;background:#f9fafb;border-radius:10px;padding:8px 10px;font-size:12.5px">「${esc(reply)}」</div>` : ''}${xmasAppleResultBtns()}<div style="margin-top:10px"><button type="button" data-xmas-hub="1" style="border:1px solid #e5e7eb;border-radius:10px;padding:9px 16px;background:#fff;font-family:inherit">回到圣诞夜</button></div></div>`);
+      openGtSheet('🍎 平安果', `<div style="padding:10px 14px 16px;text-align:center;font-size:13px;line-height:1.8">${preview}<b>${esc(a.name)}（${esc(w.name)}）送给了「${esc(recip)}」</b>${note ? `<div style="font-size:12px;color:#b45309;margin-top:3px">标签上写着：“${esc(note)}” ${esc(sticker)}</div>` : ''}${traitLine}${reply ? `<div style="margin-top:8px;background:#f9fafb;border-radius:10px;padding:8px 10px;font-size:12.5px">「${esc(reply)}」</div>` : ''}${xmasAppleResultBtns()}<div style="margin-top:10px"><button type="button" data-xmas-hub="1" style="border:1px solid #e5e7eb;border-radius:10px;padding:9px 16px;background:#fff;font-family:inherit">回到圣诞夜</button></div></div>`);
     } catch (e) { toast('平安果没送出去', 1400); }
   }
   function xmasDinnerRoute() {
-    const hasLuye = xmasRecipients().indexOf('陆野') >= 0;
+    const cafeName = xmasCafeFriend();
     const rbtn = (attr, title, desc) => `<button type="button" ${attr} style="display:block;width:100%;text-align:left;border:1px solid #e5e7eb;background:#fff;border-radius:12px;padding:10px 12px;margin-bottom:8px;font-family:inherit;font-size:13px"><b>${title}</b><div style="font-size:11.5px;color:#6b7280;margin-top:3px;line-height:1.55">${desc}</div></button>`;
     const html = `<div style="padding:6px 14px 16px;font-size:13px;line-height:1.6">
-      <div style="font-size:12px;color:#6b7280;margin-bottom:9px">圣诞夜怎么吃？三条路，花的时间和钱不一样。</div>
+      <div style="font-size:12px;color:#6b7280;margin-bottom:9px">圣诞夜怎么吃？${cafeName ? '三条路' : '两条路'}，花的时间和钱不一样。</div>
       ${rbtn('data-xmas-droute="home"', '🏠 在家做', '挑主菜、配菜和饮品，自己开火。约 75 分钟，食材 ¥64 起，能请人回来一起吃。')}
-      ${hasLuye ? rbtn('data-xmas-droute="luye"', '🎸 去陆野店里吃', '今晚有圣诞 live，只留了吧台和角落的位。套餐 ¥78，约 77 分钟，可能会等位。') : ''}
+      ${cafeName ? rbtn('data-xmas-droute="luye"', '🎸 去' + esc(cafeName) + '店里吃', '今晚有圣诞 live，只留了吧台和角落的位。套餐 ¥78，约 77 分钟，可能会等位。') : ''}
       ${rbtn('data-xmas-droute="takeout"', '🛵 点圣诞外卖', '去外卖 App 看今晚限定套餐，¥68 起。圣诞夜单子多，骑手会慢一些。')}
       <button type="button" data-xmas-hub="1" style="border:0;background:none;color:#6b7280;font-size:12px;font-family:inherit;padding:4px 0">← 返回圣诞夜</button>
     </div>`;
@@ -8151,18 +8436,20 @@
   }
   function xmasLuyeDinner() {
     try {
+      const cafeName = xmasCafeFriend(); if (!cafeName) return toast('今晚没有营业到这么晚的熟店', 1600);
       if ((Number(state.money) || 0) < 78) return toast('余额不够在店里吃圣诞套餐了', 1700);
       state.money -= 78;
-      try { addBill('圣诞晚餐 · 陆野店里套餐', -78, '🎸'); } catch (e) {}
+      try { addBill('圣诞晚餐 · ' + cafeName + '店里套餐', -78, '🎸'); } catch (e) {}
       advanceMinutes(55 + 22);
       state.stats.hunger = clamp((state.stats.hunger || 0) + 40, 0, 100);
       state.stats.energy = clamp((state.stats.energy || 0) - 4, 0, 100);
       state.stats.mood = clamp((state.stats.mood || 0) + 12, 0, 100);
       xmasDoneMap().dinner = 1;
-      try { npcNote('陆野', '圣诞夜玩家来店里吃了圣诞套餐，坐了半个多小时。今晚店里很忙，只来得及朝他抬了抬下巴。'); npcBumpRelation('陆野', 1); npcEvent({ type: 'life', where: '野咖啡', actor: state.player.name || '玩家', text: '圣诞夜去陆野店里吃了圣诞套餐', witnesses: ['陆野'] }); } catch (e) {}
-      lifeLogPush('圣诞晚餐 · 去陆野店里吃了圣诞套餐 · 等了会儿位 · -¥78');
+      xmasTraceMark('cafeDinner', null, { name: cafeName });
+      try { npcNote(cafeName, '圣诞夜玩家来店里吃了圣诞套餐，坐了半个多小时。今晚店里很忙，只来得及朝他抬了抬下巴。'); npcBumpRelation(cafeName, 1); npcEvent({ type: 'life', where: cafeName + '的店', actor: state.player.name || '玩家', text: '圣诞夜去' + cafeName + '店里吃了圣诞套餐', witnesses: [cafeName] }); } catch (e) {}
+      lifeLogPush('圣诞晚餐 · 去' + cafeName + '店里吃了圣诞套餐 · 等了会儿位 · -¥78');
       saveState(); try { updateStatsUI(); renderLifeLog(); } catch (e) {}
-      const html = `<div style="padding:12px 14px 16px;text-align:center;font-size:13px;line-height:1.85"><div style="font-size:26px">🎸🍽️</div><b>陆野店里的圣诞套餐</b><div style="font-size:12px;color:#6b7280;margin-top:4px">烤鸡、土豆泥、热可可。店里只剩吧台转角，你等了大约二十分钟才坐下；live 开始时，陆野从台上朝你抬了抬下巴。</div><div style="font-size:12px;color:#6b7280;margin-top:4px">耗时 77 分钟 · 饱腹 +40 · 心情 +12 · 花费 ¥78</div><div style="margin-top:10px"><button type="button" data-xmas-hub="1" style="border:1px solid #e5e7eb;border-radius:10px;padding:9px 16px;background:#fff;font-family:inherit">回到圣诞夜</button></div></div>`;
+      const html = `<div style="padding:12px 14px 16px;text-align:center;font-size:13px;line-height:1.85"><div style="font-size:26px">🎸🍽️</div><b>${esc(cafeName)}店里的圣诞套餐</b><div style="font-size:12px;color:#6b7280;margin-top:4px">烤鸡、土豆泥、热可可。店里只剩吧台转角，你等了大约二十分钟才坐下；live 开始时，${esc(cafeName)}从台上朝你抬了抬下巴。</div><div style="font-size:12px;color:#6b7280;margin-top:4px">耗时 77 分钟 · 饱腹 +40 · 心情 +12 · 花费 ¥78</div><div style="margin-top:10px"><button type="button" data-xmas-hub="1" style="border:1px solid #e5e7eb;border-radius:10px;padding:9px 16px;background:#fff;font-family:inherit">回到圣诞夜</button></div></div>`;
       openGtSheet('🍗 圣诞晚餐', html);
     } catch (e) { toast('店里今晚太忙，没吃上', 1400); }
   }
@@ -8192,6 +8479,7 @@
       state.stats.energy = clamp((state.stats.energy || 0) - 8, 0, 100);
       state.stats.mood = clamp((state.stats.mood || 0) + 10, 0, 100);
       xmasDoneMap().dinner = 1;
+      xmasTraceMark('homeCooked', null, { menu: `${m.name}+${sd.name}+${actualDr.name}` });
       const caption = `圣诞大餐：${m.name} + ${sd.name} + ${actualDr.name}。自己做的，仪式感拉满～`;
       try {
         const mo = { author: state.player.name || '我', avatar: (state.player.name || '我').slice(0, 1), color: '#60a5fa', text: caption, time: fmtHM(state.clock), ts: state.clock, image: { grad: 'linear-gradient(135deg,#fde68a,#dc2626)', emoji: '🍽️' }, likes: 0, liked: false, comments: [] };
@@ -8200,9 +8488,7 @@
       } catch (e) {}
       lifeLogPush(`圣诞大餐 · ${m.name}+${sd.name}+${actualDr.name} · 饱腹 +45 · 心情 +10 · -¥${cost}`);
       saveState(); try { updateStatsUI(); renderLifeLog(); renderMoments(); } catch (e) {}
-      const inv = [];
-      if (state.char && state.char.name) inv.push(state.char.name);
-      ['妹妹', '陆野'].forEach(nm => { if (xmasRecipients().indexOf(nm) >= 0 && inv.indexOf(nm) < 0) inv.push(nm); });
+      const inv = xmasInviteCandidates().slice(0, 4);
       const html = `<div style="padding:12px 14px 16px;text-align:center;font-size:13px;line-height:1.8"><div style="font-size:26px">🍽️🎄</div><b>${esc(m.name)} + ${esc(sd.name)} + ${esc(actualDr.name)}</b><div style="font-size:12px;color:#6b7280">耗时 75 分钟 · 饱腹 +45 · 心情 +10 · 花费 ¥${cost}${drinkNote ? ' · ' + esc(drinkNote) : ''}</div><div style="font-size:12px;color:#6b7280">已拍照发到朋友圈</div><div style="margin-top:10px;border-top:1px dashed #e5e7eb;padding-top:9px"><div style="font-size:11.5px;color:#6b7280;margin-bottom:5px">一个人吃有点安静？问问谁也在这天有空（对方可能有自己的安排）</div><div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap">${inv.map(nm => `<button type="button" data-xmas-invite="${esc(nm)}" style="border:1px solid #fbcfe8;border-radius:9px;padding:6px 10px;background:#fff7fb;font-family:inherit;font-size:12px">问问${esc(nm)}</button>`).join('')}</div><div id="xmas-invite-out" style="font-size:12px;color:#4b5563;margin-top:7px;min-height:18px"></div></div><div style="margin-top:10px"><button type="button" data-xmas-hub="1" style="border:1px solid #e5e7eb;border-radius:10px;padding:9px 16px;background:#fff;font-family:inherit">回到圣诞夜</button></div></div>`;
       openGtSheet('🍗 圣诞大餐', html);
     } catch (e) { toast('大餐做失败了', 1400); }
@@ -8218,21 +8504,28 @@
         return;
       }
       let line = '';
-      if (state.char && nm === state.char.name) {
+      const c = xmasContactByName(nm);
+      const role = xmasRoleOf(c || { name: nm });
+      if ((state.char && nm === state.char.name) || role === 'char') {
         line = Math.random() < 0.55
           ? `${nm}回你：“好啊，我正愁今晚一个人呢。等我一下。”`
           : `${nm}回你：“今晚家里叫我早点回去吃饭……下次补给你，好不好？”`;
-      } else if (/妹妹/.test(nm)) {
+      } else if (role === 'younger') {
         line = Math.random() < 0.45
           ? `${nm}回你：“我来！不过我得先跟同学说一声，晚点到。”`
-          : `${nm}回你：“同学已经约了火锅啦，哥你吃吧，给我留块蛋糕！”`;
-      } else if (/陆野/.test(nm)) {
-        line = `${nm}回你：“今晚店里有 live，走不开。你好好吃，明儿来店里我给你打折。”`;
+          : `${nm}回你：“同学已经约了火锅啦，你吃吧，给我留块蛋糕！”`;
+      } else if (role === 'cafe') {
+        line = `${nm}回你：“今晚店里有 live，走不开。你好好吃，明儿来店里我请你喝一杯。”`;
+      } else if (role === 'elder') {
+        line = Math.random() < 0.5
+          ? `${nm}回你：“好，我收拾一下就过去，别做太多菜。”`
+          : `${nm}回你：“今晚家里还有事，走不开，你自己吃点好的。”`;
       } else {
         line = Math.random() < 0.5 ? `${nm}回你：“好呀，我带点喝的过去。”` : `${nm}回你：“今晚已经有安排了，改天一起。”`;
       }
-      const yes = /好啊|我来|好呀/.test(line);
+      const yes = /好啊|我来|好呀|收拾一下就过去/.test(line);
       state.xmasInvites[nm] = { yes, line, ts: state.clock, dk: _ivdk };
+      xmasTraceMark(yes ? 'invited' : 'invitedNo', nm, { yes, line });
       out.textContent = line + (yes ? '（可以多摆一副碗筷了。）' : '（对方今晚来不了。）');
       try { if (yes) { npcNote(nm, '圣诞夜答应了去玩家家里一起吃圣诞大餐。'); lifeLogPush('圣诞晚餐 · 邀请了' + nm + '，对方答应了'); } } catch (e) {}
       saveState();
@@ -8240,7 +8533,9 @@
   }
   function openXmasGame() {
     try {
-      const html = `<div style="padding:8px 14px 16px;text-align:center;font-size:13px;line-height:1.7"><div style="font-size:26px">🎄🎁🎄</div><b>圣诞接礼物</b><div style="font-size:12px;color:#6b7280">妹妹在微信里发来的小游戏：12 秒内点击掉下来的礼物 🎁 ⭐ 🍬 🔔 ❄️ 得分，连续点中会累积连击（3 连 +2 分、5 连 +3 分）；点到 💣 扣 3 分并扣 1 秒。</div><div style="font-size:12px;color:#9aa0a6;margin-top:4px">纯粹图个乐，玩完可以截图发给妹妹。</div><div style="margin-top:10px"><button type="button" id="xmas-start" style="border:0;border-radius:12px;padding:11px 24px;background:linear-gradient(135deg,#dc2626,#16a34a);color:#fff;font-weight:800;font-family:inherit;font-size:14px">开始游戏</button></div></div>`;
+      const sender = xmasGameSenderObj();
+      const fromTxt = sender ? sender.name + '在微信里发来的小游戏' : '微信里发来的小游戏';
+      const html = `<div style="padding:8px 14px 16px;text-align:center;font-size:13px;line-height:1.7"><div style="font-size:26px">🎄🎁🎄</div><b>圣诞接礼物</b><div style="font-size:12px;color:#6b7280">${esc(fromTxt)}：12 秒内点击掉下来的礼物 🎁 ⭐ 🍬 🔔 ❄️ 得分，连续点中会累积连击（3 连 +2 分、5 连 +3 分）；点到 💣 扣 3 分并扣 1 秒。</div><div style="font-size:12px;color:#9aa0a6;margin-top:4px">纯粹图个乐${sender ? '，玩完可以截图发给' + esc(sender.name) : ''}。</div><div style="margin-top:10px"><button type="button" id="xmas-start" style="border:0;border-radius:12px;padding:11px 24px;background:linear-gradient(135deg,#dc2626,#16a34a);color:#fff;font-weight:800;font-family:inherit;font-size:14px">开始游戏</button></div></div>`;
       openGtSheet('🎄 圣诞接礼物', html);
       const sb = document.getElementById('xmas-start'); if (sb) sb.addEventListener('click', () => xmasStart());
     } catch (e) {}
@@ -8307,7 +8602,7 @@
         state.festPlayedDay = dk;
         state.stats.mood = clamp((state.stats.mood || 0) + 3, 0, 100);
         lifeLogPush(`圣诞接礼物 · 得分 ${score}`);
-        rewardTxt = '妹妹回你：就这？下次我可要超你分了。';
+        rewardTxt = (xmasGameSenderObj() ? xmasGameSenderObj().name + '回你：' : '') + '就这？下次我可要超你分了。';
         saveState(); try { updateStatsUI(); renderLifeLog(); } catch (e) {}
       } else rewardTxt = '又玩了一局，分数还行。';
       const rank = score >= 40 ? '🎅 圣诞传说' : score >= 25 ? '🦌 驯鹿达人' : score >= 12 ? '🎄 礼物小能手' : '☃️ 刚出炉的小雪人';
@@ -10259,14 +10554,23 @@
     if (eq) eq.classList.toggle('paused', !(cur && state.music.playing));
     if (tog) tog.textContent = state.music.playing ? '暂停' : '播放';
     const list = $('#mu-list');
-    if (list) list.innerHTML = MUSIC_SONGS.map(s => `
+    if (list) {
+      const row = s => `
       <div class="mu-song ${state.music.cur === s.id ? 'on' : ''}" data-song="${s.id}">
         <div class="cov" style="background:${s.grad}">${s.emoji}</div>
         <div class="info"><div class="st">${esc(s.title)}</div><div class="sa">${esc(s.artist)}</div></div>
         <span class="dur">${esc(s.dur)}</span>
-      </div>`).join('');
+      </div>`;
+      let lh = '';
+      if (xmasMusicOn()) lh += `<div style="font-size:11.5px;color:#be185d;font-weight:800;padding:6px 2px 4px">🎄 圣诞限定歌单 <span style="font-weight:400;color:#9aa0a6">只在平安夜和圣诞节出现</span></div>` + XMAS_SONGS.map(row).join('') + `<div style="font-size:11.5px;color:#9aa0a6;font-weight:800;padding:10px 2px 4px">平时在听</div>`;
+      lh += MUSIC_SONGS.map(row).join('');
+      list.innerHTML = lh;
+    }
     const cl = $('#mu-char-list');
-    if (cl) cl.innerHTML = CHAR_SONG_IDS.map(id => {
+    if (cl) {
+      let ch = '';
+      if (xmasMusicOn()) { const xs = XMAS_SONGS[0]; ch += `<div class="mu-song" data-charsong="${xs.id}"><div class="cov" style="background:${xs.grad}">${xs.emoji}</div><div class="info"><div class="st">${esc(xs.title)}</div><div class="sa">${esc(xs.artist)} · ${esc(state.char.name)}今晚在听</div></div><span class="dur">${esc(xs.dur)}</span></div>`; }
+      cl.innerHTML = ch + CHAR_SONG_IDS.map(id => {
       const s = songById(id);
       if (!s) return '';
       return `<div class="mu-song" data-charsong="${s.id}">
@@ -10274,7 +10578,8 @@
         <div class="info"><div class="st">${esc(s.title)}</div><div class="sa">${esc(s.artist)} · ${esc(state.char.name)}最近在听</div></div>
         <span class="dur">${esc(s.dur)}</span>
       </div>`;
-    }).join('');
+      }).join('');
+    }
   }
   function playSong(id, silent) {
     const s = songById(id);
@@ -10291,8 +10596,9 @@
     renderMusic(); saveState(); if (typeof renderLockMusic === 'function') renderLockMusic(); renderDynamicIsland();
   }
   function stepMusic(step) {
-    const idx = MUSIC_SONGS.findIndex(s => s.id === state.music.cur);
-    playSong(MUSIC_SONGS[((idx < 0 ? 0 : idx) + step + MUSIC_SONGS.length) % MUSIC_SONGS.length].id);
+    const catalog = xmasMusicOn() ? XMAS_SONGS.concat(MUSIC_SONGS) : MUSIC_SONGS;
+    const idx = catalog.findIndex(s => s.id === state.music.cur);
+    playSong(catalog[((idx < 0 ? 0 : idx) + step + catalog.length) % catalog.length].id);
   }
   async function shareSongToChar() {
     const s = songById(state.music.cur);
@@ -10665,8 +10971,19 @@
       labour: '劳动节也不知道歇歇。'
     };
     try {
-      r4PushGroup('family', (groupNames('family').mom || '妈妈'), momLines[fest.id] || `昨晚${fest.name}你没赶上，家里给你留了点东西。`);
-      r4PushGroup('family', (groupNames('family').sis || '妹妹'), (fest.id === 'cny' || fest.id === 'cnye') ? '哥你也太能睡了，红包我先替你收着！' : `哥你昨晚${fest.name}都没出来，我替你多吃了一份。`);
+      if (fest.id === 'xmas' && typeof xmasFamilyGroupTarget === 'function') {
+        const gk = xmasFamilyGroupTarget();
+        if (gk) {
+          const mem = groupMemberNames(gk), all = xmasContactList().filter(c => !c.isChar && (!mem.length || mem.indexOf(c.name) >= 0));
+          const elder = all.find(c => xmasRoleOf(c) === 'elder') || all[0];
+          if (elder) r4PushGroup(gk, elder.name, momLines.xmas);
+          const second = all.find(c => elder && c.name !== elder.name);
+          if (second) r4PushGroup(gk, second.name, xmasRoleOf(second) === 'elder' ? '昨晚圣诞大餐你没赶上，菜给你留了一份，回来热热吃。' : '昨晚的圣诞大餐你没赶上，我给你留了一份。');
+        }
+      } else {
+        r4PushGroup('family', (groupNames('family').mom || '妈妈'), momLines[fest.id] || `昨晚${fest.name}你没赶上，家里给你留了点东西。`);
+        r4PushGroup('family', (groupNames('family').sis || '妹妹'), (fest.id === 'cny' || fest.id === 'cnye') ? '哥你也太能睡了，红包我先替你收着！' : `哥你昨晚${fest.name}都没出来，我替你多吃了一份。`);
+      }
       if (typeof renderGroupChat === 'function') renderGroupChat();
     } catch (e) {}
     pushAssistant(`昨天是${fest.name}……你好像睡过去了。没关系，家里的消息还在，去生活页补过一下吧，补过也算数的。`);
@@ -10837,11 +11154,13 @@
     if (md === '12-25') {
       if (!f.xmasDay && awake && h >= 8) {
         f.xmasDay = 1;
-        festSayChar('圣诞快乐呀！虽然见不到，但我在心里给你留了份礼物。');
-        festSayContact('妈妈', '圣诞快乐，外面热闹，自己也买点好吃的。', 3500);
-        if (Math.random() < 0.6) festSayContact('妹妹', '圣诞快乐哥！不请我吃顿好的吗～', 6000);
-        if (Math.random() < 0.5) festSayContact('陆野', '圣诞快乐，今晚店里有小型live，有空来坐坐？', 8000);
-        setTimeout(() => { try { r4PushGroup('family', '妈妈', '圣诞快乐，晚上家里炖了汤，你那边也吃点热乎的。'); saveState(); if (typeof renderGroupChat === 'function') renderGroupChat(); } catch (e) {} }, 5200);
+        ensureXmasOwnPlans();
+        const ph0 = xmasTimePhase();
+        festSayChar(ph0 && ph0.key === 'morning' ? '圣诞快乐。今天怎么过？' : '圣诞快乐，今天你那边热闹吗？');
+        const gtargets = xmasGreetingTargets();
+        gtargets.forEach((c, i) => { const g = xmasGreetingFor(c); if (g) festSayContact(c.name, g, 3200 + i * 2400); });
+        setTimeout(() => { try { xmasFamilyGroupPost(); } catch (e) {} }, 5200);
+        gtargets.forEach(c => { try { const b = state.xmasOwn && state.xmasOwn[dayKey(state.clock)]; const own = b && b[c.name]; if (own) npcNote(c.name, '圣诞夜：' + own.text); } catch (e) {} });
         saveState();
         return;
       }
@@ -10851,22 +11170,28 @@
           f.xmasGameMsg = 1; saveState();
           setTimeout(() => {
             try {
-              const sis = (state.contacts || []).find(c => /妹妹/.test(String(c.name || '') + String(c.relation || '')));
-              if (sis) {
-                pushContactMsg(sis.id, { role: 'assistant', type: 'minigame', game: 'xmas', title: '圣诞接礼物', sub: '12 秒挑战，点礼物躲炸弹，敢不敢来一局？', text: '[小游戏] 圣诞接礼物', time: fmtHM(state.clock), ts: state.clock }, { incoming: true });
-                try { toast('妹妹发来了一个圣诞小游戏', 2200); } catch (e) {}
-                saveState();
-              }
+              const sender = xmasGameSenderObj(); if (!sender) return;
+              const c = (state.contacts || []).find(x => x.id === sender.id || x.name === sender.name);
+              if (!c) return;
+              pushContactMsg(c.id, { role: 'assistant', type: 'minigame', game: 'xmas', title: '圣诞接礼物', sub: '12 秒挑战，点礼物躲炸弹，敢不敢来一局？', text: '[小游戏] 圣诞接礼物', time: fmtHM(state.clock), ts: state.clock }, { incoming: true });
+              try { toast(c.name + ' 发来了一个圣诞小游戏', 2200); } catch (e) {}
+              saveState();
             } catch (e) {}
           }, 6200);
         }
         if (!f.xmasAmbient && h >= 10) {
           f.xmasAmbient = 1; saveState();
           try {
+            const b = ensureXmasOwnPlans();
+            const clist = xmasContactList(), order = [];
+            if (state.char && state.char.name) order.push(state.char.name);
+            ['cafe', 'younger', 'friend', 'elder', 'other'].forEach(r => { const c = clist.find(x => !x.isChar && xmasRoleOf(x) === r); if (c && order.indexOf(c.name) < 0) order.push(c.name); });
+            if (order.length < 2) clist.forEach(c => { if (order.indexOf(c.name) < 0 && order.length < 2) order.push(c.name); });
             if (Array.isArray(state.moments)) {
-              state.moments.unshift({ author: '陆野', avatar: '陆', color: '#b45309', text: '今晚店里有小型 live，热红酒煮上了，座位不多，来的人记得早点。', time: fmtHM(state.clock), ts: state.clock, image: { grad: 'linear-gradient(135deg,#7c2d12,#f59e0b)', emoji: '🎸' }, likes: 6, liked: false, comments: [] });
-              const _cn = (state.char && state.char.name) || '小柚';
-              state.moments.unshift({ author: _cn, avatar: _cn.slice(0, 1), color: '#ff7aa2', text: '出门买热可可，路边的树都挂上灯了。圣诞夜好像连风都没那么冷。', time: fmtHM(state.clock), ts: state.clock, image: { grad: 'linear-gradient(135deg,#0f172a,#f472b6)', emoji: '🎄' }, likes: 9, liked: false, comments: [] });
+              order.slice(0, 3).forEach(nm => {
+                const c = xmasContactByName(nm), own = b[nm]; if (!c || !own) return;
+                state.moments.unshift({ author: c.name, avatar: String(c.name || '?').slice(0, 1), color: c.isChar ? '#ff7aa2' : (c.color || '#60a5fa'), text: own.moment || own.text, time: fmtHM(state.clock), ts: state.clock, image: { grad: own.grad || 'linear-gradient(135deg,#fbc2eb,#a6c1ee)', emoji: own.emoji || '🎄' }, likes: 2 + (xmasHash(c.name + dayKey(state.clock)) % 8), liked: false, comments: [] });
+              });
               try { renderMoments(); } catch (e) {}
             }
           } catch (e) {}
@@ -10878,10 +11203,16 @@
     if (md === '12-26' && !f.xmasAfter && awake && h >= 9) {
       f.xmasAfter = 1;
       try {
-        if (Array.isArray(state.moments)) {
-          state.moments.unshift({ author: '陆野', avatar: '陆', color: '#b45309', text: '昨晚店里唱到快十一点，今天一开门还飘着热红酒味。', time: fmtHM(state.clock), ts: state.clock, image: { grad: 'linear-gradient(135deg,#78350f,#fbbf24)', emoji: '☕' }, likes: 4, liked: false, comments: [] });
-          try { renderMoments(); } catch (e) {}
-        }
+        const prevKey = dayKey(state.clock - DAY_MS);
+        const b = state.xmasOwn && state.xmasOwn[prevKey] || {};
+        const list = [], used = [];
+        const cafeName = xmasCafeFriend(), cafeC = cafeName ? xmasContactByName(cafeName) : null;
+        if (cafeC) { const liveShop = /驻唱|乐队|livehouse|live house|酒吧|酒馆|live/i.test(xmasTextOf(cafeC)); list.push({ author: cafeC.name, avatar: cafeC.name.slice(0, 1), color: cafeC.color || '#b45309', text: liveShop ? '昨晚店里唱到快十一点，今天一开门还飘着热红酒味。' : '昨晚店里忙到很晚，今天一开门好像还留着昨天的热闹。', image: { grad: 'linear-gradient(135deg,#78350f,#fbbf24)', emoji: '☕' } }); used.push(cafeC.name); }
+        const cn = state.char && state.char.name;
+        if (cn) { const op = b[cn]; list.push({ author: cn, avatar: cn.slice(0, 1), color: '#ff7aa2', text: op ? '昨天' + op.text : '圣诞过完了，路边的彩灯还亮着。今天出门，看见店里在拆装饰。', image: { grad: 'linear-gradient(135deg,#0f172a,#f472b6)', emoji: '🎄' } }); used.push(cn); }
+        const friend = xmasContactList().find(x => !x.isChar && used.indexOf(x.name) < 0 && ['friend', 'younger', 'elder'].indexOf(xmasRoleOf(x)) >= 0);
+        if (friend) { const op = b[friend.name]; list.push({ author: friend.name, avatar: friend.name.slice(0, 1), color: friend.color || '#60a5fa', text: op ? '昨天' + op.text : '圣诞过完了，今天一出门发现街上安静了不少。', image: { grad: 'linear-gradient(135deg,#fde68a,#f59e0b)', emoji: '🎁' } }); used.push(friend.name); }
+        if (Array.isArray(state.moments)) { list.slice(0, 3).forEach(m => state.moments.unshift(Object.assign({ time: fmtHM(state.clock), ts: state.clock, likes: 2 + (xmasHash(m.author) % 9), liked: false, comments: [] }, m))); try { renderMoments(); } catch (e) {} }
       } catch (e) {}
       saveState();
     }
@@ -13689,7 +14020,10 @@
     m.classList.toggle('hidden', servicesTab !== 'map');
     if (c) c.classList.toggle('hidden', servicesTab !== 'city');
     const rain = state.rainDay === dayKey(state.clock);
-    const xmasDay = isXmasDay();
+    const xmasDay = isXmasEveOrDay();
+    const xph = xmasDay ? xmasTimePhase() : null;
+    const xfoodNote = xmasDay ? ('🎄 ' + (xph ? xph.short : '圣诞夜') + (xph && (xph.key === 'lateNight' || xph.key === 'eveLate' || xph.key === 'last') ? '，还在接单的店少了，出餐和配送会慢一些。' : xph && xph.key === 'morning' ? '，不少店刚开门，配送会比平时慢一点。' : '，单子多，商家出餐和配送都会比平时慢一些。')) : '';
+    const xrideNote = xmasDay ? ('🎄 ' + (xph ? xph.short : '圣诞夜') + (xph && xph.key === 'lateNight' ? '，路上车少了，叫车反而要等久一点；动态调价每单 +¥4。' : xph && xph.key === 'morning' ? '，路不算堵，但司机接单慢一点；动态调价每单 +¥4。' : '，路上堵、叫车排队，动态调价每单 +¥4。')) : '';
     const activeFood = (state.foodOrders || []).filter(o => o.status !== 'done' && o.status !== 'cancelled').slice(0, 4);
     const doneFood = (state.foodOrders || []).filter(o => o.status === 'done').slice(0, 2);
     f.innerHTML = `
@@ -13697,7 +14031,7 @@
       ${activeFood.length ? `<div style="font-size:12px;font-weight:800;color:#9a3412;margin:0 2px 2px">🛵 进行中的外卖</div>${activeFood.map(renderFoodCard).join('')}` : ''}
       <div class="svc-card" style="background:linear-gradient(135deg,#fff7ed,#ffedd5)">
         <div style="font-size:13px;font-weight:800;color:#9a3412">现在点什么？</div>
-        <div style="font-size:11.5px;color:#c2410c;margin-top:3px">${xmasDay ? '🎄 圣诞夜单子多，商家出餐和配送都会比平时慢一些。' : (rain ? '下雨天配送会慢一点点，辛苦骑手了。' : '下单后可以看到骑手接单、取餐、配送的全过程，会真的加饱腹。')}</div>
+        <div style="font-size:11.5px;color:#c2410c;margin-top:3px">${xmasDay ? xfoodNote : (rain ? '下雨天配送会慢一点点，辛苦骑手了。' : '下单后可以看到骑手接单、取餐、配送的全过程，会真的加饱腹。')}</div>
       </div>
       <div class="svc-card">
         <div style="display:flex;align-items:center;gap:6px;margin-bottom:2px"><div style="font-size:13px;font-weight:800;color:#9a3412">${xmasTakeoutOn() ? '🎄 圣诞限定 + 平日菜单' : '随便吃点'}</div>${xmasTakeoutOn() ? '<span style="font-size:10px;background:#fce7f3;color:#be185d;border-radius:6px;padding:1px 6px">仅 12.24–12.25</span>' : ''}</div>
@@ -13713,7 +14047,7 @@
       ${typeof rateAppealHtml === 'function' ? rateAppealHtml() : ''}
       <div class="svc-card" style="background:linear-gradient(135deg,#eff6ff,#dbeafe)">
         <div style="font-size:13px;font-weight:800;color:#1e40af">📍 当前位置：${esc(curPlace)}</div>
-        <div style="font-size:11.5px;color:#1d4ed8;margin-top:3px">${xmasDay ? '🎄 圣诞夜路上堵、叫车排队，动态调价每单 +¥4。' : (rain ? '🌧️ 小雨，打车排队久一点，动态调价每单 +¥4。' : '去哪儿？叫个车很快就到，全程能看到司机和车牌。')}${trNow.note ? ' ' + esc('🚦 ' + trNow.note + '。') : ''}</div>
+        <div style="font-size:11.5px;color:#1d4ed8;margin-top:3px">${xmasDay ? xrideNote : (rain ? '🌧️ 小雨，打车排队久一点，动态调价每单 +¥4。' : '去哪儿？叫个车很快就到，全程能看到司机和车牌。')}${trNow.note ? ' ' + esc('🚦 ' + trNow.note + '。') : ''}</div>
       </div>
       ${activeTrips.length ? `<div style="font-size:12px;font-weight:800;color:#1e40af;margin:0 2px 2px">🚕 进行中的行程</div>${activeTrips.map(renderTripCard).join('')}` : ''}
       <div class="svc-card">
@@ -13748,10 +14082,13 @@
     addBill('外卖 · ' + it.name + '（含包装费 ¥' + packFee + '）', -(it.price + packFee), it.emoji);
     if (!Array.isArray(state.foodOrders)) state.foodOrders = [];
     const rainSlow = (typeof isRainingNow === 'function') && isRainingNow();
-    const xmasSlow = isXmasDay();
-    const etaMs = 12000 + Math.round(Math.random() * 3000) + (rainSlow ? 6000 : 0) + (xmasSlow ? 8000 : 0);
+    const xmasSlow = isXmasEveOrDay();
+    const xph = xmasSlow ? xmasTimePhase() : null;
+    const xEta = xph ? (xph.key === 'evening' ? 10000 : (xph.key === 'eveEvening' || xph.key === 'night') ? 9000 : (xph.key === 'lateNight' || xph.key === 'eveLate' || xph.key === 'last') ? 6500 : 7000) : 0;
+    const etaMs = 12000 + Math.round(Math.random() * 3000) + (rainSlow ? 6000 : 0) + (xmasSlow ? xEta : 0);
     const rider = svcPickRider();
-    const slowNote = [rainSlow ? '🌧️ 雨天路滑，配送比平时慢一些，骑手已经在赶了。' : '', xmasSlow ? '🎄 圣诞夜单子多，商家出餐和配送都会慢一些，骑手已经在赶了。' : ''].filter(Boolean).join(' ');
+    const slowNote = [rainSlow ? '🌧️ 雨天路滑，配送比平时慢一些，骑手已经在赶了。' : '', xmasSlow ? ('🎄 ' + (xph ? xph.short + '，' : '圣诞夜，') + '商家出餐和配送都会慢一些，骑手已经在赶了。') : ''].filter(Boolean).join(' ');
+    if (xmasSlow) { try { xmasTraceMark('takeout', null, { name: it.name, emoji: it.emoji }); } catch (e) {} }
     const order = { id: uid('food'), itemId, name: it.name, emoji: it.emoji, price: it.price, packFee, paid: it.price + packFee, status: 'cooking', createdTs: state.clock, readyAt: state.clock + 60000, createdReal: Date.now(), etaMs, rainSlow, xmasSlow, rider, tip: 0, rated: 0, note: slowNote, chat: [{ from: 'them', text: `您好，我是${rider.name}，已接单，正在赶去商家取餐～` }] };
     state.foodOrders.unshift(order);
     if (state.foodOrders.length > 12) state.foodOrders = state.foodOrders.slice(0, 12);
@@ -13792,20 +14129,22 @@
     const p = RIDE_PLACES.find(x => x.id === placeId);
     if (!p) return;
     const rain = (typeof isRainingNow === 'function') && isRainingNow();
-    const xmasDay = isXmasDay();
+    const xmasDay = isXmasEveOrDay();
     const trR = (typeof cityTrafficNow === 'function') ? cityTrafficNow() : { fare: 0, eta: 0, label: '', note: '' };
+    const xphR = xmasDay ? xmasTimePhase() : null;
+    const xmasLabel = xphR ? xphR.tag : '圣诞夜';
     const price = p.price + (rain ? 4 : 0) + (xmasDay ? 4 : 0) + (trR.fare || 0);
     if (state.money < price) return toast('余额不够打车了', 1800);
     state.money -= price;
-    addBill('打车 · ' + p.name + (xmasDay ? '（圣诞夜）' : '') + (rain ? '（雨天）' : '') + (trR.label ? '（' + trR.label + '）' : ''), -price, '🚕');
+    addBill('打车 · ' + p.name + (xmasDay ? '（' + xmasLabel + '）' : '') + (rain ? '（雨天）' : '') + (trR.label ? '（' + trR.label + '）' : ''), -price, '🚕');
     if (!Array.isArray(state.trips)) state.trips = [];
     const etaMs = 7000 + Math.round(Math.random() * 2500) + (rain ? 3000 : 0) + (xmasDay ? 3200 : 0) + (trR.eta || 0) * 450;
     const driver = svcPickDriver();
-    const trip = { id: uid('trip'), destId: p.id, dest: p.name, emoji: p.emoji, price, rainSurge: rain ? 4 : 0, xmasSurge: xmasDay ? 4 : 0, trafficSurge: trR.fare || 0, trafficLabel: trR.label || '', status: 'cooking', createdTs: state.clock, createdReal: Date.now(), etaMs, driver, tip: 0, rated: 0, note: [xmasDay ? '🎄 圣诞夜动态调价 +¥4，路上堵、叫车排队，请耐心等司机。' : '', rain ? '🌧️ 雨天动态调价 +¥4，路上会慢一点，请耐心等司机。' : '', trR.note ? '🚦 ' + trR.note + '。' : ''].filter(Boolean).join(' '), chat: [{ from: 'them', text: `您好，我是${driver.name}，${driver.car} ${driver.plate}，马上到您那边。` }] };
+    const trip = { id: uid('trip'), destId: p.id, dest: p.name, emoji: p.emoji, price, rainSurge: rain ? 4 : 0, xmasSurge: xmasDay ? 4 : 0, trafficSurge: trR.fare || 0, trafficLabel: trR.label || '', status: 'cooking', createdTs: state.clock, createdReal: Date.now(), etaMs, driver, tip: 0, rated: 0, note: [xmasDay ? ('🎄 ' + (xphR ? xphR.short + '，' : '圣诞夜，') + '动态调价 +¥4，路上堵、叫车排队，请耐心等司机。') : '', rain ? '🌧️ 雨天动态调价 +¥4，路上会慢一点，请耐心等司机。' : '', trR.note ? '🚦 ' + trR.note + '。' : ''].filter(Boolean).join(' '), chat: [{ from: 'them', text: `您好，我是${driver.name}，${driver.car} ${driver.plate}，马上到您那边。` }] };
     state.trips.unshift(trip);
     if (state.trips.length > 15) state.trips = state.trips.slice(0, 15);
     renderServices(); updateStatsUI(); saveState(); if (typeof renderDynamicIsland === 'function') renderDynamicIsland();
-    toast(`已叫车去 ${p.name} · ${xmasDay ? '圣诞夜 +¥4 · ' : ''}${rain ? '雨天 +¥4 · ' : ''}${trR.label ? trR.label + ' +¥' + trR.fare + ' · ' : ''}${driver.plate} 接单`, 2400);
+    toast(`已叫车去 ${p.name} · ${xmasDay ? xmasLabel + ' +¥4 · ' : ''}${rain ? '雨天 +¥4 · ' : ''}${trR.label ? trR.label + ' +¥' + trR.fare + ' · ' : ''}${driver.plate} 接单`, 2400);
     setTimeout(() => arriveTrip(trip.id), etaMs);
   }
   function cancelTrip(id) {
@@ -15487,25 +15826,30 @@
   }
   function weatherNow() {
     const d = new Date(state.clock), h = d.getHours(), sea = seasonOf(state.clock);
-    const rain = state.rainDay === dayKey(state.clock);
-    const temp = weatherTempAt(state.clock, rain);
-    const snow = rain && temp <= 2;
-    const cond = rain ? (snow ? '🌨️ 小雪' : '🌧️ 小雨') : (sea.key === 'summer' && h >= 10 && h < 16 ? '☀️ 晴' : ((h >= 6 && h < 18) ? '⛅ 多云' : '🌙 晴间多云'));
+    const baseRain = state.rainDay === dayKey(state.clock);
+    const xmasWhite = isXmasEveOrDay() && xmasSnowAllowed();
+    const rain = baseRain || xmasWhite;
+    const shift = xmasWhite ? ((h < 7 || h >= 18) ? -6 : -4) : 0;
+    const temp = weatherTempAt(state.clock, baseRain) + shift;
+    const snow = (baseRain && temp <= 2) || xmasWhite;
+    const cond = rain ? (snow ? (xmasWhite ? '🌨️ 圣诞小雪' : '🌨️ 小雪') : '🌧️ 小雨') : (sea.key === 'summer' && h >= 10 && h < 16 ? '☀️ 晴' : ((h >= 6 && h < 18) ? '⛅ 多云' : '🌙 晴间多云'));
     let tip;
-    if (rain) tip = snow ? '下雪了，路滑，出门注意脚下和保暖。' : '下雨了，出门记得带伞，路上慢一点。';
+    if (xmasWhite) tip = '圣诞夜下起了小雪，路滑，出门注意脚下和保暖。';
+    else if (rain) tip = snow ? '下雪了，路滑，出门注意脚下和保暖。' : '下雨了，出门记得带伞，路上慢一点。';
     else if (sea.key === 'winter') tip = (h < 7 ? '清晨很冷，围巾手套都带上。' : h < 18 ? '冬日难得有太阳，可以出去晒晒。' : '晚上冷得快，早点回家。');
     else if (sea.key === 'summer') tip = (h >= 10 && h < 16 ? '午后很晒，尽量避开大太阳出门。' : '夏夜有点闷，晚风还算舒服。');
     else if (sea.key === 'spring') tip = (h < 9 ? '春晨微凉，加件薄外套。' : '春天不冷不热，适合出去走走。');
     else tip = (h < 9 ? '秋晨凉，记得穿外套。' : h < 18 ? '秋高气爽，风里有点桂花味。' : '晚上降温了，回家路上注意保暖。');
-    const hi = Math.max(temp, weatherTempAt(state.clock - h * 3600000 + 14 * 3600000, rain) + (rain ? 0 : 1));
-    const lo = Math.min(temp, weatherTempAt(state.clock - h * 3600000 + 5 * 3600000, rain) - 1);
-    return { d, h, temp, cond, rain, snow, tip, hi, lo, season: sea, feels: temp + (rain ? -3 : (sea.key === 'winter' ? -3 : (sea.key === 'summer' ? 2 : 0))) };
+    const hi = Math.max(temp, weatherTempAt(state.clock - h * 3600000 + 14 * 3600000, baseRain) + (xmasWhite ? -4 : 0) + (rain ? 0 : 1));
+    const lo = Math.min(temp, weatherTempAt(state.clock - h * 3600000 + 5 * 3600000, baseRain) + (xmasWhite ? -6 : 0) - 1);
+    return { d, h, temp, cond, rain, snow, tip, hi, lo, season: sea, xmasSnow: xmasWhite, feels: temp + (rain ? -3 : (sea.key === 'winter' ? -3 : (sea.key === 'summer' ? 2 : 0))) };
   }
   function renderWeather() {
     const w = weatherNow();
     const { d, h, temp, cond, rain, tip, season } = w;
     const t = $('#weather-temp'); if (t) t.textContent = temp + '°';
-    const c = $('#weather-cond'); if (c) c.textContent = cond + ' · ' + season.name + '季';
+    const wc = $('#weather-city'); if (wc) { const city = String((state.world && state.world.city) || '杭州').trim() || '杭州'; wc.textContent = city === '杭州' ? '杭州 · 西湖区' : city + ' · 你所在的城市'; }
+    const c = $('#weather-cond'); if (c) c.textContent = cond + ' · ' + season.name + '季' + (xmasDateLabel() ? ' · ' + xmasDateLabel() : '');
     const hl = $('#weather-hilo'); if (hl) hl.textContent = `最高 ${w.hi}° · 最低 ${w.lo}° · 体感 ${w.feels}° · ${tip}`;
     const day = d.getDate();
     const humidity = clamp((rain ? 78 : season.key === 'summer' ? 68 : season.key === 'winter' ? 42 : 56) + (day * 7 + h) % 16, 20, 98);
@@ -15520,7 +15864,7 @@
       for (let k = 0; k < 6; k++) {
         const hh = (h + k) % 24;
         const base = new Date(state.clock); base.setHours(h, 0, 0, 0); base.setTime(base.getTime() + k * 3600000);
-        const tt = weatherTempAt(base.getTime(), rain);
+        const tt = weatherTempAt(base.getTime(), state.rainDay === dayKey(base.getTime())) + (w.xmasSnow ? ((hh < 7 || hh >= 18) ? -6 : -4) : 0);
         const ico = rain ? (w.snow ? '🌨️' : '🌧️') : ((hh >= 6 && hh < 19) ? (season.key === 'summer' ? '☀️' : '⛅') : '🌙');
         html += `<div><span>${pad(hh)}:00</span><span class="wh-ico">${ico}</span><span>${tt}°</span></div>`;
       }
@@ -15534,9 +15878,11 @@
         const dd = new Date(base.getTime() + k * 86400000);
         const kk = seasonOf(dd.getTime()).key;
         const rr = k === 0 ? rain : ((day * 13 + k * 7 + dd.getDate()) % 10 < (kk === 'summer' ? 4 : 3));
-        const hiT = weatherTempAt((() => { const x = new Date(dd); x.setHours(14, 0, 0, 0); return x.getTime(); })(), rr) + 1;
-        const loT = weatherTempAt((() => { const x = new Date(dd); x.setHours(5, 0, 0, 0); return x.getTime(); })(), rr) - 1;
-        const ico = rr ? (weatherTempAt(dd.getTime(), true) <= 2 ? '🌨️ 小雪' : '🌧️ 小雨') : (kk === 'summer' ? '☀️ 晴' : kk === 'winter' ? '⛅ 多云' : '🌤️ 晴');
+        const xCold = (isXmasEveOrDay(dd.getTime()) && xmasSnowAllowed()) ? -5 : 0;
+        const hiT = weatherTempAt((() => { const x = new Date(dd); x.setHours(14, 0, 0, 0); return x.getTime(); })(), rr) + xCold + 1;
+        const loT = weatherTempAt((() => { const x = new Date(dd); x.setHours(5, 0, 0, 0); return x.getTime(); })(), rr) + xCold - 1;
+        let ico = rr ? (weatherTempAt(dd.getTime(), true) <= 2 ? '🌨️ 小雪' : '🌧️ 小雨') : (kk === 'summer' ? '☀️ 晴' : kk === 'winter' ? '⛅ 多云' : '🌤️ 晴');
+        if (k === 0 && w.xmasSnow) ico = '🌨️ 圣诞小雪';
         const label = k === 0 ? '今天' : k === 1 ? '明天' : WEEK[dd.getDay()];
         html += `<div class="wrow"><span>${label}</span><span>${ico}</span><span>${hiT}° / ${loT}°</span></div>`;
       }
@@ -15964,14 +16310,19 @@
       const isOther = cm !== m;
       const isToday = dateKey(today) === dk;
       const hasEvent = (state.events || []).some(e => e.date === dk);
-      html += `<button class="cal-cell ${isOther ? 'other' : ''} ${isToday ? 'today' : ''} ${calSelectedDate === dk ? 'selected' : ''}" data-cal-date="${dk}">${dayNum}${hasEvent ? '<span class="dot"></span>' : ''}</button>`;
+      const xLabel = xmasDateLabel(new Date(cy, cm, dayNum).getTime());
+      html += `<button class="cal-cell ${isOther ? 'other' : ''} ${isToday ? 'today' : ''} ${calSelectedDate === dk ? 'selected' : ''}" data-cal-date="${dk}">${dayNum}${xLabel ? `<span style="position:absolute;top:2px;right:3px;font-size:8px;line-height:1;opacity:.9">🎄</span>` : ''}${hasEvent ? '<span class="dot"></span>' : ''}</button>`;
     }
     grid.innerHTML = html;
     const sel = $('#calendar-selected-date');
-    if (sel) sel.textContent = `日程 · ${calSelectedDate}`;
+    const selLabel = xmasDateLabel(new Date(calSelectedDate + 'T12:00:00').getTime());
+    if (sel) sel.textContent = `日程 · ${calSelectedDate}${selLabel ? ' · ' + selLabel : ''}`;
     const evs = (state.events || []).filter(e => e.date === calSelectedDate).sort((a, b) => (a.time || '').localeCompare(b.time || ''));
     const box = $('#calendar-events');
-    if (box) box.innerHTML = evs.map(e => `<div class="list-row"><div class="rt" style="font-size:13px">${esc(e.title)}<span style="display:block;font-size:11px;color:#9aa0a6;font-weight:400">${esc(e.time || '全天')}</span></div></div>`).join('') || '<div style="padding:10px 0;font-size:12px;color:#9aa0a6">这一天没有日程</div>';
+    if (box) {
+      const holHtml = selLabel ? `<div class="list-row" style="background:#fff7f9;border-radius:10px;padding:8px 10px;margin-bottom:6px"><div class="rt" style="font-size:13px;color:#9f1239">🎄 ${esc(selLabel)}<span style="display:block;font-size:11px;color:#b4535d;font-weight:400">日历上的节日，不占用日程</span></div></div>` : '';
+      box.innerHTML = holHtml + (evs.map(e => `<div class="list-row"><div class="rt" style="font-size:13px">${esc(e.title)}<span style="display:block;font-size:11px;color:#9aa0a6;font-weight:400">${esc(e.time || '全天')}</span></div></div>`).join('') || (selLabel ? '' : '<div style="padding:10px 0;font-size:12px;color:#9aa0a6">这一天没有日程</div>'));
+    }
   }
   function checkAlarms() {
     const d = new Date(state.clock);
@@ -31157,6 +31508,7 @@
     r4CreateVote, groupVoteCard, groupVoteCast, openGroupVoteSheet, createGroupVote, round4GroupImgHtml, sendGroupImage, round4Bind,
     round4PlaceInfo, round4MenuFor, round4PlaceChangeText, round4PlaceNoticeHtml, r4PlaceEvolve, round4PlaceDaily, round4OnPlaceArrive,
     round4NoteLatePost, round4LatePostCheck,
+    xmasTimePhase, xmasDateLabel, xmasSnowAllowed, xmasOwnPlanFor, ensureXmasOwnPlans, xmasOwnLine, xmasGreetingFor, xmasGreetingTargets, xmasFamilyGroupPost, xmasCafeFriend, xmasGameSenderObj, xmasInviteCandidates, xmasRoleOf, xmasMakeTraits, xmasTraceMark, xmasAfterglowTrace, xmasAfterglowWindow, xmasAfterglowCardHtml, xmasAfterglowLine, xmasChatLine, xmasBillSummary, xmasMusicOn, XMAS_SONGS, recordMissedFestival, startCustomOpening,
     reset: () => { try { localStorage.removeItem(STORAGE_KEY); } catch (e) {} state = loadState(); lastRoutineKey = routineKey(state.clock); state.pendingReply = false; refreshAll(); }
   };
   /* ===== 存档自动备份到磁盘（/api/backup → /sdcard/Download/DSH-Go/sim-phone-backups） ===== */
