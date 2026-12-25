@@ -328,7 +328,7 @@
     otherChat: { day: '', n: 0, jealousAt: 0 },
     story: null, storyLastStart: 0, storyCooldownUntil: 0, storyUsed: [], storyEnded: null,
     customStory: null, customStoryLastStart: 0, customStoryCooldownUntil: 0, customStoryUsed: [], customStoryEnded: null, customStoryStarting: false,
-    cityPack: null, rumors: [], aftermaths: [], npcCircles: [], rumorDmDay: '', circleDay: '', npcRelTickDay: '',
+    cityPack: null, rumors: [], aftermaths: [], npcCircles: [], rumorDmDay: '', circleDay: '', npcRelTickDay: '', rumorHeardClean: false,
     groupAmbientDay: {}, charLastRecall: 0, pendingMissedCall: false,
     commission: null, commissionOffers: [], rent: { lastMonth: '', remindMonth: '', debt: 0 },
     huajia: { threads: [], lastNew: '' },
@@ -1014,6 +1014,7 @@
       if (typeof merged.rumorDmDay !== 'string') merged.rumorDmDay = '';
       if (typeof merged.circleDay !== 'string') merged.circleDay = '';
       if (typeof merged.npcRelTickDay !== 'string') merged.npcRelTickDay = '';
+      if (typeof merged.rumorHeardClean !== 'boolean') merged.rumorHeardClean = false;
       if (!Array.isArray(merged.commissionOffers)) merged.commissionOffers = [];
       if (!merged.rent || typeof merged.rent !== 'object') merged.rent = { lastMonth: '', remindMonth: '', debt: 0 };
       if (!merged.huajia || typeof merged.huajia !== 'object') merged.huajia = { threads: [], lastNew: '' };
@@ -3054,7 +3055,7 @@
     try { out = npcTrimPhrase(name, out); } catch (e) {}
     return out;
   }
-  function npcInnerPrompt(name) {
+  function npcInnerPrompt(name, playerText) {
     try {
       const cx = buildNpcContext(name);
       if (!cx) return '';
@@ -3072,8 +3073,8 @@
       if (cx.intent) t += `最近心里装着的事：${cx.intent}。`;
       if (cx.schedule) t += `今天要做的事：${cx.schedule}。`;
       try { const _cp = cityPackPromptForLLM(); if (_cp) t += _cp; } catch (e) {}
-      try { const _rm = rumorPromptFor(name); if (_rm) t += _rm; } catch (e) {}
-      try { const _am = aftermathPromptFor(name); if (_am) t += _am; } catch (e) {}
+      try { const _rm = rumorPromptFor(name, playerText); if (_rm) t += _rm; } catch (e) {}
+      try { const _am = aftermathPromptFor(name, playerText); if (_am) t += _am; } catch (e) {}
       try {
         const mm = npcMoodOf(name);
         if (mm < 40) t += '（心情不太好：少用「～」、话更短、少用 emoji，别装开心。）';
@@ -3404,6 +3405,27 @@
     if (!Array.isArray(state.npcCircles)) state.npcCircles = [];
     if (typeof state.rumorDmDay !== 'string') state.rumorDmDay = '';
     if (typeof state.circleDay !== 'string') state.circleDay = '';
+    /* 旧存档迁移一次：此前传闻原文被写进“你听说”和联系人关系记忆，导致每次对话都像在主动翻八卦；清掉后改由当前话题触发 */
+    if (!state.rumorHeardClean) {
+      state.rumorHeardClean = true;
+      try {
+        const rtexts = new Set();
+        state.rumors.forEach(r => { if (!r) return; [r.detail, r.vague, r.distorted, r.exact].forEach(t => { if (t) rtexts.add(String(t).trim()); }); });
+        Object.keys(state.npcs || {}).forEach(nm => {
+          const n = state.npcs[nm];
+          if (n && Array.isArray(n.heard)) n.heard = n.heard.filter(h => {
+            const ht = String((h && h.text) || '').replace(/（和.*?之前的说法不太一样）$/, '').trim();
+            return !rtexts.has(ht);
+          });
+        });
+        const oldRelRe = /跟.+提起了.+的事（(原话|记不太清|传岔了)）$/;
+        Object.keys(state.npcRel || {}).forEach(k => {
+          const rr = state.npcRel[k];
+          if (rr && Array.isArray(rr.mem)) rr.mem = rr.mem.filter(m => !oldRelRe.test(String((m && m.text) || '')));
+        });
+        if (Array.isArray(state.npcMem)) state.npcMem = state.npcMem.filter(m => !oldRelRe.test(String((m && m.text) || '')));
+      } catch (e) {}
+    }
     return { rumors: state.rumors, aftermaths: state.aftermaths };
   }
   function socialNameExists(name) {
@@ -3502,13 +3524,17 @@
       return a;
     } catch (e) { return null; }
   }
-  function aftermathPromptFor(name) {
+  function aftermathPromptFor(name, playerText) {
     try {
       ensureSocialWeb();
+      const pt = String(playerText || '').trim();
+      if (!pt) return '';
       const now = state.clock, lines = [];
       for (const a of state.aftermaths) {
+        if (lines.length >= 1) break;
         const kb = a.knownBy && a.knownBy[name]; if (!kb) continue;
         if (now - (a.ts || 0) > 24 * DAY_MS) continue;
+        if (!aftermathTopicHit(a, pt)) continue;
         if (kb.lastPromptAt && now - kb.lastPromptAt < 6 * 3600000) continue;
         const st = aftermathStage(a, name);
         if (st >= 3) continue;
@@ -3516,11 +3542,10 @@
         const txt = st === 0 ? a.text : (st === 1 ? `大意是：${a.text}（细节记不太清）` : aftermathVariant(a, name));
         lines.push(`· [${tag}] ${txt}`);
         kb.lastPromptAt = now;
-        if (lines.length >= 2) break;
       }
       if (!lines.length) return '';
       saveState();
-      return `\n你记得的旧事（只在话题相关时自然带一句，别主动翻旧账、别每条都提；记不清的就说得含糊，甚至可以记岔）：\n${lines.join('\n')}`;
+      return `\n你想起一件和对方现在这句话有关的旧事：\n${lines.join('\n')}\n（可提可不提：顺口带一句就够了，如果硬提显得突兀，就完全不要提；记不清就说得含糊，甚至可以记岔，别主动翻旧账。）`;
     } catch (e) { return ''; }
   }
   function aftermathTopicHit(a, text) {
@@ -3663,7 +3688,8 @@
       };
       r.vague = detail.length > 12 ? detail.slice(0, Math.max(9, Math.floor(detail.length * 0.5))) + '……具体我也没太听清' : detail;
       r.distorted = buildRumorDistorted(detail, subject, tone, r.id);
-      r.knownBy[origin] = { version: 'exact', day: dk, ts: state.clock, via: 'player', lastMentionAt: 0, lastPromptAt: 0 };
+      /* 刚听玩家亲口说的事，不立刻在下一句里“想起来”复读；隔一阵子或别人再提起时才有回响 */
+      r.knownBy[origin] = { version: 'exact', day: dk, ts: state.clock, via: 'player', lastMentionAt: state.clock, lastPromptAt: state.clock };
       state.rumors.unshift(r);
       if (state.rumors.length > 24) state.rumors.length = 24;
       saveState();
@@ -3690,18 +3716,24 @@
       if (clean0.length < 6) return null;
       const otherNames = socialNpcNames(fromName).filter(n => n !== fromName && n.length >= 2 && clean0.indexOf(n) >= 0);
       const hasSelf = /我/.test(clean0);
-      const selfDisc = /(我(最近|其实|准备|打算|要|想|在|刚|已经|马上|快|今天|明天|周末|下周|下个月))|换工作|辞职|搬家|面试|考研|考试|谈恋爱|对象|分手|生病|住院|攒钱|借钱|欠|租房|买房|学车|减肥|健身|报名|出国|回老家/.test(clean0);
+      /* 只有明显带着强烈情绪/评价，才可能被当成关于第三方的闲话；普通“今天和老周去吃饭”不记 */
+      const thirdEval = /(讨厌|烦死|太烦|好烦|烦透|受够|受不了|过分|离谱|吵架|闹掰|翻脸|绝交|抠门|小气|太凶|欺负|针对|压榨|克扣|骗|渣|出轨|背后说|坏话|欠钱不还|借钱不还|抢我|甩锅|推给我|骂|看不起|恶心|差劲|垃圾)/.test(clean0)
+        || /(人挺好|人不错|帮了大忙|帮了我|帮过我|特别厉害|很厉害|超厉害|很靠谱|靠谱|很温柔|超温柔|暖心|很照顾我|一直帮我|多亏了|升职了|加薪了|考上了|中奖了|脱单了|要结婚了)/.test(clean0);
+      /* 真正值得外传的自我近况：换工作/搬家/面试/考试/生病/借钱等明确事件，而不是“我最近在吃饭” */
+      const selfDisc = hasSelf && (/(准备|打算|决定|计划|马上|下个?月|下下周|下周|明年|年底|最近在考虑|正在考虑|在犹豫).{0,14}(换工作|辞职|跳槽|转行|搬家|搬走|面试|考研|考公|考编|考试|出国|留学|回老家|创业|开店|结婚|订婚|分手|离婚|买房|租房|买车|学车|整形|减肥|住院|做手术)/.test(clean0)
+        || /(换工作了|辞职了|被裁了|失业了|搬家了|搬走了|要去面试|拿到.{0,8}offer|考上.{0,6}(大学|研|公|编)|被录取|怀孕了|订婚了|结婚了|分手了|离婚了|住院了|生病住院|欠了.{0,8}(钱|债)|借了.{0,6}(网贷|高利贷)|谈恋爱了|在一起了|中奖了|升职了|加薪了|涨工资了|签了.{0,6}合同|开了.{0,6}(店|公司)|要去.{0,6}(出差|外派|支教))/.test(clean0));
       let subject = '', detail = '';
       if (otherNames.length) {
+        if (!thirdEval) return null;
         subject = otherNames[0];
         detail = clean0.replace(/我/g, player);
         if (detail.indexOf(subject) < 0 && detail.indexOf(player) < 0) detail = `${player}说${detail}`;
-      } else if (hasSelf && selfDisc) {
+      } else if (selfDisc) {
         subject = player;
         detail = clean0.replace(/我/g, player);
         if (detail.indexOf(player) < 0) detail = `${player}${detail}`;
       } else return null;
-      const tone = /讨厌|烦死|烦人|生气|吵架|分手|借|欠|生病|住院|没做到|讨厌|垃圾|坏话|滚|委屈|难过|失眠/.test(clean0) ? 'tense'
+      const tone = /讨厌|烦死|烦人|太烦|好烦|烦透|受够|受不了|生气|吵架|闹掰|翻脸|分手|借|欠|生病|住院|没做到|垃圾|坏话|滚|委屈|难过|失眠|欺负|针对|压榨|克扣|甩锅|推给我|恶心|差劲/.test(clean0) ? 'tense'
         : (/喜欢|开心|夸|很好|厉害|感谢|谢谢|不错|升职|考上|中奖|请客|礼物|涨工资/.test(clean0) ? 'warm' : 'neutral');
       const tags = rumorTagsFromText(clean0, subject);
       const r = addRumor({ subject, subjectIsPlayer: subject === player, detail, tone, origin: fromName, tags });
@@ -3717,13 +3749,18 @@
     if (/听说|真的假的|谁说的|有什么八卦|最近有什么新鲜事/.test(t)) return true;
     return false;
   }
-  function rumorPromptFor(name) {
+  function rumorPromptFor(name, playerText) {
     try {
       ensureSocialWeb();
+      const pt = String(playerText || '').trim();
+      if (!pt) return '';
       const now = state.clock, lines = [];
       state.rumors.forEach(r => {
+        if (lines.length >= 1) return;
         if (!r || !r.knownBy || !r.knownBy[name]) return;
         if (now - (r.ts || 0) > 20 * DAY_MS) return;
+        /* 只在与对方这句话确实相关时才提示，不向模型常驻投喂八卦 */
+        if (!rumorTopicHit(r, pt)) return;
         const k = r.knownBy[name];
         if (k.lastPromptAt && now - k.lastPromptAt < 6 * 3600000) return;
         const ver = k.version || 'exact';
@@ -3733,14 +3770,12 @@
         else if (k.via) src = `你是听${k.via}说的`;
         else src = `最早是从${r.origin || '别人'}那里传出来的`;
         const trust = ver === 'distorted' ? '你其实也只听了大概，不确定对不对，甚至可能记岔了' : (ver === 'vague' ? '你记得不太全' : '');
-        if (lines.length < 3) {
-          lines.push(`· 关于「${r.subject}」：${txt}（${src}${trust ? '；' + trust : ''}）`);
-          k.lastPromptAt = now;
-        }
+        lines.push(`· 关于「${r.subject}」：${txt}（${src}${trust ? '；' + trust : ''}）`);
+        k.lastPromptAt = now;
       });
       if (!lines.length) return '';
       saveState();
-      return `\n你从别人那里听来的传闻（这些是你确实听人说的，不算偷偷看到玩家和别人私聊；不一定全是真的，只在聊到相关的人或事时自然带一句，别主动反复提，也别直接说“我知道了一个传闻”）：\n${lines.join('\n')}`;
+      return `\n你从别人那里听来的、和对方现在这句话有关的传闻：\n${lines.join('\n')}\n（这只是你听说的，不一定真；可提可不提：顺口带一句或反问一句就够了，如果显得突兀就完全不要提，更不要主动汇报你知道的传闻、别直接说“我知道了一个传闻”。）`;
     } catch (e) { return ''; }
   }
   function rumorLocalLine(name, text) {
@@ -3753,14 +3788,17 @@
       if (k.lastMentionAt && now - k.lastMentionAt < 8 * 3600000) return '';
       const ver = k.version || 'exact', src = k.via === 'player' ? '' : (k.via || r.origin || '别人');
       let line = '';
-      const dbody = String(r.distorted || '').replace(/^听说/, '');
+      /* 对玩家说话时，把记录里的玩家名换成“你”，免得角色当面叫全名像在念档案 */
+      const pn = state.player.name || '';
+      const say = x => pn ? String(x || '').split(pn).join('你') : String(x || '');
+      const dbody = say(String(r.distorted || '').replace(/^听说/, ''));
       if (name === r.subject && ver !== 'exact') {
-        line = ver === 'vague' ? `等等，我怎么好像听${src || '人'}说……${r.vague}？` : `等等，我怎么听${src || '人'}说……${dbody}？这谁传的呀。`;
+        line = ver === 'vague' ? `等等，我怎么好像听${src || '人'}说……${say(r.vague)}？` : `等等，我怎么听${src || '人'}说……${dbody}？这谁传的呀。`;
       } else if (ver === 'exact') {
-        if (k.via === 'player') line = `你之前不是跟我说过嘛，${r.detail}。我记着呢。`;
-        else line = `听${src || '人'}说，${r.detail}。${r.tone === 'tense' ? '我也不知道该不该当真。' : ''}`;
+        if (k.via === 'player') line = `你之前不是跟我说过嘛，${say(r.detail)}。我记着呢。`;
+        else line = `听${src || '人'}说，${say(r.detail)}。${r.tone === 'tense' ? '我也不知道该不该当真。' : ''}`;
       } else if (ver === 'vague') {
-        line = `我好像听${src || '人'}提过一嘴，${r.vague}。记不太清了。`;
+        line = `我好像听${src || '人'}提过一嘴，${say(r.vague)}。记不太清了。`;
       } else {
         line = `我听${src || '人'}说，${dbody}。${fanHash(r.id + '|' + name) % 2 ? '不知道是不是真的。' : '你听过这说法吗？'}`;
       }
@@ -3774,13 +3812,14 @@
       ensureSocialWeb();
       const names = socialNpcNames();
       if (names.length < 2) return 0;
-      const hour = new Date(state.clock).getHours();
       let spreadCount = 0;
       for (const r of state.rumors) {
         if (!r || !r.knownBy || r.lastSpreadDay === dk) continue;
         if (state.clock - (r.ts || 0) > 16 * DAY_MS) continue;
-        if (Object.keys(r.knownBy).length >= Math.min(names.length, 7)) continue;
-        const chance = r.tone === 'tense' ? 0.78 : (r.tone === 'neutral' ? 0.55 : 0.62);
+        /* 同一条闲话：最多传到第三个人知道，且至少隔两天才可能再往外传一次 */
+        if (Object.keys(r.knownBy).length >= Math.min(names.length, 3)) continue;
+        if (r.lastSpreadAt && state.clock - r.lastSpreadAt < 2 * DAY_MS) continue;
+        const chance = r.tone === 'tense' ? 0.22 : (r.tone === 'neutral' ? 0.12 : 0.14);
         if (Math.random() > chance) continue;
         const knowers = Object.keys(r.knownBy).filter(n => socialNameExists(n) && n !== r.subject);
         const listeners = names.filter(n => !r.knownBy[n] && n !== r.subject);
@@ -3804,8 +3843,8 @@
         else ver = rr < 12 ? 'vague' : 'distorted';
         r.knownBy[to] = { version: ver, day: dk, ts: state.clock, via: from, lastMentionAt: 0, lastPromptAt: 0 };
         r.shareCount = (r.shareCount || 0) + 1; r.lastSpreadDay = dk; r.lastSpreadAt = state.clock;
-        try { addNpcMemory(from, to, `${from}跟${to}提起了${r.subject}的事（${rumorVersionLabel(ver)}）`); npcRelBump(from, to, 1); } catch (e) {}
-        try { npcNote(to, rumorVersionText(r, ver), from); } catch (e) {}
+        try { addNpcMemory(from, to, `${from}和${to}私下聊了一会儿`); npcRelBump(from, to, 1); } catch (e) {}
+        /* 不再把传闻原文写进“你听说”：那会被无条件塞进每次对话，只保留在 rumors 里，等聊到相关话题再取用 */
         try {
           if (r.tone === 'tense') {
             if (r.subjectIsPlayer) npcBumpRelation(to, -1);
@@ -3813,21 +3852,8 @@
           }
         } catch (e) {}
         spreadCount++;
-        try {
-          if (state.rumorDmDay !== dk && hour >= 8 && hour < 22 && to !== from && socialAwake(to)) {
-            const dmChance = r.tone === 'tense' ? 0.46 : 0.28;
-            if (Math.random() < dmChance) {
-              let line = '';
-              const verTxt = rumorVersionText(r, ver);
-              if (to === r.subject) line = `我刚听${from}说……${verTxt}。这是真的？谁传出来的呀。`;
-              else if (r.subjectIsPlayer) line = `刚听${from}说${verTxt}……是真的吗？`;
-              else line = `刚听${from}提起${r.subject}：${verTxt}。你之前知道吗？`;
-              npcSendPrivate(to, line);
-              state.rumorDmDay = dk;
-            }
-          }
-        } catch (e) {}
-        if (spreadCount >= 2) break;
+        /* 不再自动给玩家发“刚听 X 说……”的私聊；传话只留在联系人之间，日后聊到相关话题才自然带出 */
+        if (spreadCount >= 1) break;
       }
       if (spreadCount) saveState();
       return spreadCount;
@@ -4258,12 +4284,13 @@
     const _npcRelChar = npcRelBrief(state.char && state.char.name);
     if (_npcRelChar) lines.push('你和身边这些人的关系与记忆（你可以知道，但别直接报分数，也别一次全说出来，合适才自然带一句）：\n' + _npcRelChar);
     try { const _cpChar = cityPackPromptForLLM(); if (_cpChar) lines.push(_cpChar); } catch (e) {}
-    try { const _rmChar = rumorPromptFor(state.char.name); if (_rmChar) lines.push(_rmChar); } catch (e) {}
-    try { const _amChar = aftermathPromptFor(state.char.name); if (_amChar) lines.push(_amChar); } catch (e) {}
+    const _lastUserText = (function () { try { const u = (state.chat || []).filter(m => m.role === 'user').slice(-1)[0]; return u ? String(u.text || '') : ''; } catch (e) { return ''; } })();
+    try { const _rmChar = rumorPromptFor(state.char.name, _lastUserText); if (_rmChar) lines.push(_rmChar); } catch (e) {}
+    try { const _amChar = aftermathPromptFor(state.char.name, _lastUserText); if (_amChar) lines.push(_amChar); } catch (e) {}
     if (lateMin >= 150) lines.push(`补充：他隔了大约 ${Math.round(lateMin / 60)} 个小时才回你。你心里是在意的，第一句可以自然带一点情绪（失落、撒娇或者小小地抱怨一句，别发火也别阴阳怪气），然后再接着聊他说的内容。`);
     try {
       const _lu = (state.chat || []).filter(m => m.role === 'user').slice(-1)[0]; const _rc = npcRecall(state.char.name, _lu ? _lu.text : ''); if (_rc) lines.push(_rc);
-      const _itl = npcInnerPrompt(state.char.name); if (_itl) lines.push(_itl);
+      const _itl = npcInnerPrompt(state.char.name, _lastUserText); if (_itl) lines.push(_itl);
       const _acctLine = npcAccountPrompt(state.char.name);
       if (_acctLine) lines.push('平台账号认知：' + _acctLine);
       lines.push('性别说明：玩家的性别只影响称呼与措辞的细微差别，不影响可选的恋爱对象，也不影响职业与身份；不同 NPC 对性别、恋爱、同性/异性关系有各自不同的看法（有人传统、有人開明、有人调侃、有人不在意），请按你的角色性格与经历自然表达，不要千篇一律。');
@@ -4978,7 +5005,7 @@
       try { noteNpcMention(c.name, text); notePlayerAccountMention(c.name, text); } catch (e) {}
       const _relC = (function () { try { return npcRelBrief(c.name); } catch (e) { return ''; } })();
       const _acctC = (function () { try { return npcAccountPrompt(c.name); } catch (e) { return ''; } })();
-      const _stateC = (function () { try { return npcInnerPrompt(c.name); } catch (e) { return ''; } })();
+      const _stateC = (function () { try { return npcInnerPrompt(c.name, text); } catch (e) { return ''; } })();
       const _rcC = (function () { try { return npcRecall(c.name, text); } catch (e) { return ''; } })();
       const _storyC = (function () { try { return customStoryPromptFor(c.name); } catch (e) { return ''; } })();
       const _targetLine = (function () {
@@ -5715,8 +5742,14 @@
     }
     return null;
   }
+  function isExplicitRelayText(text) {
+    const t = String(text || '');
+    return /(帮我|替我|代我|你帮我|你替我).{0,12}(跟|和|给|向|对).{0,12}(说|讲|转告|带话|带句话|带个话|提一下|问)|(帮我|替我|代我).{0,8}(转告|转达|带话|带句话|带个话)|转告|带个话|带句话|你(去)?(问问|问一下|帮我问)|跟.{0,8}(说一声|讲一声|带个话|带句话)|给.{0,8}(带个话|带句话)|告诉.{0,8}一声/.test(t);
+  }
   function scheduleMentionRelay(from, text) {
     if (!from) return;
+    /* 不再因为提到名字就自动转告；只有明确让玩家带话/转告/去问时才真的转达 */
+    if (!isExplicitRelayText(text)) return;
     const other = findMentionedOtherContact(text, from.id);
     if (!other) return;
     const dk = dayKey(state.clock);
@@ -5725,39 +5758,32 @@
     if (state.networkRelayDay[key] === dk) return;
     state.networkRelayDay[key] = dk;
     saveState();
+    const t = String(text || '').replace(/\s+/g, ' ').trim();
+    /* 把玩家真正要带的话抠出来，而不是只通知“有人提到你了” */
+    let body = t.replace(/^.*?(转告|转达|带个?话|带句话|说一声|讲一声|说说|说|讲|问问|问一下|问|告诉)/, '').replace(/^[，,、：:\s]+/, '');
+    const aliases = (function () { try { return [other.name].concat(typeof realContactAliases === 'function' ? realContactAliases(other.name) : []).filter(Boolean).sort((x, y) => y.length - x.length); } catch (e) { return [other.name]; } })();
+    for (const al of aliases) { if (body.indexOf(al) === 0) { body = body.slice(al.length); break; } }
+    body = body.replace(/^[，,、：:\s]+/, '').replace(/^(说|讲|一声|一下)[，,、：:\s]*/, '').trim();
+    const asking = /问问|问一下|问问他|问问她|问一声/.test(t) || /[？?]|吗|呢|有没有空|是不是|能不能|要不要/.test(body);
     setTimeout(() => {
       if (activitySleeping()) return;
       const r2 = relOf(other.id);
       if (r2.coldUntil && state.clock < r2.coldUntil) return;
       let line;
-      const negMention = typeof REAL_NEG_RE !== 'undefined' && REAL_NEG_RE.test(text);
-      const posMention = typeof REAL_POS_RE !== 'undefined' && REAL_POS_RE.test(text);
-      if (negMention) {
-        r2.upset = Math.min(100, (r2.upset || 0) + 19);
-        bumpRel(other.id, -1);
-        line = (state && state.world) ? `${from.name}跟我说了你的想法，我听着有点不是滋味。有什么直接跟我说就好。`
-          : other.name === '妹妹' ? `${from.name}刚才把你私下说的话转给我了……哥，你真觉得我烦啊？`
-          : other.name === '妈妈' ? `${from.name}跟我说了你的想法，妈心里有点不好受。要是觉得妈哪里做得不对，你直接跟妈讲。`
-          : `${from.name}跟我说了，你对我好像有点意见？有事可以当面说，别在背后讲。`;
-        try { pushPhoneNotif('wechat', other.name + ' 知道了你私下说的话', `你在和${from.name}私聊时说的关于${other.name}的话，被转述给了ta。`, '微信'); } catch (e) {}
-        try { addMemoryEvent(`和${from.name}私下说${other.name}的话，被传到了${other.name}耳朵里`); } catch (e) {}
-        setTimeout(() => toast(`${other.name} 知道了你和${from.name}私下说的话，气氛有点僵`, 2800), 500);
-      } else if (posMention) {
-        bumpRel(other.id, 1);
-        line = (state && state.world) ? `${from.name}跟我说你提到我了，还说了好话——谢谢你呀。`
-          : other.name === '妹妹' ? `${from.name}把你夸我的话转给我了哈哈，谢谢哥！`
-          : other.name === '妈妈' ? `${from.name}跟我说你夸妈了，妈心里美滋滋的，有空回家吃饭。`
-          : `${from.name}跟我说你提起我了，还说我好话——够意思，改天请你。`;
-        try { addMemoryEvent(`${from.name}把你夸${other.name}的话转述了过去`); } catch (e) {}
-      } else if (state && state.world) line = `${from.name}刚跟我聊到你，最近怎么样？`;
-      else if (other.name === '妹妹') line = `${from.name}刚给我发消息，说你问起我了？哥你怎么不直接问我呀。`;
-      else if (other.name === '妈妈') line = `${from.name}刚跟我说你提到我了。家里都好，你别操心，记得吃饭。`;
-      else if (other.name === '爸爸') line = `${from.name}跟我说了，你忙你的，注意休息。`;
-      else if (other.name === '陆野') line = `${from.name}跟我说你提到我了？有空来店里坐坐，新豆子给你留着。`;
-      else if (other.name === '陈默') line = `${from.name}刚跟我说起你，怎么了？周末有空出来打球。`;
-      else line = `${from.name}刚跟我聊到你，说你最近挺忙的。`;
+      if (asking) {
+        const q = body ? body.replace(/^[，,、：:\s]+/, '') : '那件事';
+        line = `${from.name}刚问我${q}，你怎么突然问这个？`;
+      } else if (!body) {
+        line = `${from.name}跟我说你找我有事？怎么了。`;
+      } else {
+        const b = body.replace(/^我/, '你');
+        const bb = /^你/.test(b) ? b : '你' + b;
+        const end = /[。.!！~～]$/.test(bb) ? '' : '。';
+        line = `${from.name}跟我说，${bb}${end}知道了。`;
+      }
       pushContactMsg(other.id, { role: 'assistant', text: line, time: fmtHM(state.clock), ts: state.clock }, { incoming: true });
       toast(`${other.name} 发来了一条消息`, 2200);
+      saveState();
     }, delayMs(6000, 11000));
   }
   function scheduleGroupPrivateDM(kind, text) {
@@ -29895,30 +29921,9 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
 
   /* ---------- 关系网：私聊转述、群聊外传、冲突第三人 ---------- */
   function networkAfterGroupMsg(text) {
-    const t = String(text || ''); if (!t) return;
-    const neg = REAL_NEG_RE.test(t), pos = REAL_POS_RE.test(t);
-    if (!neg && !pos) return;
-    const mentioned = (state.contacts || []).filter(c => !c.isChar && !c.isNet && realContactAliases(c.name).some(a => a && t.indexOf(a) >= 0));
-    mentioned.forEach(c => {
-      if (Math.random() > (neg ? 0.48 : 0.32)) return;
-      setTimeout(() => {
-        if (activitySleeping && activitySleeping()) return;
-        const R = relOf(c.id);
-        if (neg) {
-          R.upset = Math.min(100, (R.upset || 0) + 17); bumpRel(c.id, -1);
-          const line = pick([`你在群里那样说我，我其实看到了。有什么不满意可以直接跟我说。`, `听说你在群里吐槽我了？……我有点难受。`, `群里的话传到我耳朵里了。算了，你对我有意见就直说吧。`]);
-          pushContactMsg(c.id, { role: 'assistant', text: line, time: fmtHM(state.clock), ts: state.clock }, { incoming: true });
-          pushPhoneNotif('wechat', c.name + ' 知道了你在群里说的话', '群里说的话被转发给了' + c.name + '，ta 的语气不太好。', '微信');
-          addMemoryEvent(`在群里说${c.name}的话被传到了ta耳朵里`);
-          toast(`${c.name} 知道你在群里说ta了`, 2600);
-        } else {
-          bumpRel(c.id, 1);
-          pushContactMsg(c.id, { role: 'assistant', text: pick([`看到你在群里夸我了，有点不好意思。`, `谢谢你在群里替我说话，我记着呢。`]), time: fmtHM(state.clock), ts: state.clock }, { incoming: true });
-          toast(`${c.name} 听说你在群里夸ta了，挺高兴`, 2200);
-        }
-        saveState();
-      }, delayMs(4200, 8200));
-    });
+    /* 群里随口提到谁，不再自动传到本人耳朵里（那会像人人都在监听）；
+       真要让谁带话，玩家会明确说“帮我转告/你问问”，由私聊里的转达逻辑处理。 */
+    return;
   }
   function networkConflictEcho(cf) {
     if (!cf) return;
@@ -33316,7 +33321,7 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     weatherNow, seasonOf, weatherTempAt, renderWeather, weatherOutingCheck, weatherJobMod,
     ensureRentLife, rentLifeDaily, rentLifeAction, renderRentLifeCard, rentDaysLeft, rentMovesForState, rentLandlordContact,
     contactRoutine, contactAwake, contactBusyNow, contactReplyDelay, customPersonaKind, customContactRelKind, customStoryLocalDef, customStoryPickTarget, startCustomStory, customStoryFireBeat, customStoryPromptFor, customStoryLLMDef, applyCustomNetLexicon, customAlgoTopic, fanNoteTag,
-    startCustomOpening, _setPendingOnboarding: p => { pendingOnboarding = p; }, _netRandom: () => NET_RANDOM, storyPromptLine, applyCustomPlaceLexicon, applyCustomCityLexicon, buildCustomCityPack, addRumor, addAftermath, notePlayerShare, rumorLocalLine, aftermathLocalLine, spreadRumorsDaily, circleDailyTick, socialDailyTick, refreshNpcCircles, aftermathStage, _rumors: () => state.rumors, _aftermaths: () => state.aftermaths, _npcCircles: () => state.npcCircles, _cityPack: () => state.cityPack,
+    startCustomOpening, _setPendingOnboarding: p => { pendingOnboarding = p; }, _netRandom: () => NET_RANDOM, storyPromptLine, applyCustomPlaceLexicon, applyCustomCityLexicon, buildCustomCityPack, addRumor, addAftermath, notePlayerShare, rumorLocalLine, aftermathLocalLine, spreadRumorsDaily, circleDailyTick, socialDailyTick, refreshNpcCircles, aftermathStage, rumorPromptFor, aftermathPromptFor, npcInnerPrompt, isExplicitRelayText, scheduleMentionRelay, _rumors: () => state.rumors, _aftermaths: () => state.aftermaths, _npcCircles: () => state.npcCircles, _cityPack: () => state.cityPack,
     scanCodesForState, applyCustomJobLexicon, applyCustomMusicLexicon, renderFavorCard, renderXhsShop, openXhsProduct, openDyLive, updatePaycode, _commissionPool: () => COMMISSION_POOL, _dyLiveHosts: () => DY_LIVE_HOSTS, _xhsProducts: () => XHS_PRODUCTS.map(xhsProductView), _huajiaPool: () => HUAJIA_POOL, _meetPlaces: () => MEET_PLACES, _cityBuddies: () => CITY_BUDDIES, _cityActivities: () => CITY_ACTIVITIES, _placeDefs: () => PLACE_DEFS, _placeSvcDefs: () => PLACE_SVC_DEFS, _ridePlaces: () => RIDE_PLACES, _regularDefs: () => REGULAR_DEFS, _r2MeetPlaces: () => R2_MEET_PLACES, _cityEventPool: () => cityEventPool(), takeoutList,
     ensureCreditState, creditRunCycle, creditBorrow, creditRepay, creditCardHtml, creditBuyInstall, CREDIT_INSTALL_ITEMS, creditInstallQuote,
     renderGallery, jbEnsureState, jbJobLevel, jbCrew, jbListHtml, openGalleryItem, renderRentLifeCard,
