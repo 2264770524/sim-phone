@@ -2527,6 +2527,52 @@
       if (t.hasAttribute('data-xmas-ddrink')) { _xmasAct.drink = t.getAttribute('data-xmas-ddrink'); xmasDinnerStartGame(); return; }
     } catch (err) {}
   });
+  async function appUpdateCheck() {
+    const st = document.getElementById('update-status');
+    const set = t => { if (st) st.textContent = t; };
+    set('正在检查更新（git fetch）…');
+    try {
+      const r = await fetch('/api/update/check');
+      const d = await r.json();
+      if (!d || !d.ok) { set('检查失败：' + String((d && d.message) || '网络或 git 出错').slice(0, 120)); return null; }
+      if (d.behind) {
+        const c = (d.commits || []).slice(0, 3).join('；').slice(0, 100);
+        set(`发现新版本：${d.current} → ${d.latest}（${(d.commits || []).length} 个新提交${c ? '：' + c : ''}）`);
+        try { toast(`发现新版本 ${d.latest}`, 2000); } catch (e) {}
+      } else set(`当前已是最新版本（${d.current}）`);
+      return d;
+    } catch (e) { set('检查失败：连不上本机服务'); return null; }
+  }
+  async function appUpdateApply() {
+    const st = document.getElementById('update-status');
+    const btn = document.getElementById('update-apply-btn'), btn2 = document.getElementById('update-check-btn');
+    const set = t => { if (st) st.textContent = t; };
+    set('正在更新（拉取 GitHub 并合并，请稍等）…');
+    if (btn) btn.disabled = true; if (btn2) btn2.disabled = true;
+    try {
+      const r = await fetch('/api/update/apply', { method: 'POST' });
+      const d = await r.json();
+      if (d && d.ok) {
+        if (d.updated) {
+          set(`已更新：${d.previous} → ${d.current}，即将刷新页面…`);
+          try { toast(`更新完成（${d.current}），正在刷新`, 2400); } catch (e) {}
+          setTimeout(() => { try { location.reload(); } catch (e) {} }, 900);
+        } else {
+          set(`已是最新版本（${d.current}）`);
+          try { toast('已是最新版本', 1800); } catch (e) {}
+        }
+      } else set('更新失败：' + String((d && d.message) || '未知错误').slice(0, 140));
+    } catch (e) { set('更新失败：连不上本机服务'); }
+    finally { if (btn) btn.disabled = false; if (btn2) btn2.disabled = false; }
+  }
+  document.addEventListener('click', e => {
+    try {
+      const t = e.target && e.target.closest ? e.target.closest('#update-check-btn,#update-apply-btn') : null;
+      if (!t) return;
+      e.preventDefault();
+      if (t.id === 'update-check-btn') appUpdateCheck(); else appUpdateApply();
+    } catch (err) {}
+  });
   document.addEventListener('click', e => {
     try {
       const op = e.target && e.target.closest ? e.target.closest('[data-outing-place]') : null;

@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import zlib from 'node:zlib';
+import { execFile } from 'node:child_process';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT || 8080);
@@ -65,6 +66,14 @@ function normalizeBase(base) {
 }
 
 const gzCache = new Map();
+
+function runGit(args, timeoutMs = 45000) {
+  return new Promise(resolve => {
+    execFile('git', args, { cwd: __dirname, timeout: timeoutMs, maxBuffer: 1024 * 1024 }, (err, stdout, stderr) => {
+      resolve({ ok: !err, stdout: String(stdout || '').trim(), stderr: String(stderr || '').trim(), error: err ? (err.message || String(err)) : '' });
+    });
+  });
+}
 
 const server = http.createServer(async (req, res) => {
   if (req.method === 'OPTIONS') {
@@ -146,6 +155,32 @@ const server = http.createServer(async (req, res) => {
     }
     sendJson(res, 405, { ok: false, message: 'method not allowed' });
     return;
+  }
+
+  if (url.pathname === '/api/update/check' && req.method === 'GET') {
+    try {
+      const f = await runGit(['fetch', 'origin', 'main'], 45000);
+      if (!f.ok) { sendJson(res, 502, { ok: false, message: 'git fetch 失败：' + (f.stderr || f.error).slice(0, 200) }); return; }
+      const cur = await runGit(['rev-parse', '--short', 'HEAD']);
+      const lat = await runGit(['rev-parse', '--short', 'origin/main']);
+      const lg = await runGit(['log', '--oneline', 'HEAD..origin/main', '-8']);
+      const commits = (lg.ok && lg.stdout) ? lg.stdout.split('\n').filter(Boolean) : [];
+      sendJson(res, 200, { ok: true, current: cur.stdout, latest: lat.stdout, behind: commits.length > 0, commits });
+      return;
+    } catch (e) { sendJson(res, 500, { ok: false, message: String((e && e.message) || e) }); return; }
+  }
+  if (url.pathname === '/api/update/apply' && req.method === 'POST') {
+    try {
+      const cur0 = await runGit(['rev-parse', '--short', 'HEAD']);
+      const f = await runGit(['fetch', 'origin', 'main'], 45000);
+      if (!f.ok) { sendJson(res, 502, { ok: false, message: 'git fetch 失败：' + (f.stderr || f.error).slice(0, 200) }); return; }
+      const m = await runGit(['merge', '--ff-only', 'origin/main'], 30000);
+      const cur1 = await runGit(['rev-parse', '--short', 'HEAD']);
+      if (!m.ok) { sendJson(res, 409, { ok: false, message: '合并失败（本地可能有冲突改动）：' + (m.stderr || m.error).slice(0, 220), current: cur1.stdout }); return; }
+      try { await new Promise(r2 => { execFile('sh', ['sync.sh'], { cwd: __dirname, timeout: 20000 }, () => r2()); }); } catch (e2) {}
+      sendJson(res, 200, { ok: true, updated: cur0.stdout !== cur1.stdout, previous: cur0.stdout, current: cur1.stdout });
+      return;
+    } catch (e) { sendJson(res, 500, { ok: false, message: String((e && e.message) || e) }); return; }
   }
 
   if (url.pathname === '/api/chat' && req.method === 'POST') {
