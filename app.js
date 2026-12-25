@@ -2524,7 +2524,7 @@
       if (t.hasAttribute('data-xmas-recip2')) { xmasAppleFinish(t.getAttribute('data-xmas-recip2')); return; }
       if (t.hasAttribute('data-xmas-dmain')) { _xmasAct.main = t.getAttribute('data-xmas-dmain'); xmasDinnerPick('side'); return; }
       if (t.hasAttribute('data-xmas-dside')) { _xmasAct.side = t.getAttribute('data-xmas-dside'); xmasDinnerPick('drink'); return; }
-      if (t.hasAttribute('data-xmas-ddrink')) { _xmasAct.drink = t.getAttribute('data-xmas-ddrink'); xmasDinnerCook(); return; }
+      if (t.hasAttribute('data-xmas-ddrink')) { _xmasAct.drink = t.getAttribute('data-xmas-ddrink'); xmasDinnerStartGame(); return; }
     } catch (err) {}
   });
   document.addEventListener('click', e => {
@@ -9542,7 +9542,7 @@
     const rbtn = (attr, title, desc) => `<button type="button" ${attr} style="display:block;width:100%;text-align:left;border:1px solid #e5e7eb;background:#fff;border-radius:12px;padding:10px 12px;margin-bottom:8px;font-family:inherit;font-size:13px"><b>${title}</b><div style="font-size:11.5px;color:#6b7280;margin-top:3px;line-height:1.55">${desc}</div></button>`;
     const html = `<div style="padding:6px 14px 16px;font-size:13px;line-height:1.6">
       <div style="font-size:12px;color:#6b7280;margin-bottom:9px">圣诞夜怎么吃？${cafeName ? '三条路' : '两条路'}，花的时间和钱不一样。</div>
-      ${rbtn('data-xmas-droute="home"', '🏠 在家做', '挑主菜、配菜和饮品，自己开火。约 75 分钟，食材 ¥64 起，能请人回来一起吃。')}
+      ${rbtn('data-xmas-droute="home"', '🏠 在家做', '挑好主菜、配菜和饮品，再进厨房亲手一步步做出来。约 75 分钟，食材 ¥78 起，能请人回来一起吃。')}
       ${cafeName ? rbtn('data-xmas-droute="luye"', '🎸 去' + esc(cafeName) + '店里吃', '今晚有圣诞 live，只留了吧台和角落的位。套餐 ¥78，约 77 分钟，可能会等位。') : ''}
       ${rbtn('data-xmas-droute="takeout"', '🛵 点圣诞外卖', '去外卖 App 看今晚限定套餐，¥68 起。圣诞夜单子多，骑手会慢一些。')}
       <button type="button" data-xmas-hub="1" style="border:0;background:none;color:#6b7280;font-size:12px;font-family:inherit;padding:4px 0">← 返回圣诞夜</button>
@@ -9577,30 +9577,941 @@
     const html = `<div style="padding:6px 14px 16px;font-size:13px"><div style="font-size:12px;color:#6b7280;margin-bottom:6px">${title}（${chosen}）</div>${list.map(x => xmasBtn((x.emoji || '') + ' ' + x.name, `data-xmas-d${stepNow}="${x.key}"`, '-¥' + x.cost)).join('')}<button type="button" data-xmas-act="dinner" style="border:0;background:none;color:#6b7280;font-size:12px;font-family:inherit;padding:4px 0">← 换一种吃法</button></div>`;
     openGtSheet('🍗 做圣诞大餐', html);
   }
-  async function xmasDinnerCook() {
+  /* ===== 圣诞大餐 · 厨房做饭小游戏 ===== */
+  let _xd = null;
+  function xmasDinnerStopGame() {
     try {
-      const st = _xmasAct; if (!st || st.type !== 'dinner' || !st.main || !st.side || !st.drink) return;
-      const m = XMAS_DINNER.main.find(x => x.key === st.main), sd = XMAS_DINNER.side.find(x => x.key === st.side), dr = XMAS_DINNER.drink.find(x => x.key === st.drink);
+      if (_xd) {
+        (_xd.timers || []).forEach(t => { try { clearTimeout(t); } catch (e) {} });
+        if (_xd.raf) { try { cancelAnimationFrame(_xd.raf); } catch (e) {} }
+      }
+    } catch (e) {}
+    _xd = null;
+  }
+  function xdMenuMeta() {
+    if (!_xd) return null;
+    return {
+      main: { emoji: _xd.mEmoji, name: _xd.mName },
+      side: { emoji: _xd.sEmoji, name: _xd.sName },
+      drink: { emoji: _xd.dEmoji, name: _xd.dName }
+    };
+  }
+  function xdStepDefs() {
+    if (!_xd) return [];
+    if (_xd.stage === 'main') {
+      if (_xd.mainKey === 'turkey') return [
+        { t: '给火鸡抹黄油', h: '把左上角的黄油一块块拖到火鸡上，抹匀 3 块' },
+        { t: '把火鸡送进烤箱', h: '把火鸡拖进右边的烤箱里' },
+        { t: '烤到外皮金黄', h: '按住下面的「开始烤」别松手，烤到金黄会自动叮一声' }
+      ];
+      if (_xd.mainKey === 'ham') return [
+        { t: '给火腿划花刀', h: '按住火腿，像拿刀一样从左往右划 3 刀' },
+        { t: '刷一层蜂蜜', h: '按住刷子，在火腿上刷 2 遍' },
+        { t: '把火腿送进烤箱', h: '把刷好蜜的火腿拖进右边的烤箱里' },
+        { t: '烤到蜜汁冒泡', h: '按住下面的「开始烤」别松手，烤到表面亮晶晶' }
+      ];
+      return [
+        { t: '把香草塞进鸡腹', h: '把香草束和柠檬片拖到鸡身上，塞进 2 样' },
+        { t: '给鸡皮刷一层油', h: '按住刷子，在鸡皮上刷 2 遍' },
+        { t: '把烤鸡送进烤箱', h: '把鸡拖进右边的烤箱里' },
+        { t: '烤到鸡皮焦香', h: '按住下面的「开始烤」别松手，烤到鸡皮焦香' }
+      ];
+    }
+    if (_xd.stage === 'side') {
+      if (_xd.sideKey === 'mash') return [
+        { t: '土豆下锅', h: '把 3 个土豆拖进汤锅里' },
+        { t: '把土豆捣成泥', h: '按住压泥器，在碗里上下捣 3 下' },
+        { t: '加黄油和牛奶', h: '把黄油和牛奶拖进土豆泥里拌匀' }
+      ];
+      if (_xd.sideKey === 'ginger') return [
+        { t: '把面团擀平', h: '按住擀面杖，在面团上来回擀 3 次' },
+        { t: '压出饼干形状', h: '把 3 个模具拖到面团上压出形状' },
+        { t: '烤姜饼', h: '按住下面的「开始烤」，把姜饼烤到微焦' }
+      ];
+      return [
+        { t: '撕生菜叶', h: '把 3 片生菜拖进沙拉碗里' },
+        { t: '加点草莓和香橙', h: '把草莓和香橙拖进碗里' },
+        { t: '把沙拉拌匀', h: '按住沙拉碗，画圈拌 2 圈' }
+      ];
+    }
+    if (_xd.stage === 'drink') {
+      if (_xd.drinkKey === 'wine') return [
+        { t: '把水果和香料下锅', h: '把橙片、肉桂和八角拖进锅里' },
+        { t: '小火慢煮', h: '按住下面的「小火慢煮」，煮到锅里开始冒泡' },
+        { t: '倒进杯子里', h: '把锅拖到右边的杯子里' }
+      ];
+      if (_xd.drinkKey === 'cocoa') return [
+        { t: '倒牛奶', h: '把牛奶拖进马克杯里' },
+        { t: '加可可粉和棉花糖', h: '把可可粉和棉花糖拖进杯子里' },
+        { t: '搅拌均匀', h: '按住杯子，画圈搅拌 1 圈半' }
+      ];
+      return [
+        { t: '打蛋加糖', h: '把鸡蛋和砂糖拖进摇摇杯里' },
+        { t: '倒奶油', h: '把奶油拖进摇摇杯里' },
+        { t: '把蛋奶酒摇匀', h: '按住杯子，左右来回摇 4 下' }
+      ];
+    }
+    return [{ t: '摆盘上桌', h: '把三道菜拖到桌上对应的位置' }];
+  }
+  function xdIngBtn(key, emoji, label, attrs) {
+    return `<button type="button" class="xd-ing" data-xd-ing="${key}" data-xd-emoji="${emoji}" ${attrs || ''}><span class="xd-ing-emoji">${emoji}</span><small>${esc(label)}</small></button>`;
+  }
+  function xdBounce(el) {
+    if (!el) return;
+    try {
+      el.classList.remove('xd-shake');
+      void el.offsetWidth;
+      el.classList.add('xd-shake');
+      setTimeout(() => { try { el.classList.remove('xd-shake'); } catch (e) {} }, 280);
+    } catch (e) {}
+  }
+  function xdSpark(el, sym) {
+    if (!el) return;
+    try {
+      const s = document.createElement('span');
+      s.className = 'xd-spark';
+      s.textContent = sym || '✨';
+      el.appendChild(s);
+      setTimeout(() => { try { if (s.parentNode) s.parentNode.removeChild(s); } catch (e) {} }, 650);
+    } catch (e) {}
+  }
+  function xdHint(text) { try { const el = $('#xd-hint-text'); if (el) el.textContent = text; } catch (e) {} }
+  function xdSay(text) { try { toast(text, 1200); } catch (e) {} }
+
+  /* 拖拽：从材料区拖到目标区域松手 */
+  function xdBindDrag(el, targetSel, onDrop, opts) {
+    if (!el) return;
+    const o = opts || {};
+    el.addEventListener('pointerdown', e => {
+      if (e.button && e.button !== 0) return;
+      e.preventDefault(); e.stopPropagation();
+      const ghost = document.createElement('div');
+      ghost.className = 'xd-ghost';
+      ghost.textContent = o.emoji || el.dataset.xdEmoji || '🍽️';
+      ghost.style.left = e.clientX + 'px';
+      ghost.style.top = e.clientY + 'px';
+      document.body.appendChild(ghost);
+      el.classList.add('dragging');
+      let ended = false;
+      const move = ev => {
+        ev.preventDefault();
+        ghost.style.left = ev.clientX + 'px';
+        ghost.style.top = ev.clientY + 'px';
+      };
+      const cleanup = () => {
+        document.removeEventListener('pointermove', move);
+        document.removeEventListener('pointerup', up);
+        document.removeEventListener('pointercancel', cancel);
+        try { if (ghost.parentNode) ghost.parentNode.removeChild(ghost); } catch (e) {}
+        try { el.classList.remove('dragging'); } catch (e) {}
+      };
+      const up = ev => {
+        if (ended) return;
+        ended = true;
+        cleanup();
+        const hit = document.elementFromPoint(ev.clientX, ev.clientY);
+        const tgt = hit && hit.closest ? hit.closest(targetSel) : null;
+        if (tgt) { try { onDrop(tgt, ev); } catch (err) {} }
+        else {
+          xdBounce(el);
+          if (o.miss) o.miss();
+          else xdHint(o.missText || '拖到高亮的位置再松手');
+        }
+      };
+      const cancel = () => { if (ended) return; ended = true; cleanup(); };
+      document.addEventListener('pointermove', move, { passive: false });
+      document.addEventListener('pointerup', up);
+      document.addEventListener('pointercancel', cancel);
+    });
+  }
+  /* 一遍遍的手上动作：切、捣 */
+  function xdBindStrokeCount(el, o) {
+    if (!el) return;
+    const need = o.need || 3;
+    const minDist = o.minDist || 50;
+    let active = false, lx = 0, ly = 0, dist = 0, count = 0;
+    el.addEventListener('pointerdown', e => {
+      if (o.blocked && o.blocked()) return;
+      if (e.button && e.button !== 0) return;
+      e.preventDefault(); e.stopPropagation();
+      active = true; lx = e.clientX; ly = e.clientY; dist = 0;
+      try { el.setPointerCapture(e.pointerId); } catch (err) {}
+      if (o.onStart) o.onStart(e);
+    });
+    el.addEventListener('pointermove', e => {
+      if (!active) return;
+      e.preventDefault();
+      const dx = e.clientX - lx, dy = e.clientY - ly;
+      dist += Math.hypot(dx, dy);
+      lx = e.clientX; ly = e.clientY;
+      if (o.onMove) o.onMove(e, dist, dx, dy);
+    });
+    const finish = e => {
+      if (!active) return;
+      active = false;
+      try { el.releasePointerCapture(e.pointerId); } catch (err) {}
+      if (dist >= minDist) {
+        count += 1;
+        if (o.onStroke) o.onStroke(count, e);
+        if (count >= need) { if (o.onDone) o.onDone(count); }
+        else if (o.onProgress) o.onProgress(count);
+      } else {
+        if (o.onShort) o.onShort(count);
+        else { xdBounce(el); xdHint('再用力拉长一点'); }
+      }
+    };
+    el.addEventListener('pointerup', finish);
+    el.addEventListener('pointercancel', () => { active = false; if (o.onCancel) o.onCancel(); });
+  }
+  /* 刷子/擀面杖：按住工具在目标上走一趟算一遍 */
+  function xdBindPassTool(toolEl, targetEl, need, opts) {
+    if (!toolEl || !targetEl) return;
+    const o = opts || {};
+    const home = { left: toolEl.style.left, top: toolEl.style.top, right: toolEl.style.right, bottom: toolEl.style.bottom, transform: toolEl.style.transform };
+    let active = false, lx = 0, ly = 0, dist = 0, passed = 0, over = false;
+    toolEl.addEventListener('pointerdown', e => {
+      if (e.button && e.button !== 0) return;
+      e.preventDefault(); e.stopPropagation();
+      active = true; lx = e.clientX; ly = e.clientY; dist = 0; over = false;
+      toolEl.classList.add('dragging');
+      try { toolEl.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+    toolEl.addEventListener('pointermove', e => {
+      if (!active) return;
+      e.preventDefault();
+      const dx = e.clientX - lx, dy = e.clientY - ly;
+      dist += Math.hypot(dx, dy);
+      lx = e.clientX; ly = e.clientY;
+      const stage = document.getElementById('xd-stage');
+      if (stage) {
+        const sr = stage.getBoundingClientRect();
+        toolEl.style.left = (e.clientX - sr.left - toolEl.offsetWidth / 2) + 'px';
+        toolEl.style.top = (e.clientY - sr.top - toolEl.offsetHeight / 2) + 'px';
+        toolEl.style.right = 'auto';
+        toolEl.style.bottom = 'auto';
+      }
+      const tr = targetEl.getBoundingClientRect();
+      if (e.clientX >= tr.left - 18 && e.clientX <= tr.right + 18 && e.clientY >= tr.top - 18 && e.clientY <= tr.bottom + 18) over = true;
+      toolEl.style.transform = `rotate(${Math.max(-24, Math.min(24, dx / 5))}deg) scale(1.05)`;
+      if (o.onMove) o.onMove(e, { dist, over });
+    });
+    const restore = () => {
+      toolEl.style.left = home.left || '';
+      toolEl.style.top = home.top || '';
+      toolEl.style.right = home.right || '';
+      toolEl.style.bottom = home.bottom || '';
+      toolEl.style.transform = home.transform || '';
+      toolEl.classList.remove('dragging');
+      toolEl.style.opacity = '';
+    };
+    const finish = e => {
+      if (!active) return;
+      active = false;
+      try { toolEl.releasePointerCapture(e.pointerId); } catch (err) {}
+      restore();
+      const ok = dist >= (o.minDist || 55) && (!o.requireOver || over);
+      if (ok) {
+        passed += 1;
+        if (o.onPass) o.onPass(passed);
+        if (passed >= need) { if (o.onDone) o.onDone(passed); }
+      } else {
+        xdBounce(toolEl);
+        if (o.onMiss) o.onMiss();
+        else xdHint('按住工具，在食材上走一趟再松手');
+      }
+    };
+    toolEl.addEventListener('pointerup', finish);
+    toolEl.addEventListener('pointercancel', () => { if (active) { active = false; restore(); } });
+  }
+  /* 按住：烤、煮，提前松手会回退 */
+  function xdBindHold(btn, o) {
+    if (!btn) return;
+    const hold = o || {};
+    const ms = hold.ms || 2000;
+    const fill = btn.querySelector('.xd-hold-fill');
+    let active = false, done = false, startTs = 0, raf = 0;
+    const stopRaf = () => {
+      if (raf) { try { cancelAnimationFrame(raf); } catch (e) {} }
+      if (_xd && _xd.raf === raf) _xd.raf = 0;
+      raf = 0;
+    };
+    const tick = ts => {
+      if (!active || done) return;
+      if (!startTs) startTs = ts;
+      const p = Math.min(1, (ts - startTs) / ms);
+      if (fill) fill.style.width = Math.round(p * 100) + '%';
+      if (hold.onProgress) hold.onProgress(p);
+      if (p >= 1) {
+        done = true; active = false; stopRaf();
+        btn.classList.remove('holding');
+        if (hold.onDone) hold.onDone();
+        return;
+      }
+      raf = requestAnimationFrame(tick);
+      if (_xd) _xd.raf = raf;
+    };
+    const begin = e => {
+      if (done) return;
+      if (e.button && e.button !== 0) return;
+      e.preventDefault(); e.stopPropagation();
+      active = true; startTs = 0;
+      btn.classList.add('holding');
+      try { btn.setPointerCapture(e.pointerId); } catch (err) {}
+      raf = requestAnimationFrame(tick);
+      if (_xd) _xd.raf = raf;
+    };
+    const end = e => {
+      if (!active) return;
+      active = false; stopRaf();
+      btn.classList.remove('holding');
+      if (!done) {
+        if (fill) fill.style.width = '0%';
+        if (hold.onProgress) hold.onProgress(0);
+        if (hold.onEarly) hold.onEarly();
+        else xdBounce(btn);
+      }
+    };
+    btn.addEventListener('pointerdown', begin);
+    btn.addEventListener('pointerup', end);
+    btn.addEventListener('pointercancel', end);
+  }
+  /* 画圈：拌沙拉、搅热可可 */
+  function xdBindStir(zoneEl, needTurns, o) {
+    if (!zoneEl) return;
+    const opt = o || {};
+    let active = false, lastAng = null, total = 0, done = false;
+    const center = () => { const r = zoneEl.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
+    const update = () => {
+      const turns = total / (Math.PI * 2);
+      if (opt.onProgress) opt.onProgress(Math.min(1, turns / needTurns), turns);
+      if (!done && turns >= needTurns) {
+        done = true; active = false; lastAng = null;
+        if (opt.onDone) opt.onDone();
+      }
+    };
+    zoneEl.addEventListener('pointerdown', e => {
+      if (done) return;
+      if (e.button && e.button !== 0) return;
+      e.preventDefault(); e.stopPropagation();
+      active = true; lastAng = null;
+      try { zoneEl.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+    zoneEl.addEventListener('pointermove', e => {
+      if (!active || done) return;
+      e.preventDefault();
+      const c = center();
+      const ang = Math.atan2(e.clientY - c.y, e.clientX - c.x);
+      if (lastAng !== null) {
+        let d = ang - lastAng;
+        while (d > Math.PI) d -= Math.PI * 2;
+        while (d < -Math.PI) d += Math.PI * 2;
+        total += Math.abs(d);
+      }
+      lastAng = ang;
+      update();
+    });
+    const end = () => {
+      if (!active) return;
+      active = false; lastAng = null;
+      if (!done && opt.onEnd) opt.onEnd(total / (Math.PI * 2));
+    };
+    zoneEl.addEventListener('pointerup', end);
+    zoneEl.addEventListener('pointercancel', end);
+  }
+  /* 左右摇：蛋奶酒 */
+  function xdBindShakeCup(el, need, o) {
+    if (!el) return;
+    const opt = o || {};
+    let active = false, sx = 0, lastX = 0, sign = 0, flips = 0, done = false;
+    el.addEventListener('pointerdown', e => {
+      if (done) return;
+      if (e.button && e.button !== 0) return;
+      e.preventDefault(); e.stopPropagation();
+      active = true; sx = e.clientX; lastX = e.clientX; sign = 0;
+      el.classList.add('shaking');
+      try { el.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+    el.addEventListener('pointermove', e => {
+      if (!active || done) return;
+      e.preventDefault();
+      const dx = Math.max(-32, Math.min(32, e.clientX - sx));
+      const step = e.clientX - lastX;
+      lastX = e.clientX;
+      el.style.transform = `translateX(calc(-50% + ${dx}px)) rotate(${Math.max(-11, Math.min(11, dx / 3.2))}deg)`;
+      if (Math.abs(step) > 3) {
+        const s = step > 0 ? 1 : -1;
+        if (sign && s !== sign) {
+          flips += 1;
+          if (flips >= 2) el.classList.add('foamy');
+          if (opt.onProgress) opt.onProgress(Math.min(1, flips / need), flips);
+          if (flips >= need && !done) {
+            done = true; active = false;
+            if (opt.onDone) opt.onDone(flips);
+            return;
+          }
+        }
+        sign = s;
+      }
+    });
+    const end = () => {
+      if (!active) return;
+      active = false;
+      el.style.transform = '';
+      el.classList.remove('shaking');
+      if (!done && opt.onEnd) opt.onEnd(flips);
+    };
+    el.addEventListener('pointerup', end);
+    el.addEventListener('pointercancel', end);
+  }
+
+  function xmasDinnerStartGame() {
+    try {
+      const st = _xmasAct;
+      if (!st || st.type !== 'dinner' || !st.main || !st.side || !st.drink) return;
+      const m = XMAS_DINNER.main.find(x => x.key === st.main);
+      const sd = XMAS_DINNER.side.find(x => x.key === st.side);
+      const dr = XMAS_DINNER.drink.find(x => x.key === st.drink);
       if (!m || !sd || !dr) return;
       const si = playerStageInfo();
-      let drinkNote = '';
       const actualDr = (dr.key === 'wine' && si.minor) ? (XMAS_DINNER.drink.find(x => x.key === 'cocoa') || dr) : dr;
-      if (dr.key === 'wine' && si.minor) drinkNote = '（你还没成年，把热红酒换成了热可可）';
+      const drinkNote = (dr.key === 'wine' && si.minor) ? '（你还没成年，把热红酒换成了热可可）' : '';
       const cost = m.cost + sd.cost + actualDr.cost;
-      if ((Number(state.money) || 0) < cost) return toast('食材钱不够，做不了这顿大餐了', 1800);
-      state.money -= cost; try { addBill('圣诞大餐食材', -cost, '🍗'); } catch (e) {}
+      if ((Number(state.money) || 0) < cost) { toast(`食材钱还差一点（需要 ¥${cost}），换便宜点的搭配试试`, 2000); xmasDinnerPick('drink'); return; }
+      xmasDinnerStopGame();
+      _xd = {
+        mainKey: m.key, sideKey: sd.key, drinkKey: actualDr.key,
+        mName: m.name, mEmoji: m.emoji, sName: sd.name, sEmoji: sd.emoji, dName: actualDr.name, dEmoji: actualDr.emoji,
+        cost, drinkNote, stage: 'main', step: 0, plated: { main: false, side: false, drink: false },
+        mistakes: 0, busy: false, settled: false, timers: [], raf: 0
+      };
+      openGtSheet('🍗 圣诞厨房 · 做饭小游戏', '<div id="xd-root"></div>', { keepGame: true });
+      xmasDinnerRender();
+    } catch (e) { toast('厨房没准备好，再试一次', 1400); }
+  }
+  function xdStageClass() { return 'xd-stage xd-stage-' + (_xd ? _xd.stage : ''); }
+  function xmasDinnerRender() {
+    if (!_xd) return;
+    const root = $('#xd-root');
+    if (!root) return;
+    _xd.busy = false;
+    const defs = xdStepDefs();
+    const cur = defs[_xd.step] || { t: '', h: '' };
+    const meta = xdMenuMeta();
+    const stages = [['main', '主菜'], ['side', '配菜'], ['drink', '饮品'], ['plating', '摆盘']];
+    const idx = stages.findIndex(x => x[0] === _xd.stage);
+    const tabs = stages.map((s, i) => `<span class="${i < idx ? 'done' : i === idx ? 'on' : ''}">${s[1]}</span>`).join('');
+    root.innerHTML = `<div class="xd-kitchen">
+      <div class="xd-bar">
+        <div class="xd-menu-line"><b>${meta.main.emoji} ${esc(meta.main.name)}</b><span>+</span><b>${meta.side.emoji} ${esc(meta.side.name)}</b><span>+</span><b>${meta.drink.emoji} ${esc(meta.drink.name)}</b>${_xd.drinkNote ? `<span style="color:#9ca3af">${esc(_xd.drinkNote)}</span>` : ''}</div>
+        <button type="button" class="xd-pick-btn" id="xd-pick-again">换菜</button>
+      </div>
+      <div class="xd-tabs">${tabs}</div>
+      <div class="${xdStageClass()}" id="xd-stage">${xmasDinnerStageHtml()}</div>
+      <div class="xd-hintbox"><b id="xd-hint-title">${esc(cur.t)}</b><span id="xd-hint-text">${esc(cur.h)}</span></div>
+    </div>`;
+    const pick = $('#xd-pick-again');
+    if (pick) pick.addEventListener('click', () => { xmasDinnerStopGame(); _xmasAct = { type: 'dinner' }; xmasDinnerPick('main'); });
+    xdStageBind();
+  }
+  function xdAdvance(delay) {
+    if (!_xd || _xd.busy) return;
+    _xd.busy = true;
+    const id = setTimeout(() => {
+      if (!_xd) return;
+      _xd.busy = false;
+      const defs = xdStepDefs();
+      if (_xd.step + 1 < defs.length) { _xd.step += 1; xmasDinnerRender(); return; }
+      if (_xd.stage === 'main') { _xd.stage = 'side'; _xd.step = 0; xdSay('主菜好了，接着做配菜'); xmasDinnerRender(); return; }
+      if (_xd.stage === 'side') { _xd.stage = 'drink'; _xd.step = 0; xdSay('配菜齐了，最后做饮品'); xmasDinnerRender(); return; }
+      if (_xd.stage === 'drink') { _xd.stage = 'plating'; _xd.step = 0; xdSay('三道都做好了，摆盘上桌'); xmasDinnerRender(); return; }
+    }, delay == null ? 280 : delay);
+    _xd.timers.push(id);
+  }
+  function xdOvenHoldHtml(emoji) {
+    return `<div class="xd-oven xd-oven-big" id="xd-oven">
+        <div class="xd-oven-knob"></div>
+        <div class="xd-oven-door"><span class="xd-oven-food" id="xd-oven-food">${emoji}</span></div>
+        <div class="xd-oven-label" id="xd-oven-label">火候：还生</div>
+      </div>
+      <div class="xd-oven-caption">烤箱预热好了，按住下面的按钮开始烤</div>
+      <button type="button" class="xd-hold-btn" id="xd-hold-btn"><span>🔥 按住开始烤</span><i class="xd-hold-fill"></i></button>`;
+  }
+  function xdOvenDragHtml(emoji, id, cls, label) {
+    return `<div class="xd-board xd-board-left">
+        <div class="xd-board-tag">${esc(label || '砧板')}</div>
+        <div id="${id}" class="xd-food xd-food-lg ${cls || ''}" data-xd-emoji="${emoji}" style="cursor:grab;touch-action:none">${emoji}</div>
+      </div>
+      <div class="xd-oven xd-target-glow" id="xd-oven" data-xd-oven="1">
+        <div class="xd-oven-knob"></div>
+        <div class="xd-oven-door" id="xd-oven-door"><span class="xd-oven-empty">烤箱</span></div>
+        <div class="xd-oven-label">预热好了</div>
+      </div>
+      <div class="xd-stage-note">把${esc(label === '砧板' ? '食材' : label)}拖到右边的烤箱里</div>`;
+  }
+  function xdStageBindOvenDrag() {
+    const el = $('#xd-oven-drag');
+    const oven = $('#xd-oven');
+    if (!el || !oven) return;
+    const emoji = el.dataset.xdEmoji || '🍗';
+    xdBindDrag(el, '#xd-oven', () => {
+      const door = $('#xd-oven-door');
+      if (door) door.innerHTML = `<span class="xd-oven-food">${emoji}</span>`;
+      oven.classList.add('baking');
+      xdSpark(oven, '✨');
+      xdHint('放进烤箱了');
+      xdAdvance(420);
+    }, { emoji, miss: () => { xdBounce(el); xdHint('把食材拖到右边烤箱里'); } });
+  }
+  function xdBindOvenHold(ms, doneText) {
+    const btn = $('#xd-hold-btn');
+    if (!btn) return;
+    const oven = $('#xd-oven');
+    const food = $('#xd-oven-food');
+    const label = $('#xd-oven-label');
+    xdBindHold(btn, {
+      ms: ms || 2300,
+      onProgress: p => {
+        if (!oven || !food) return;
+        if (p <= 0) {
+          oven.classList.remove('baking');
+          food.style.filter = '';
+          if (label) label.textContent = '火候：还生';
+          return;
+        }
+        oven.classList.add('baking');
+        food.style.filter = `sepia(${Math.round(p * 48)}%) saturate(${Math.round(110 + p * 55)}%) brightness(${Math.round(106 - p * 9)}%)`;
+        if (label) label.textContent = p < 0.4 ? '火候：慢慢变色' : p < 0.8 ? '火候：开始冒香' : '火候：快好了';
+      },
+      onEarly: () => { xdBounce(btn); xdHint('还没烤透，松手太早了，再按住久一点'); },
+      onDone: () => {
+        if (label) label.textContent = doneText || '叮！烤好了';
+        xdSpark(oven, '✨');
+        xdAdvance(520);
+      }
+    });
+  }
+  function xmasDinnerStageHtml() {
+    if (!_xd) return '';
+    const k = _xd.stage;
+    if (k === 'main') {
+      if (_xd.mainKey === 'turkey') {
+        if (_xd.step === 0) return `<div class="xd-board"><div class="xd-board-tag">砧板 · 抹黄油</div><div id="xd-turkey" class="xd-food xd-food-xl xd-target-glow">🦃<div class="xd-glaze" id="xd-gloss"></div></div></div><div class="xd-tray">${[1,2,3].map(() => xdIngBtn('butter', '🧈', '黄油')).join('')}</div><div class="xd-stage-note">黄油在左下角 · 拖到火鸡身上</div>`;
+        if (_xd.step === 1) return xdOvenDragHtml('🦃', 'xd-oven-drag', '', '砧板');
+        return xdOvenHoldHtml('🦃');
+      }
+      if (_xd.mainKey === 'ham') {
+        if (_xd.step === 0) return `<div class="xd-board"><div class="xd-board-tag">砧板 · 划花刀</div><div id="xd-ham-cut" class="xd-food-cut"><span class="xd-food xd-food-xl">🍖</span><div class="xd-cut-lines" id="xd-cut-lines"></div><span class="xd-knife" id="xd-knife">🔪</span></div></div><div class="xd-stage-note">按住火腿，用刀从左往右划 3 刀</div>`;
+        if (_xd.step === 1) return `<div class="xd-board"><div class="xd-board-tag">刷蜂蜜</div><div id="xd-ham" class="xd-food xd-food-xl">🍖<div class="xd-cut-lines-static"><i></i><i></i><i></i></div><div class="xd-glaze" id="xd-glaze"></div></div></div><button type="button" class="xd-brush" id="xd-brush" data-xd-emoji="🖌️"><span>🖌️</span><small>刷子</small></button><div class="xd-jar">🍯</div><div class="xd-stage-note">按住刷子，在火腿上刷 2 遍</div>`;
+        if (_xd.step === 2) return xdOvenDragHtml('🍖', 'xd-oven-drag', '', '砧板');
+        return xdOvenHoldHtml('🍖');
+      }
+      if (_xd.step === 0) return `<div class="xd-board"><div class="xd-board-tag">砧板 · 塞香草</div><div id="xd-chicken" class="xd-food xd-food-xl xd-target-glow">🍗<div class="xd-glaze" id="xd-gloss"></div></div></div><div class="xd-tray">${xdIngBtn('herb', '🌿', '香草')}${xdIngBtn('lemon', '🍋', '柠檬')}</div><div class="xd-stage-note">把香草和柠檬拖到鸡身上</div>`;
+      if (_xd.step === 1) return `<div class="xd-board"><div class="xd-board-tag">刷油</div><div id="xd-chicken" class="xd-food xd-food-xl">🍗<div class="xd-glaze xd-oil" id="xd-glaze"></div></div></div><button type="button" class="xd-brush" id="xd-brush" data-xd-emoji="🖌️"><span>🖌️</span><small>油刷</small></button><div class="xd-jar">🫙</div><div class="xd-stage-note">按住油刷，在鸡皮上刷 2 遍</div>`;
+      if (_xd.step === 2) return xdOvenDragHtml('🍗', 'xd-oven-drag', '', '砧板');
+      return xdOvenHoldHtml('🍗');
+    }
+    if (k === 'side') {
+      if (_xd.sideKey === 'mash') {
+        if (_xd.step === 0) return `<div class="xd-pot xd-target-glow" id="xd-pot"><div class="xd-pot-water" style="height:58%"></div><div class="xd-pot-items" id="xd-pot-items"></div><span class="xd-pot-label">汤锅 · 土豆</span></div><div class="xd-tray">${[1,2,3].map(() => xdIngBtn('potato', '🥔', '土豆')).join('')}</div><div class="xd-stage-note">把 3 个土豆拖进汤锅</div>`;
+        if (_xd.step === 1) return `<div class="xd-bowl" id="xd-mash-bowl"><div class="xd-bowl-empty">土豆碗</div><div class="xd-bowl-content" id="xd-mash-content">🥔 🥔 🥔</div><div class="xd-bowl-mash" id="xd-mash-fill"></div></div><button type="button" class="xd-tool" id="xd-masher" data-xd-emoji="🥄" style="right:26px;left:auto;bottom:110px"><span>🥄</span><small>压泥器</small></button><div class="xd-stage-note">按住压泥器，在碗里上下捣 3 下</div>`;
+        return `<div class="xd-bowl" id="xd-mash-bowl"><div class="xd-bowl-content" id="xd-mash-content" style="font-size:0"><div id="xd-mash-pile" style="font-size:42px">🥣</div></div><div class="xd-mash-added" id="xd-mash-added"></div></div><div class="xd-tray">${xdIngBtn('butter', '🧈', '黄油')}${xdIngBtn('milk', '🥛', '牛奶')}</div><div class="xd-stage-note">把黄油和牛奶拖进碗里</div>`;
+      }
+      if (_xd.sideKey === 'ginger') {
+        if (_xd.step === 0) return `<div class="xd-board"><div class="xd-board-tag">擀面</div><div class="xd-dough" id="xd-dough">面团</div></div><button type="button" class="xd-tool" id="xd-rolling-pin" data-xd-emoji="🥖" style="left:24px;bottom:86px"><span>🥖</span><small>擀面杖</small></button><div class="xd-stage-note">按住擀面杖，在面团上来回擀 3 次</div>`;
+        if (_xd.step === 1) return `<div class="xd-board"><div class="xd-board-tag">压饼干模</div><div class="xd-dough xd-dough-flat xd-dough-stamp" id="xd-dough-stamp">面团</div></div><div class="xd-tray">${xdIngBtn('star', '⭐', '星星')}${xdIngBtn('tree', '🎄', '圣诞树')}${xdIngBtn('snow', '⛄', '雪人')}</div><div class="xd-stage-note">把模具拖到面团上压出 3 个形状</div>`;
+        return xdOvenHoldHtml('🍪');
+      }
+      if (_xd.step === 0) return `<div class="xd-bowl xd-bowl-salad xd-target-glow" id="xd-salad-bowl"><div class="xd-bowl-empty">沙拉碗</div><div class="xd-bowl-content" id="xd-salad-items"></div></div><div class="xd-tray">${[1,2,3].map(() => xdIngBtn('lettuce', '🥬', '生菜')).join('')}</div><div class="xd-stage-note">把 3 片生菜撕进沙拉碗</div>`;
+      if (_xd.step === 1) return `<div class="xd-bowl xd-bowl-salad" id="xd-salad-bowl"><div class="xd-bowl-content" id="xd-salad-items">🥬 🥬 🥬</div></div><div class="xd-tray">${xdIngBtn('berry', '🍓', '草莓')}${xdIngBtn('orange', '🍊', '香橙')}</div><div class="xd-stage-note">把草莓和香橙拖进碗里</div>`;
+      return `<div class="xd-bowl xd-bowl-salad xd-bowl-toss" id="xd-toss-bowl"><div class="xd-bowl-content" id="xd-toss-items">🥬🥬🥬🍓🍊</div><span class="xd-toss-spoon" id="xd-toss-spoon">🥄</span></div><div class="xd-stage-note">按住沙拉碗，画圈拌 2 圈</div>`;
+    }
+    if (k === 'drink') {
+      if (_xd.drinkKey === 'wine') {
+        if (_xd.step === 0) return `<div class="xd-pot xd-target-glow" id="xd-wine-pot"><div class="xd-pot-water" id="xd-wine-liquid" style="height:60%;background:linear-gradient(#b91c1c,#7f1d1d)"></div><div class="xd-pot-items" id="xd-wine-items"></div><span class="xd-pot-label">热红酒 · 小锅</span></div><div class="xd-tray">${xdIngBtn('orange', '🍊', '橙片')}${xdIngBtn('cinnamon', '🪵', '肉桂')}${xdIngBtn('anise', '⭐', '八角')}</div><div class="xd-stage-note">把橙片、肉桂和八角拖进锅里</div>`;
+        if (_xd.step === 1) return `<div class="xd-pot" id="xd-wine-pot"><div class="xd-pot-water" id="xd-wine-liquid" style="height:68%;background:linear-gradient(#b91c1c,#7f1d1d)"><div class="xd-pot-items">🍊🪵⭐</div></div><span class="xd-pot-label">热红酒 · 小火慢煮</span></div><div class="xd-oven-caption">锅里已经飘出橙子和肉桂的香味</div><button type="button" class="xd-hold-btn" id="xd-hold-btn"><span>🔥 按住小火慢煮</span><i class="xd-hold-fill"></i></button>`;
+        return `<div class="xd-pot xd-pot-pour" id="xd-wine-pour" data-xd-emoji="🍷" style="cursor:grab;touch-action:none"><div class="xd-pot-water" style="height:66%;background:linear-gradient(#b91c1c,#7f1d1d)"><div class="xd-pot-items">🍊🪵⭐</div></div><span class="xd-pot-label">拖到杯子里</span></div><div class="xd-mug xd-target-glow" id="xd-wine-mug"><div class="xd-mug-liquid" id="xd-wine-cup" style="background:linear-gradient(#b91c1c,#7f1d1d)"></div><span class="xd-mug-label">酒杯</span></div><div class="xd-stage-note">把锅拖到右边杯子上</div>`;
+      }
+      if (_xd.drinkKey === 'cocoa') {
+        if (_xd.step === 0) return `<div class="xd-mug xd-mug-cocoa xd-target-glow" id="xd-cocoa-mug"><div class="xd-mug-liquid" id="xd-cocoa-liquid"></div><span class="xd-mug-label">马克杯</span></div><div class="xd-tray">${xdIngBtn('milk', '🥛', '牛奶')}</div><div class="xd-stage-note">把牛奶拖进马克杯</div>`;
+        if (_xd.step === 1) return `<div class="xd-mug xd-mug-cocoa" id="xd-cocoa-mug"><div class="xd-mug-liquid" id="xd-cocoa-liquid" style="height:62%;background:linear-gradient(#fffdf6,#f3e8d0)"></div><span class="xd-mug-label" style="opacity:.35">马克杯</span></div><div class="xd-tray">${xdIngBtn('cocoa', '🍫', '可可粉')}${xdIngBtn('mallow', '☁️', '棉花糖')}</div><div class="xd-stage-note">把可可粉和棉花糖拖进杯子</div>`;
+        return `<div class="xd-mug xd-mug-cocoa xd-bowl-toss xd-stir-zone" id="xd-cocoa-stir"><div class="xd-mug-liquid" id="xd-cocoa-liquid" style="height:76%;background:linear-gradient(#7c4a2d,#4a2a18)"><span id="xd-cocoa-top">☁️</span></div><span class="xd-mug-label" style="opacity:.3">搅拌</span></div><div class="xd-stage-note">按住杯子，慢慢画圈搅 1 圈半</div>`;
+      }
+      if (_xd.step === 0) return `<div class="xd-shaker xd-shaker-fill xd-target-glow" id="xd-shaker"><div class="xd-shaker-items" id="xd-shaker-items"></div><span>摇摇杯</span></div><div class="xd-tray">${xdIngBtn('egg', '🥚', '鸡蛋')}${xdIngBtn('sugar', '🍬', '砂糖')}</div><div class="xd-stage-note">把鸡蛋和砂糖拖进摇摇杯</div>`;
+      if (_xd.step === 1) return `<div class="xd-shaker" id="xd-shaker"><div class="xd-shaker-liquid" id="xd-shaker-liquid" style="height:55%;background:linear-gradient(#fffdf5,#fde68a)"></div><div class="xd-shaker-items" id="xd-shaker-items">🥚🍬</div><span>摇摇杯</span></div><div class="xd-tray">${xdIngBtn('cream', '🥛', '奶油')}</div><div class="xd-stage-note">把奶油拖进摇摇杯</div>`;
+      return `<div class="xd-shaker xd-shaker-ready" id="xd-shake-cup"><div class="xd-shaker-liquid" style="height:72%;background:linear-gradient(#fffdf5,#fde68a)"></div><span class="xd-shaker-foam"></span><div class="xd-shaker-items">🥚🍬🥛</div><span>按住摇匀</span></div><div class="xd-stage-note">按住杯子，左右来回摇 4 下</div>`;
+    }
+    /* plating */
+    const meta = xdMenuMeta();
+    const slot = (key, cls, label) => `<div class="xd-slot ${cls}" data-xd-slot="${key}"><span class="xd-slot-emoji"></span><span class="xd-slot-label">${label}</span><small>${esc(meta[key].name)}</small></div>`;
+    return `<div class="xd-table"><div class="xd-table-words">圣诞夜 · 自己做的</div>${slot('main', 'xd-slot-main', '主菜')}${slot('side', 'xd-slot-side', '配菜')}${slot('drink', 'xd-slot-drink', '饮品')}</div><div class="xd-serve-tray"><button type="button" class="xd-serve-item" data-xd-serve="main" data-xd-emoji="${meta.main.emoji}"><span>${meta.main.emoji}</span><small>${esc(meta.main.name)}</small></button><button type="button" class="xd-serve-item" data-xd-serve="side" data-xd-emoji="${meta.side.emoji}"><span>${meta.side.emoji}</span><small>${esc(meta.side.name)}</small></button><button type="button" class="xd-serve-item" data-xd-serve="drink" data-xd-emoji="${meta.drink.emoji}"><span>${meta.drink.emoji}</span><small>${esc(meta.drink.name)}</small></button></div>`;
+  }
+  function xdStageBind() {
+    if (!_xd) return;
+    const stage = $('#xd-stage');
+    if (!stage) return;
+    const doMain = _xd.stage === 'main';
+    if (doMain) {
+      const emoji = _xd.mEmoji;
+      if (_xd.mainKey === 'turkey' && _xd.step === 0) {
+        let n = 0;
+        $$('#xd-stage [data-xd-ing="butter"]').forEach(b => {
+          xdBindDrag(b, '#xd-turkey', () => {
+            b.remove(); n += 1;
+            const gl = $('#xd-gloss'); if (gl) gl.style.opacity = String(0.22 + n * 0.24);
+            xdSpark($('#xd-turkey'), '🧈');
+            xdHint(`黄油抹匀了 ${n}/3 块`);
+            if (n >= 3) xdAdvance(340);
+          }, { emoji: '🧈', missText: '把黄油拖到火鸡身上' });
+        });
+      } else if (_xd.mainKey === 'turkey' && _xd.step === 1) xdStageBindOvenDrag();
+      else if (_xd.mainKey === 'turkey' && _xd.step === 2) xdBindOvenHold(2300, '叮！火鸡金黄出炉');
+      else if (_xd.mainKey === 'ham' && _xd.step === 0) {
+        const cut = $('#xd-ham-cut'), knife = $('#xd-knife'), lines = $('#xd-cut-lines');
+        const parent = cut;
+        xdBindStrokeCount(cut, {
+          need: 3, minDist: 58,
+          onStart: () => { if (knife) knife.style.opacity = '1'; },
+          onMove: e => {
+            if (!knife || !parent) return;
+            const pr = parent.getBoundingClientRect();
+            knife.style.left = (e.clientX - pr.left) + 'px';
+            knife.style.top = (e.clientY - pr.top) + 'px';
+          },
+          onStroke: c => {
+            if (lines) {
+              const line = document.createElement('div');
+              line.className = 'xd-cut-line';
+              line.style.top = (28 + (c - 1) * 23) + '%';
+              line.style.transform = `rotate(${-22 + (c - 1) * 17}deg)`;
+              lines.appendChild(line);
+            }
+            xdSpark(cut, '✨');
+            xdHint(`已经划了 ${c}/3 刀，再划几刀更入味`);
+          },
+          onDone: () => { if (knife) knife.style.opacity = '0'; xdAdvance(320); },
+          onShort: () => { if (knife) knife.style.opacity = '.45'; xdHint('刀再划长一点，从火腿一边划到另一边'); }
+        });
+      } else if ((_xd.mainKey === 'ham' || _xd.mainKey === 'chicken') && _xd.step === 1 && _xd.mainKey === 'ham') {
+        const ham = $('#xd-ham');
+        xdBindPassTool($('#xd-brush'), ham, 2, {
+          minDist: 55, requireOver: true,
+          onPass: n => {
+            const gl = $('#xd-glaze'); if (gl) gl.style.opacity = String(0.3 + n * 0.34);
+            xdSpark(ham, '🍯');
+            xdHint(`蜂蜜刷了 ${n}/2 遍`);
+            if (n >= 2) xdAdvance(320);
+          },
+          onMiss: () => xdHint('按住刷子，在火腿上走一趟')
+        });
+      } else if (_xd.mainKey === 'ham' && _xd.step === 2) xdStageBindOvenDrag();
+      else if (_xd.mainKey === 'ham' && _xd.step === 3) xdBindOvenHold(2200, '叮！蜜汁火腿烤好了');
+      else if (_xd.mainKey === 'chicken' && _xd.step === 0) {
+        let n = 0;
+        $$('#xd-stage [data-xd-ing="herb"], #xd-stage [data-xd-ing="lemon"]').forEach(b => {
+          xdBindDrag(b, '#xd-chicken', () => {
+            b.remove(); n += 1;
+            const gl = $('#xd-gloss'); if (gl) gl.style.opacity = String(0.18 + n * 0.2);
+            xdSpark($('#xd-chicken'), n === 1 ? '🌿' : '🍋');
+            xdHint(`已经塞进 ${n}/2 样香料`);
+            if (n >= 2) xdAdvance(340);
+          }, { missText: '把香草和柠檬拖到鸡身上' });
+        });
+      } else if (_xd.mainKey === 'chicken' && _xd.step === 1) {
+        const ch = $('#xd-chicken');
+        xdBindPassTool($('#xd-brush'), ch, 2, {
+          minDist: 55, requireOver: true,
+          onPass: n => {
+            const gl = $('#xd-glaze'); if (gl) gl.style.opacity = String(0.25 + n * 0.3);
+            xdSpark(ch, '✨');
+            xdHint(`鸡皮刷油 ${n}/2 遍`);
+            if (n >= 2) xdAdvance(320);
+          },
+          onMiss: () => xdHint('按住油刷，在鸡皮上走一趟')
+        });
+      } else if (_xd.mainKey === 'chicken' && _xd.step === 2) xdStageBindOvenDrag();
+      else if (_xd.mainKey === 'chicken' && _xd.step === 3) xdBindOvenHold(2200, '叮！香草烤鸡出炉');
+    } else if (_xd.stage === 'side') {
+      if (_xd.sideKey === 'mash' && _xd.step === 0) {
+        let n = 0;
+        $$('#xd-stage [data-xd-ing="potato"]').forEach(b => {
+          xdBindDrag(b, '#xd-pot', () => {
+            b.remove(); n += 1;
+            const items = $('#xd-pot-items'); if (items) items.innerHTML += '<span>🥔</span>';
+            xdSpark($('#xd-pot'), '💧');
+            xdHint(`土豆下锅 ${n}/3 个`);
+            if (n >= 3) xdAdvance(340);
+          }, { emoji: '🥔', missText: '把土豆拖进汤锅' });
+        });
+      } else if (_xd.sideKey === 'mash' && _xd.step === 1) {
+        const tool = $('#xd-masher');
+        const fill = $('#xd-mash-fill');
+        const content = $('#xd-mash-content');
+        xdBindStrokeCount(tool, {
+          need: 3, minDist: 38,
+          onMove: e => {
+            if (!tool) return;
+            const sr = stage.getBoundingClientRect();
+            tool.style.left = (e.clientX - sr.left - 30) + 'px';
+            tool.style.top = (e.clientY - sr.top - 30) + 'px';
+            tool.style.right = 'auto';
+            tool.style.bottom = 'auto';
+            tool.style.transform = 'rotate(-10deg)';
+          },
+          onStroke: c => {
+            if (fill) fill.style.height = (c * 27) + '%';
+            if (content) { content.style.transform = `scaleY(${Math.max(0.35, 1 - c * 0.2)})`; content.style.opacity = String(Math.max(0.3, 1 - c * 0.2)); }
+            xdSpark(tool, '💥');
+            xdHint(`土豆泥捣了 ${c}/3 下`);
+          },
+          onDone: () => xdAdvance(320),
+          onShort: () => { xdBounce(tool); xdHint('按住压泥器，上下拖长一点'); }
+        });
+      } else if (_xd.sideKey === 'mash' && _xd.step === 2) {
+        let n = 0;
+        $$('#xd-stage [data-xd-ing]').forEach(b => {
+          xdBindDrag(b, '#xd-mash-bowl', () => {
+            const key = b.dataset.xdIng;
+            b.remove(); n += 1;
+            const added = $('#xd-mash-added');
+            if (added) added.innerHTML += key === 'butter' ? '<span class="xd-spark" style="position:static;animation:none;font-size:26px">🧈</span>' : '<span class="xd-spark" style="position:static;animation:none;font-size:26px">🥛</span>';
+            xdSpark($('#xd-mash-bowl'), key === 'butter' ? '🧈' : '🥛');
+            xdHint(`奶油土豆泥加了 ${n}/2 样`);
+            if (n >= 2) xdAdvance(340);
+          }, { missText: '把黄油和牛奶拖进碗里' });
+        });
+      } else if (_xd.sideKey === 'ginger' && _xd.step === 0) {
+        const dough = $('#xd-dough');
+        xdBindPassTool($('#xd-rolling-pin'), dough, 3, {
+          minDist: 60, requireOver: true,
+          onPass: n => {
+            if (dough) dough.style.transform = `translate(-50%,-50%) scale(${1 + n * 0.14}, ${1 - n * 0.16})`;
+            xdSpark(dough, '✨');
+            xdHint(`面团擀平 ${n}/3 次`);
+            if (n >= 3) xdAdvance(320);
+          },
+          onMiss: () => xdHint('按住擀面杖，在面团上来回擀')
+        });
+      } else if (_xd.sideKey === 'ginger' && _xd.step === 1) {
+        let n = 0;
+        const dough = $('#xd-dough-stamp');
+        const spots = [{ l: '16%', t: '16%' }, { l: '52%', t: '28%' }, { l: '32%', t: '54%' }];
+        $$('#xd-stage [data-xd-ing]').forEach(b => {
+          xdBindDrag(b, '#xd-dough-stamp', () => {
+            const em = b.dataset.xdEmoji || '⭐';
+            b.remove(); n += 1;
+            if (dough) {
+              const sp = spots[(n - 1) % spots.length];
+              const shape = document.createElement('span');
+              shape.className = 'xd-cookie-shape';
+              shape.textContent = em;
+              shape.style.left = sp.l; shape.style.top = sp.t;
+              dough.appendChild(shape);
+            }
+            xdSpark(dough, '✨');
+            xdHint(`压出了 ${n}/3 块饼干`);
+            if (n >= 3) xdAdvance(360);
+          }, { missText: '把饼干模拖到面团上' });
+        });
+      } else if (_xd.sideKey === 'ginger' && _xd.step === 2) xdBindOvenHold(1700, '叮！姜饼烤好了');
+      else if (_xd.sideKey === 'salad' && _xd.step === 0) {
+        let n = 0;
+        $$('#xd-stage [data-xd-ing="lettuce"]').forEach(b => {
+          xdBindDrag(b, '#xd-salad-bowl', () => {
+            b.remove(); n += 1;
+            const items = $('#xd-salad-items'); if (items) items.innerHTML += '<span>🥬</span>';
+            xdSpark($('#xd-salad-bowl'), '🥬');
+            xdHint(`撕进 ${n}/3 片生菜`);
+            if (n >= 3) xdAdvance(320);
+          }, { emoji: '🥬', missText: '把生菜拖进沙拉碗' });
+        });
+      } else if (_xd.sideKey === 'salad' && _xd.step === 1) {
+        let n = 0;
+        $$('#xd-stage [data-xd-ing]').forEach(b => {
+          xdBindDrag(b, '#xd-salad-bowl', () => {
+            const em = b.dataset.xdEmoji || '🍓';
+            b.remove(); n += 1;
+            const items = $('#xd-salad-items'); if (items) items.innerHTML += `<span>${em}</span>`;
+            xdSpark($('#xd-salad-bowl'), em);
+            xdHint(`沙拉配料放了 ${n}/2 样`);
+            if (n >= 2) xdAdvance(320);
+          }, { missText: '把草莓和香橙拖进沙拉碗' });
+        });
+      } else if (_xd.sideKey === 'salad' && _xd.step === 2) {
+        const bowl = $('#xd-toss-bowl'), items = $('#xd-toss-items'), spoon = $('#xd-toss-spoon');
+        xdBindStir(bowl, 2, {
+          onProgress: (p, turns) => {
+            if (items) items.style.transform = `rotate(${turns * 90}deg)`;
+            if (spoon) spoon.style.transform = `rotate(${-18 + turns * 180}deg)`;
+            xdHint(`已经拌了 ${turns.toFixed(1)}/2 圈`);
+          },
+          onEnd: turns => { if (turns < 2) xdHint(`还差一点，继续画圈拌到 2 圈（现在 ${turns.toFixed(1)} 圈）`); },
+          onDone: () => { xdSpark(bowl, '🥗'); xdHint('沙拉拌好了'); xdAdvance(320); }
+        });
+      }
+    } else if (_xd.stage === 'drink') {
+      if (_xd.drinkKey === 'wine' && _xd.step === 0) {
+        let n = 0;
+        $$('#xd-stage [data-xd-ing]').forEach(b => {
+          xdBindDrag(b, '#xd-wine-pot', () => {
+            const em = b.dataset.xdEmoji || '🍊';
+            b.remove(); n += 1;
+            const items = $('#xd-wine-items'); if (items) items.innerHTML += `<span>${em}</span>`;
+            xdSpark($('#xd-wine-pot'), em);
+            xdHint(`锅里放了 ${n}/3 样`);
+            if (n >= 3) xdAdvance(340);
+          }, { missText: '把水果和香料拖进锅里' });
+        });
+      } else if (_xd.drinkKey === 'wine' && _xd.step === 1) {
+        const pot = $('#xd-wine-pot'), liquid = $('#xd-wine-liquid');
+        xdBindHold($('#xd-hold-btn'), {
+          ms: 2000,
+          onProgress: p => {
+            if (!pot) return;
+            if (p <= 0) { pot.classList.remove('simmering'); if (liquid) liquid.style.background = 'linear-gradient(#b91c1c,#7f1d1d)'; return; }
+            pot.classList.add('simmering');
+            if (liquid) liquid.style.background = `linear-gradient(#b91c1c, #7f1d1d)`;
+          },
+          onEarly: () => { xdBounce($('#xd-hold-btn')); xdHint('还没热透，再按住煮一会儿'); },
+          onDone: () => { xdSpark(pot, '♨️'); xdHint('热红酒煮好了'); xdAdvance(420); }
+        });
+      } else if (_xd.drinkKey === 'wine' && _xd.step === 2) {
+        const pot = $('#xd-wine-pour');
+        xdBindDrag(pot, '#xd-wine-mug', () => {
+          const cup = $('#xd-wine-cup'); if (cup) cup.style.height = '72%';
+          xdSpark($('#xd-wine-mug'), '🍷');
+          xdHint('热红酒倒进杯子了');
+          xdAdvance(480);
+        }, { emoji: '🍷', missText: '把锅拖到右边的杯子上' });
+      } else if (_xd.drinkKey === 'cocoa' && _xd.step === 0) {
+        const liquid = $('#xd-cocoa-liquid');
+        $$('#xd-stage [data-xd-ing="milk"]').forEach(b => {
+          xdBindDrag(b, '#xd-cocoa-mug', () => {
+            b.remove();
+            if (liquid) { liquid.style.height = '64%'; liquid.style.background = 'linear-gradient(#fffdf6,#f3e8d0)'; }
+            xdSpark($('#xd-cocoa-mug'), '🥛');
+            xdHint('牛奶倒好了');
+            xdAdvance(380);
+          }, { emoji: '🥛', missText: '把牛奶拖进马克杯' });
+        });
+      } else if (_xd.drinkKey === 'cocoa' && _xd.step === 1) {
+        let n = 0;
+        const liquid = $('#xd-cocoa-liquid');
+        $$('#xd-stage [data-xd-ing]').forEach(b => {
+          xdBindDrag(b, '#xd-cocoa-mug', () => {
+            const key = b.dataset.xdIng;
+            b.remove(); n += 1;
+            if (liquid) liquid.style.background = key === 'cocoa' ? 'linear-gradient(#7c4a2d,#4a2a18)' : 'linear-gradient(#8a5634,#5b3320)';
+            const label = $('#xd-cocoa-mug .xd-mug-label'); if (label) label.style.opacity = '0';
+            if (key === 'mallow' && liquid) liquid.innerHTML = '<span style="font-size:18px">☁️</span>';
+            xdSpark($('#xd-cocoa-mug'), key === 'cocoa' ? '🍫' : '☁️');
+            xdHint(`杯子加了 ${n}/2 样`);
+            if (n >= 2) xdAdvance(360);
+          }, { missText: '把可可粉和棉花糖拖进杯子' });
+        });
+      } else if (_xd.drinkKey === 'cocoa' && _xd.step === 2) {
+        const mug = $('#xd-cocoa-stir'), top = $('#xd-cocoa-top');
+        xdBindStir(mug, 1.5, {
+          onProgress: (p, turns) => {
+            if (top) top.style.transform = `rotate(${turns * 140}deg) scale(${1 + p * 0.2})`;
+            xdHint(`搅了 ${turns.toFixed(1)}/1.5 圈`);
+          },
+          onEnd: turns => { if (turns < 1.5) xdHint(`再画圈搅一会儿（现在 ${turns.toFixed(1)} 圈）`); },
+          onDone: () => { xdSpark(mug, '☕'); xdHint('热可可搅匀了'); xdAdvance(320); }
+        });
+      } else if (_xd.drinkKey === 'nog' && _xd.step === 0) {
+        let n = 0;
+        $$('#xd-stage [data-xd-ing]').forEach(b => {
+          xdBindDrag(b, '#xd-shaker', () => {
+            const em = b.dataset.xdEmoji || '🥚';
+            b.remove(); n += 1;
+            const items = $('#xd-shaker-items'); if (items) items.innerHTML += `<span>${em}</span>`;
+            xdSpark($('#xd-shaker'), em);
+            xdHint(`摇摇杯放了 ${n}/2 样`);
+            if (n >= 2) xdAdvance(320);
+          }, { missText: '把鸡蛋和砂糖拖进摇摇杯' });
+        });
+      } else if (_xd.drinkKey === 'nog' && _xd.step === 1) {
+        const liquid = $('#xd-shaker-liquid');
+        $$('#xd-stage [data-xd-ing="cream"]').forEach(b => {
+          xdBindDrag(b, '#xd-shaker', () => {
+            b.remove();
+            if (liquid) liquid.style.height = '72%';
+            xdSpark($('#xd-shaker'), '🥛');
+            xdHint('奶油倒进去了');
+            xdAdvance(340);
+          }, { emoji: '🥛', missText: '把奶油拖进摇摇杯' });
+        });
+      } else if (_xd.drinkKey === 'nog' && _xd.step === 2) {
+        const cup = $('#xd-shake-cup');
+        xdBindShakeCup(cup, 4, {
+          onProgress: (p, flips) => xdHint(`摇了 ${flips}/4 下，再左右摇匀一点`),
+          onEnd: flips => { if (flips < 4) xdHint(`还没摇匀，再左右摇几下（${flips}/4）`); },
+          onDone: () => { cup.classList.remove('shaking'); cup.style.transform = ''; xdSpark(cup, '✨'); xdHint('蛋奶酒摇匀了'); xdAdvance(360); }
+        });
+      }
+    } else if (_xd.stage === 'plating') {
+      const meta = xdMenuMeta();
+      $$('#xd-stage [data-xd-serve]').forEach(item => {
+        const key = item.dataset.xdServe;
+        xdBindDrag(item, '#xd-stage .xd-slot', (slot) => {
+          const slotKey = slot.dataset.xdSlot;
+          if (slotKey !== key) {
+            xdBounce(item);
+            _xd.mistakes += 1;
+            xdHint(key === 'main' ? '主菜放中间的大盘子里' : key === 'side' ? '配菜放左边的小碟里' : '饮品放右边的杯垫上');
+            return;
+          }
+          item.remove();
+          slot.classList.add('filled');
+          const em = slot.querySelector('.xd-slot-emoji'); if (em) em.textContent = meta[key].emoji;
+          _xd.plated[key] = true;
+          xdSpark(slot, '✨');
+          const done = ['main', 'side', 'drink'].filter(x => _xd.plated[x]).length;
+          xdHint(`摆盘 ${done}/3`);
+          if (done >= 3) {
+            const old = $('#xd-open-btn'); if (old) old.remove();
+            const btn = document.createElement('button');
+            btn.type = 'button'; btn.id = 'xd-open-btn'; btn.className = 'xd-open-btn'; btn.textContent = '🎄 开饭';
+            btn.addEventListener('click', () => { try { xmasDinnerFinish(); } catch (e) {} });
+            const tray = stage.querySelector('.xd-serve-tray'); if (tray) tray.style.display = 'none';
+            stage.appendChild(btn);
+            xdHint('三道菜都摆好了，可以开饭了');
+          }
+        }, { emoji: item.dataset.xdEmoji || meta[key].emoji, missText: '把菜拖到桌上对应的位置' });
+      });
+    }
+  }
+  function xmasDinnerFinish() {
+    try {
+      if (!_xd || _xd.settled) return;
+      const xd = _xd;
+      const st = _xmasAct;
+      if (!st || st.type !== 'dinner') return;
+      const m = XMAS_DINNER.main.find(x => x.key === xd.mainKey);
+      const sd = XMAS_DINNER.side.find(x => x.key === xd.sideKey);
+      const dr = XMAS_DINNER.drink.find(x => x.key === xd.drinkKey);
+      if (!m || !sd || !dr) return;
+      if ((Number(state.money) || 0) < xd.cost) { toast('食材钱不够，做不了这顿大餐了', 1800); return; }
+      xd.settled = true;
+      xd.mistakes = xd.mistakes || 0;
+      const cost = xd.cost;
+      state.money -= cost;
+      try { addBill('圣诞大餐食材', -cost, '🍗'); } catch (e) {}
       advanceMinutes(75);
       state.stats.hunger = clamp((state.stats.hunger || 0) + 45, 0, 100);
       state.stats.energy = clamp((state.stats.energy || 0) - 8, 0, 100);
       state.stats.mood = clamp((state.stats.mood || 0) + 10, 0, 100);
       xmasDoneMap().dinner = 1;
-      xmasTraceMark('homeCooked', null, { menu: `${m.name}+${sd.name}+${actualDr.name}` });
-      const caption = `圣诞大餐：${m.name} + ${sd.name} + ${actualDr.name}。自己做的，仪式感拉满～`;
+      xmasTraceMark('homeCooked', null, { menu: `${m.name}+${sd.name}+${dr.name}` });
+      const caption = `圣诞大餐：${m.name} + ${sd.name} + ${dr.name}。自己做的，仪式感拉满～`;
       addLifePostable({ kind: 'meal', sourceKey: 'post:xmas:dinner', title: '圣诞大餐', text: caption, grad: 'linear-gradient(135deg,#fde68a,#dc2626)', emoji: '🍽️', topics: ['#周末去哪儿', '#记录生活'] });
-      lifeLogPush(`圣诞大餐 · ${m.name}+${sd.name}+${actualDr.name} · 饱腹 +45 · 心情 +10 · -¥${cost}`);
+      lifeLogPush(`圣诞大餐 · ${m.name}+${sd.name}+${dr.name} · 饱腹 +45 · 心情 +10 · -¥${cost}`);
       saveState(); try { updateStatsUI(); renderLifeLog(); renderMoments(); } catch (e) {}
       const inv = xmasInviteCandidates().slice(0, 4);
-      const html = `<div style="padding:12px 14px 16px;text-align:center;font-size:13px;line-height:1.8"><div style="font-size:26px">🍽️🎄</div><b>${esc(m.name)} + ${esc(sd.name)} + ${esc(actualDr.name)}</b><div style="font-size:12px;color:#6b7280">耗时 75 分钟 · 饱腹 +45 · 心情 +10 · 花费 ¥${cost}${drinkNote ? ' · ' + esc(drinkNote) : ''}</div><div style="font-size:12px;color:#6b7280">已拍照发到朋友圈</div><div style="margin-top:10px;border-top:1px dashed #e5e7eb;padding-top:9px"><div style="font-size:11.5px;color:#6b7280;margin-bottom:5px">一个人吃有点安静？问问谁也在这天有空（对方可能有自己的安排）</div><div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap">${inv.map(nm => `<button type="button" data-xmas-invite="${esc(nm)}" style="border:1px solid #fbcfe8;border-radius:9px;padding:6px 10px;background:#fff7fb;font-family:inherit;font-size:12px">问问${esc(nm)}</button>`).join('')}</div><div id="xmas-invite-out" style="font-size:12px;color:#4b5563;margin-top:7px;min-height:18px"></div></div><div style="margin-top:10px"><button type="button" data-xmas-hub="1" style="border:1px solid #e5e7eb;border-radius:10px;padding:9px 16px;background:#fff;font-family:inherit">回到圣诞夜</button></div></div>`;
+      const quality = xd.mistakes === 0 ? '火候刚刚好，摆盘也有模有样。' : xd.mistakes <= 2 ? '中间手忙脚乱了一下，不过三道菜都稳稳上桌了。' : '厨房差点变成灾难现场，但最后居然都做成了。';
+      const drinkNote = xd.drinkNote || '';
+      const html = `<div style="padding:12px 14px 16px;text-align:center;font-size:13px;line-height:1.8"><div style="font-size:26px">🍽️🎄</div><b>${esc(m.name)} + ${esc(sd.name)} + ${esc(dr.name)}</b><div style="font-size:12px;color:#6b7280">耗时 75 分钟 · 饱腹 +45 · 心情 +10 · 花费 ¥${cost}${drinkNote ? ' · ' + esc(drinkNote) : ''}</div><div style="font-size:12px;color:#9a6b45;margin-top:4px">${esc(quality)}</div><div style="font-size:12px;color:#6b7280">照片留成了一条可发素材，想发朋友圈或小红书去发布页选就行</div><div style="margin-top:10px;border-top:1px dashed #e5e7eb;padding-top:9px"><div style="font-size:11.5px;color:#6b7280;margin-bottom:5px">一个人吃有点安静？问问谁也在这天有空（对方可能有自己的安排）</div><div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap">${inv.map(nm => `<button type="button" data-xmas-invite="${esc(nm)}" style="border:1px solid #fbcfe8;border-radius:9px;padding:6px 10px;background:#fff7fb;font-family:inherit;font-size:12px">问问${esc(nm)}</button>`).join('')}</div><div id="xmas-invite-out" style="font-size:12px;color:#4b5563;margin-top:7px;min-height:18px"></div></div><div style="margin-top:10px"><button type="button" data-xmas-hub="1" style="border:1px solid #e5e7eb;border-radius:10px;padding:9px 16px;background:#fff;font-family:inherit">回到圣诞夜</button></div></div>`;
+      xmasDinnerStopGame();
       openGtSheet('🍗 圣诞大餐', html);
     } catch (e) { toast('大餐做失败了', 1400); }
   }
@@ -24090,14 +25001,15 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     if (m.type === 'vote') return (typeof groupVoteCard === 'function') ? groupVoteCard(m, key) : `<div class="bubble">${esc(m.text || '[群投票]')}</div>`;
     return '';
   }
-  function openGtSheet(title, html) {
+  function openGtSheet(title, html, opts) {
     const t = $('#gt-sheet-title'), b = $('#gt-sheet-body'), sh = $('#gt-sheet');
     if (!sh || !b) return;
+    if (!(opts && opts.keepGame)) { try { if (typeof xmasDinnerStopGame === 'function') xmasDinnerStopGame(); } catch (e) {} }
     if (t) t.textContent = title || '群工具';
     b.innerHTML = html || '';
     sh.classList.remove('hidden');
   }
-  function closeGtSheet() { const sh = $('#gt-sheet'); if (sh) sh.classList.add('hidden'); try { if (typeof xmasStop === 'function') xmasStop(); } catch (e) {} }
+  function closeGtSheet() { const sh = $('#gt-sheet'); if (sh) sh.classList.add('hidden'); try { if (typeof xmasStop === 'function') xmasStop(); } catch (e) {} try { if (typeof xmasDinnerStopGame === 'function') xmasDinnerStopGame(); } catch (e) {} }
   /* ---------- 群成员：有人退群、拉新人、邀请好友 ---------- */
   function groupSystemMsg(g, text) {
     if (!Array.isArray(g.messages)) g.messages = [];
