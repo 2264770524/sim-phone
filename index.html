@@ -1509,7 +1509,24 @@
   .perm-row button.off { background: #f3f4f6; color: #9aa0a6; }
 
   /* ===== 全局搜索 ===== */
+  #home-now { display: flex; align-items: center; gap: 9px; width: 100%; box-sizing: border-box; padding: 9px 12px; border-radius: 14px; background: rgba(255,255,255,.11); border: 1px solid rgba(255,255,255,.15); color: #fff; font-family: inherit; font-size: 12px; cursor: pointer; text-align: left; backdrop-filter: blur(10px); margin-top: -2px; }
+  #home-now.hidden { display: none; }
+  #home-now .hn-ico { font-size: 16px; flex-shrink: 0; }
+  #home-now .hn-body { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 1px; }
+  #home-now .hn-k { font-size: 9.5px; opacity: .62; letter-spacing: .4px; }
+  #home-now .hn-t { font-size: 12.5px; line-height: 1.35; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #home-now .hn-arrow { opacity: .55; font-size: 18px; margin-left: auto; flex-shrink: 0; }
   #home-search-pill { align-self: center; border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.12); color: rgba(255,255,255,.85); border-radius: 99px; padding: 8px 18px; font-family: inherit; font-size: 12.5px; cursor: pointer; backdrop-filter: blur(10px); margin-top: -2px; }
+  /* ===== 快进：时间流逝 ===== */
+  #time-lapse { position: absolute; inset: 0; z-index: 124; background-color: rgba(6,7,14,.95); background-image: radial-gradient(circle at 50% 35%, rgba(99,102,241,.38), transparent 64%); color: #eef1ff; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 28px; text-align: center; opacity: 0; pointer-events: none; transition: opacity .22s ease; }
+  #time-lapse.show { opacity: 1; pointer-events: auto; }
+  #time-lapse .tl-k { font-size: 10.5px; letter-spacing: 2.5px; opacity: .55; margin-bottom: 8px; }
+  #time-lapse .tl-date { font-size: 13px; opacity: .7; margin-bottom: 4px; }
+  #time-lapse .tl-clock { font-size: 64px; font-weight: 200; line-height: 1.05; letter-spacing: 1px; font-variant-numeric: tabular-nums; text-shadow: 0 8px 36px rgba(129,140,248,.35); }
+  #time-lapse .tl-passed { font-size: 12.5px; color: #c7d2fe; margin-top: 8px; letter-spacing: .4px; }
+  #time-lapse .tl-digest { margin-top: 16px; padding: 10px 14px; border-radius: 14px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.1); font-size: 11.5px; line-height: 1.8; color: rgba(238,241,255,.82); max-width: 250px; min-height: 20px; }
+  #time-lapse .tl-digest:empty { display: none; }
+  #time-lapse .tl-skip { position: absolute; bottom: 46px; font-size: 10.5px; letter-spacing: 1px; opacity: .35; }
   #global-search { position: absolute; inset: 0; z-index: 110; background: rgba(17,20,32,.97); backdrop-filter: blur(18px); color: #fff; display: flex; flex-direction: column; padding-top: 50px; }
   .gs-top { display: flex; align-items: center; gap: 8px; padding: 0 12px 10px; flex-shrink: 0; }
   .gs-inputwrap { flex: 1; display: flex; align-items: center; gap: 6px; background: rgba(255,255,255,.14); border-radius: 13px; padding: 0 11px; height: 40px; }
@@ -3389,6 +3406,7 @@
           <div class="stat-row"><span class="stat-label">😊 心情</span><div class="bar"><i id="bar-mood"></i></div></div>
           <div class="stat-row"><span class="stat-label">🍚 饱腹</span><div class="bar"><i id="bar-hunger"></i></div></div>
         </section>
+        <div id="home-now" class="hidden" role="button" tabindex="0"></div>
         <button id="home-search-pill">🔍 搜索手机</button>
         <div class="app-grid" id="home-app-grid"></div>
       </section>
@@ -4530,7 +4548,6 @@
         <button data-gcat="camera">相机</button>
         <button data-gcat="deleted">最近删除</button>
       </div>
-      <div id="gallery-memory"></div>
       <div class="gallery-grid" id="gallery-grid"></div>
     </div>
     <div id="gallery-view-pane" class="app-sub hidden">
@@ -5340,7 +5357,6 @@
     <div class="lock-date" id="lock-date">12月22日 周一</div>
     <div class="lock-batt" id="lock-batt">🔋 78%</div>
     <div class="lock-music" id="lock-music"></div>
-    <div id="lock-memory" class="lock-memory hidden"></div>
     <div id="lock-notifs"></div>
     <div class="lock-hint">— 点击下方按钮解锁 —</div>
     <button id="unlock-btn">解锁手机</button>
@@ -5451,6 +5467,7 @@
   <div id="dev-gpu-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
   <div id="dev-gpu-label">GPU · 60fps</div>
   <div id="sleep-overlay"><div class="z">Z z z</div><div class="t">正在睡觉，时间悄悄流逝...</div></div>
+  <div id="time-lapse" aria-hidden="true"><div class="tl-k">时间往前走了</div><div class="tl-date" id="tl-date"></div><div class="tl-clock" id="tl-clock">08:00</div><div class="tl-passed" id="tl-passed"></div><div class="tl-digest" id="tl-digest"></div><div class="tl-skip">轻点跳过</div></div>
   <div id="life-event-overlay" class="hidden"></div>
   <div id="meet-overlay" class="hidden"></div>
   <div id="cmt-action-overlay" class="hidden"></div>
@@ -6727,6 +6744,58 @@
     if (ct) ct.textContent = charging ? '🔋 拔掉充电线' : '🔌 给手机充电';
     if (cd) cd.textContent = charging ? `充电中 ${Math.round(bat)}% · 放在那儿就行，充满会自动停` : '插上充电线 · 电量会自己慢慢充满';
   }
+  function homeNowInfo() {
+    if (!state || !state.clock) return null;
+    const now = state.clock;
+    const h = new Date(now).getHours();
+    try {
+      const fests = Array.isArray(state.pendingFestivalMakeup) ? state.pendingFestivalMakeup : [];
+      if (fests.length) {
+        const f = fests[0];
+        return { ico: '🎁', sub: '还没补过', text: (f.name || '节日') + '还留着，可以补过', app: 'life', focus: '#festival-makeup-card' };
+      }
+    } catch (e) {}
+    try {
+      if (typeof festivalOfDay === 'function' && typeof festivalWindow === 'function') {
+        const fest = festivalOfDay(now);
+        if (fest) {
+          const w = festivalWindow(fest, startOfDayTs(now));
+          const done = typeof festAlready === 'function' && festAlready(fest, dayKey(now));
+          if (!done && now >= w.start && now <= w.end) return { ico: '🎊', sub: '今天是', text: fest.name + '，别错过今天', app: 'life' };
+        }
+      }
+    } catch (e) {}
+    const cu = Number(state.charUnread) || 0;
+    if (cu > 0) return { ico: '💬', sub: '还没看', text: (state.char && state.char.name || '小柚') + '发来 ' + cu + ' 条消息', app: 'wechat', chat: true };
+    const rl = (state.rentLife && typeof state.rentLife === 'object') ? state.rentLife : null;
+    if (rl) {
+      if (rl.offer) return { ico: '🏠', sub: '租房', text: rl.offer.mode === 'sell' ? '房东说合同到期得搬走' : `房东提出续租，月租涨 ¥${rl.offer.raise}`, app: 'life', focus: '#rent-life-card' };
+      if (typeof rl.leaseEnd === 'number') {
+        const dl = Math.max(0, Math.ceil((rl.leaseEnd - now) / 86400000));
+        if (dl <= 3) return { ico: '🏠', sub: '租房', text: `合同还剩 ${dl} 天到期`, app: 'life', focus: '#rent-life-card' };
+      }
+      if (rl.parcel) return { ico: '📦', sub: '驿站', text: '有个快递到了，还没去取', app: 'life', focus: '#rent-life-card' };
+    }
+    const st = state.stats || {};
+    if (Number(st.hunger) < 32) return { ico: '🍚', sub: '', text: '有点饿了，还没吃东西', app: 'life' };
+    if (Number(st.energy) < 24) return { ico: '🌙', sub: '', text: '累了，眼皮有点沉', app: 'life' };
+    if (Number(state.battery) < 18 && !state.charging) return { ico: '🔋', sub: '手机', text: '电量不多了', app: 'life' };
+    if (h >= 23 || h < 5) return { ico: '🌙', sub: '', text: '夜深了，差不多该睡了', app: 'life' };
+    return null;
+  }
+  function renderHomeNow() {
+    const box = $('#home-now'); if (!box) return;
+    const info = homeNowInfo();
+    if (!info) {
+      box.classList.add('hidden'); box.innerHTML = ''; box.dataset.hnApp = ''; box.dataset.hnChat = ''; box.dataset.hnFocus = '';
+      return;
+    }
+    box.classList.remove('hidden');
+    box.dataset.hnApp = info.app || '';
+    box.dataset.hnChat = info.chat ? '1' : '';
+    box.dataset.hnFocus = info.focus || '';
+    box.innerHTML = `<span class="hn-ico">${info.ico}</span><span class="hn-body"><span class="hn-k">${info.sub ? '此刻 · ' + esc(info.sub) : '此刻'}</span><span class="hn-t">${esc(info.text)}</span></span><span class="hn-arrow">›</span>`;
+  }
   function updateClockUI() {
     const d = new Date(state.clock);
     const hm = pad(d.getHours()) + ':' + pad(d.getMinutes());
@@ -6736,8 +6805,8 @@
       const el = $(sel); if (el) el.textContent = val;
     });
     if (typeof renderHomeWidgets === 'function') renderHomeWidgets();
+    if (typeof renderHomeNow === 'function') renderHomeNow();
     if (typeof renderLockMusic === 'function') renderLockMusic();
-    if (typeof renderLockMemory === 'function') renderLockMemory();
   }
   function dayKey(ts) {
     const d = new Date(ts);
@@ -8051,13 +8120,35 @@
     if (state.playerFacts.length > 16) state.playerFacts = state.playerFacts.slice(-16);
     if (added) saveState();
   }
-  function playerFactHint(prob) {
+  function playerFactHint(prob, text) {
     const arr = state.playerFacts || [];
-    if (!arr.length || Math.random() > (prob === undefined ? 0.14 : prob)) return '';
-    const f = pick(arr);
-    const rest = String(f.text || '').replace(/^我/, '');
-    if (!rest) return '';
-    return pick([`对了，我记得你说你${rest}，现在还这样吗？`, `你之前说你${rest}，我一直记着呢。`, `说起这个，你不是${rest}嘛。`]);
+    const cur = String(text || '').trim();
+    if (!arr.length || cur.length < 2) return '';
+    if (Math.random() > (prob === undefined ? 0.14 : prob)) return '';
+    const stopBg = new Set(['什么', '怎么', '今天', '明天', '现在', '就是', '不是', '可以', '这个', '那个', '没有', '知道', '觉得', '还是', '真的', '有点', '一个', '我们', '你们', '他们', '自己', '时候', '已经', '其实', '感觉', '因为', '所以', '然后', '但是', '不过', '如果']);
+    const curClean = cur.replace(/[^\u4e00-\u9fa5a-zA-Z0-9]/g, '');
+    let best = '', bestScore = 0;
+    arr.forEach(f => {
+      const s = String(f && f.text || '').replace(/^我/, '');
+      const words = s.match(/[\u4e00-\u9fa5]{2,}|[a-zA-Z]{2,}/g) || [];
+      let sc = 0; const seen = new Set();
+      words.forEach(w => {
+        for (let i = 0; i < w.length - 1; i++) {
+          const bg = w.slice(i, i + 2);
+          if (stopBg.has(bg) || seen.has(bg)) continue;
+          seen.add(bg);
+          if (curClean.includes(bg)) sc += 1;
+        }
+      });
+      if (sc > bestScore) { bestScore = sc; best = s; }
+    });
+    const rest = String(best || '').replace(/^我/, '').trim();
+    if (!rest || rest.length < 2 || bestScore < 1) return '';
+    return pick([
+      `对了，你之前说${rest}，现在还这样吗？`,
+      `说起来，我记得你${rest}。`,
+      `你不就${rest}嘛，我还记着呢。`
+    ]);
   }
   function keepMemoryFrom(text) {
     const t = String(text || '').replace(/\s+/g, ' ').trim();
@@ -8170,6 +8261,10 @@
     catch (err) { console.warn('[chat] LLM failed:', err); toast('模型暂时没回应，先用本地台词接上～'); }
     let usedLocalReply = false;
     if (!reply) { reply = localReply(text); usedLocalReply = true; if (typeof charStyleReply === 'function') reply = charStyleReply(reply); }
+    if (usedLocalReply && !/(记得|之前|上次)/.test(reply)) {
+      const memHint = playerFactHint(0.09, text);
+      if (memHint) reply = memHint + reply;
+    }
     /* 正在忙的时候，先来解释一句，而不是一口气把话说完 */
     if (r.mode === 'busy' && Math.random() < 0.5) {
       await new Promise(res => setTimeout(res, delayMs(300, 700)));
@@ -8260,7 +8355,7 @@
     const t = text || '';
     const rel = c.relation || '';
     if (!c.isNet && !/^(嗯|哦|好|哈哈|在吗|你好)[。！!～~]*$/.test(t)) {
-      const hint = playerFactHint(0.13);
+      const hint = playerFactHint(0.13, t);
       if (hint) return hint;
     }
     if (c.isNet) {
@@ -10817,11 +10912,67 @@
     }).join('');
     openGtSheet('等到某个时间', `<div style="font-size:12px;color:#6b7280;line-height:1.6;margin-bottom:6px">现在 ${esc(fmtHM(state.clock))}。等待按真实时间流逝，会饿、会累、手机会掉电；节日会把你拦下，约好的事可能会被错过，等太久也可能被消息打断。</div>${rows}<button type="button" data-wait-hours="1" style="display:flex;width:100%;justify-content:space-between;align-items:center;margin:7px 0;padding:12px 14px;border-radius:13px;border:1px solid #e5e7eb;background:#f9fafb;font-size:13px"><span><b>只等 1 小时</b></span><span style="color:#6b7280">60 分钟</span></button><button type="button" data-gt-close="1" style="display:block;width:100%;margin-top:8px;padding:11px;border-radius:12px;border:none;background:#f3f4f6;color:#4b5563;font-size:13px">取消</button>`);
   }
+  function unreadRoughCount() {
+    let n = Number(state.charUnread) || 0;
+    try { Object.values(state.contactUnread || {}).forEach(v => { n += Number(v) || 0; }); } catch (e) {}
+    try { (state.sms || []).forEach(x => { if (x && x.unread) n += 1; }); } catch (e) {}
+    try { n += ((state.huajia && state.huajia.threads) || []).filter(t => t && t.unread > 0 && t.status === 'new').length; } catch (e) {}
+    try { if (typeof netUnreadFor === 'function') n += netUnreadFor('weibo') + netUnreadFor('xhs') + netUnreadFor('douyin'); } catch (e) {}
+    return n;
+  }
+  let timeLapseToken = 0, timeLapseHideTimer = null;
+  function playTimeLapse(fromTs, toTs, info, opts) {
+    const ov = $('#time-lapse');
+    if (!ov || (opts && opts.noAnim)) return false;
+    try { if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false; } catch (e) {}
+    const token = ++timeLapseToken;
+    if (timeLapseHideTimer) { clearTimeout(timeLapseHideTimer); timeLapseHideTimer = null; }
+    const dateEl = $('#tl-date'), clockEl = $('#tl-clock'), passedEl = $('#tl-passed'), digestEl = $('#tl-digest');
+    const digest = (info && Array.isArray(info.digest)) ? info.digest.filter(Boolean).slice(0, 3) : [];
+    if (passedEl) passedEl.textContent = '过去了 ' + fmtDurationMs(Math.max(1, toTs - fromTs));
+    if (digestEl) digestEl.innerHTML = digest.map(x => `<div>${esc(x)}</div>`).join('');
+    const paint = ts => {
+      if (dateEl) dateEl.textContent = fmtYMD(new Date(ts));
+      if (clockEl) clockEl.textContent = fmtHM(ts);
+    };
+    paint(fromTs);
+    ov.classList.add('show');
+    ov.setAttribute('aria-hidden', 'false');
+    const duration = 760;
+    let startedAt = 0, rafId = 0, done = false;
+    const finish = () => {
+      if (done) return; done = true;
+      if (rafId) cancelAnimationFrame(rafId);
+      paint(toTs);
+      timeLapseHideTimer = setTimeout(() => {
+        if (token !== timeLapseToken) return;
+        ov.classList.remove('show');
+        ov.setAttribute('aria-hidden', 'true');
+        timeLapseHideTimer = null;
+      }, 260);
+    };
+    const step = now => {
+      if (token !== timeLapseToken) return;
+      if (!startedAt) startedAt = now;
+      const p = Math.min(1, (now - startedAt) / duration);
+      const eased = 1 - Math.pow(1 - p, 2);
+      paint(fromTs + (toTs - fromTs) * eased);
+      if (p < 1) rafId = requestAnimationFrame(step); else finish();
+    };
+    rafId = requestAnimationFrame(step);
+    ov.onclick = () => { if (token === timeLapseToken) finish(); };
+    return true;
+  }
   function waitToClock(targetTs, opts) {
     if (sleeping) return 0;
     opts = opts || {};
     let target = Number(targetTs) || 0;
     if (target <= state.clock + 1000) { toast('时间没有往前走', 1600); return 0; }
+    const fromTs = state.clock;
+    const beforeUnread = unreadRoughCount();
+    const beforeBattery = Number(state.battery) || 0;
+    const beforeEnergy = Number(state.stats.energy) || 0;
+    const beforeHunger = Number(state.stats.hunger) || 0;
     let stopNote = '', interrupted = false;
     const b = nextFestivalBoundary(state.clock, target);
     if (b && b.ts < target) {
@@ -10855,11 +11006,30 @@
     try { checkFestivalPlus(); } catch (e) {}
     if (interrupted) {
       pushAssistant(pick(['在忙吗？等你好久了，回我一句呀。', '刚才想找你说话，你好像一直没动静。', '等这么久，是在发呆吗？']));
-      toast('等待被消息打断了', 2400);
-    } else if (stopNote) toast(stopNote, 2600);
-    else toast(`过去了 ${fmtDurationMs(moved)}`, 2000);
+    }
     try { renderGroupChat(); renderWxList(); } catch (e) {}
     updateClockUI(); updateStatsUI(); renderRoutine(); renderHomeLife(); renderDynamicIsland(); saveState();
+    const afterUnread = unreadRoughCount();
+    const newUnread = Math.max(0, afterUnread - beforeUnread);
+    const digest = [];
+    if (dayKey(fromTs) !== dayKey(state.clock)) digest.push('📅 已经是 ' + fmtYMD(new Date(state.clock)));
+    if (stopNote) digest.push('⏸ ' + stopNote);
+    const b0 = Math.round(beforeBattery), b1 = Math.round(Number(state.battery) || 0);
+    digest.push(`🔋 电量 ${b0}% → ${b1}%${state.charging ? '（充电中）' : ''}`);
+    if (newUnread > 0) digest.push(`💬 多 ${newUnread} 条未读消息`);
+    else if (beforeEnergy - state.stats.energy >= 8) digest.push('⚡ 精力掉了一截');
+    else if (beforeHunger - state.stats.hunger >= 10) digest.push('🍚 有点饿了');
+    const anim = playTimeLapse(fromTs, state.clock, { digest }, { noAnim: !!opts.noAnim });
+    if (interrupted) {
+      if (!anim) toast('等待被消息打断了', 2400);
+      else setTimeout(() => toast('等待被消息打断了', 2400), 1080);
+    } else if (stopNote) {
+      if (!anim) toast(stopNote, 2600);
+      else setTimeout(() => toast(stopNote, 2600), 1080);
+    } else {
+      if (!anim) toast(`过去了 ${fmtDurationMs(moved)}`, 2000);
+      else setTimeout(() => toast(`过去了 ${fmtDurationMs(moved)}`, 2000), 1080);
+    }
     return moved;
   }
   function bindTimeV2() {
@@ -11674,7 +11844,7 @@
     const t = String(text || '');
     const L = (u && u.lines) || {};
     if (!/^(嗯|哦|好|哈哈|在吗|你好)[。！!～~]*$/.test(t)) {
-      const hint = playerFactHint(0.14);
+      const hint = playerFactHint(0.14, t);
       if (hint) return hint;
     }
     if (/微信|加个|加一下|联系方式/.test(t)) return pick(['好呀，我微信就叫这个名字，你搜搜看～', '可以呀，不过先在这儿聊着我也挺开心的。']);
@@ -13365,7 +13535,38 @@
     $('#shade-close').addEventListener('click', () => toggleShade(false));
     const scn = $('#shade-clear-notifs'); if (scn) scn.addEventListener('click', () => { try { clearAllNotifs(); } catch (e) {} });
     /* ---- 全局搜索 ---- */
+    const homeNowEl = $('#home-now');
+    if (homeNowEl) {
+      const goHomeNow = () => {
+        const app = homeNowEl.dataset.hnApp; if (!app) return;
+        openApp(app);
+        if (app === 'wechat' && homeNowEl.dataset.hnChat === '1') { try { setWxTab('wechat'); showWxChat(); } catch (e) {} }
+        const focus = homeNowEl.dataset.hnFocus;
+        if (focus) {
+          const rST = window.setTimeout; rST(() => { const el = $(focus); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 320);
+        }
+      };
+      homeNowEl.addEventListener('click', goHomeNow);
+      homeNowEl.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goHomeNow(); } });
+    }
     const hsPill = $('#home-search-pill'); if (hsPill) hsPill.addEventListener('click', openGlobalSearch);
+    /* 桌面向下拉一下也能搜索（首页在顶部时） */
+    const hp1 = $('#home-page-1');
+    if (hp1) {
+      let hpPull = null;
+      hp1.addEventListener('touchstart', e => {
+        if (homeEditMode || !e.touches || e.touches.length !== 1 || hp1.scrollTop > 0) { hpPull = null; return; }
+        hpPull = { y: e.touches[0].clientY, armed: true };
+      }, { passive: true });
+      hp1.addEventListener('touchmove', e => {
+        if (!hpPull || !e.touches || e.touches.length !== 1) return;
+        const dy = e.touches[0].clientY - hpPull.y;
+        if (dy > 8 && hp1.scrollTop <= 0 && e.cancelable) e.preventDefault();
+        if (dy > 72 && hpPull.armed) { hpPull.armed = false; openGlobalSearch(); }
+      }, { passive: false });
+      hp1.addEventListener('touchend', () => { hpPull = null; }, { passive: true });
+      hp1.addEventListener('touchcancel', () => { hpPull = null; }, { passive: true });
+    }
     const gsCancel = $('#gs-cancel'); if (gsCancel) gsCancel.addEventListener('click', closeGlobalSearch);
     const gsInput = $('#gs-input'); if (gsInput) {
       gsInput.addEventListener('input', () => { gsQuery = gsInput.value; renderGlobalSearch(); });
@@ -14736,6 +14937,7 @@
     });
     const dot = $('#wx-moments-dot');
     if (dot) dot.innerHTML = (state.badges.moments || 0) > 0 ? '<span class="red-dot"></span>' : '·';
+    if (typeof renderHomeNow === 'function') { try { renderHomeNow(); } catch (e) {} }
   }
   function renderXhsMessages() {
     const box = $('#xhs-messages-list');
@@ -28327,12 +28529,8 @@
     return null;
   }
   function renderGalleryMemoryCard() {
-    const box = document.getElementById('gallery-memory'); if (!box) return;
-    if (galleryCategory === 'deleted') { box.innerHTML = ''; return; }
-    const info = galleryMemoryInfo();
-    if (!info) { box.innerHTML = ''; return; }
-    const p = info.photo;
-    box.innerHTML = `<div class="gallery-memory-card"><div class="gmc-cover"><img src="${svgDataUri(p.svg)}" alt=""></div><div class="gmc-main"><div class="gmc-k">${info.emoji} ${info.label}</div><div class="gmc-t">${esc(p.title || '一张照片')}</div><div class="gmc-s">${esc(p.loc || '杭州')} · ${info.note}${p.memoryComments && p.memoryComments.length ? ' · 💬 ' + p.memoryComments.length + ' 条朋友留言' : ''}</div></div><button type="button" class="gmc-btn" data-gallery-memory-open="${esc(p.id)}">翻到这张</button></div>`;
+    /* 相册不自动整理回忆：只保留用户自己拍下、存下的照片 */
+    const box = document.getElementById('gallery-memory'); if (box) box.innerHTML = '';
   }
   function galleryPhotoRemark() {
     const g = galleryCache[currentGalleryIndex]; if (!g || !g.photoId) return;
@@ -28350,32 +28548,12 @@
     saveState(); if (currentGalleryIndex >= 0) openGalleryItem(currentGalleryIndex);
   }
   function albumMemoryDaily() {
-    const dk = dayKey(state.clock);
-    if (!state.albumMemoryDaily) state.albumMemoryDaily = {};
-    if (state.albumMemoryDaily.lastDay === dk) return;
-    state.albumMemoryDaily.lastDay = dk;
-    const pool = (state.contacts || []).filter(c => !c.isChar && !c.isNet);
-    if (!pool.length) return;
-    const photos = (state.photos || []).filter(p => p && p.svg && photoTsOf(p) > 0 && state.clock - photoTsOf(p) >= DAY_MS);
-    if (!photos.length) return;
-    const info = galleryMemoryInfo(), chosen = info && photos.includes(info.photo) ? info.photo : pick(photos);
-    if (!chosen || chosen.lastRemindDay === dk) return;
-    if (Math.random() < 0.42) {
-      chosen.lastRemindDay = dk;
-      const c = pick(pool);
-      const line = pick([`刚翻到相册里这张「${String(chosen.title || '照片').slice(0, 12)}」，你还记得那天吗？`, `看到你这张旧照片了，${String(chosen.title || '那张').slice(0, 10)}……时间过得好快。`, `突然想起你相册里那张「${String(chosen.title || '照片').slice(0, 12)}」，那天挺开心的吧。`]);
-      if (!Array.isArray(chosen.memoryComments)) chosen.memoryComments = [];
-      chosen.memoryComments.push({ author: c.name, text: line, time: fmtHM(state.clock), ts: state.clock });
-      setTimeout(() => { try { if (activitySleeping && activitySleeping()) return; pushContactMsg(c.id, { role: 'assistant', text: line, time: fmtHM(state.clock), ts: state.clock }, { incoming: true }); toast(`📷 ${c.name}翻到了你的一张旧照片`, 2400); saveState(); } catch (e) {} }, delayMs(2000, 5000));
-      saveState();
-    }
+    /* 不再让朋友或系统自动翻旧照片、自动生成回忆 */
+    return;
   }
   function renderLockMemory() {
-    const el = document.getElementById('lock-memory'); if (!el) return;
-    const info = galleryMemoryInfo();
-    if (!info) { el.classList.add('hidden'); return; }
-    el.classList.remove('hidden');
-    el.innerHTML = `<div class="lm-ico">${info.emoji}</div><div class="lm-main"><b>${info.label} · ${esc(info.photo.title || '一张照片')}</b><span>${esc(info.note)}</span></div>`;
+    const el = document.getElementById('lock-memory');
+    if (el) { el.classList.add('hidden'); el.innerHTML = ''; }
   }
   function galleryMemoryOpenById(pid) {
     const idx = galleryCache.findIndex(x => x.photoId === pid);
@@ -28856,11 +29034,29 @@
     if (!older.length) return reply;
     const ask = /(上次|之前|以前|还记得|记得吗|那次|上回|那天)/.test(String(text || ''));
     let hit = null;
-    if (ask) hit = older[older.length - 1];
-    else if (Math.random() < 0.07) { const key = String(text || '').replace(/[^\u4e00-\u9fa5a-zA-Z0-9]/g, '').slice(0, 8); if (key.length >= 3) { const cand = [...older].reverse().find(m => String(m.text).includes(key.slice(0, 2))); hit = cand || null; } }
+    if (ask) {
+      if (Math.random() < 0.68) hit = older[older.length - 1];
+      else if (Math.random() < 0.28) return '……我有点记不清了，你说的是哪次？' + String(reply || '');
+      else return reply;
+    } else {
+      if (Math.random() > 0.07) return reply;
+      const curClean = String(text || '').replace(/[^\u4e00-\u9fa5a-zA-Z0-9]/g, '');
+      const cand = [...older].reverse().find(m => {
+        const s = String(m.text || '');
+        for (let i = 0; i < s.length - 1; i++) {
+          const bg = s.slice(i, i + 2);
+          if (/^[\u4e00-\u9fa5]{2}$/.test(bg) && curClean.includes(bg)) return true;
+        }
+        return false;
+      });
+      hit = cand || null;
+    }
     if (!hit) return reply;
     const snip = String(hit.text).slice(0, 24).replace(/\s+/g, ' ');
-    const extra = ask ? `你上次${hit.time ? '（' + hit.time + '）' : ''}说过“${snip}”，我一直记着呢。` : `对了，你之前不是说过“${snip}”吗？`;
+    if (!snip || String(reply || '').includes(snip.slice(0, 4))) return reply;
+    const extra = ask
+      ? pick([`记得，你之前说“${snip}”。`, `你上次提过“${snip}”，我还记得。`])
+      : pick([`对了，你之前说过“${snip}”。`, `说起来，你上次提过“${snip}”。`]);
     return extra + String(reply || '');
   }
   function billsHtmlSearch(query) { return billsHtml('all', 500, query); }
@@ -30918,14 +31114,14 @@
     lockQuickReply, setDarkMode, showIncomingCall, icAnswer, icEnd, icToggleRec, toggleCallRecord, openLoginOverlay, closeLoginOverlay, lgSendCode, lgFillCode, lgSubmit, setCameraMode, shootCameraClick, toggleVideoRec, openVideoViewer, closeVideoViewer, toggleVideoPlay, saveCallRecording,
     catchUpOffline, relOf, checkFestival, checkFestivalPlus, festFlags, applyFestivalDecor,
     festivalOfDay, festivalWindow, nextFestivalBoundary, sleepFestivalOverlaps, recordMissedFestival, renderFestivalMakeup, doFestivalMakeup,
-    openWaitSheet, waitToClock, nextClockForHM, getOfflineGap,
+    openWaitSheet, waitToClock, nextClockForHM, getOfflineGap, homeNowInfo, renderHomeNow, unreadRoughCount,
     storyTick, noteStoryCare, groupReplyPlan, groupAmbient, recallMsg,
     startCall, endCall, checkRent, acceptCommission, drawCommission, submitCommission, genCommissionOffers,
     ensureHuajia, hjAccept, hjSubmit, hjBuyerReview, maybeNewHuajia, renderHuajia, openHuajiaThread, openHjCanvas,
     sendCharVoice, askPlayerFact, charSulkPost, maybeCharExtras, checkBattery, daysUntilMD, checkSpecialDay, toast, openRecents, openMsgSheet, closeRecents,
     genRandomNetUser, sendNetMessage, openNetChat, maybeNetizenDM, netGenerateReply, llmGenNetUser,
     triggerLifeEvent, chooseLifeEvent, deliverSleepingReplies, hourlyLifeNotices, shareGalleryItem, afterPlayerPost,
-    capturePlayerFacts, updateStatsUI, applyPhoneSettings, handleDayChange, checkBattery,
+    capturePlayerFacts, playerFactHint, updateStatsUI, applyPhoneSettings, handleDayChange, checkBattery,
     openApp, renderServices, setServicesTab, orderFood, deliverFoodOrder, startRide, arriveTrip, toggleStoreApp, renderStore,
     calcPress, renderCalc, playPodcast, renderPodcast, renderLockMusic, schedulePostFate, openCmtMenu, doCmtAction,
     openMeetMenu, applyMeetChoice, maybeContactConflict, patPerson, startVideoCall, endVideoCall, checkDateReminders,
