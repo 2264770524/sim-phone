@@ -364,6 +364,9 @@
     lastSeen: 0,
     meta: { meetTs: 0, lastAnniv: '', birthdayWish: '' },
     gifts: [],
+    receivedGifts: [],
+    npcWallets: {},
+    npcGift: { lastDay: '', lastGiftTs: 0, recentGifts: [] },
     sms: [],
     music: { cur: null, playing: false, shared: [], charSong: '', lastDaily: '', pos: 0 },
     alarms: [],
@@ -1089,6 +1092,10 @@
       }
       if (!Array.isArray(merged.pendingFestivalMakeup)) merged.pendingFestivalMakeup = [];
       if (!Array.isArray(merged.gifts)) merged.gifts = [];
+      if (!Array.isArray(merged.receivedGifts)) merged.receivedGifts = [];
+      if (!merged.npcWallets || typeof merged.npcWallets !== 'object') merged.npcWallets = {};
+      if (!merged.npcGift || typeof merged.npcGift !== 'object') merged.npcGift = { lastDay: '', lastGiftTs: 0, recentGifts: [] };
+      if (!Array.isArray(merged.npcGift.recentGifts)) merged.npcGift.recentGifts = [];
       if (!Array.isArray(merged.sms) || merged.sms.length === 0) merged.sms = seedSms();
       if (!merged.music || typeof merged.music !== 'object') merged.music = { cur: null, playing: false, shared: [], charSong: '', lastDaily: '', pos: 0 };
       if (!Array.isArray(merged.music.shared)) merged.music.shared = [];
@@ -1407,6 +1414,8 @@
     try { if (typeof round2Daily === 'function') round2Daily(); } catch (e) {}
     try { if (typeof round3Daily === 'function') round3Daily(); } catch (e) {}
     try { if (typeof round4Daily === 'function') round4Daily(); } catch (e) {}
+    try { if (typeof npcGiftDaily === 'function') npcGiftDaily(); } catch (e) {}
+    try { if (typeof npcGiftHourTry === 'function') npcGiftHourTry(new Date(state.clock).getHours()); } catch (e) {}
     if (typeof maybeBrandOffer === 'function') maybeBrandOffer();
     if (typeof ensureStepsDay === 'function') ensureStepsDay();
     toast('新的一天开始了 ☀️', 2400);
@@ -2083,6 +2092,7 @@
       try { creatorXhsTick(hourNow); } catch (e) {}
       try { if (typeof round3Hourly === 'function') round3Hourly(hourNow); } catch (e) {}
       try { if (typeof round4Hourly === 'function') round4Hourly(hourNow); } catch (e) {}
+      try { if (typeof npcGiftHourTry === 'function') npcGiftHourTry(hourNow); } catch (e) {}
     }
     storyTick();
     checkRent();
@@ -2303,6 +2313,7 @@
     if (m.type === 'voice') return prefix + '[语音] ' + (m.transcript || '');
     if (m.type === 'place') return prefix + '[位置] ' + (m.title || '');
     if (m.type === 'link') return prefix + '[链接] ' + (m.title || '');
+    if (m.type === 'gift') return prefix + '[礼物] ' + (m.giftName || '') + (m.status === 'accepted' ? '（已收下）' : m.status === 'declined' ? '（已婉拒）' : '');
     return prefix + (m.text || '');
   }
   function groupUnread(kind) {
@@ -10988,6 +10999,664 @@
       return { birthday: n.birthday, taboo: n.taboo, likes: n.likes, secret: n.secret };
     } catch (e) { return { birthday: '', taboo: '', likes: '', secret: '' }; }
   }
+
+  /* ================= NPC 手头与送礼：按自己的经济状况给玩家准备礼物 ================= */
+  const NPC_GIFT_CATALOG = [
+    { name: '一杯热奶茶', emoji: '🧋', cost: 16, tier: 0, desc: '热乎乎的，握在手里能暖手', tags: ['奶茶', '甜品', 'sweet', 'food'] },
+    { name: '一杯热咖啡', emoji: '☕', cost: 22, tier: 0, desc: '顺路带的，还烫着', tags: ['咖啡', 'food'] },
+    { name: '一袋糖炒栗子', emoji: '🌰', cost: 18, tier: 0, desc: '刚出锅的，还带着热气', tags: ['food', 'sweet'] },
+    { name: '一个烤红薯', emoji: '🍠', cost: 12, tier: 0, desc: '掰开冒热气，甜得流油', tags: ['food', 'sweet'] },
+    { name: '一盒热牛奶', emoji: '🥛', cost: 10, tier: 0, desc: '睡前热一杯刚好', tags: ['food', 'home'] },
+    { name: '一包暖宝宝', emoji: '🔥', cost: 15, tier: 0, desc: '天冷了，贴一片在身上', tags: ['practical', 'home'] },
+    { name: '一只毛绒小挂件', emoji: '🧸', cost: 28, tier: 0, desc: '挂在包上软乎乎的', tags: ['cute', 'sweet'] },
+    { name: '一小盒巧克力', emoji: '🍫', cost: 32, tier: 0, desc: '挑了几颗没那么甜的', tags: ['甜品', 'sweet'], intimate: true },
+    { name: '一支护手霜', emoji: '🧴', cost: 26, tier: 0, desc: '天冷手容易干，放包里正好', tags: ['practical', 'home'] },
+    { name: '一盆小多肉', emoji: '🪴', cost: 25, tier: 0, desc: '小小一盆，摆在桌上不占地方', tags: ['plant', 'home', 'cute'] },
+    { name: '一小束雏菊', emoji: '💐', cost: 28, tier: 0, desc: '简简单单的一小把', tags: ['花', 'romantic'], intimate: true },
+    { name: '一袋时令水果', emoji: '🍊', cost: 30, tier: 0, desc: '挑了几个看着新鲜的', tags: ['food', 'home'] },
+    { name: '一本便签本', emoji: '📒', cost: 18, tier: 0, desc: '随手记点东西很方便', tags: ['stationery', 'creative', 'practical'] },
+    { name: '一双棉袜', emoji: '🧦', cost: 20, tier: 0, desc: '厚实的那种，在家穿也舒服', tags: ['practical', 'home'] },
+    { name: '一盒润喉糖', emoji: '🍬', cost: 15, tier: 0, desc: '嗓子干的时候含一颗', tags: ['sweet', 'food'] },
+    { name: '一小束洋桔梗', emoji: '💐', cost: 68, tier: 1, desc: '花店刚包好的，颜色很温柔', tags: ['花', 'romantic'], intimate: true },
+    { name: '一盒手工曲奇', emoji: '🍪', cost: 55, tier: 1, desc: '奶香味很足，一盒没几块', tags: ['sweet', 'food'] },
+    { name: '一盒热可可粉', emoji: '🍫', cost: 45, tier: 1, desc: '冲一杯就是暖乎乎的甜品', tags: ['甜品', 'home'] },
+    { name: '一只陶瓷马克杯', emoji: '☕', cost: 58, tier: 1, desc: '杯壁厚厚的，握着不烫手', tags: ['home', 'practical', '咖啡'] },
+    { name: '一条柔软围巾', emoji: '🧣', cost: 99, tier: 1, desc: '摸起来软，风大的时候能派上用场', tags: ['home', 'practical', 'fashion'] },
+    { name: '一盏小夜灯', emoji: '💡', cost: 79, tier: 1, desc: '晚上开着不刺眼', tags: ['home', 'cute'] },
+    { name: '一本散文集', emoji: '📖', cost: 52, tier: 1, desc: '睡前翻两页刚好', tags: ['book', 'quiet'] },
+    { name: '一盒护手霜礼盒', emoji: '🧴', cost: 88, tier: 1, desc: '好几个味道，能换着用', tags: ['practical', 'home'] },
+    { name: '一个帆布袋', emoji: '👜', cost: 65, tier: 1, desc: '装书、装画材都挺能装', tags: ['practical', 'creative'] },
+    { name: '一盒草莓', emoji: '🍓', cost: 48, tier: 1, desc: '挑的红一些的那盒', tags: ['food', 'sweet'] },
+    { name: '一盒香薰蜡烛', emoji: '🕯️', cost: 98, tier: 1, desc: '不点的时候也有淡淡的味道', tags: ['home', 'romantic'], intimate: true },
+    { name: '一份家乡特产', emoji: '🎁', cost: 72, tier: 1, desc: '觉得你会想尝尝这一口', tags: ['food', 'home'] },
+    { name: '一盆小绿植', emoji: '🪴', cost: 59, tier: 1, desc: '叶子绿油油的，好养活', tags: ['plant', 'home'] },
+    { name: '一本速写本', emoji: '📓', cost: 42, tier: 1, desc: '纸厚实，画什么都行', tags: ['creative', 'art', 'stationery'] },
+    { name: '一盒精致茶包', emoji: '🍵', cost: 69, tier: 1, desc: '下午泡一杯，暖胃', tags: ['tea', 'quiet'] },
+    { name: '一个手机支架', emoji: '📱', cost: 39, tier: 1, desc: '看剧、看菜谱都能解放双手', tags: ['practical'] },
+    { name: '一盒拼图', emoji: '🧩', cost: 86, tier: 1, desc: '闲下来的时候慢慢拼', tags: ['quiet', 'play'] },
+    { name: '一只猫咪造型杯', emoji: '🐱', cost: 64, tier: 1, desc: '杯把上趴着一只小猫', tags: ['猫', 'cute', 'home'] },
+    { name: '一个狗狗抱枕', emoji: '🐶', cost: 76, tier: 1, desc: '靠着追剧正合适', tags: ['狗', 'cute', 'home'] },
+    { name: '一套专业画笔', emoji: '🖌️', cost: 168, tier: 2, desc: '几支常用笔号都齐了', tags: ['art', 'creative'] },
+    { name: '一支好用的钢笔', emoji: '🖋️', cost: 198, tier: 2, desc: '出墨顺，握着不累', tags: ['creative', 'practical'] },
+    { name: '一副无线耳机', emoji: '🎧', cost: 269, tier: 2, desc: '通勤路上听点东西方便', tags: ['music', 'practical'] },
+    { name: '一个保温杯', emoji: '🥤', cost: 159, tier: 2, desc: '冬天随时能喝到热水', tags: ['practical', 'home'] },
+    { name: '一本精装画册', emoji: '📚', cost: 188, tier: 2, desc: '印刷很好，翻着就舒服', tags: ['art', 'book', 'creative'] },
+    { name: '一瓶淡香水', emoji: '🌸', cost: 258, tier: 2, desc: '味道很淡，不冲', tags: ['romantic', 'fashion'], intimate: true },
+    { name: '一盏护眼台灯', emoji: '💡', cost: 189, tier: 2, desc: '晚上画画、看书都不刺眼', tags: ['home', 'practical'] },
+    { name: '一个机械键盘', emoji: '⌨️', cost: 299, tier: 2, desc: '敲起来啪嗒啪嗒的', tags: ['geek', 'game', 'practical'] },
+    { name: '一条轻暖披肩', emoji: '🧣', cost: 228, tier: 2, desc: '披在肩上软软的', tags: ['home', 'fashion'] },
+    { name: '一套护肤套装', emoji: '🧴', cost: 239, tier: 2, desc: '基础的几样都配齐了', tags: ['fashion', 'practical'], intimate: true },
+    { name: '一盒手冲咖啡套装', emoji: '☕', cost: 218, tier: 2, desc: '周末自己冲一杯挺有意思', tags: ['咖啡', 'home'] },
+    { name: '一张乐队唱片', emoji: '💿', cost: 149, tier: 2, desc: '封面好看，也能循环很久', tags: ['music', 'quiet'] },
+    { name: '一个小巧蓝牙音箱', emoji: '🔊', cost: 199, tier: 2, desc: '做饭、收拾房间的时候放着听', tags: ['music', 'home'] },
+    { name: '一个手工皮本', emoji: '📔', cost: 176, tier: 2, desc: '外皮手感很好，越用越有味道', tags: ['creative', 'practical'] },
+    { name: '一盆蝴蝶兰', emoji: '🌺', cost: 198, tier: 2, desc: '摆在窗边能开很久', tags: ['plant', 'home', 'romantic'], intimate: true },
+    { name: '一个舒适颈枕', emoji: '🛏️', cost: 128, tier: 2, desc: '靠着歇一会儿脖子能轻松点', tags: ['practical', 'home'] },
+    { name: '一个拍立得相册', emoji: '🖼️', cost: 138, tier: 2, desc: '可以把喜欢的照片收进去', tags: ['拍照', 'creative', 'home'] },
+    { name: '一台拍立得相机', emoji: '📷', cost: 499, tier: 3, desc: '随手拍下来就能拿到照片', tags: ['拍照', 'creative'] },
+    { name: '一副降噪耳机', emoji: '🎧', cost: 699, tier: 3, desc: '戴上以后世界一下安静了', tags: ['music', 'practical'] },
+    { name: '一块简约手表', emoji: '⌚', cost: 599, tier: 3, desc: '表盘干净，日常戴不挑衣服', tags: ['fashion', 'practical'] },
+    { name: '一套大师级画材', emoji: '🎨', cost: 458, tier: 3, desc: '颜色很全，能用很久', tags: ['art', 'creative'] },
+    { name: '一个通勤小包', emoji: '👜', cost: 388, tier: 3, desc: '不大不小，出门装随身物品刚好', tags: ['fashion', 'practical'] },
+    { name: '一条轻奢围巾', emoji: '🧣', cost: 368, tier: 3, desc: '料子和做工都很细', tags: ['fashion', 'home'] },
+    { name: '一台迷你投影仪', emoji: '📽️', cost: 729, tier: 3, desc: '晚上能把房间变成小影院', tags: ['movie', 'home'] },
+    { name: '一条细银项链', emoji: '📿', cost: 429, tier: 3, desc: '很细的一条，低调不张扬', tags: ['fashion', 'romantic'], intimate: true },
+    { name: '一个肩颈按摩仪', emoji: '💆', cost: 329, tier: 3, desc: '累的时候戴上能松快一点', tags: ['practical', 'home'] },
+    { name: '一台电子阅读器', emoji: '📖', cost: 899, tier: 3, desc: '看书不伤眼，出门也轻便', tags: ['book', 'quiet'] },
+    { name: '一套高档茶具', emoji: '🍵', cost: 348, tier: 3, desc: '有空的时候慢慢泡一壶', tags: ['tea', 'home'] },
+    { name: '一个运动手环', emoji: '🏃', cost: 349, tier: 3, desc: '能记步数，也能看睡眠', tags: ['sport', 'practical'] },
+    { name: '一个登机箱', emoji: '🧳', cost: 459, tier: 3, desc: '想出门的时候拎上就能走', tags: ['travel', 'practical'] }
+  ];
+
+  function npcGiftContactList() {
+    const out = [], seen = {};
+    const add = (name, c) => {
+      const nm = String(name || '').trim(); if (!nm || seen[nm]) return;
+      seen[nm] = true; out.push({ name: nm, contact: c || null });
+    };
+    if (state.char && state.char.name) add(state.char.name, (state.contacts || []).find(c => c && c.isChar) || null);
+    (state.contacts || []).forEach(c => { if (!c || !c.name || c.isChar || c.name === state.char.name) return; add(c.name, c); });
+    return out;
+  }
+
+  function npcGiftEnsureState() {
+    if (!Array.isArray(state.receivedGifts)) state.receivedGifts = [];
+    if (!state.npcWallets || typeof state.npcWallets !== 'object') state.npcWallets = {};
+    if (!state.npcGift || typeof state.npcGift !== 'object') state.npcGift = { lastDay: '', lastGiftTs: 0, recentGifts: [] };
+    if (!Array.isArray(state.npcGift.recentGifts)) state.npcGift.recentGifts = [];
+    return state.npcGift;
+  }
+
+  function npcIncomeProfileText(name) {
+    const c = (state.contacts || []).find(x => x && (x.name === name || x.realName === name));
+    const isChar = !!(state.char && state.char.name === name);
+    const parts = [];
+    if (isChar) parts.push(state.char.persona || '');
+    if (c) parts.push(c.relation || '', c.persona || '', c.note || '', c.group || '', c.signature || '');
+    return parts.join(' ');
+  }
+
+  function npcIncomeClass(name) {
+    const txt = npcIncomeProfileText(name);
+    if (/退休|离休|养老金|奶奶|爷爷|外婆|外公/.test(txt)) return 'elder';
+    if (/店主|老板|店长|经营|开了?[^，。；\s]{0,8}(?:店|馆|铺|公司|工作室)|咖啡馆|咖啡店|花店|酒馆|餐厅|创业|个体户|摊主|做生意/.test(txt)) return 'business';
+    if (/程序员|工程师|设计师|教师|老师|护士|医生|公务员|会计|职员|白领|上班|打工|运营|销售|编辑|记者|律师|木工|师傅|司机|店员|同事|广告公司/.test(txt)) return 'worker';
+    if (/自由职业|自由插画|插画师|画师|接稿|撰稿|独立摄影|摄影师|自媒体|博主|音乐人|作家|剪辑|自由设计/.test(txt)) return 'freelance';
+    if (/学生|读研|研究生|本科|高中|留学|博士|硕士|在读|大[一二三四]|校园|宿舍/.test(txt)) return 'student';
+    if (/妈妈|母亲|爸爸|父亲|阿姨|叔叔|长辈|房东|老师/.test(txt)) return 'elder';
+    return 'other';
+  }
+
+  function npcIncomeRange(cls) {
+    if (cls === 'student') return [1200, 2200];
+    if (cls === 'elder') return [2600, 4800];
+    if (cls === 'worker') return [4800, 12000];
+    if (cls === 'freelance') return [3800, 14000];
+    if (cls === 'business') return [9000, 26000];
+    return [3200, 8000];
+  }
+
+  function npcGiftEnsureWallet(name) {
+    npcGiftEnsureState();
+    const key = String(name || '').trim(); if (!key) return null;
+    let w = state.npcWallets[key];
+    if (!w || typeof w !== 'object') {
+      const cls = npcIncomeClass(key);
+      const range = npcIncomeRange(cls);
+      const h = fanHash('income:' + key + '|' + cls);
+      const monthly = Math.max(range[0], Math.round((range[0] + (h % (range[1] - range[0] + 1))) / 100) * 100);
+      const weekly = Math.max(80, Math.round(monthly / 4.333 / 10) * 10);
+      const h2 = fanHash('wallet:' + key);
+      const balance = Math.max(weekly, Math.round(weekly * (1.6 + (h2 % 10) / 10) / 10) * 10);
+      w = {
+        cls, monthly, weekly, balance, payday: h2 % 7,
+        lastIncomeDay: '', lastSpendDay: dayKey(state.clock), lastRentMonth: '',
+        lastGiftDay: '', lastGiftTs: 0, lastGiftCost: 0, lastGiftRatio: 0, giftedCount: 0, cooldownUntil: 0, justPaidDay: '', giftHistory: []
+      };
+      state.npcWallets[key] = w;
+    }
+    ['monthly', 'weekly', 'balance', 'payday', 'lastGiftTs', 'lastGiftCost', 'lastGiftRatio', 'giftedCount', 'cooldownUntil'].forEach(k => {
+      if (typeof w[k] !== 'number' || !isFinite(w[k])) w[k] = (k === 'balance' || k === 'monthly' || k === 'weekly') ? 1000 : 0;
+    });
+    if (typeof w.cls !== 'string') w.cls = npcIncomeClass(key);
+    if (typeof w.lastIncomeDay !== 'string') w.lastIncomeDay = '';
+    if (typeof w.lastSpendDay !== 'string') w.lastSpendDay = dayKey(state.clock);
+    if (typeof w.lastRentMonth !== 'string') w.lastRentMonth = '';
+    if (typeof w.lastGiftDay !== 'string') w.lastGiftDay = '';
+    if (typeof w.justPaidDay !== 'string') w.justPaidDay = '';
+    if (!Array.isArray(w.giftHistory)) w.giftHistory = [];
+    return w;
+  }
+
+  function npcGiftWalletOf(name) { return npcGiftEnsureWallet(name); }
+
+  function npcGiftDaily() {
+    if (!state || !state.openingDone) return;
+    npcGiftEnsureState();
+    const now = state.clock, d = new Date(now), today = dayKey(now);
+    const monthKey = d.getFullYear() + '-' + (d.getMonth() + 1);
+    npcGiftContactList().forEach(x => {
+      const w = npcGiftEnsureWallet(x.name); if (!w) return;
+      if (w.lastSpendDay !== today) {
+        const burn = (w.monthly * 0.42) / 30;
+        w.balance = Math.max(0, w.balance - burn);
+        w.lastSpendDay = today;
+      }
+      if (d.getDate() === 1 && w.lastRentMonth !== monthKey) {
+        const rent = w.monthly * (w.cls === 'student' ? 0.18 : 0.24);
+        w.balance = Math.max(0, w.balance - rent);
+        w.lastRentMonth = monthKey;
+      }
+      if (d.getDay() === w.payday && w.lastIncomeDay !== today) {
+        w.balance = Math.min(w.weekly * 10, w.balance + w.weekly);
+        w.lastIncomeDay = today;
+        w.justPaidDay = today;
+      }
+      if (w.balance > w.weekly * 10) w.balance = w.weekly * 10;
+      w.balance = Math.round(w.balance * 100) / 100;
+    });
+    saveState();
+  }
+
+  function npcGiftIsBirthday() {
+    try {
+      const b = state.player && state.player.birthday;
+      return !!(b && b === todayMD(state.clock));
+    } catch (e) { return false; }
+  }
+
+  function npcGiftBudget(name) {
+    const w = npcGiftEnsureWallet(name); if (!w) return 0;
+    const spendable = Math.max(0, w.balance - w.weekly * 0.35);
+    return Math.min(spendable * 0.30, w.weekly * 0.25, 950);
+  }
+
+  function npcGiftEligible(name, cObj) {
+    if (!name) return false;
+    const w = npcGiftEnsureWallet(name); if (!w) return false;
+    if (w.balance < 8) return false;
+    if (w.cooldownUntil && state.clock < w.cooldownUntil) return false;
+    const c = cObj || (state.contacts || []).find(x => x && (x.name === name || x.realName === name)) || null;
+    const isChar = !!(state.char && state.char.name === name);
+    if (c) {
+      if (c.group === '群友' && !((state.contactChats || {})[c.id] || []).some(m => m && m.role === 'user')) return false;
+      if (typeof isMuted === 'function' && isMuted(c.id)) return false;
+      if (typeof isContactBlocked === 'function' && isContactBlocked(c.id)) return false;
+    }
+    const score = isChar ? (Number(state.char.relation) || 0) : (c ? (Number(relOf(c.id).score) || 0) : 0);
+    const fam = !!(c && (/家人/.test(c.group || '') || /爸|妈|爷|奶|姐|妹|哥|弟|家人/.test(c.relation || '')));
+    if (score < (fam ? 24 : 36)) return false;
+    if (c && !isChar && relOf(c.id).upset >= 55) return false;
+    if (isChar) { try { if (relOf('c_char').upset >= 55) return false; } catch (e) {} }
+    const h = new Date(state.clock).getHours();
+    if (c && !isChar && typeof contactAwake === 'function' && !contactAwake(c, h)) return false;
+    if (isChar) { try { if (getRoutine(state.clock).mode === 'sleep') return false; } catch (e) {} }
+    const spendable = w.balance - w.weekly * 0.35;
+    if (spendable < 8) return false;
+    return true;
+  }
+
+  function npcGiftRecentTexts(target) {
+    let arr = [];
+    if (target && (target === 'c_char' || (state.char && target === state.char.name))) arr = state.chat || [];
+    else {
+      const c = (state.contacts || []).find(x => x && (x.id === target || x.name === target));
+      arr = c ? ((state.contactChats || {})[c.id] || []) : [];
+    }
+    return arr.slice(-14).map(m => String((m && m.text) || ''));
+  }
+
+  function npcGiftPickFresh(pool, target) {
+    const arr = Array.isArray(pool) ? pool.filter(Boolean) : [];
+    if (!arr.length) return '';
+    const recent = npcGiftRecentTexts(target);
+    const fresh = arr.filter(t => !recent.some(r => r === t || (r && r.indexOf(t) >= 0)));
+    const src = fresh.length ? fresh : arr;
+    return pick(src);
+  }
+
+  function npcGiftTagsText(item) {
+    return String((item && item.name) || '') + ' ' + String((item && item.desc) || '') + ' ' + ((item && item.tags) || []).join(' ');
+  }
+
+  function npcGiftPickItem(name, trigger) {
+    const w = npcGiftEnsureWallet(name); if (!w) return null;
+    const spendable = Math.max(0, w.balance - w.weekly * 0.35);
+    const usable = Math.min(npcGiftBudget(name), spendable);
+    if (usable < 8) return null;
+    const tr = npcTraitsOf(name);
+    const cls = w.cls, text = npcIncomeProfileText(name);
+    const recent = (w.giftHistory || []).slice(0, 9).concat((state.npcGift.recentGifts || []).filter(x => x && x.from === name).slice(0, 6).map(x => x.name));
+    let cands = NPC_GIFT_CATALOG.filter(it => {
+      if (it.cost > usable + 0.01) return false;
+      const tt = npcGiftTagsText(it);
+      if (tr.taboo && tt.indexOf(tr.taboo) >= 0) return false;
+      return true;
+    });
+    if (!cands.length) return null;
+    const freshCands = cands.filter(it => recent.indexOf(it.name) < 0);
+    if (freshCands.length) cands = freshCands;
+    let maxTier = Math.max.apply(null, cands.map(it => it.tier));
+    if (trigger === 'random' && maxTier > 0 && Math.random() < 0.35) maxTier -= 1;
+    cands = cands.filter(it => it.tier <= maxTier);
+    if (!cands.length) return null;
+    const aff = {
+      student: ['sweet', 'cute', 'stationery', 'music', 'book', 'game', '拍照'],
+      elder: ['home', 'tea', 'food', 'practical', 'plant', 'health'],
+      worker: ['咖啡', 'practical', 'home', 'quiet', 'music'],
+      freelance: ['art', 'creative', 'book', '咖啡', 'quiet', 'plant'],
+      business: ['咖啡', 'tea', 'practical', 'home', 'fashion'],
+      other: ['home', 'food', 'practical', 'sweet']
+    }[cls] || [];
+    const rel = npcRelationToPlayer(name);
+    const scoreOf = it => {
+      let sc = 1;
+      const gap = Math.max(0, maxTier - it.tier);
+      sc *= [4, 1.4, 0.45, 0.18][Math.min(3, gap)] || 0.2;
+      const tt = npcGiftTagsText(it);
+      const tags = it.tags || [];
+      if (tr.likes && (tt.indexOf(tr.likes) >= 0 || tags.indexOf(tr.likes) >= 0)) sc *= 3.2;
+      if (tags.some(t => aff.indexOf(t) >= 0)) sc *= 1.5;
+      if (/画|插画|艺术|设计/.test(text) && tags.some(t => t === 'art' || t === 'creative')) sc *= 1.45;
+      if (/猫|狗|宠物/.test(text) && tags.some(t => t === '猫' || t === '狗' || t === 'cute')) sc *= 1.5;
+      if (/健身|运动|跑步/.test(text) && tags.some(t => t === 'sport' || t === 'practical')) sc *= 1.4;
+      if (it.intimate && rel < 55 && !/爸|妈|爷|奶|家|对象|男朋友|女朋友|老公|老婆/.test(text)) sc *= 0.35;
+      return Math.max(0.05, sc);
+    };
+    const total = cands.reduce((a, it) => a + scoreOf(it), 0);
+    let r = Math.random() * total;
+    for (const it of cands) { r -= scoreOf(it); if (r <= 0) return it; }
+    return cands[cands.length - 1];
+  }
+
+  function npcGiftIntroLine(name, item, w, trigger, ratio, afterBalance) {
+    const text = npcIncomeProfileText(name), cls = w.cls;
+    const cold = /高冷|冷淡|话少|沉默|寡言|内向|安静/.test(text);
+    const elder = cls === 'elder' || /爸爸|父亲|妈妈|母亲|长辈|阿姨|叔叔|爷爷|奶奶|退休|老师|房东/.test(text);
+    const warm = /温柔|可爱|黏|软|元气|开朗|爽朗|热情/.test(text);
+    let pool;
+    if (trigger === 'birthday') {
+      pool = ['生日快乐。想了半天，还是想送你点实在的。', '生日快乐，看到这个觉得挺适合你。', '生日总得有个礼物，挑了个我觉得你会喜欢的。'];
+    } else if (trigger === 'payday') {
+      if (cls === 'student') pool = ['这周生活费剩了点，给你带了个小东西。', '省了点零花钱，看到这个觉得你会喜欢。'];
+      else if (cls === 'freelance') pool = ['刚结了一笔稿费，想给你买点什么。', '这单尾款到了，顺手给你挑了个东西。'];
+      else if (cls === 'business') pool = ['这周流水还行，看到这个就给你带了。', '刚盘完账，心情不错，给你挑了个东西。'];
+      else if (cls === 'elder') pool = ['这个月退休金到了，给你带了点东西，别舍不得用。', '手头正好松快，看到这个就想到你了。'];
+      else pool = ['发工资了，给你买了点东西，别跟我客气。', '刚发薪，总想着该送你点什么。'];
+    } else if (cold) pool = ['看到这个就想到你，买下来了。', '路过看到的，觉得适合你。', '顺手买的。不合适跟我说。'];
+    else if (elder) pool = ['看到这个就想到你了，拿着，别舍不得用。', '我顺手买的，你留着用，别跟我客气。', '这东西我觉得你用得上，给你带了一份。'];
+    else if (warm) pool = ['看到这个就想起你了，希望你喜欢。', '今天心情不错，想送你点东西。', '挑的时候一直在想你合不合适，你看看喜不喜欢。'];
+    else pool = ['路过看到这个，想到你，就买下来了。', '最近总想着该送你点什么，今天刚好看到合适的。', '看到这个觉得你会喜欢，给你带了一份。'];
+    if (item.tier >= 3) pool = pool.concat(['想了很久，还是决定把这个买给你。', '这个我挑了好一阵，希望你别嫌弃。']);
+    let line = npcGiftPickFresh(pool, name);
+    if (trigger !== 'birthday') {
+      if (ratio >= 0.45) line += pick([' 这个月我可能得省着点花了，不过你别有压力。', ' 不算便宜，别嫌我挑得笨。', ' 攒了一阵子，总觉得该给你买个好点的。']);
+      else if (ratio >= 0.2) line += pick([' 认真挑的，希望你喜欢。', ' 别嫌我眼光一般。']);
+      else if (cls === 'business' && item.tier >= 2) {
+        if (item.tier >= 3) line += pick([' 别跟我客气。', ' 收着就好。']);
+        else line += pick([' 小东西，不用跟我客气。', ' 顺手带的，别当回事。']);
+      }
+    } else if (ratio >= 0.45) line += ' 最近手头其实一般，别嫌我挑得不够好。';
+    if (afterBalance < w.weekly * 0.2 && ratio >= 0.25) line += pick([' 接下来得收紧点开销了。', ' 不过看到你喜欢就值。']);
+    return line.trim().slice(0, 120);
+  }
+
+  function npcGiftHeft(item, w, ratio) {
+    if (ratio >= 0.45) return '这份礼对TA来说不算轻';
+    if (ratio >= 0.18) return 'TA认真挑的';
+    if (item.tier >= 2) return '对TA来说不算什么，但挑得用心';
+    return '随手惦记着你的一份心意';
+  }
+
+  function npcGiftReplyOptions(name, item) {
+    const text = npcIncomeProfileText(name);
+    if (/爸爸|父亲|妈妈|母亲/.test(text)) {
+      return ['收到啦，谢谢，你自己也别省着。', '我很喜欢，不用总惦记我。', '怎么突然送我东西呀？'];
+    }
+    if (/爷爷|奶奶|外婆|外公|老师|房东|阿姨|叔叔|长辈|退休/.test(text)) {
+      return ['收到啦，谢谢，您别总惦记我。', '我很喜欢，您自己也别省着。', '怎么突然送我东西呀？'];
+    }
+    if (item.tier >= 2) return ['哇，这个我很喜欢，谢谢你！', '太破费了，我都不知道说什么好了。', '你怎么突然送我这么贵的东西？'];
+    return ['收到啦，谢谢你！', '我很喜欢，谢谢你想着我。', '怎么突然送我东西呀？'];
+  }
+
+  function npcGiftFindMsg(gid) {
+    if (!gid) return null;
+    const scan = arr => {
+      if (!Array.isArray(arr)) return null;
+      for (let i = arr.length - 1; i >= 0; i--) {
+        const m = arr[i];
+        if (m && m.type === 'gift' && m.gid === gid) return m;
+      }
+      return null;
+    };
+    let m = scan(state.chat); if (m) return m;
+    const chats = state.contactChats || {};
+    const keys = Object.keys(chats);
+    for (let i = 0; i < keys.length; i++) { m = scan(chats[keys[i]]); if (m) return m; }
+    return null;
+  }
+
+  function npcGiftPushToChat(m, msg) {
+    if (!m || !msg) return;
+    if (!msg.time) msg.time = fmtHM(state.clock);
+    if (!msg.ts) msg.ts = state.clock;
+    if (typeof msg.text === 'string') { try { msg.text = fixNames(msg.text); } catch (e) {} }
+    const asChar = m.fromId === 'c_char' || (state.char && m.from === state.char.name);
+    if (asChar) {
+      if (!Array.isArray(state.chat)) state.chat = [];
+      state.chat.push(msg);
+      if (state.chat.length > 150) state.chat = state.chat.slice(-150);
+      const open = currentApp === 'wechat' && !$('#wx-chat-pane').classList.contains('hidden');
+      if (msg.role === 'assistant' && !open) { state.charUnread = (state.charUnread || 0) + 1; try { recalcWechatBadge(); } catch (e) {} }
+      try { renderChat(); } catch (e) {}
+      try { renderWxList(); } catch (e) {}
+      try { updateLockNotif(); renderShade(); } catch (e) {}
+      saveState();
+      return;
+    }
+    let cid = m.fromId;
+    if (!cid) { const c = (state.contacts || []).find(x => x && x.name === m.from); if (c) cid = c.id; }
+    m.fromId = cid;
+    if (cid) pushContactMsg(cid, msg, { incoming: msg.role === 'assistant' });
+  }
+
+  function npcGiftDeliverTo(name, opts) {
+    try {
+      npcGiftEnsureState();
+      const nm = String(name || '').trim();
+      const charName = state.char && state.char.name;
+      const isChar = nm === charName;
+      const c = isChar ? ((state.contacts || []).find(x => x && (x.isChar || x.id === 'c_char')) || null) : (state.contacts || []).find(x => x && x.name === nm);
+      if (!isChar && !c) return null;
+      const w = npcGiftEnsureWallet(nm); if (!w) return null;
+      const today = dayKey(state.clock);
+      const trigger = (opts && opts.trigger) || (npcGiftIsBirthday() ? 'birthday' : (w.justPaidDay === today ? 'payday' : 'random'));
+      const item = (opts && opts.item) || npcGiftPickItem(nm, trigger);
+      if (!item) return null;
+      const spendable = w.balance - w.weekly * 0.35;
+      if (item.cost > w.balance || item.cost > spendable + 0.01) return null;
+      const before = w.balance;
+      const ratio = item.cost / Math.max(100, w.weekly);
+      const after = Math.max(0, Math.round((before - item.cost) * 100) / 100);
+      w.balance = after;
+      w.lastGiftDay = today;
+      w.lastGiftTs = state.clock;
+      w.lastGiftCost = item.cost;
+      w.lastGiftRatio = Math.round(ratio * 100) / 100;
+      w.giftedCount = (w.giftedCount || 0) + 1;
+      if (!Array.isArray(w.giftHistory)) w.giftHistory = [];
+      w.giftHistory.unshift(item.name);
+      if (w.giftHistory.length > 12) w.giftHistory.length = 12;
+      w.cooldownUntil = state.clock + (8 + Math.floor(Math.random() * 8)) * DAY_MS;
+      const note = npcGiftIntroLine(nm, item, w, trigger, ratio, after);
+      const heft = npcGiftHeft(item, w, ratio);
+      const gid = uid('ng');
+      const fromId = isChar ? 'c_char' : c.id;
+      const m = {
+        role: 'assistant', type: 'gift', gid, from: nm, fromId, isChar: !!isChar,
+        emoji: item.emoji, giftName: item.name, giftDesc: item.desc || '', cost: item.cost, tier: item.tier,
+        ratio: Math.round(ratio * 100) / 100, heft, note, status: 'pending', replies: npcGiftReplyOptions(nm, item),
+        day: today, time: fmtHM(state.clock), ts: state.clock, text: `[礼物] ${item.name}`
+      };
+      npcGiftPushToChat(m, { role: 'assistant', text: note, time: fmtHM(state.clock), ts: state.clock });
+      npcGiftPushToChat(m, m);
+      try { npcNote(nm, ratio >= 0.45 ? `给玩家送了「${item.name}」，这个月得省着点花了` : `给玩家送了「${item.name}」，希望TA喜欢`); } catch (e) {}
+      const g = npcGiftEnsureState();
+      g.lastGiftTs = state.clock; g.lastGiftDay = today; g.lastGiver = nm; g.lastDay = today;
+      g.recentGifts.unshift({ name: item.name, emoji: item.emoji, from: nm, ts: state.clock });
+      if (g.recentGifts.length > 12) g.recentGifts.length = 12;
+      saveState();
+      let open = false;
+      if (isChar) open = currentApp === 'wechat' && !$('#wx-chat-pane').classList.contains('hidden');
+      else open = currentApp === 'wechat' && currentPersonId === fromId && !$('#wx-person-pane').classList.contains('hidden');
+      if (!open) {
+        try {
+          if ((typeof notifEnabled !== 'function' || notifEnabled('wechat')) && !(typeof isMuted === 'function' && isMuted(fromId))) pushPhoneNotif('wechat', `${nm} 寄来一份礼物`, `${item.emoji} ${item.name} · 点开看看`, '微信');
+        } catch (e) {}
+        try { if (!(typeof isMuted === 'function' && isMuted(fromId))) toast(`🎁 ${nm} 给你寄来一份礼物`, 2400); } catch (e) {}
+      }
+      return { message: m, gift: item, from: nm, note, ratio, afterBalance: after, trigger };
+    } catch (e) { console.warn('[npc-gift] deliver failed', e); return null; }
+  }
+
+  function npcGiftPickGiver(trigger) {
+    const today = dayKey(state.clock);
+    const birthday = trigger === 'birthday' || npcGiftIsBirthday();
+    const list = [];
+    npcGiftContactList().forEach(x => {
+      const cObj = x.contact || (state.contacts || []).find(c => c && (c.name === x.name || c.realName === x.name)) || null;
+      if (!npcGiftEligible(x.name, cObj)) return;
+      const w = npcGiftEnsureWallet(x.name);
+      if (!w || npcGiftBudget(x.name) < 8) return;
+      const score = x.name === state.char.name ? (Number(state.char.relation) || 0) : (cObj ? (Number(relOf(cObj.id).score) || 0) : 0);
+      let wt = 1 + score / 45;
+      const relTxt = (cObj && cObj.relation) || '';
+      if (/家人/.test((cObj && cObj.group) || '') || /爸|妈|爷|奶|哥|姐|弟|妹/.test(relTxt)) wt *= 1.25;
+      if (w.justPaidDay === today) wt *= 1.6;
+      if (birthday) wt *= (score >= 60 ? 2 : 1);
+      if (!w.lastGiftTs) wt *= 1.3;
+      if (state.clock - (w.lastGiftTs || 0) > 14 * DAY_MS) wt *= 1.25;
+      list.push({ name: x.name, weight: Math.max(0.1, wt) });
+    });
+    if (!list.length) return '';
+    const total = list.reduce((a, x) => a + x.weight, 0);
+    let r = Math.random() * total;
+    for (const x of list) { r -= x.weight; if (r <= 0) return x.name; }
+    return list[list.length - 1].name;
+  }
+
+  function npcGiftDeliverRandom(opts) {
+    const o = opts || {};
+    const bd = o.trigger === 'birthday' || npcGiftIsBirthday();
+    const giver = npcGiftPickGiver(bd ? 'birthday' : 'random');
+    if (!giver) return null;
+    const w = npcGiftEnsureWallet(giver);
+    const trigger = bd ? 'birthday' : (o.trigger || (w && w.justPaidDay === dayKey(state.clock) ? 'payday' : 'random'));
+    return npcGiftDeliverTo(giver, { trigger, item: o.item || null });
+  }
+
+  function npcGiftHourTry(hour) {
+    if (!state || !state.openingDone) return null;
+    const h = typeof hour === 'number' ? hour : new Date(state.clock).getHours();
+    if (h < 8) return null;
+    const g = npcGiftEnsureState();
+    const today = dayKey(state.clock);
+    if (g.lastDay === today) return null;
+    const last = Number(g.lastGiftTs) || 0;
+    const since = last ? state.clock - last : 99 * DAY_MS;
+    const bd = npcGiftIsBirthday();
+    let chance = 0.26;
+    if (!last) chance = 1;
+    else if (since < 1.2 * DAY_MS) chance = 0.12;
+    else if (since > 6 * DAY_MS) chance = 0.5;
+    else if (since > 3 * DAY_MS) chance = 0.36;
+    try {
+      if (npcGiftContactList().some(x => { const w = npcGiftEnsureWallet(x.name); return w && w.justPaidDay === today && npcGiftEligible(x.name, x.contact); })) chance += 0.1;
+    } catch (e) {}
+    if (bd) chance = 0.95;
+    g.lastDay = today;
+    saveState();
+    if (Math.random() > chance) return null;
+    return npcGiftDeliverRandom({ trigger: bd ? 'birthday' : null });
+  }
+
+  function npcGiftOffline(newClock, items, hasForce) {
+    if (!state || !state.openingDone) return null;
+    const g = npcGiftEnsureState();
+    const today = dayKey(newClock || state.clock);
+    if (g.lastDay === today) return null;
+    try { npcGiftDaily(); } catch (e) {}
+    const bd = npcGiftIsBirthday();
+    const last = Number(g.lastGiftTs) || 0;
+    const since = last ? state.clock - last : 99 * DAY_MS;
+    let chance = bd ? 0.95 : (!last ? 0.85 : (since < 1.2 * DAY_MS ? 0.18 : (since > 3 * DAY_MS ? 0.45 : 0.32)));
+    if (hasForce) chance = Math.max(chance, 0.7);
+    g.lastDay = today;
+    if (Math.random() > chance) { saveState(); return null; }
+    const res = npcGiftDeliverRandom({ trigger: bd ? 'birthday' : null });
+    if (res && Array.isArray(items)) {
+      items.push({ icon: '🎁', text: `${res.from} 给你寄来一份礼物「${res.gift.name}」：『${res.note}』`, sub: '你不在的时候 · 礼物', app: 'wechat', goText: '看礼物' });
+    }
+    saveState();
+    return res;
+  }
+
+  function npcGiftRefresh(m) {
+    if (!m) return;
+    if (m.fromId === 'c_char' || (state.char && m.from === state.char.name)) { try { renderChat(); } catch (e) {} }
+    else if (currentApp === 'wechat' && currentPersonId === m.fromId) { try { renderPersonChat(); } catch (e) {} }
+    try { renderWxList(); } catch (e) {}
+    try { updateLockNotif(); renderShade(); } catch (e) {}
+    try { saveState(); } catch (e) {}
+  }
+
+  function npcGiftAccept(gid) {
+    const m = npcGiftFindMsg(gid); if (!m) return null;
+    if (m.status === 'accepted') { try { openNpcGiftSheet(gid); } catch (e) {} return m; }
+    if (m.status === 'declined') { try { openNpcGiftSheet(gid); } catch (e) {} return m; }
+    m.status = 'accepted'; m.acceptedTs = state.clock;
+    npcGiftEnsureState();
+    const rec = { id: gid, from: m.from, fromId: m.fromId, name: m.giftName, emoji: m.emoji, cost: m.cost, tier: m.tier, note: m.note, heft: m.heft, day: dayKey(state.clock), ts: state.clock };
+    state.receivedGifts.unshift(rec);
+    if (state.receivedGifts.length > 30) state.receivedGifts = state.receivedGifts.slice(0, 30);
+    const delta = m.tier >= 3 ? 4 : m.tier === 2 ? 3 : m.tier === 1 ? 2 : 1;
+    try { npcBumpRelation(m.from, delta); } catch (e) {}
+    try { state.stats.mood = clamp((Number(state.stats.mood) || 0) + Math.min(5, 1 + (Number(m.tier) || 0)), 0, 100); } catch (e) {}
+    try { npcNote(m.from, `给玩家送了「${m.giftName}」，玩家收下了`); } catch (e) {}
+    try { addMemoryEvent(`收下${m.from}送的「${m.giftName}」`); } catch (e) {}
+    try { lifeTrace('gift', `收下${m.from}送的「${m.giftName}」`, { withName: m.from, people: [m.from], tags: ['礼物', m.giftName], tone: 'warm', weight: m.tier >= 2 ? 2 : 1, sourceKey: 'npcgift:' + gid }); } catch (e) {}
+    try { saveState(); } catch (e) {}
+    try { npcGiftRefresh(m); } catch (e) {}
+    try { if (typeof renderRoomCareCard === 'function') renderRoomCareCard(); } catch (e) {}
+    try { updateStatsUI(); } catch (e) {}
+    try { openNpcGiftSheet(gid); } catch (e) {}
+    return m;
+  }
+
+  function npcGiftDecline(gid) {
+    const m = npcGiftFindMsg(gid); if (!m) return null;
+    if (m.status === 'declined') { try { openNpcGiftSheet(gid); } catch (e) {} return m; }
+    if (m.status === 'accepted') { try { openNpcGiftSheet(gid); } catch (e) {} return m; }
+    m.status = 'declined'; m.declinedTs = state.clock;
+    const refusal = m.tier >= 2
+      ? npcGiftPickFresh(['心意我领了，但这个太贵重了，你自己留着吧。', '谢谢你想着我，不过这么贵的东西我不能收。'], m.fromId || m.from)
+      : npcGiftPickFresh(['谢谢你想着我，不过真的不用破费啦。', '心意我收到啦，东西你自己留着吧。'], m.fromId || m.from);
+    npcGiftPushToChat(m, { role: 'user', text: refusal, time: fmtHM(state.clock), ts: state.clock });
+    if (m.tier >= 2) { try { npcBumpRelation(m.from, -1); } catch (e) {} }
+    try { npcNote(m.from, `给玩家送了「${m.giftName}」，被婉拒了`); } catch (e) {}
+    try { lifeTrace('gift', `婉拒了${m.from}送的「${m.giftName}」`, { withName: m.from, people: [m.from], tags: ['礼物', '婉拒'], tone: 'neutral', weight: 1, sourceKey: 'npcgift:' + gid + ':declined' }); } catch (e) {}
+    try { saveState(); } catch (e) {}
+    try { npcGiftRefresh(m); } catch (e) {}
+    try { openNpcGiftSheet(gid); } catch (e) {}
+    npcGiftScheduleFollowup(m, 'decline');
+    return m;
+  }
+
+  function npcGiftReply(gid, idx) {
+    const m = npcGiftFindMsg(gid); if (!m || m.status !== 'accepted' || m.replied) return null;
+    const opts = Array.isArray(m.replies) ? m.replies : [];
+    const text = opts[Number(idx)] || opts[0]; if (!text) return null;
+    m.replied = true; m.lastReply = text;
+    npcGiftPushToChat(m, { role: 'user', text, time: fmtHM(state.clock), ts: state.clock });
+    try { closeGtSheet(); } catch (e) {}
+    try { toast(`已回复${m.from}`, 1500); } catch (e) {}
+    npcGiftScheduleFollowup(m, 'accept');
+    try { saveState(); } catch (e) {}
+    return m;
+  }
+
+  function npcGiftFollowPool(m, kind) {
+    if (kind === 'decline') return ['好吧，是我没考虑周全，你别有压力。', '行，那我自己留着，下次请你吃好吃的。', '没事，心意到了就行。'];
+    if ((Number(m.ratio) || 0) >= 0.45) return ['你喜欢就好，别的别多想。', '这个月我可能得省着点了，不过值。', '攒了一阵，没白挑。'];
+    if ((Number(m.tier) || 0) >= 2 && (Number(m.ratio) || 0) < 0.2) return ['小东西，别跟我客气。', '看到合适的就买了，不用放在心上。', '跟我还客气什么。'];
+    return ['到了就好，试试合不合适。', '你喜欢就好，跟我还客气什么。', '下次看到合适的，还给你带。'];
+  }
+
+  function npcGiftScheduleFollowup(m, kind) {
+    setTimeout(async () => {
+      try {
+        if (!state || !state.openingDone || !m) return;
+        let text = '';
+        if (state.settings && state.settings.useLLM) {
+          try {
+            const scene = kind === 'accept'
+              ? `你送了玩家一份「${m.giftName}」（${m.heft}），玩家收下了并回复“${m.lastReply || '谢谢你'}”`
+              : `你送了玩家一份「${m.giftName}」（${m.heft}），玩家礼貌地婉拒了`;
+            const user = kind === 'accept'
+              ? '请用你的口吻回一句自然的话（8~25字），可以解释为什么选这个礼物，或让对方别客气。只输出这句话。'
+              : '请用你的口吻回一句自然的话（8~25字），别生气也别卑微。只输出这句话。';
+            text = await npcThink(m.from, scene, { user, maxTokens: 50 }) || '';
+          } catch (e) {}
+        }
+        if (!text) text = npcGiftPickFresh(npcGiftFollowPool(m, kind), m.fromId || m.from);
+        npcSendPrivate(m.from, String(text).slice(0, 80));
+        npcGiftRefresh(m);
+      } catch (e) {}
+    }, 900 + Math.floor(Math.random() * 900));
+  }
+
+  function openNpcGiftSheet(gid) {
+    const m = npcGiftFindMsg(gid);
+    if (!m) { try { toast('这份礼物找不到了', 1500); } catch (e) {} return; }
+    const pending = m.status === 'pending', accepted = m.status === 'accepted', declined = m.status === 'declined';
+    let body = `<div style="padding:10px 14px 16px;font-size:13px;line-height:1.7;text-align:center">`;
+    body += `<div style="font-size:44px;line-height:1.15">${esc(m.emoji || '🎁')}</div>`;
+    body += `<div style="font-size:16px;font-weight:800;margin-top:4px">${esc(m.giftName || '一份礼物')}</div>`;
+    body += `<div style="font-size:12px;color:#6b7280;margin-top:2px">来自 ${esc(m.from || '')} 的心意 · ${esc(m.heft || '')}</div>`;
+    body += `<div style="margin-top:10px;background:#f9fafb;border-radius:12px;padding:10px 12px;text-align:left;font-size:12.5px;color:#374151">「${esc(m.note || '')}」</div>`;
+    if (pending) {
+      body += `<div style="font-size:11.5px;color:#9aa0a6;margin-top:8px">收下会记进房间的收礼清单；不想收也可以婉拒，只是 TA 已经买下来了，可能会有点在意。</div>`;
+      body += `<div style="display:flex;gap:8px;margin-top:12px"><button type="button" data-npc-gift-accept="${esc(gid)}" style="flex:1;border:0;border-radius:12px;padding:11px 12px;background:linear-gradient(135deg,#f472b6,#e11d48);color:#fff;font-weight:800;font-family:inherit;font-size:13px">收下</button><button type="button" data-npc-gift-decline="${esc(gid)}" style="flex:1;border:1px solid #e5e7eb;border-radius:12px;padding:11px 12px;background:#fff;color:#6b7280;font-weight:700;font-family:inherit;font-size:13px">婉拒</button></div>`;
+    } else if (accepted) {
+      body += `<div style="font-size:12px;color:#16a34a;font-weight:700;margin-top:8px">✓ 已收下 · 记进房间的收礼清单了</div>`;
+      if (m.replied) {
+        body += `<div style="font-size:12px;color:#6b7280;margin-top:6px">你回了一句：${esc(m.lastReply || '')}</div><button type="button" data-gt-close="1" style="display:block;width:100%;margin-top:12px;padding:11px;border-radius:12px;border:none;background:#f3f4f6;color:#4b5563;font-size:13px;font-family:inherit">关闭</button>`;
+      } else {
+        body += `<div style="font-size:12px;color:#6b7280;margin-top:8px">要回 TA 一句吗？</div><div style="display:flex;flex-direction:column;gap:7px;margin-top:8px">${(m.replies || []).map((r, i) => `<button type="button" data-npc-gift-reply="${esc(gid)}:${i}" style="border:1px solid #fbcfe8;border-radius:11px;padding:10px 12px;background:#fff7fb;color:#9d174d;font-family:inherit;font-size:12.5px;text-align:left">${esc(r)}</button>`).join('')}</div><button type="button" data-gt-close="1" style="border:0;background:none;color:#9ca3af;font-size:12px;font-family:inherit;padding:8px 0 0">先不回，收起来</button>`;
+      }
+    } else if (declined) {
+      body += `<div style="font-size:12px;color:#6b7280;font-weight:700;margin-top:8px">已婉拒 · 心意领了</div><button type="button" data-gt-close="1" style="display:block;width:100%;margin-top:12px;padding:11px;border-radius:12px;border:none;background:#f3f4f6;color:#4b5563;font-size:13px;font-family:inherit">关闭</button>`;
+    }
+    body += `</div>`;
+    openGtSheet('🎁 ' + (m.from || '') + ' 的礼物', body);
+  }
+
+  document.addEventListener('click', e => {
+    try {
+      const t = e.target && e.target.closest ? e.target.closest('[data-npc-gift],[data-npc-gift-accept],[data-npc-gift-decline],[data-npc-gift-reply]') : null;
+      if (!t) return;
+      e.preventDefault();
+      if (t.hasAttribute('data-npc-gift-accept')) { npcGiftAccept(t.getAttribute('data-npc-gift-accept')); return; }
+      if (t.hasAttribute('data-npc-gift-decline')) { npcGiftDecline(t.getAttribute('data-npc-gift-decline')); return; }
+      if (t.hasAttribute('data-npc-gift-reply')) {
+        const v = String(t.getAttribute('data-npc-gift-reply') || ''); const p = v.indexOf(':');
+        npcGiftReply(v.slice(0, p), Number(v.slice(p + 1)) || 0); return;
+      }
+      if (t.hasAttribute('data-npc-gift')) { openNpcGiftSheet(t.getAttribute('data-npc-gift')); return; }
+    } catch (err) {}
+  });
+
   function playerFameScore() {
     try {
       const si = playerStageInfo();
@@ -19140,6 +19809,7 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
   function chatBubbleHtml(m) {
     if (m.recalled) return `<div class="msg-recalled">${m.role === 'user' ? '你' : esc(m.whoName || state.char.name)}撤回了一条消息</div>`;
     if (m.type === 'money') return `<div class="bubble money-bubble"><div class="mt">🧧 ${esc(m.label || '转账')}</div><div class="ma">¥${esc(String(m.amount))}</div><div class="mf">微信转账</div></div>`;
+    if (m.type === 'gift') return `<div class="bubble link-bubble gift-bubble" data-npc-gift="${esc(m.gid || '')}" style="cursor:pointer"><span class="lb-ico">${esc(m.emoji || '🎁')}</span><div style="min-width:0"><div class="lb-t">${esc(m.giftName || '一份礼物')}</div><div class="lb-u">${esc(m.status === 'accepted' ? '已收下' : m.status === 'declined' ? '已婉拒' : '点开看看')}</div></div></div>`;
     if (m.type === 'image') {
       if (m.cacheExpired) return `<div class="bubble img-bubble"><div class="chat-img broken">🖼️<span>图片已过期<br>清理微信缓存后无法查看</span></div></div>`;
       const inner = m.src ? `<img src="${m.src}" alt="">` : (m.svg ? `<img src="${svgDataUri(m.svg)}" alt="">` : esc(m.emoji || '🖼️'));
@@ -20176,7 +20846,10 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     backfillWhenData(fresh);
     return fresh;
   }
-  function hideOnboard() { $('#onboard').classList.add('hidden'); }
+  function hideOnboard() {
+    const $ob = $('#onboard'); if ($ob) $ob.classList.add('hidden');
+    setTimeout(() => { try { if (state && state.openingDone && typeof npcGiftHourTry === 'function') npcGiftHourTry(new Date(state.clock).getHours()); } catch (e) {} }, 5000);
+  }
   function showOnboard(hasSaved) {
     const ob = $('#onboard');
     ob.classList.remove('hidden');
@@ -20849,6 +21522,9 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     fresh.body = { sleepDebt: 0, cold: 0, eyeDrops: 1, solution: 1, coldMeds: 1, lastSleepDay: '', lateNightCount: 0 };
     fresh.passes = { transitMonth: '', bikeMonth: '' };
     fresh.gifts = [];
+    fresh.receivedGifts = [];
+    fresh.npcWallets = {};
+    fresh.npcGift = { lastDay: '', lastGiftTs: 0, recentGifts: [] };
     fresh.readFavs = [];
     fresh.recentDeleted = [];
     fresh.photosOriginal = {};
@@ -24858,6 +25534,7 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     } catch (e) {}
     /* ⑥.8 你不在的时候，世界自己也在动 */
     try { worldAliveOffline(newClock, items, hasForce); } catch (e) {}
+    try { if (typeof npcGiftOffline === 'function') npcGiftOffline(newClock, items, hasForce); } catch (e) {}
     /* ⑦ 记下这次简报 */
     const gameMin = Math.round(gameAdvance / 60000);
     const gameHours = Math.round((gameMin / 60) * 10) / 10;
@@ -33349,6 +34026,8 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     const ownedTxt = roomFurnitureOwnedTxt();
     const lastGuest = rm.guestLog[0];
     const canHost = (Number(state.money) || 0) >= 22;
+    const giftList = Array.isArray(state.receivedGifts) ? state.receivedGifts : [];
+    const giftTxt = giftList.length ? giftList.slice(0, 3).map(g => `${g.emoji || '🎁'} ${g.name}（${g.from}送）`).join('、') + (giftList.length > 3 ? ` 等共 ${giftList.length} 件` : '') : '';
     box.innerHTML = `<div class="r3-card room-care">
       <h4>🧹 房间近况 <span>${esc(info.label)} · 乱度 ${Math.round(rm.mess)}/100</span></h4>
       <div class="r3-room-bar"><i style="width:${clamp(Math.round(rm.mess), 4, 100)}%;background:${info.color}"></i></div>
@@ -33360,6 +34039,7 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
         <button type="button" data-room-act="host" ${rm.hostDay === today || !canHost ? 'disabled' : ''}>${rm.hostDay === today ? '🍹 今天请过客了' : '🍹 请朋友来家里坐 ¥22'}</button>
       </div>
       ${lastGuest ? `<div class="home-note">💬 上次${esc(lastGuest.name)}来：${esc(lastGuest.comment)}</div>` : ''}
+      ${giftTxt ? `<div class="home-note">🎁 收下的礼物：${esc(giftTxt)}</div>` : ''}
       <div class="home-note" style="margin-bottom:0">${ownedTxt ? `房间布置：${esc(ownedTxt)}。东西多了更有生活气，但也要记得定期收拾。` : '房间还空空的，添置一点小家具会住着更舒服。'}</div>
     </div>`;
   }
@@ -34909,6 +35589,7 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     round4PlaceInfo, round4MenuFor, round4PlaceChangeText, round4PlaceNoticeHtml, r4PlaceEvolve, round4PlaceDaily, round4OnPlaceArrive,
     round4NoteLatePost, round4LatePostCheck,
     xmasTimePhase, xmasDateLabel, xmasSnowAllowed, xmasOwnPlanFor, ensureXmasOwnPlans, xmasOwnLine, xmasGreetingFor, xmasGreetingTargets, xmasFamilyGroupPost, xmasCafeFriend, xmasGameSenderObj, xmasInviteCandidates, xmasRoleOf, xmasMakeTraits, xmasTraceMark, xmasAfterglowTrace, xmasAfterglowWindow, xmasAfterglowCardHtml, xmasAfterglowLine, xmasChatLine, xmasBillSummary, xmasMusicOn, XMAS_SONGS, recordMissedFestival, startCustomOpening,
+    npcGiftEnsureWallet, npcGiftWalletOf, npcGiftDaily, npcGiftHourTry, npcGiftDeliverTo, npcGiftDeliverRandom, npcGiftAccept, npcGiftDecline, npcGiftReply, openNpcGiftSheet, npcGiftOffline, npcGiftIsBirthday, npcGiftCatalog: NPC_GIFT_CATALOG, npcGiftEnsureState, npcGiftFindMsg, npcGiftPickItem, npcGiftBudget, npcGiftEligible, npcGiftPickGiver,
     reset: () => { try { localStorage.removeItem(STORAGE_KEY); } catch (e) {} state = loadState(); lastRoutineKey = routineKey(state.clock); state.pendingReply = false; refreshAll(); }
   };
   /* ===== 存档自动备份到磁盘（/api/backup → /sdcard/Download/DSH-Go/sim-phone-backups） ===== */
