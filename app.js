@@ -403,9 +403,8 @@
     phoneNotifs: [],
     meetups: [],
     conflict: null,
-    installedApps: ['calc', 'mha', 'sport'],
+    installedApps: ['calc', 'mha'],
     mhaPreinstalled: true,
-    sportPreinstalled: true,
     podcast: { playing: false, ep: '', pos: 0 },
     calcState: { cur: '0', prev: null, op: null, expr: '' },
     album: [],
@@ -421,7 +420,7 @@
       dev: { unlocked: false, touch: false, bounds: false, gpu: false, anim: '1x', usb: false },
       quick: { wifi: true, bt: false, flash: false, mute: false, airplane: false, dnd: false, focus: false, lowpower: false }, brightness: 92,
       notif: { wechat: true, weibo: true, xhs: true, moments: true },
-      homeOrder: ['sms', 'music', 'phone', 'camera', 'clock', 'douyin', 'memo', 'weather', 'gallery', 'life', 'jobs', 'mha', 'sport', 'settings']
+      homeOrder: ['sms', 'music', 'phone', 'camera', 'clock', 'douyin', 'memo', 'weather', 'gallery', 'life', 'jobs', 'mha', 'settings']
     }
   };
 
@@ -1090,15 +1089,11 @@
         if (!merged.installedApps.includes('mha')) merged.installedApps.push('mha');
         if (merged.settings && Array.isArray(merged.settings.homeOrder) && !merged.settings.homeOrder.includes('mha')) merged.settings.homeOrder.push('mha');
       }
-      if (!merged.sportPreinstalled) {
-        merged.sportPreinstalled = true;
-        if (!merged.installedApps.includes('sport')) merged.installedApps.push('sport');
-        if (!merged.sport || typeof merged.sport !== 'object') merged.sport = { best: {}, plays: {}, sessions: 0, calories: 0, lastDay: '', streak: 0, bestStreak: 0, daily: { day: '', games: 0, target: 2, done: false }, history: [] };
-        if (merged.settings && Array.isArray(merged.settings.homeOrder) && !merged.settings.homeOrder.includes('sport')) {
-          const idx = merged.settings.homeOrder.indexOf('settings');
-          if (idx >= 0) merged.settings.homeOrder.splice(idx, 0, 'sport'); else merged.settings.homeOrder.push('sport');
-        }
-      }
+      /* 雄英训练 App 已整体移除：旧存档里清掉残留的安装记录、桌面顺序与训练数据 */
+      merged.installedApps = merged.installedApps.filter(x => x !== 'sport');
+      if (merged.settings && Array.isArray(merged.settings.homeOrder)) merged.settings.homeOrder = merged.settings.homeOrder.filter(x => x !== 'sport');
+      if (merged.sport !== undefined) delete merged.sport;
+      if (merged.sportPreinstalled !== undefined) delete merged.sportPreinstalled;
       if (!merged.browser || typeof merged.browser !== 'object') merged.browser = clone(DEFAULT_STATE.browser);
       if (!Array.isArray(merged.browser.tabs) || !merged.browser.tabs.length) merged.browser.tabs = clone(DEFAULT_STATE.browser.tabs);
       if (!Array.isArray(merged.browser.history)) merged.browser.history = [];
@@ -2117,7 +2112,6 @@
       state.stats.mood = clamp(state.stats.mood - (1.8 * gmin) / 60, 0, 100);
     }
     try { if (typeof appointmentTick === 'function') appointmentTick(); } catch (e) {}
-    try { if (typeof window.__sportTick === 'function') window.__sportTick(state.clock); } catch (e) {}
     handleDayChange(prevKey);
     const act = getRoutine(state.clock);
     const rk = routineKey(state.clock);
@@ -2145,7 +2139,6 @@
       try { if (typeof round3Hourly === 'function') round3Hourly(hourNow); } catch (e) {}
       try { if (typeof round4Hourly === 'function') round4Hourly(hourNow); } catch (e) {}
       try { if (typeof npcGiftHourTry === 'function') npcGiftHourTry(hourNow); } catch (e) {}
-      try { if (typeof window.__sportHourly === 'function') window.__sportHourly(hourNow); } catch (e) {}
     }
     storyTick();
     checkRent();
@@ -2247,7 +2240,6 @@
     if (id === 'memo') renderMemo();
     if (id === 'themestore') { if (typeof renderThemeStore === 'function') renderThemeStore(); }
     if (id === 'mha' && typeof window.renderMhaApp === 'function') { try { window.renderMhaApp(); } catch (e) { console.warn('[mha] render failed', e); } }
-    if (id === 'sport' && typeof window.renderSportApp === 'function') { try { window.renderSportApp(); } catch (e) { console.warn('[sport] render failed', e); } }
     if (id === 'bank') { if (typeof renderBank === 'function') renderBank(); }
     if (id === 'alipay') {
       $('#ali-scan-pane').classList.add('hidden');
@@ -19759,8 +19751,7 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     { id: 'noise', name: '白噪音', emoji: '🌧️', color: 'linear-gradient(135deg,#14b8a6,#0f766e)', desc: '雨声、咖啡馆、柴火声，支持后台定时播放', size: '12.1 MB' },
     { id: 'steps', name: '计步', emoji: '👟', color: 'linear-gradient(135deg,#22c55e,#166534)', desc: '记录每天走了多少步，出门走走更健康', size: '3.2 MB' },
     { id: 'huajia', name: '画加', emoji: '🎨', color: 'linear-gradient(135deg,#8b5cf6,#ec4899)', desc: '约稿接单、和画师/买家聊稿、看作品集', size: '18.4 MB' },
-    { id: 'mha', name: '英雄兽录', emoji: '🐾', color: 'linear-gradient(135deg,#0d9488,#1d4ed8)', desc: '在像素地图上找野生英雄兽，投喂、聊天、用精灵球收服和对战', size: '24.6 MB' },
-    { id: 'sport', name: '雄英训练', emoji: '🦸', color: 'linear-gradient(135deg,#dc2626,#f59e0b)', desc: '手势训练四门英雄课，还能约联系人一起练、去训练场围观别人训练，练出你的英雄档案', size: '16.2 MB' }
+    { id: 'mha', name: '英雄兽录', emoji: '🐾', color: 'linear-gradient(135deg,#0d9488,#1d4ed8)', desc: '在像素地图上找野生英雄兽，投喂、聊天、用精灵球收服和对战', size: '24.6 MB' }
   ];
   function renderStore() {
     const box = $('#store-list');
@@ -21302,7 +21293,6 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     { id: 'life', name: '生活', icon: '#ic-life' },
     { id: 'jobs', name: '兼职', icon: '#ic-jobs' },
     { id: 'mha', name: '英雄兽录', icon: '#ic-mha', storeOnly: true },
-    { id: 'sport', name: '雄英训练', icon: '#ic-sport', storeOnly: true },
     { id: 'bank', name: '银行卡', icon: '#ic-bank' },
     { id: 'huajia', name: '画加', icon: '#ic-huajia', storeOnly: true },
     { id: 'store', name: '应用商店', icon: '#ic-store' },
@@ -21757,22 +21747,10 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
       '· 收服与战斗：用精灵球（普通球 20 元、高级球 60 元且捕捉率 +18%）捕捉野生英雄兽，最多喂 2 次食物提高捕捉率，喂食会触发小动物式的小反应；每只伙伴每天能喂一次。最多带 3 只上场，其余放盒子。1v1 对战，训练家是 3v3；每回合可出招、换人、扔球、投喂或逃跑，只有 5 种状态（蓄爆、护盾、灼烧、迟缓、破甲），没有 PP/努力值，招式只有 0~2 回合冷却；每只 7 个可学招式，初始 4 个，Lv.8/12/16 各学 1 个，出战可带 4 招随时调整。战斗结束队伍自动回满。',
       '· 新秀杯：5 连胜挑战，对手依次是小森、阿铁、凛、炎司，决赛打爆豪胜己；中途退出保留进度，输任意一轮要从第一轮重来；每天首次夺冠奖励 ¥260 + 高级球 ×2。',
       '· 画风与扩展：右上角能一键切换彩色/黑白画风，地图、像素小人、野生伙伴、战斗精绘立绘和图鉴会一起变灰；以后还会继续加新的英雄兽（有扩展接口）。',
-      '【手机里的《雄英训练》】玩家手机里还装着雄英主题的 AR 联机训练 App《雄英训练》（不是现实里的作品，是这个世界里的手机应用）。四门课：障碍冲刺（体术，饭田天哉）、救援行动（救助，13号）、个性对决（战斗，爆豪胜己的模拟战）、体测投掷（力量，相泽消太），靠手势操作；玩家可以邀请你或其他联系人一起线上约练，也可以站在训练场边围观别人训练、加油、起哄、递水、悄悄看。只有你真的和玩家一起练过、被玩家围观过，或者玩家最近自己练过，你才会知道相关的事（会出现在你的记忆/背景里）；自然接话，别人没提就别主动硬聊，也不要主动报分数或编造没发生过的训练。'
     ].join('\n');
   }
   function mhaAppBriefText() {
-    return '《英雄兽录》是玩家手机里的虚拟掌机风收集对战 App：像素地图（家·小区、河坊街、孤山公园、西湖边）草丛遇野生英雄兽，可投喂、聊天、用精灵球/高级球收服、对战；8 只英雄兽为爆炸蛋子（爆破，爆豪搭档，爱辣）、绿谷羊（草，绿谷搭档，爱猪排饭）、轰猫（冰，轰焦冻搭档，爱荞麦面）、切岛狗（岩）、爆吉（爆破，爆豪搭档，爱辣）、麻chimi（草，小绿谷，爱猪排饭）、猴chimi（爆破，小爆豪，爱辣）、轰chimi（冰，小轰，爱荞麦面）；属性为爆破/草/冰/岩/格斗循环克制；性格有六种，最多带 3 只，每只 7 招（出战带 4 招），状态只有蓄爆/护盾/灼烧/迟缓/破甲；新秀杯是 5 连胜（小森、阿铁、凛、炎司、决赛爆豪胜己），首冠奖 ¥260+高级球×2；训练家绿谷出久在孤山公园、爆豪胜己在河坊街、轰焦冻在西湖边；支持彩色/黑白双画风；玩家手机上装着这个 App。另外手机里还有雄英主题 AR 联机训练 App《雄英训练》：障碍冲刺、救援行动、个性对决、体测投掷四门手势课，玩家可约联系人在线合练，也可在训练场围观别人训练；只有参与过或玩家最近练过才会在记忆/背景里知道，别主动报分数。';
-  }
-  function trainingRuleBrief() {
-    try {
-      const sp = state && state.sport; if (!sp || !Array.isArray(sp.history) || !sp.history.length) return '';
-      const NM = { obstacle: '障碍冲刺', rescue: '救援行动', duel: '个性对决', throw: '体测投掷' };
-      const rows = sp.history.slice(0, 4).map(h => {
-        const dt = String(h.day || '').replace(/^\d{4}-/, '');
-        return `${dt || '最近'} ${NM[h.sport] || '训练'} ${Number(h.rating) || 0} 分${h.title ? '（' + String(h.title).slice(0, 16) + '）' : ''}`;
-      });
-      return `玩家最近在手机上的《雄英训练》AR 联机训练 App 自己练过：${rows.join('；')}。如果聊到训练、运动、累不累，可以自然接话；没提到就别硬提，别主动报分数。`;
-    } catch (e) { return ''; }
+    return '《英雄兽录》是玩家手机里的虚拟掌机风收集对战 App：像素地图（家·小区、河坊街、孤山公园、西湖边）草丛遇野生英雄兽，可投喂、聊天、用精灵球/高级球收服、对战；8 只英雄兽为爆炸蛋子（爆破，爆豪搭档，爱辣）、绿谷羊（草，绿谷搭档，爱猪排饭）、轰猫（冰，轰焦冻搭档，爱荞麦面）、切岛狗（岩）、爆吉（爆破，爆豪搭档，爱辣）、麻chimi（草，小绿谷，爱猪排饭）、猴chimi（爆破，小爆豪，爱辣）、轰chimi（冰，小轰，爱荞麦面）；属性为爆破/草/冰/岩/格斗循环克制；性格有六种，最多带 3 只，每只 7 招（出战带 4 招），状态只有蓄爆/护盾/灼烧/迟缓/破甲；新秀杯是 5 连胜（小森、阿铁、凛、炎司、决赛爆豪胜己），首冠奖 ¥260+高级球×2；训练家绿谷出久在孤山公园、爆豪胜己在河坊街、轰焦冻在西湖边；支持彩色/黑白双画风；玩家手机上装着这个 App。';
   }
   function playerRuleText() {
     try {
@@ -21790,7 +21768,6 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
       L.push('不要动不动就提起玩家的家人（妈妈/爸爸/兄弟姐妹等）；只有话题相关或玩家先提起时才自然带到，不要硬塞。');
       L.push('请遵守这些身份事实：未成年人不写成成年人（不涉及成年人的恋爱/夜生活/全职工作），称呼与生活内容要贴合年龄；职业/学生身份决定作息、话题、朋友圈与消费水平。');
       L.push(mhaAppKnowledgeText());
-      const _trb = trainingRuleBrief(); if (_trb) L.push(_trb);
       return L.join('\n');
     } catch (e) { return ''; }
   }
