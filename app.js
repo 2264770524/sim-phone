@@ -543,6 +543,15 @@
       { author: '系统通知', avatar: '系', color: '#f59e0b', text: '你的笔记通过了审核', time: '昨天' }
     ];
   }
+  /* 自定义开局（AI 生成世界）标记：避免把固定开局的默认群聊/动态重新灌进来 */
+  function isCustomWorld(s) {
+    try {
+      s = s || state; if (!s) return false;
+      if (s.openingMode === 'custom') return true;
+      const w = s.world;
+      return !!(w && typeof w === 'object' && (w.custom || w.city || w.worldview || (w.groupNames && (w.groupNames.family || w.groupNames.friends))));
+    } catch (e) { return false; }
+  }
   function seedGroupChat() {
     return [
       { author: '阿杰', avatar: '杰', color: '#f59e0b', text: '周六有人一起吃饭吗？老地方。', time: '昨天 20:10' },
@@ -967,19 +976,43 @@
       if (!merged.photosOriginal || typeof merged.photosOriginal !== 'object') merged.photosOriginal = {};
       if (!merged.galleryEdits || typeof merged.galleryEdits !== 'object') merged.galleryEdits = {};
       if (!Array.isArray(merged.settings.homeOrder) || merged.settings.homeOrder.length === 0) merged.settings.homeOrder = clone(DEFAULT_STATE.settings.homeOrder);
-      if (!Array.isArray(merged.weibo) || merged.weibo.length === 0) merged.weibo = seedWeibo();
-      if (!Array.isArray(merged.xhs) || merged.xhs.length === 0) merged.xhs = seedXhs();
-      if (!Array.isArray(merged.moments) || merged.moments.length === 0) merged.moments = seedMoments();
-      if (!Array.isArray(merged.hot) || merged.hot.length === 0) merged.hot = seedHot();
-      if (!Array.isArray(merged.wbMessages) || merged.wbMessages.length === 0) merged.wbMessages = seedWbMessages();
-      if (!Array.isArray(merged.chat) || merged.chat.length === 0) merged.chat = clone(DEFAULT_STATE.chat);
-      if (!Array.isArray(merged.bills)) merged.bills = clone(DEFAULT_STATE.bills);
+      const _customLoad = isCustomWorld(merged);
+      if (!Array.isArray(merged.weibo)) merged.weibo = [];
+      if (!Array.isArray(merged.xhs)) merged.xhs = [];
+      if (!Array.isArray(merged.moments)) merged.moments = [];
+      if (!Array.isArray(merged.hot)) merged.hot = [];
+      if (!Array.isArray(merged.wbMessages)) merged.wbMessages = [];
+      if (!Array.isArray(merged.chat)) merged.chat = [];
+      if (!Array.isArray(merged.bills)) merged.bills = [];
       if (!Array.isArray(merged.following)) merged.following = [];
-      if (!Array.isArray(merged.xhsMessages) || merged.xhsMessages.length === 0) merged.xhsMessages = seedXhsMessages();
-      if (!Array.isArray(merged.groupChat) || merged.groupChat.length === 0) merged.groupChat = seedGroupChat();
-      if (!Array.isArray(merged.familyChat) || merged.familyChat.length === 0) merged.familyChat = seedFamilyChat();
-      if (!Array.isArray(merged.contacts) || merged.contacts.length === 0) merged.contacts = seedContacts();
-      if (!merged.contactChats || typeof merged.contactChats !== 'object' || Object.keys(merged.contactChats).length === 0) merged.contactChats = seedContactChats();
+      if (!Array.isArray(merged.xhsMessages)) merged.xhsMessages = [];
+      if (!Array.isArray(merged.groupChat)) merged.groupChat = [];
+      if (!Array.isArray(merged.familyChat)) merged.familyChat = [];
+      if (!Array.isArray(merged.contacts)) merged.contacts = [];
+      if (!merged.contactChats || typeof merged.contactChats !== 'object') merged.contactChats = {};
+      if (_customLoad) {
+        /* 自定义开局：只保留这个世界自己的内容，绝不回填固定开局的默认群聊/动态 */
+        merged.openingMode = 'custom';
+        if (merged.world && typeof merged.world === 'object') merged.world.custom = true;
+        const _seedG = seedGroupChat().map(x => x.text);
+        const _seedF = seedFamilyChat().map(x => x.text);
+        merged.groupChat = merged.groupChat.filter(m => m && _seedG.indexOf(String(m.text || '')) < 0 && String(m.text || '').indexOf('周六有人一起吃饭吗') < 0);
+        merged.familyChat = merged.familyChat.filter(m => m && _seedF.indexOf(String(m.text || '')) < 0 && String(m.text || '').indexOf('杭州今天降温') < 0 && String(m.text || '').indexOf('插画比赛，报名了吗') < 0);
+        if (!Array.isArray(merged.customGroups)) merged.customGroups = [];
+      } else {
+        if (merged.weibo.length === 0) merged.weibo = seedWeibo();
+        if (merged.xhs.length === 0) merged.xhs = seedXhs();
+        if (merged.moments.length === 0) merged.moments = seedMoments();
+        if (merged.hot.length === 0) merged.hot = seedHot();
+        if (merged.wbMessages.length === 0) merged.wbMessages = seedWbMessages();
+        if (merged.chat.length === 0) merged.chat = clone(DEFAULT_STATE.chat);
+        if (!Array.isArray(merged.bills) || merged.bills.length === 0) merged.bills = clone(DEFAULT_STATE.bills);
+        if (merged.xhsMessages.length === 0) merged.xhsMessages = seedXhsMessages();
+        if (merged.groupChat.length === 0) merged.groupChat = seedGroupChat();
+        if (merged.familyChat.length === 0) merged.familyChat = seedFamilyChat();
+        if (merged.contacts.length === 0) merged.contacts = seedContacts();
+        if (Object.keys(merged.contactChats).length === 0) merged.contactChats = seedContactChats();
+      }
       try {
         const _cids = new Set((merged.contacts || []).map(c => c && c.id));
         Object.keys(merged.contactChats).forEach(k => { if (!_cids.has(k)) delete merged.contactChats[k]; });
@@ -990,12 +1023,19 @@
       if (!Array.isArray(merged.char.memories)) merged.char.memories = [];
       if (typeof merged.lastUserTs !== 'number') merged.lastUserTs = 0;
       if (!merged.otherChat || typeof merged.otherChat !== 'object') merged.otherChat = { day: '', n: 0, jealousAt: 0 };
-      if (!merged.xhsProfiles || typeof merged.xhsProfiles !== 'object' || Object.keys(merged.xhsProfiles).length === 0) merged.xhsProfiles = seedXhsProfiles();
-      if (!merged.wbProfiles || typeof merged.wbProfiles !== 'object' || Object.keys(merged.wbProfiles).length === 0) merged.wbProfiles = seedWbProfiles();
+      if (!merged.xhsProfiles || typeof merged.xhsProfiles !== 'object') merged.xhsProfiles = {};
+      if (!merged.wbProfiles || typeof merged.wbProfiles !== 'object') merged.wbProfiles = {};
+      if (!Array.isArray(merged.douyin)) merged.douyin = [];
+      if (!_customLoad) {
+        if (Object.keys(merged.xhsProfiles).length === 0) merged.xhsProfiles = seedXhsProfiles();
+        if (Object.keys(merged.wbProfiles).length === 0) merged.wbProfiles = seedWbProfiles();
+        if (merged.douyin.length === 0) merged.douyin = seedDouyin();
+        try { seedMhaSocialPack(merged); } catch (e) {}
+      } else {
+        merged.mhaSocialSeeded = true;
+      }
       if (!merged.hotDiscussions || typeof merged.hotDiscussions !== 'object') merged.hotDiscussions = {};
       if (!Array.isArray(merged.customGroups)) merged.customGroups = [];
-      if (!Array.isArray(merged.douyin) || merged.douyin.length === 0) merged.douyin = seedDouyin();
-      try { seedMhaSocialPack(merged); } catch (e) {}
       if (!Array.isArray(merged.photos)) merged.photos = [];
       if (!Array.isArray(merged.recentDeleted)) merged.recentDeleted = [];
       if (!merged.placeId) merged.placeId = 'home';
@@ -2409,12 +2449,13 @@
         extra: c.relation || ''
       });
     });
-    entries.push({
+    const _customWx = isCustomWorld(state);
+    if (!_customWx || (state.familyChat || []).length) entries.push({
       type: 'family', id: 'family', name: groupTitle('family'), avatar: '家',
       color: 'linear-gradient(135deg,#34d399,#059669)', preview: previewText(fl),
       time: fl ? fl.time || '' : '', ts: msgTs(state.familyChat, state.clock - 500000), unread: groupUnread('family'), extra: ''
     });
-    entries.push({
+    if (!_customWx || (state.groupChat || []).length) entries.push({
       type: 'friends', id: 'friends', name: groupTitle('friends'), avatar: '群',
       color: 'linear-gradient(135deg,#fbbf24,#f97316)', preview: previewText(gl),
       time: gl ? gl.time || '' : '', ts: msgTs(state.groupChat, state.clock - 400000), unread: groupUnread('friends'), extra: ''
@@ -17183,8 +17224,16 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
   function groupTitle(key) {
     try {
       const w = state && state.world;
-      if (key === 'family') return (w && w.groupNames && w.groupNames.family) || '相亲相爱一家人';
-      if (key === 'friends') return (w && w.groupNames && w.groupNames.friends) || '周末约饭群';
+      if (key === 'family') {
+        const f = w && w.groupNames && w.groupNames.family;
+        if (f) return f;
+        return isCustomWorld(state) ? '家人群' : '相亲相爱一家人';
+      }
+      if (key === 'friends') {
+        const fr = w && w.groupNames && w.groupNames.friends;
+        if (fr) return fr;
+        return isCustomWorld(state) ? '朋友群' : '周末约饭群';
+      }
       if (String(key).indexOf('cg:') === 0) { const g = (state.customGroups || []).find(x => x.id === String(key).slice(3)); return g ? g.name : '群聊'; }
     } catch (e) {}
     return '群聊';
@@ -22046,7 +22095,7 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     let lastErr = '';
     let _preset0 = null;
     try {
-      const sys = '你是生活模拟手机游戏《小手机》的开局生成器。根据玩家输入生成「一整个世界的设定」，只输出一个 JSON 对象，不要 markdown 代码块，不要解释。所有字段都要写完整内容，不要用「……」「...」代替或省略任何字段；所有人物、城市、住处、群名、背景都要贴合玩家输入，不要套用固定模板；城市可以是国内或国外城市（如东京、大阪、纽约）。如果玩家用自然语言描述了 NPC 之间的关系（例如幼驯染、死对头、姐弟、同事）或提到了某个群聊/班群/家族群，一定要体现在 npcRelations 和 groups 里；与玩家关系按玩家输入来定（同学/家人/朋友/邻居/同事等），玩家没有明说恋爱关系时绝对不要自行把角色设定成恋人、暗恋或攻略对象，并保持成员姓名与 family/friends/charName 一致。JSON 字段：{"playerName":"玩家称呼，2到6字","playerAge":数字,"playerIdentity":"玩家身份与处境，30字内","playerGender":"男/女/其他，按玩家输入，未提就合理设定","playerJob":"玩家职业或学生阶段，10字内，如 高中生/大学生/上班族/自由插画师/待业","playerBackground":"玩家家庭背景和成长经历，120到200字","worldview":"世界观设定，100到200字，包含时代、地点、氛围、社会规则、势力或特殊设定，完全贴合玩家输入；若玩家提到动漫/游戏/小说世界，就按原作设定补全","city":"故事发生的城市，2到6字","home":"玩家住处一句话，20字内","family":[{"relation":"妈妈","name":"姓名","desc":"一句人物介绍"}],"friends":[{"relation":"发小","name":"姓名","desc":"一句人物介绍"}],"timeline":[{"age":"童年","title":"事件标题","text":"一句描述"}],"familyGroupName":"家人群名，6到12字","friendsGroupName":"好友群名，6到12字","npcRelations":[{"a":"甲名字","b":"乙名字","score":0到100的整数,"note":"关系说明，如 幼驯染/死对头/同班同学"}],"groups":[{"name":"群聊名称","members":["成员名字"],"messages":[{"author":"成员名字","text":"开场时群里的话"}]}],"charName":"角色名字，2到5字","charPersona":"角色设定，80到150字，包含年龄、职业、性格、与玩家关系","charStyle":"角色的说话风格，20字内，如 爱用～和语气词/句子简短少标点/爱带emoji 等","relation":0到100的整数,"openingMessage":"角色发给玩家的第一条微信消息，30字内，口语化","charPost":"角色发的第一条朋友圈内容，30字内"}。family 至少 2 人，friends 至少 2 人，timeline 至少 3 条；npcRelations 给 2 到 6 对（含角色与其他人、家人之间、朋友之间）；groups 给 1 到 2 个群（成员用上面的名字，messages 2 到 4 条）；如果玩家说「全班」「所有人」「整个班」，groups 的 members 要尽量列全（最多 20 人），可以新造合理的同学名字，并在 friends 里也补几个，避免只有寥寥几个人。';
+      const sys = '你是生活模拟手机游戏《小手机》的开局生成器。根据玩家输入生成「一整个世界的设定」，只输出一个 JSON 对象，不要 markdown 代码块，不要解释。所有字段都要写完整内容，不要用「……」「...」代替或省略任何字段；所有人物、城市、住处、群名、背景都要贴合玩家输入，不要套用固定模板；城市可以是国内或国外城市（如东京、大阪、纽约）。如果玩家用自然语言描述了 NPC 之间的关系（例如幼驯染、死对头、姐弟、同事）或提到了某个群聊/班群/家族群，一定要体现在 npcRelations 和 groups 里；与玩家关系按玩家输入来定（同学/家人/朋友/邻居/同事等），玩家没有明说恋爱关系时绝对不要自行把角色设定成恋人、暗恋或攻略对象，并保持成员姓名与 family/friends/charName 一致。JSON 字段：{"playerName":"玩家称呼，2到6字","playerAge":数字,"playerIdentity":"玩家身份与处境，30字内","playerGender":"男/女/其他，按玩家输入，未提就合理设定","playerJob":"玩家职业或学生阶段，10字内，如 高中生/大学生/上班族/自由插画师/待业","playerBackground":"玩家家庭背景和成长经历，120到200字","worldview":"世界观设定，100到200字，包含时代、地点、氛围、社会规则、势力或特殊设定，完全贴合玩家输入；若玩家提到动漫/游戏/小说世界，就按原作设定补全","city":"故事发生的城市，2到6字","home":"玩家住处一句话，20字内","family":[{"relation":"妈妈","name":"姓名","desc":"一句人物介绍"}],"friends":[{"relation":"发小","name":"姓名","desc":"一句人物介绍"}],"timeline":[{"age":"童年","title":"事件标题","text":"一句描述"}],"familyGroupName":"家人群名，仅当玩家设定里确实有家人群时才写，否则空字符串","friendsGroupName":"好友群名，仅当玩家设定里确实有好友群时才写，否则空字符串","npcRelations":[{"a":"甲名字","b":"乙名字","score":0到100的整数,"note":"关系说明，如 幼驯染/死对头/同班同学"}],"groups":[{"name":"群聊名称","members":["成员名字"],"messages":[{"author":"成员名字","text":"开场时群里的话"}]}],"charName":"角色名字，2到5字","charPersona":"角色设定，80到150字，包含年龄、职业、性格、与玩家关系","charStyle":"角色的说话风格，20字内，如 爱用～和语气词/句子简短少标点/爱带emoji 等","relation":0到100的整数,"openingMessage":"角色发给玩家的第一条微信消息，30字内，口语化","charPost":"角色发的第一条朋友圈内容，30字内"}。family 至少 2 人，friends 至少 2 人，timeline 至少 3 条；npcRelations 给 2 到 6 对（含角色与其他人、家人之间、朋友之间）；groups 只生成玩家输入里明确提到的群聊（如班群、社团群、公司群、家族群、游戏开黑群等），0 到 2 个，成员用上面的名字，messages 2 到 4 条；玩家没有提到任何群聊、也没有明显属于其身份的群时，groups 填 []，familyGroupName/friendsGroupName 留空，绝对不要自作主张编造「兼职群」「约饭群」「同学群」「闺蜜群」这类默认群聊。如果玩家说「全班」「所有人」「整个班」，groups 的 members 要尽量列全（最多 20 人），可以新造合理的同学名字，并在 friends 里也补几个，避免只有寥寥几个人。';
       _preset0 = detectWorldPreset(prompt);
       const sysP = sys + (worldPresetPrompt(_preset0) || '') + '\n【玩家身份约束】playerAge / playerGender / playerJob / playerIdentity / family / friends / charName / npcRelations 必须互相自洽：年龄决定学段与职业（如 15-18 岁为高中/职校学生，朋友同学同龄，父母大 22-30 岁；20-30 岁可为大学生或上班族，可有同事/伴侣），性别与称呼一致；不要让未成年玩家拥有成年人的婚姻、全职工作或夜生活；家人/朋友的年龄与身份说明要写进各自的 desc。';
       let refText = '';
@@ -22132,8 +22181,8 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
       city: String(data.city || (_preset0 && _preset0.city) || detectCity(prompt + ' ' + (data.playerIdentity || '') + ' ' + (data.playerBackground || '')) || '北京').slice(0, 8),
       worldview: String(data.worldview || '').slice(0, 500),
       home: String(data.home || '').slice(0, 40),
-      familyGroupName: String(data.familyGroupName || (String(data.playerName || '我').slice(0, 6) + '的家人群')).slice(0, 16),
-      friendsGroupName: String(data.friendsGroupName || '朋友群').slice(0, 16),
+      familyGroupName: String(data.familyGroupName || '').trim().slice(0, 16),
+      friendsGroupName: String(data.friendsGroupName || '').trim().slice(0, 16),
       npcRelations: (Array.isArray(data.npcRelations) ? data.npcRelations : []).slice(0, 10).map(r => ({ a: String((r && r.a) || '').trim().slice(0, 12), b: String((r && r.b) || '').trim().slice(0, 12), score: Math.max(0, Math.min(100, Number(r && r.score) || 50)), note: String((r && r.note) || '').trim().slice(0, 30) })).filter(r => r.a && r.b && r.a !== r.b),
       groups: (Array.isArray(data.groups) ? data.groups : []).slice(0, 3).map(g0 => ({ name: String((g0 && g0.name) || '群聊').trim().slice(0, 16), members: (Array.isArray(g0 && g0.members) ? g0.members : []).map(x => String(x || '').trim()).filter(Boolean).slice(0, 30), messages: (Array.isArray(g0 && g0.messages) ? g0.messages : []).slice(0, 10).map(m => ({ author: String((m && m.author) || '').trim().slice(0, 12), text: String((m && m.text) || '').trim().slice(0, 60) })).filter(m => m.text) })),
       family: normPeople(data.family, [
@@ -22182,7 +22231,8 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
       <div class="ob-field"><label>开局群聊（每行：群名|成员1,成员2|作者:内容;作者:内容）</label><textarea id="ob-edit-groups" rows="3">${esc((p.groups || []).map(g0 => `${g0.name}|${g0.members.join(',')}|${(g0.messages || []).map(m => `${m.author}:${m.text}`).join(';')}`).join('\n'))}</textarea></div>
       <div class="ob-field"><label>成长背景</label><textarea id="ob-edit-background" rows="4">${esc(p.playerBackground || '')}</textarea></div>
       <div><b>成长时间线：</b>${(p.timeline || []).length} 个阶段</div>
-      <div><b>家人群：</b>${esc(p.familyGroupName || '')}　<b>好友群：</b>${esc(p.friendsGroupName || '')}</div>`;
+      <div class="ob-field"><label>家人群名（留空则不显示默认家人群）</label><input id="ob-edit-famg" value="${esc(p.familyGroupName || '')}" maxlength="16"></div>
+      <div class="ob-field"><label>好友群名（留空则不显示默认好友群）</label><input id="ob-edit-frig" value="${esc(p.friendsGroupName || '')}" maxlength="16"></div>`;
     $('#ob-preview').classList.remove('hidden');
     $('#ob-custom-start-row').classList.remove('hidden');
     const rel = $('#ob-edit-relation');
@@ -22210,6 +22260,8 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     const fam = v('ob-edit-family'); if (fam !== null) { const rows = parsePeople2(fam); if (rows.length) p.family = rows; }
     const fr = v('ob-edit-friends'); if (fr !== null) { const rows = parsePeople2(fr); if (rows.length) p.friends = rows; }
     const nr = v('ob-edit-npcrel'); if (nr !== null) { p.npcRelations = String(nr).split('\n').map(x => x.trim()).filter(Boolean).map(x => { const s3 = x.split('|'); return { a: (s3[0] || '').trim().slice(0, 12), b: (s3[1] || '').trim().slice(0, 12), score: clamp(Number(s3[2]) || 50, 0, 100), note: (s3[3] || '').trim().slice(0, 30) }; }).filter(x => x.a && x.b && x.a !== x.b); }
+    const fg = v('ob-edit-famg'); if (fg !== null) p.familyGroupName = String(fg).trim().slice(0, 16);
+    const frg = v('ob-edit-frig'); if (frg !== null) p.friendsGroupName = String(frg).trim().slice(0, 16);
     const gr = v('ob-edit-groups'); if (gr !== null) { p.groups = String(gr).split('\n').map(x => x.trim()).filter(Boolean).map(x => { const s4 = x.split('|'); const members = (s4[1] || '').split(/[,，、]/).map(y => y.trim()).filter(Boolean); const messages = (s4.slice(2).join('|') || '').split(/[;；]/).map(y => { const k = y.indexOf(':'); if (k < 0) return null; return { author: y.slice(0, k).trim().slice(0, 12), text: y.slice(k + 1).trim().slice(0, 60) }; }).filter(Boolean); return { name: (s4[0] || '群聊').trim().slice(0, 16), members, messages }; }).filter(x => x.name); }
   }
   function renameCharContent(s, oldName, newName) {
@@ -22390,7 +22442,8 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     fresh.hotLastReversalDay = dayKey(fresh.clock);
     fresh.account = { wbFans: 0, xhsFans: 0, dyFans: 0, blocked: [] };
     fresh.creator = null;
-    fresh.world = { city: g.city || '北京', home: g.home || '', worldview: String(g.worldview || ''), groupNames: { family: g.familyGroupName || '', friends: g.friendsGroupName || '' } };
+    fresh.openingMode = 'custom';
+    fresh.world = { custom: true, city: g.city || '北京', home: g.home || '', worldview: String(g.worldview || ''), groupNames: { family: g.familyGroupName || '', friends: g.friendsGroupName || '' } };
     try { fresh.cityPack = buildCustomCityPack({ city: fresh.world.city, home: fresh.world.home, worldview: fresh.world.worldview, identity: g.playerIdentity, job: g.playerJob, name: g.playerName }); } catch (e) { fresh.cityPack = null; }
     try { fresh.rumors = []; fresh.aftermaths = []; fresh.npcCircles = []; } catch (e) {}
     applyCustomNetLexicon(fresh.world.city);
@@ -27829,7 +27882,9 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
       const others = (state.contacts || []).filter(c => members.indexOf(c.name) < 0 && !c.isChar).slice(0, 30);
       const inv = others.map(c => `<button type="button" data-grp-invite="${esc(c.id)}" style="margin:4px 6px 0 0;border:1px solid #e5e7eb;background:#fff;border-radius:99px;padding:5px 10px;font-size:12px;font-family:inherit">＋ ${esc(c.name)}${c.relation ? '（' + esc(c.relation) + '）' : ''}</button>`).join('');
       const _amLeft = (a.allMutedUntil && a.allMutedUntil > state.clock) ? Math.ceil((a.allMutedUntil - state.clock) / 60000) : 0;
-      const html = `<div style="padding:4px 12px 14px;font-size:13px;line-height:1.5"><div style="font-weight:800;margin:2px 0 4px">群成员（${members.length}）</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;align-items:center"><button type="button" data-grp-act="allmute" style="border:1px solid ${_amLeft ? '#a855f7' : '#e5e7eb'};background:${_amLeft ? 'rgba(168,85,247,.15)' : '#fff'};border-radius:8px;padding:5px 9px;font-size:11.5px;font-family:inherit">${_amLeft ? `🔇 全员禁言中（剩 ${_amLeft} 分钟）· 点此解除` : '🔇 全员禁言 30 分钟（群主除外）'}</button><span style="font-size:11px;color:#9aa0a6">群主：${esc(a.owner)}</span></div>${rows}<div style="font-weight:800;margin:12px 0 4px">邀请成员</div><div style="max-height:150px;overflow:auto">${inv || '<div style="color:#9aa0a6;font-size:12px">没有可邀请的联系人了</div>'}</div></div>`;
+      const _cg = (String(key).indexOf('cg:') === 0) ? (state.customGroups || []).find(x => x && x.id === String(key).slice(3)) : null;
+      const _leaveBtn = (_cg && !_cg.jobId) ? `<div style="margin-top:12px"><button type="button" data-group-leave="1" style="width:100%;border:1px solid #fecaca;background:#fff;border-radius:10px;padding:9px;color:#dc2626;font-weight:700;font-family:inherit">退出群聊</button></div>` : '';
+      const html = `<div style="padding:4px 12px 14px;font-size:13px;line-height:1.5"><div style="font-weight:800;margin:2px 0 4px">群成员（${members.length}）</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;align-items:center"><button type="button" data-grp-act="allmute" style="border:1px solid ${_amLeft ? '#a855f7' : '#e5e7eb'};background:${_amLeft ? 'rgba(168,85,247,.15)' : '#fff'};border-radius:8px;padding:5px 9px;font-size:11.5px;font-family:inherit">${_amLeft ? `🔇 全员禁言中（剩 ${_amLeft} 分钟）· 点此解除` : '🔇 全员禁言 30 分钟（群主除外）'}</button><span style="font-size:11px;color:#9aa0a6">群主：${esc(a.owner)}</span></div>${rows}<div style="font-weight:800;margin:12px 0 4px">邀请成员</div><div style="max-height:150px;overflow:auto">${inv || '<div style="color:#9aa0a6;font-size:12px">没有可邀请的联系人了</div>'}</div>${_leaveBtn}</div>`;
       openGtSheet('群信息 · ' + (groupTitle(key) || ''), html);
     } catch (e) { toast('打开失败', 1400); }
   }
@@ -27966,6 +28021,7 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
       <div class="list-card">${members.map(c => `<div class="list-row" style="padding:9px 10px"><div class="avatar" style="width:32px;height:32px;font-size:13px;background:${c.color || '#888'}">${esc((c.name || '?').slice(0, 1))}</div><div class="rt" style="flex:1;font-size:13px">${esc(c.name)}<span style="display:block;font-size:11px;color:#9aa0a6;font-weight:400">${esc(c.relation || '')}</span></div>${isJob ? '' : `<button type="button" data-group-kick="${esc(c.id)}" style="border:0;border-radius:8px;padding:4px 9px;background:#fee2e2;color:#b91c1c;font-size:11px;font-weight:700;font-family:inherit">移出</button>`}</div>`).join('') || '<div class="bk-tip" style="padding:10px">群里除了你没有别人了</div>'}</div>
       ${isJob || !others.length ? '' : `<div style="font-size:12px;font-weight:800;color:#374151;margin:12px 2px 6px">邀请好友进群</div><div class="list-card">${others.map(c => `<div class="list-row" style="padding:9px 10px"><div class="avatar" style="width:32px;height:32px;font-size:13px;background:${c.color || '#888'}">${esc((c.name || '?').slice(0, 1))}</div><div class="rt" style="flex:1;font-size:13px">${esc(c.name)}<span style="display:block;font-size:11px;color:#9aa0a6;font-weight:400">${esc(c.relation || '')}</span></div><button type="button" data-group-invite="${esc(c.id)}" style="border:0;border-radius:8px;padding:4px 10px;background:#dcfce7;color:#166534;font-size:11px;font-weight:700;font-family:inherit">邀请</button></div>`).join('')}</div>`}
       ${isJob ? '' : `<div style="margin-top:12px"><button type="button" class="gt-btn" data-group-ai-fill="1" style="width:100%">✨ AI 补全群成员（例如全班同学）</button></div>`}
+      ${isJob ? '' : `<div style="margin-top:8px"><button type="button" class="gt-btn" data-group-leave="1" style="width:100%;color:#dc2626">退出群聊</button></div>`}
     </div>`;
   }
   function openGroupMembersSheet() { openGtSheet('群成员', groupMembersSheetHtml()); }
@@ -27977,6 +28033,20 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     groupSystemMsg(g, `「${c.name}」退出了群聊`);
     addMemoryEvent(`${c.name}退出了群聊「${g.name}」`);
     saveState(); closeGtSheet(); renderGroupChat(); renderWxList(); toast(`${c.name} 退出了群聊`, 1800);
+  }
+  function groupLeaveCurrent() {
+    const obj = groupObj(); const g = obj && obj.group; if (!g) return;
+    if (g.jobId) return toast('店里的同事群，要先从兼职里离职才会退群', 2000);
+    if (g.id === 'family' || g.id === 'friends') return;
+    const nm = g.name;
+    state.customGroups = (state.customGroups || []).filter(x => x && x.id !== g.id);
+    addMemoryEvent(`退出了群聊「${nm}」`);
+    closeGtSheet();
+    const pane = $('#wx-group-pane'); if (pane) pane.classList.add('hidden');
+    try { setWxTab('wechat'); } catch (e) {}
+    try { renderWxList(); } catch (e) {}
+    saveState();
+    toast(`已退出群聊「${nm}」`, 1800);
   }
   function groupInviteMember(cid) {
     const obj = groupObj(); const g = obj && obj.group; if (!g) return;
@@ -28234,6 +28304,7 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
       const gkick = t.closest('[data-group-kick]'); if (gkick) { e.preventDefault(); groupKickMember(gkick.dataset.groupKick); return; }
       const ginv = t.closest('[data-group-invite]'); if (ginv) { e.preventDefault(); groupInviteMember(ginv.dataset.groupInvite); return; }
       if (t.closest('[data-group-ai-fill]')) { e.preventDefault(); try { groupAiFillMembers(); } catch (err) {} return; }
+      if (t.closest('[data-group-leave]')) { e.preventDefault(); try { groupLeaveCurrent(); } catch (err) {} return; }
       if (t.closest('[data-gt-create-jl]')) { e.preventDefault(); createGroupJielong(); return; }
       if (t.closest('[data-gt-create-pay]')) { e.preventDefault(); createGroupPayment(); return; }
       if (t.closest('[data-gt-view-jl]')) { e.preventDefault(); closeGtSheet(); return; }
@@ -34427,8 +34498,9 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     };
     pushHits('char', 'c_char', (state.char && state.char.name) || '小柚', ((state.char && state.char.name) || '柚').slice(0, 1), 'linear-gradient(135deg,#f472b6,#c084fc)', state.chat || []);
     (state.contacts || []).filter(c => !c.isChar).forEach(c => pushHits('contact', c.id, c.name, (c.avatar || c.name || '?').slice(0, 1), c.color || '#888', (state.contactChats || {})[c.id] || []));
-    pushHits('family', 'family', groupTitle('family'), '家', 'linear-gradient(135deg,#f59e0b,#ef4444)', state.familyChat || []);
-    pushHits('friends', 'friends', groupTitle('friends'), '群', 'linear-gradient(135deg,#34d399,#3b82f6)', state.groupChat || []);
+    const _customSrch = isCustomWorld(state);
+    if (!_customSrch || (state.familyChat || []).length) pushHits('family', 'family', groupTitle('family'), '家', 'linear-gradient(135deg,#f59e0b,#ef4444)', state.familyChat || []);
+    if (!_customSrch || (state.groupChat || []).length) pushHits('friends', 'friends', groupTitle('friends'), '群', 'linear-gradient(135deg,#34d399,#3b82f6)', state.groupChat || []);
     if (!rows.length) return '';
     if (rows.length > 20) rows.length = 20;
     return `<div class="wx-msg-hits"><div class="wx-msg-hit-head">🔎 聊天记录 · ${rows.length} 条</div>${rows.map(r => `<div class="wx-contact wx-msg-hit" data-chat-type="${r.type}" data-chat-id="${esc(r.id)}"><div class="avatar" style="background:${r.color}">${esc(r.av)}</div><div class="info"><div class="row1"><span class="cname">${esc(r.name)}</span><span class="ctime">${esc(r.time)}</span></div><div class="preview">${esc(r.from)}：${esc(r.text.length > 46 ? r.text.slice(0, 46) + '…' : r.text)}</div></div></div>`).join('')}</div>`;
