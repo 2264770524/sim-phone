@@ -1,11 +1,11 @@
 /* ============================================================
-   英雄兽录 · MHA 动物伙伴收集对战
+   口袋柜柜 · MHA 动物伙伴收集对战
    依赖 window.__simPhone（app.js 末尾导出）
    ============================================================ */
 (() => {
   'use strict';
   const host = window.__simPhone || {};
-  // 英雄兽录图片偶发 CDN 503 时自动重试一次
+  // 口袋柜柜图片偶发 CDN 503 时自动重试一次
   document.addEventListener('error', (ev) => {
     const el = ev.target;
     if (!el || el.tagName !== 'IMG') return;
@@ -71,7 +71,7 @@
   const LANDMARKS = CONTENT.landmarks || [];
   const FESTIVAL = CONTENT.festival || { title: '雄英体育祭', stages: [] };
   const TRAINER_NPC_WHITELIST = ['绿谷出久', '爆豪胜己', '轰焦冻'];
-  const MAP_VER = 2;
+  const MAP_VER = 3;
   const SPECIES_IDS = () => Object.keys(SPECIES);
 
   /* ================= 存档 ================= */
@@ -91,8 +91,8 @@
     return FOOD_KEYS().filter((k) => likesFood(sp, k)).map((k) => FOODS[k].name);
   }
   const DEFAULT_ITEMS = () => ({ ball: 0, great: 0, food: Object.fromEntries(FOOD_KEYS().map((k) => [k, 0])) });
-  const DEFAULT_MAP = () => ({ x: 8, y: 6, dir: 'down', seeded: false });
-  const DEFAULT_SPAWNS = { home: [8, 6], street: [29, 8], park: [10, 16], lake: [22, 16] };
+  const DEFAULT_MAP = () => ({ x: 7, y: 7, dir: 'down', seeded: false });
+  const DEFAULT_SPAWNS = { home: [7, 7], street: [30, 8], park: [12, 16], lake: [23, 17] };
   function ensure(s) {
     if (!s) return null;
     if (!s.mha || typeof s.mha !== 'object') s.mha = {};
@@ -116,7 +116,7 @@
     if (typeof m.seededMoments === 'boolean') { /* keep */ } else m.seededMoments = false;
     if (m.artStyle !== 'mono' && m.artStyle !== 'color') m.artStyle = 'color';
     if (!m.map || typeof m.map !== 'object') m.map = DEFAULT_MAP();
-    if (!Number.isInteger(m.map.x) || !Number.isInteger(m.map.y)) { m.map.x = 8; m.map.y = 6; }
+    if (!Number.isInteger(m.map.x) || !Number.isInteger(m.map.y)) { m.map.x = DEFAULT_SPAWNS.home[0]; m.map.y = DEFAULT_SPAWNS.home[1]; }
     m.map.dir = ['down', 'up', 'left', 'right'].includes(m.map.dir) ? m.map.dir : 'down';
     if (m.mapVer !== MAP_VER) {
       /* 旧城市地图 → 雄英高中地图：把玩家放回 1-A 宿舍门口，旧野生位置作废重新生成 */
@@ -220,7 +220,7 @@
   function claimQuest(m, id) {
     const q = (m.quests.list || []).find((x) => x.id === id); if (!q || q.claimed || q.prog < q.need) return;
     q.claimed = true;
-    if (q.money) addMoney(q.money, '英雄兽录 · 雄英研究所委托奖励', '📋');
+    if (q.money) addMoney(q.money, '口袋柜柜 · 雄英研究所委托奖励', '📋');
     if (q.ball) m.items.ball = (m.items.ball || 0) + q.ball;
     if (q.great) m.items.great = (m.items.great || 0) + q.great;
     if (q.food && q.food.key) m.items.food[q.food.key] = (m.items.food[q.food.key] || 0) + q.food.n;
@@ -232,7 +232,7 @@
     if ((m.dexClaimed || []).includes(r.n)) return;
     if (caughtCount(m) < r.n) { toast(`还差一点：已收服 ${caughtCount(m)}/${r.n} 种`); return; }
     m.dexClaimed.push(r.n);
-    if (r.money) addMoney(r.money, '英雄兽录 · 雄英研究所图鉴奖励', '🎖️');
+    if (r.money) addMoney(r.money, '口袋柜柜 · 雄英研究所图鉴奖励', '🎖️');
     if (r.ball) m.items.ball = (m.items.ball || 0) + r.ball;
     if (r.great) m.items.great = (m.items.great || 0) + r.great;
     if (r.title) m.dexTitle = r.title;
@@ -252,7 +252,7 @@
     const p = m.pickups.list[idx];
     if (p.kind === 'ball') m.items.ball = (m.items.ball || 0) + p.amount;
     else if (p.kind === 'great') m.items.great = (m.items.great || 0) + p.amount;
-    else if (p.kind === 'money') addMoney(p.amount, '英雄兽录 · 校园里捡到的零钱', '🐾');
+    else if (p.kind === 'money') addMoney(p.amount, '口袋柜柜 · 校园里捡到的零钱', '🐾');
     else if (p.kind === 'food' && p.foodKey) m.items.food[p.foodKey] = (m.items.food[p.foodKey] || 0) + p.amount;
     const lb = pickupLabel(p);
     m.pickups.list.splice(idx, 1);
@@ -431,41 +431,51 @@
     const fill = (x0, y0, x1, y1, ch) => {
       for (let y = Math.min(y0, y1); y <= Math.max(y0, y1); y++) for (let x = Math.min(x0, x1); x <= Math.max(x0, x1); x++) set(x, y, ch);
     };
-    /* ---- 1-A宿舍（左上）：宿舍楼、门前地砖、草丛 ---- */
-    fill(5, 2, 11, 2, 'R'); fill(5, 3, 11, 4, 'B'); set(8, 4, 'D');
-    fill(4, 5, 12, 6, 'X'); set(8, 7, 'P');
-    fill(13, 2, 18, 5, 'g'); fill(13, 6, 17, 6, 'F');
-    set(5, 7, 'F'); set(6, 7, 'F'); set(10, 7, 'F'); set(11, 7, 'F'); set(12, 7, 'L'); set(4, 7, 'L');
-    /* ---- 雄英主校舍（右上）：教学楼、食堂/1-A门、广场、校训碑 ---- */
-    fill(23, 2, 36, 3, 'R'); fill(23, 4, 36, 5, 'B'); set(26, 5, 'D'); set(29, 5, 'D');
-    fill(21, 6, 38, 7, 'X'); set(24, 6, 'U');
-    fill(21, 2, 22, 5, 'g'); fill(37, 2, 38, 5, 'g');
-    set(34, 6, 'F'); set(35, 6, 'F'); set(22, 7, 'L'); set(37, 7, 'L');
-    /* ---- 后山林间（左下）：树林、空地、草丛、小池塘、林间路 ---- */
-    fill(1, 12, 19, 22, 'T');
-    fill(1, 12, 6, 16, 'G'); fill(2, 13, 5, 15, 'g');
-    fill(8, 12, 12, 15, 'G'); fill(9, 13, 11, 14, 'g');
-    fill(13, 12, 18, 16, 'G'); fill(14, 13, 17, 14, 'W'); fill(13, 15, 17, 15, 'g');
-    fill(1, 17, 6, 22, 'G'); fill(2, 18, 5, 21, 'g');
-    fill(8, 17, 19, 22, 'G'); fill(11, 19, 17, 21, 'g');
-    set(8, 14, 'F'); set(12, 15, 'F'); set(18, 13, 'F'); set(9, 18, 'F'); set(18, 18, 'F');
-    fill(7, 12, 7, 22, 'P'); fill(7, 16, 19, 16, 'P');
-    set(6, 15, 'L'); set(13, 17, 'L');
-    /* ---- 雄英体育场（右下）：看台、跑道、草坪、入口广场 ---- */
-    fill(25, 12, 36, 12, 'R'); fill(25, 13, 36, 13, 'B');
-    fill(24, 15, 38, 21, 'Q'); fill(27, 17, 35, 19, 'A');
-    fill(20, 14, 23, 18, 'X');
-    fill(20, 20, 23, 22, 'g'); fill(25, 22, 36, 22, 'g');
-    set(37, 14, 'F'); set(38, 14, 'F'); set(21, 19, 'L'); set(38, 19, 'F');
-    /* ---- 主大道（横贯校园）与各区块之间的通路 ---- */
-    fill(2, 8, 38, 9, 'P');
-    fill(29, 10, 29, 15, 'P');
-    fill(19, 16, 24, 16, 'P');
-    /* ---- 边界与零散树木 ---- */
+    /* 校园外围树墙 */
     for (let x = 0; x < W; x++) { set(x, 0, 'T'); set(x, H - 1, 'T'); }
     for (let y = 0; y < H; y++) { set(0, y, 'T'); set(W - 1, y, 'T'); }
-    const trees = [[2, 2], [3, 2], [2, 3], [17, 1], [18, 1], [17, 2], [2, 10], [17, 10], [18, 10], [21, 1], [22, 1], [37, 1], [38, 1], [20, 10], [21, 10], [37, 10], [38, 10], [38, 18], [38, 22], [24, 14], [20, 13]];
-    trees.forEach(([x, y]) => { if (g[y][x] === 'G') g[y][x] = 'T'; });
+    /* ---- 左上：海茨同盟 1-A / 1-B 宿舍 ---- */
+    fill(3, 1, 11, 5, 'B'); fill(4, 6, 10, 8, 'X');           // 1-A 五层宿舍楼 + 门前庭院
+    fill(14, 2, 18, 4, 'B'); fill(16, 5, 16, 8, 'P');         // 1-B 宿舍 + 门前小路
+    fill(13, 5, 15, 7, 'g'); fill(17, 5, 18, 7, 'g');
+    fill(2, 11, 8, 11, 'g'); fill(11, 11, 18, 11, 'g');
+    fill(9, 11, 10, 14, 'P');                                 // 通往林间的路
+    [[1, 1], [2, 1], [1, 2], [1, 3], [12, 1], [13, 1], [12, 2], [13, 2]].forEach(([x, y]) => set(x, y, 'T'));
+    for (let y = 1; y <= 8; y++) set(19, y, 'T');             // 宿舍与主校舍之间的树篱
+    set(1, 11, 'T');
+    /* ---- 右上：雄英主校舍（四座玻璃塔拼成 H 形）---- */
+    fill(22, 1, 35, 6, 'B');                                  // 主校舍 14×6
+    fill(21, 7, 37, 8, 'X');                                  // 正门前广场
+    [[20, 1], [21, 1], [20, 2], [37, 1], [38, 1], [38, 2]].forEach(([x, y]) => set(x, y, 'T'));
+    fill(20, 3, 21, 6, 'g'); fill(36, 3, 38, 6, 'g');
+    fill(20, 11, 25, 11, 'g'); fill(32, 11, 38, 11, 'g');
+    /* ---- 主大道与路灯 ---- */
+    fill(1, 9, 38, 10, 'P');
+    [[3, 8], [13, 8], [24, 11], [37, 11]].forEach(([x, y]) => set(x, y, 'L'));
+    /* ---- 左下：后山林间 + 运动场γ ---- */
+    fill(19, 11, 20, 23, 'P');                                // 中央大道直通南校门
+    fill(9, 20, 18, 20, 'P');                                 // 林间横路
+    for (let x = 1; x <= 18; x++) if (x !== 9 && x !== 10) set(x, 12, 'T'); // 北侧林带，只留小路缺口
+    for (let y = 13; y <= 22; y++) set(1, y, 'T');
+    fill(2, 13, 8, 14, 'g');
+    fill(3, 15, 8, 18, 'B');                                  // 运动场γ 6×4
+    for (let y = 15; y <= 18; y++) set(2, y, 'T');
+    fill(2, 19, 8, 21, 'g');
+    fill(11, 13, 14, 14, 'g'); fill(11, 18, 14, 19, 'g'); fill(14, 21, 18, 22, 'g');
+    set(11, 15, 'G'); set(12, 16, 'G');                       // 相泽 / 绿谷站位
+    fill(15, 17, 17, 18, 'W');                                // 林间小池塘 3×2
+    [[14, 16], [18, 16], [18, 17], [18, 18], [18, 19], [17, 15], [15, 15], [12, 21], [13, 21], [1, 22], [2, 22], [18, 22]].forEach(([x, y]) => set(x, y, 'T'));
+    /* ---- 右下：雄英体育场 + 南校门 ---- */
+    fill(25, 13, 37, 20, 'B');                                // 体育场 13×8
+    fill(21, 13, 24, 20, 'X'); fill(23, 21, 24, 22, 'X');     // 西侧广场与入口通道
+    fill(17, 21, 18, 22, 'B'); fill(21, 21, 22, 22, 'B');     // 南校门两侧门墙
+    fill(17, 23, 18, 23, 'B'); fill(21, 23, 22, 23, 'B');
+    fill(19, 21, 20, 23, 'P');                                // 校门中央门洞
+    fill(21, 12, 24, 12, 'g'); fill(25, 12, 32, 12, 'G'); fill(33, 12, 38, 12, 'g');
+    fill(38, 13, 38, 20, 'G'); fill(38, 15, 38, 19, 'g');
+    fill(25, 21, 32, 22, 'g'); fill(34, 21, 37, 22, 'g');
+    [[33, 21], [33, 22], [38, 21], [38, 22]].forEach(([x, y]) => set(x, y, 'G'));
+    [[26, 12], [28, 12], [31, 12], [38, 20]].forEach(([x, y]) => set(x, y, 'T'));
     return g;
   }
   function mapGrid() { if (!MAP_GRID_CACHE) MAP_GRID_CACHE = buildMapGrid(); return MAP_GRID_CACHE; }
@@ -849,10 +859,10 @@
       if (m.fest && m.fest.count) titles.push('拿过雄英体育祭冠军');
       if (m.dexTitle) titles.push('拥有称号「' + m.dexTitle + '」');
       const knows = `你知道的事：你本人的记忆：${mems || '（暂时没有特别记录）'}。${lastRes}你看得到玩家身边的伙伴：${team}；图鉴已收服 ${caughtCount(m)}/${Object.keys(SPECIES).length} 种${titles.length ? '；' + titles.join('，') : ''}。`;
-      sys = `你在模拟手机游戏《英雄兽录》里扮演雄英高中 1年A组的学生「${tr.name}」。性格：${tr.persona || tr.title}。你现在在雄英高中的「${zone.name}」附近，时间是${timeLabel(s.clock)}，天气是${weatherText(w)}。你俩在游戏里的对战记录：${wl}。${knows} 请用第一人称中文口语回复，1~2 句，不超过 48 个字；符合角色口吻；只使用上面这些你真正知道的信息，不要编造没发生过的对局或玩家没告诉你的私事，不要替玩家行动，不要提 AI、提示词或游戏系统。只输出台词，不加名字前缀。`;
+      sys = `你在模拟手机游戏《口袋柜柜》里扮演雄英高中 1年A组的学生「${tr.name}」。性格：${tr.persona || tr.title}。你现在在雄英高中的「${zone.name}」附近，时间是${timeLabel(s.clock)}，天气是${weatherText(w)}。你俩在游戏里的对战记录：${wl}。${knows} 请用第一人称中文口语回复，1~2 句，不超过 48 个字；符合角色口吻；只使用上面这些你真正知道的信息，不要编造没发生过的对局或玩家没告诉你的私事，不要替玩家行动，不要提 AI、提示词或游戏系统。只输出台词，不加名字前缀。`;
     } else {
       const ent = info.w; const sp = SPECIES[ent.sp]; const pr = PERSONALITIES[ent.pers] || PERSONALITIES.calm;
-      sys = `你在模拟手机游戏《英雄兽录》里扮演一只野生的「${sp.name}」。它的样子：${sp.kind}；性格：${pr.name}，${pr.desc.replace(/[。；].*$/, '')}。现在它在「${zone.name}」的草丛里遇到这个人，之前被投喂过 ${ent.fedCount || 0} 次。请只写它此刻的一个细小动作或声音反应，一句话，15~42 个汉字；像小动物，不要写成人台词，不要引号，不要解释，不要提玩家、AI 或游戏系统。`;
+      sys = `你在模拟手机游戏《口袋柜柜》里扮演一只野生的「${sp.name}」。它的样子：${sp.kind}；性格：${pr.name}，${pr.desc.replace(/[。；].*$/, '')}。现在它在「${zone.name}」的草丛里遇到这个人，之前被投喂过 ${ent.fedCount || 0} 次。请只写它此刻的一个细小动作或声音反应，一句话，15~42 个汉字；像小动物，不要写成人台词，不要引号，不要解释，不要提玩家、AI 或游戏系统。`;
     }
     try {
       const txt = await withTimeout(host.llmComplete(sys, user, 90), 7000);
@@ -883,7 +893,7 @@
     const mono = artStyle(m) === 'mono';
     return `<div class="mha-top">
       <button class="mha-back" data-mha-action="close" aria-label="返回桌面">←</button>
-      <div class="mha-head"><div class="mha-head-title">🐾 英雄兽录</div><div class="mha-head-sub" id="mha-head-sub">${esc(sub)}</div></div>
+      <div class="mha-head"><div class="mha-head-title">🐾 口袋柜柜</div><div class="mha-head-sub" id="mha-head-sub">${esc(sub)}</div></div>
       <button class="mha-style-btn ${mono ? 'mono' : ''}" data-mha-action="toggle-style" title="切换彩色/黑白画风">${mono ? '黑白' : '彩色'}</button>
       <button class="mha-bag" data-mha-action="shop">🎒 补给</button>
     </div>`;
@@ -911,7 +921,7 @@
       </button>`;
     }).join('');
     return `<div class="mha-starter-overlay">
-      <div class="mha-starter-kicker">HERO BEAST RECORD</div>
+      <div class="mha-starter-kicker">POCKET CABINET</div>
       <div class="mha-starter-title">选一只伙伴，开始记录</div>
       <div class="mha-starter-desc">旧掌机里亮起 ${ids.length} 只小家伙。它们会跟着你走进像素地图，在草丛里遇到野生伙伴，用精灵球收服、投喂，再一起上场。</div>
       <div class="mha-starter-grid">${cards}</div>
@@ -967,8 +977,7 @@
     return `<div class="mha-map-page">
       <div class="mha-map-viewport" id="mha-map-viewport">
         <div class="mha-map-world" id="mha-map-world">
-          <canvas id="mha-map-canvas" width="${MAP_W * 16}" height="${MAP_H * 16}" aria-label="英雄兽录地图"></canvas>
-          <div class="mha-map-labels">${zoneLabelsHtml()}</div>
+          <canvas id="mha-map-canvas" width="${MAP_PX_W}" height="${MAP_PX_H}" aria-label="口袋柜柜地图"></canvas>
           <div class="mha-map-entities" id="mha-map-entities"></div>
         </div>
         <div class="mha-map-hud" id="mha-map-hud">${mapHudHtml(m)}</div>
@@ -994,85 +1003,495 @@
     const ctx = cv.getContext('2d');
     const dot = (x, y, c, w, h) => { ctx.fillStyle = c; ctx.fillRect(x, y, w || 1, h || 1); };
     const fill = (c) => { ctx.fillStyle = c; ctx.fillRect(0, 0, 16, 16); };
-    const baseGrass = variant ? '#5a9d4b' : '#5fa750';
-    if (ch === 'G' || ch === 'g' || ch === 'F' || ch === 'L') {
-      fill(ch === 'g' ? (variant ? '#3f8145' : '#43884a') : baseGrass);
-      if (ch === 'G') {
-        dot(variant ? 3 : 5, variant ? 4 : 3, '#6db65b'); dot(variant ? 10 : 11, 9, '#6db65b'); dot(4, 12, '#4a8840', 2, 1); dot(12, 4, '#4a8840', 2, 1);
-      }
-      if (ch === 'g') {
-        for (let i = 0; i < 4; i++) {
-          const bx = 2 + i * 4 + (variant && i === 1 ? 1 : 0);
-          dot(bx, 6, '#2f6c37', 2, 8); dot(bx + (i % 2 ? 0 : 1), 4, '#63ad58', 1, 4); dot(bx + 1, 2, '#7cc46b', 1, 2);
-        }
-        dot(5, 13, '#2a5e30', 3, 1); dot(12, 12, '#2a5e30', 2, 1);
-      }
+    const v = variant || 0;
+    const lawn = v % 2 ? '#77ba59' : '#7dc05e';
+
+    if (ch === 'G' || ch === 'F' || ch === 'L') {
+      /* 草坪：用整列割草条纹代替棋盘格，相邻格之间没有色块接缝 */
+      fill(v % 2 ? '#77ba59' : '#7dc05e');
+      dot(v % 2 ? 4 : 9, 5, '#6eb253', 2, 1);
+      dot(v % 2 ? 11 : 3, 11, '#86c867', 2, 1);
+      dot(v % 2 ? 8 : 12, 14, '#6eb253', 1, 1);
       if (ch === 'F') {
-        dot(variant ? 4 : 9, 4, '#f472b6', 2, 2); dot(variant ? 4 : 9, 6, '#facc15', 1, 1); dot(variant ? 10 : 4, 10, '#f8fafc', 2, 2); dot(5, 12, '#4a8840', 2, 1);
+        const cols = ['#f472b6', '#fde047', '#f8fafc', '#fb923c'];
+        dot(2, 5, '#33743a', 1, 6); dot(2, 3, '#33743a', 1, 2);
+        dot(1, 2, cols[v % 4], 3, 3); dot(2, 3, '#fef9c3', 1, 1);
+        dot(10, 10, '#33743a', 1, 5); dot(9, 9, cols[(v + 2) % 4], 3, 2); dot(8, 8, cols[(v + 1) % 4], 2, 2);
+        dot(12, 4, cols[(v + 3) % 4], 1, 1);
       }
       if (ch === 'L') {
-        dot(7, 5, '#334155', 2, 10); dot(5, 3, '#fde68a', 6, 3); dot(6, 2, '#fef3c7', 4, 1); dot(6, 13, '#475569', 4, 2);
+        dot(7, 6, '#3f3a34', 2, 8); dot(6, 13, '#2f2b26', 4, 2);
+        dot(5, 2, '#fde68a', 6, 4); dot(6, 1, '#fef9c3', 4, 1); dot(5, 6, '#b48a2f', 6, 1);
+        dot(3, 3, '#a9d684', 2, 1); dot(11, 3, '#a9d684', 2, 1); dot(6, 3, '#fffbeb', 2, 1);
       }
-      return (TILE_CACHE[key] = cv);
-    }
-    if (ch === 'P') {
-      fill(variant ? '#c7a06a' : '#cba56f');
-      dot(2, 3, '#b48a55', 3, 1); dot(9, 7, '#dfbd8a', 2, 2); dot(4, 11, '#dfbd8a', 2, 1); dot(11, 13, '#b48a55', 2, 1); dot(12, 2, '#b48a55', 1, 1);
+    } else if (ch === 'g') {
+      /* 野生草丛：密集高草，三套错位 */
+      fill('#478f46');
+      dot(0, 12, '#37793a', 16, 4);
+      const off = v * 2;
+      [1, 5, 9, 13].forEach((bx0, i) => {
+        const bx = (bx0 + off + i) % 12;
+        const top = 2 + ((i + v) % 3) * 2;
+        dot(bx + 1, top, '#93d47d', 1, 2);
+        dot(bx, top + 2, '#6dbb64', 1, 5);
+        dot(bx + 2, top + 3, '#3d8541', 1, 6);
+        dot(bx + 1, top + 5, '#2f6f38', 1, 9 - Math.min(4, top));
+        dot(bx, 13, '#2f6f38', 1, 2);
+      });
+      dot(7, 15, '#2c6532', 4, 1);
+      dot(3, 4, '#7fc872', 1, 1); dot(11, 6, '#7fc872', 1, 1);
+    } else if (ch === 'P') {
+      /* 校园石板步道 */
+      fill('#d8c8a4');
+      dot(0, 0, '#e5d8ba', 16, 1); dot(0, 0, '#e5d8ba', 1, 16);
+      dot(0, 15, '#bda87f', 16, 1); dot(15, 0, '#bda87f', 1, 16);
+      if (v % 2) { dot(3, 5, '#cdbb95', 2, 1); dot(10, 10, '#eadec1', 2, 1); dot(7, 13, '#cdbb95', 1, 1); }
+      else { dot(11, 4, '#cdbb95', 2, 1); dot(4, 10, '#eadec1', 2, 1); dot(12, 12, '#cdbb95', 1, 1); }
+    } else if (ch === 'X') {
+      /* 广场米白地砖：2×2 大砖，对缝工整 */
+      fill('#e9e1cd');
+      dot(0, 0, '#f5efe0', 7, 1); dot(0, 0, '#f5efe0', 1, 7);
+      dot(8, 0, '#f2ebdb', 7, 1); dot(8, 0, '#f2ebdb', 1, 7);
+      dot(0, 8, '#e3dac4', 7, 1); dot(0, 8, '#eae2ce', 1, 7);
+      dot(0, 7, '#c8bda2', 16, 1); dot(0, 15, '#c8bda2', 16, 1);
+      dot(7, 0, '#c8bda2', 1, 16); dot(15, 0, '#c8bda2', 1, 16);
+      if (v % 2) dot(3, 3, '#d9cfb7', 2, 1); else dot(11, 11, '#d9cfb7', 2, 1);
     } else if (ch === 'S') {
-      fill(variant ? '#858b94' : '#8b919a');
-      dot(0, 7, '#6f757e', 16, 1); dot(0, 15, '#6f757e', 16, 1); dot(variant ? 8 : 4, 0, '#6f757e', 1, 7); dot(variant ? 4 : 10, 8, '#6f757e', 1, 7); dot(2, 3, '#a0a6ae', 2, 1); dot(11, 11, '#737982', 2, 1);
+      fill('#717985');
+      dot(3, 4, '#7f8793', 2, 1); dot(10, 9, '#5f6772', 2, 1); dot(6, 12, '#7f8793', 1, 1); dot(12, 2, '#5f6772', 1, 1);
     } else if (ch === 'W') {
-      fill(variant ? '#3d7fbe' : '#4185c5');
-      dot(2, 4 + (variant ? 1 : 0), '#68a9e2', 5, 1); dot(9, 10 + (variant ? 1 : 0), '#2f6ca8', 5, 1); dot(4, 12, '#68a9e2', 2, 1); dot(11, 3, '#2f6ca8', 3, 1);
+      fill('#4695cf');
+      dot(2, 4, '#84c4ea', 5, 1); dot(9, 9, '#2f78b0', 5, 1); dot(4, 12, '#84c4ea', 2, 1); dot(11, 2, '#2f78b0', 3, 1); dot(6, 7, '#6ab2dd', 2, 1);
     } else if (ch === 'C') {
       fill('#b07a3f');
-      dot(0, 3, '#875526', 16, 1); dot(0, 8, '#875526', 16, 1); dot(0, 13, '#875526', 16, 1); dot(2, 5, '#d3a061', 2, 1); dot(11, 10, '#d3a061', 2, 1); dot(variant ? 7 : 4, 0, '#875526', 1, 16); dot(0, 0, '#6b421d', 1, 16); dot(15, 0, '#6b421d', 1, 16);
+      dot(0, 3, '#875526', 16, 1); dot(0, 8, '#875526', 16, 1); dot(0, 13, '#875526', 16, 1); dot(2, 5, '#d3a061', 2, 1); dot(11, 10, '#d3a061', 2, 1); dot(v % 2 ? 7 : 4, 0, '#875526', 1, 16);
     } else if (ch === 'T') {
-      fill(baseGrass);
-      dot(6, 9, '#5b3a22', 4, 7); dot(5, 9, '#3f2717', 1, 7); dot(5, 2, '#2d6535', 6, 1); dot(3, 3, '#2d6535', 10, 1); dot(2, 4, '#2d6535', 12, 4); dot(3, 8, '#2d6535', 10, 1); dot(5, 3, '#3e8a46', 6, 2); dot(4, 5, '#58a85b', 3, 2); dot(9, 6, '#3e8a46', 3, 2); dot(10, 3, '#75bf6a', 2, 1);
-      if (variant) { dot(1, 5, '#2d6535', 1, 2); dot(14, 5, '#2d6535', 1, 2); }
-    } else if (ch === 'R') {
-      fill('#a83f2c'); dot(0, 3, '#7f2d20', 16, 1); dot(0, 8, '#7f2d20', 16, 1); dot(0, 13, '#7f2d20', 16, 1); dot(0, 0, '#c85a3e', 16, 1); dot(3, 5, '#c85a3e', 2, 1); dot(9, 10, '#c85a3e', 2, 1); dot(variant ? 6 : 12, 2, '#7f2d20', 1, 2);
-    } else if (ch === 'B') {
-      fill('#ddc9a0'); dot(0, 0, '#a8845c', 16, 1); dot(0, 8, '#c2a77b', 16, 1); dot(variant ? 4 : 9, 3, '#6d8fb0', 4, 4); dot((variant ? 4 : 9) + 1, 3, '#9dc0dc', 1, 3); dot((variant ? 4 : 9) + 3, 3, '#9dc0dc', 1, 3); dot(0, 15, '#a8845c', 16, 1);
-    } else if (ch === 'D') {
-      fill('#e2d2ad'); dot(2, 1, '#5a3a22', 12, 15); dot(4, 3, '#7a4f2c', 8, 11); dot(10, 9, '#fbbf24', 2, 2); dot(2, 1, '#3f2717', 1, 15); dot(13, 1, '#3f2717', 1, 15);
-    } else if (ch === 'X') {
-      /* 校舍米色地砖 */
-      fill(variant ? '#e6dcc4' : '#ebe2cd');
-      dot(0, 7, '#cbbf9f', 16, 1); dot(0, 15, '#cbbf9f', 16, 1); dot(variant ? 8 : 4, 0, '#cbbf9f', 1, 7); dot(variant ? 4 : 11, 8, '#cbbf9f', 1, 7);
-      dot(2, 2, '#f7f1e2', 2, 1); dot(10, 10, '#f7f1e2', 2, 1);
+      if (v === 2) {
+        /* 针叶树 */
+        fill(v % 2 ? '#77ba59' : '#7dc05e');
+        dot(4, 12, 'rgba(15,35,20,.28)', 8, 3);
+        dot(7, 11, '#5b3d24', 2, 5); dot(7, 11, '#7a5634', 1, 5);
+        dot(6, 0, '#1f5230', 4, 2); dot(5, 2, '#245a32', 6, 2); dot(7, 1, '#2f7a3c', 2, 3);
+        dot(4, 4, '#1f5230', 8, 2); dot(3, 5, '#2b6f36', 10, 3); dot(5, 5, '#3f8b45', 4, 2); dot(8, 5, '#62b35d', 2, 1);
+        dot(2, 8, '#1f5230', 12, 2); dot(2, 9, '#2b6f36', 12, 3); dot(4, 9, '#3f8b45', 5, 2); dot(5, 9, '#74c56a', 2, 1);
+        dot(3, 12, '#1f5230', 10, 1); dot(6, 13, '#163f25', 4, 1);
+      } else {
+        /* 阔叶树（两套配色 / 高光左右错开） */
+        fill(v % 2 ? '#77ba59' : '#7dc05e');
+        const edge = v === 1 ? '#1f5230' : '#245a32';
+        const mid = v === 1 ? '#2b6f36' : '#2f7a3c';
+        const light = v === 1 ? '#3f8b45' : '#4a9a4b';
+        const hi = v === 1 ? '#62b35d' : '#74c56a';
+        dot(3, 12, 'rgba(15,35,20,.28)', 10, 3);
+        dot(7, 10, '#5b3d24', 2, 6); dot(7, 10, '#7a5634', 1, 6);
+        dot(4, 1, edge, 8, 1); dot(2, 2, edge, 12, 1); dot(1, 3, edge, 14, 2); dot(1, 5, edge, 14, 5); dot(2, 10, edge, 12, 2); dot(4, 12, edge, 8, 1);
+        dot(3, 3, mid, 10, 1); dot(2, 4, mid, 12, 2); dot(2, 6, mid, 12, 4); dot(3, 10, mid, 10, 1);
+        dot(v ? 8 : 3, 4, light, v ? 5 : 6, 2); dot(v ? 9 : 4, 6, light, 4, 2);
+        dot(v ? 10 : 5, 4, hi, 2, 1); dot(v ? 9 : 4, 5, hi, 2, 1);
+      }
     } else if (ch === 'Q') {
-      /* 体育场红色塑胶跑道 */
-      fill(variant ? '#c2543c' : '#c95b42');
+      fill(v % 2 ? '#c2543c' : '#c95b42');
       dot(0, 3, '#e9b6a4', 16, 1); dot(0, 11, '#e9b6a4', 16, 1);
       dot(3, 6, '#b0452e', 2, 1); dot(10, 14, '#b0452e', 2, 1); dot(11, 1, '#d97a60', 2, 1);
     } else if (ch === 'A') {
-      /* 体育场草坪 */
-      fill(variant ? '#5aa552' : '#60ad57');
+      fill(v % 2 ? '#5aa552' : '#60ad57');
       dot(0, 7, '#e8f3e4', 16, 1); dot(7, 0, '#e8f3e4', 1, 7); dot(11, 8, '#e8f3e4', 1, 8);
-      dot(3, 3, '#6fbb65', 2, 1); dot(12, 12, '#4c9545', 2, 1);
-    } else if (ch === 'U') {
-      /* 校训碑：灰色石碑 + UA 字样 */
-      fill(baseGrass);
-      dot(2, 2, '#64748b', 12, 11); dot(3, 3, '#cbd5e1', 10, 8); dot(1, 13, '#475569', 14, 2); dot(3, 15, '#334155', 10, 1);
-      dot(4, 4, '#b91c1c', 2, 5); dot(5, 8, '#b91c1c', 2, 1); dot(6, 4, '#b91c1c', 2, 5);
-      dot(9, 4, '#b91c1c', 2, 5); dot(11, 4, '#b91c1c', 2, 5); dot(10, 7, '#b91c1c', 2, 2); dot(10, 5, '#cbd5e1', 1, 1);
+    } else if (ch === 'B' || ch === 'R' || ch === 'D' || ch === 'U') {
+      /* 建筑占地：由 drawCampusArt 整块重绘，底图用草地兜底 */
+      fill(v % 2 ? '#77ba59' : '#7dc05e');
+      dot(3, 5, '#6eb253', 2, 1); dot(10, 11, '#86c867', 2, 1);
     } else {
-      fill(baseGrass);
+      fill(v % 2 ? '#77ba59' : '#7dc05e');
     }
     return (TILE_CACHE[key] = cv);
   }
-  function drawMapCanvas(cv) {
-    const ctx = cv.getContext('2d'); if (!ctx) return;
-    ctx.imageSmoothingEnabled = false;
-    ctx.clearRect(0, 0, cv.width, cv.height);
-    for (let y = 0; y < MAP_H; y++) for (let x = 0; x < MAP_W; x++) {
-      const ch = tileAt(x, y);
-      const variant = (x * 3 + y * 5 + (ch === 'T' ? 1 : 0)) % 2;
-      ctx.drawImage(tileCanvas(ch, variant), x * 16, y * 16);
+
+  /* ================= 雄英校园大地图：建筑与地标像素绘制（逻辑像素 640×384） ================= */
+  const MINI_FONT = {
+    'A': ['010', '101', '111', '101', '101'], 'B': ['110', '101', '110', '101', '110'], 'C': ['011', '100', '100', '100', '011'],
+    'D': ['110', '101', '101', '101', '110'], 'E': ['111', '100', '110', '100', '111'], 'F': ['111', '100', '110', '100', '100'],
+    'G': ['011', '100', '101', '101', '011'], 'H': ['101', '101', '111', '101', '101'], 'I': ['111', '010', '010', '010', '111'],
+    'L': ['100', '100', '100', '100', '111'], 'M': ['101', '111', '111', '101', '101'], 'N': ['110', '101', '101', '101', '101'],
+    'O': ['010', '101', '101', '101', '010'], 'P': ['110', '101', '110', '100', '100'], 'R': ['110', '101', '110', '101', '101'],
+    'S': ['011', '100', '010', '001', '110'], 'T': ['111', '010', '010', '010', '010'], 'U': ['101', '101', '101', '101', '111'],
+    'V': ['101', '101', '101', '101', '010'], 'Y': ['101', '101', '010', '010', '010'], '1': ['010', '110', '010', '010', '111'],
+    '2': ['110', '001', '010', '100', '111'], '-': ['000', '000', '111', '000', '000'], ' ': ['000', '000', '000', '000', '000']
+  };
+  function miniTextW(text, scale, gap) {
+    scale = scale || 1; gap = gap == null ? 1 : gap;
+    return String(text).length * (3 + gap) * scale - gap * scale;
+  }
+  function drawMiniText(ctx, text, x, y, color, scale, gap) {
+    scale = scale || 1; gap = gap == null ? 1 : gap;
+    ctx.fillStyle = color;
+    let cx = x;
+    for (const ch of String(text).toUpperCase()) {
+      const g = MINI_FONT[ch];
+      if (g) {
+        for (let r = 0; r < 5; r++) for (let c = 0; c < 3; c++) if (g[r][c] === '1') ctx.fillRect(cx + c * scale, y + r * scale, scale, scale);
+      }
+      cx += (3 + gap) * scale;
     }
   }
+  function aRect(ctx, x, y, w, h, c) { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); }
+  function ellipseRows(cx, cy, rx, ry) {
+    const rows = [];
+    for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++) {
+      const dy = (y + 0.5 - cy) / ry;
+      if (Math.abs(dy) >= 1) continue;
+      const hw = rx * Math.sqrt(1 - dy * dy);
+      rows.push({ y: y, x0: Math.round(cx - hw), x1: Math.round(cx + hw) - 1 });
+    }
+    return rows;
+  }
+  function fillEllipse(ctx, cx, cy, rx, ry, color) {
+    ctx.fillStyle = color;
+    for (const r of ellipseRows(cx, cy, rx, ry)) ctx.fillRect(r.x0, r.y, Math.max(1, r.x1 - r.x0 + 1), 1);
+  }
+  function ringEllipse(ctx, cx, cy, rx, ry, thick, color) {
+    for (const r of ellipseRows(cx, cy, rx, ry)) {
+      const w = r.x1 - r.x0 + 1;
+      const edge = Math.round(Math.min(thick, w / 2));
+      ctx.fillStyle = color;
+      ctx.fillRect(r.x0, r.y, edge, 1); ctx.fillRect(r.x1 - edge + 1, r.y, edge, 1);
+    }
+  }
+
+  /* 海茨同盟宿舍楼：奶油色五层楼、棕色屋檐、成排蓝窗、门牌 1-A / 1-B */
+  function drawDorm(ctx, tx, ty, tw, th, label, floors, cols) {
+    const x = tx * 16, y = ty * 16, w = tw * 16, h = th * 16;
+    aRect(ctx, x, y, w, h, '#6ea758');
+    const bx = x + 4, by = y + 2, bw = w - 8, bh = h - 4;
+    aRect(ctx, bx + 2, by + bh - 1, bw - 2, 3, 'rgba(18,38,24,.28)');
+    // 屋顶
+    aRect(ctx, bx - 2, by - 2, bw + 4, 6, '#9c6a43');
+    aRect(ctx, bx - 2, by - 2, bw + 4, 1, '#c18c5c');
+    aRect(ctx, bx - 2, by + 3, bw + 4, 1, '#6f4729');
+    aRect(ctx, bx + 12, by - 1, 16, 3, '#b8b3a6'); aRect(ctx, bx + 12, by - 1, 16, 1, '#dedacf');
+    aRect(ctx, bx + bw - 26, by - 1, 11, 3, '#8d877a'); aRect(ctx, bx + bw - 24, by, 7, 1, '#c4bfb3');
+    // 墙身
+    aRect(ctx, bx, by + 4, bw, bh - 4, '#efe3c9');
+    aRect(ctx, bx, by + 4, 3, bh - 4, '#d9c7a6');
+    aRect(ctx, bx + bw - 3, by + 4, 3, bh - 4, '#cdb993');
+    const top = by + 7, bottom = by + bh - 3;
+    const fh = (bottom - top) / floors;
+    for (let f = 0; f < floors; f++) {
+      const fy = top + f * fh;
+      if (f > 0) aRect(ctx, bx + 2, Math.round(fy) - 1, bw - 4, 1, '#cbb896');
+      if (f === floors - 1) {
+        // 一楼公共区大窗
+        const gy = Math.round(fy) + 3, gh = Math.max(6, Math.round(fh) - 7);
+        for (const wx of [bx + 8, bx + bw - 34]) {
+          aRect(ctx, wx - 1, gy - 1, 28, gh + 2, '#fbf7ec');
+          aRect(ctx, wx, gy, 26, gh, '#7ea6c5');
+          aRect(ctx, wx, gy, 26, 2, '#b9d9ec');
+          aRect(ctx, wx + 12, gy, 1, gh, '#f8f3e6');
+        }
+        continue;
+      }
+      const ww = 9, gapW = (bw - 6 - cols * ww) / (cols + 1);
+      for (let c = 0; c < cols; c++) {
+        const wx = Math.round(bx + 3 + gapW + c * (ww + gapW));
+        const wy = Math.round(fy) + 3, wh = Math.max(5, Math.min(7, Math.round(fh) - 5));
+        aRect(ctx, wx - 1, wy - 1, ww + 2, wh + 2, '#fbf7ea');
+        aRect(ctx, wx, wy, ww, wh, f === 1 ? '#6b94b6' : '#7ea6c5');
+        aRect(ctx, wx + 1, wy + 1, 3, 2, '#b9d9ec');
+        aRect(ctx, wx + ww - 2, wy + 1, 1, wh - 2, '#e5f2fa');
+        aRect(ctx, wx - 1, wy + wh + 1, ww + 2, 1, '#b29d7a');
+      }
+    }
+    // 门厅
+    const doorW = 24, dx = Math.round(bx + bw / 2 - doorW / 2), dy = by + bh - 17;
+    aRect(ctx, dx - 5, dy - 5, doorW + 10, 4, '#f9f5e9');
+    aRect(ctx, dx - 5, dy - 1, doorW + 10, 1, '#8f7b5d');
+    aRect(ctx, dx, dy + 1, doorW, 15, '#543c2a');
+    aRect(ctx, dx + 2, dy + 2, doorW - 4, 13, '#7ea6c5');
+    aRect(ctx, dx + 2, dy + 2, doorW - 4, 2, '#b9d9ec');
+    aRect(ctx, dx + doorW / 2 - 1, dy + 2, 2, 13, '#543c2a');
+    aRect(ctx, dx + 4, dy + 9, 2, 1, '#f5e7c8'); aRect(ctx, dx + doorW - 6, dy + 9, 2, 1, '#f5e7c8');
+    aRect(ctx, dx - 6, by + bh - 1, doorW + 12, 2, '#d7d1c2');
+    aRect(ctx, dx - 9, by + bh + 1, doorW + 18, 2, '#c4bdab');
+    // 门牌
+    const sw = miniTextW(label, 1, 1) + 6, sx = Math.round(bx + bw / 2 - sw / 2);
+    aRect(ctx, sx - 1, dy - 15, sw + 2, 9, '#1e3556');
+    aRect(ctx, sx, dy - 14, sw, 7, '#24426b');
+    drawMiniText(ctx, label, sx + 3, dy - 12, '#fef3c7', 1, 1);
+    // 花槽
+    aRect(ctx, bx + 4, by + bh - 4, 8, 2, '#4c8a45'); aRect(ctx, bx + bw - 12, by + bh - 4, 8, 2, '#4c8a45');
+    aRect(ctx, bx + 5, by + bh - 5, 2, 1, '#f472b6'); aRect(ctx, bx + bw - 9, by + bh - 5, 2, 1, '#fde047');
+  }
+
+  /* 雄英主校舍：四座玻璃塔拼成 H 形，中间是横廊与 UA 入口 */
+  function drawGlassTower(ctx, x, y, w, h, side) {
+    aRect(ctx, x, y, w, h, '#e8eef2');
+    aRect(ctx, x, y, w, 5, '#f6f9fb');
+    aRect(ctx, x, y + 5, w, 2, '#8fa7b5');
+    aRect(ctx, x, y, 2, h, '#f5f8fa'); aRect(ctx, x + w - 2, y, 2, h, '#c7d6de');
+    for (let yy = y + 8, row = 0; yy < y + h - 12; yy += 5, row++) {
+      aRect(ctx, x + 2, yy, w - 4, 4, row % 2 ? '#3f7ea5' : '#4a89ae');
+      aRect(ctx, x + 2, yy + 4, w - 4, 1, '#bcd3df');
+      if ((row + side) % 3 === 0) aRect(ctx, x + 8 + side * 26, yy + 1, 8, 2, '#8fc6e3');
+      if ((row + side) % 4 === 2) aRect(ctx, x + 18 + side * 22, yy, 5, 3, '#6ba7c8');
+    }
+    for (let xx = x + 8; xx < x + w - 3; xx += 6) aRect(ctx, xx, y + 8, 1, h - 20, '#a7c5d6');
+    aRect(ctx, x + 2, y + h - 11, w - 4, 9, '#274f6b');
+    for (let xx = x + 6; xx < x + w - 4; xx += 6) aRect(ctx, xx, y + h - 11, 1, 9, '#7fa3b8');
+    if (side === 0) {
+      aRect(ctx, x + 12, y - 4, 1, 4, '#5d6f7c'); aRect(ctx, x + 12, y - 5, 1, 1, '#ef4444');
+      aRect(ctx, x + w - 20, y - 3, 9, 3, '#b9c6ce'); aRect(ctx, x + w - 20, y - 3, 9, 1, '#e1e9ed');
+    } else {
+      aRect(ctx, x + w - 14, y - 4, 1, 4, '#5d6f7c'); aRect(ctx, x + w - 14, y - 5, 1, 1, '#ef4444');
+      aRect(ctx, x + 10, y - 3, 11, 3, '#b9c6ce'); aRect(ctx, x + 10, y - 3, 11, 1, '#e1e9ed');
+    }
+  }
+  function drawMainBuilding(ctx) {
+    const x = 22 * 16, y = 1 * 16, w = 14 * 16, h = 6 * 16; // 352,16,224,96
+    aRect(ctx, x, y, w, h, '#6a9a59');
+    // 两座塔之间的内院：天空镂空处露出的树梢与草地
+    const cx0 = x + 72, cw = 80; // 424..504
+    aRect(ctx, x + 10, y + 2, w - 20, h - 4, '#78ad63');
+    aRect(ctx, x + 10, y + 2, w - 20, 1, '#92c27c');
+    // 楼前花坛
+    for (const fx of [x + 18, x + 40, x + 124, x + 150, x + 180]) {
+      aRect(ctx, fx, y + h - 11, 12, 3, '#4c8a45'); aRect(ctx, fx + 2, y + h - 12, 2, 1, '#f472b6'); aRect(ctx, fx + 7, y + h - 12, 2, 1, '#fde047');
+    }
+    const base = y + h - 10; // 102
+    aRect(ctx, x + 8, base + 1, w - 16, 4, 'rgba(15,30,25,.30)');
+    // 缺口里的树梢
+    aRect(ctx, cx0 + 14, y + 12, 10, 8, '#2f7a3c'); aRect(ctx, cx0 + 16, y + 10, 6, 3, '#3f8b45'); aRect(ctx, cx0 + 17, y + 11, 2, 1, '#74c56a');
+    aRect(ctx, cx0 + 56, y + 15, 10, 7, '#2a6f38'); aRect(ctx, cx0 + 58, y + 13, 6, 3, '#3f8b45'); aRect(ctx, cx0 + 59, y + 14, 2, 1, '#62b35d');
+    // 左右玻璃塔（各 62 宽，顶端对齐，底端落地）
+    const ty = y + 4, th = base - ty;
+    drawGlassTower(ctx, x + 10, ty, 62, th, 0);
+    drawGlassTower(ctx, x + w - 72, ty, 62, th, 1);
+    // 中间 H 横廊：比双塔矮一截
+    const cy0 = y + 30, chh = base - cy0; // 46..102, 56 高
+    aRect(ctx, cx0 + 1, cy0 + 2, cw, chh, 'rgba(15,30,25,.22)');
+    aRect(ctx, cx0, cy0, cw, chh, '#dfe8ed');
+    aRect(ctx, cx0, cy0, cw, 4, '#f5f8fa');
+    aRect(ctx, cx0, cy0 + 4, cw, 1, '#a4bac7');
+    aRect(ctx, cx0 + 3, cy0 + 7, cw - 6, chh - 25, '#3c7398');
+    for (let yy = cy0 + 7; yy < cy0 + chh - 19; yy += 4) aRect(ctx, cx0 + 3, yy, cw - 6, 1, '#9fc0d5');
+    for (let xx = cx0 + 8; xx < cx0 + cw - 3; xx += 6) aRect(ctx, xx, cy0 + 7, 1, chh - 25, '#b9d2e0');
+    aRect(ctx, cx0 + 10, cy0 + 9, 14, 5, '#8ec7e3'); aRect(ctx, cx0 + 48, cy0 + 18, 20, 4, '#72b1d2');
+    // 入口玻璃厅
+    const ey = base - 22;
+    aRect(ctx, cx0 + 2, ey, cw - 4, 18, '#244b66');
+    aRect(ctx, cx0 + 4, ey + 2, cw - 8, 16, '#5c96bb');
+    for (let xx = cx0 + 4; xx <= cx0 + cw - 4; xx += 8) aRect(ctx, xx, ey + 2, 1, 16, '#e7f0f5');
+    aRect(ctx, cx0 + cw / 2 - 1, ey + 2, 2, 16, '#f5f9fb');
+    aRect(ctx, cx0 + cw / 2 - 10, ey + 8, 20, 1, '#cfe2ed');
+    // 雨棚与红白 UA 大招牌
+    aRect(ctx, cx0 - 4, ey - 3, cw + 8, 3, '#f2f5f6');
+    aRect(ctx, cx0 - 4, ey, cw + 8, 1, '#8fa6b4');
+    aRect(ctx, cx0 + cw / 2 - 17, cy0 + 18, 34, 14, '#b91c1c');
+    aRect(ctx, cx0 + cw / 2 - 16, cy0 + 19, 32, 12, '#fbf8ef');
+    drawMiniText(ctx, 'UA', cx0 + cw / 2 - 7, cy0 + 22, '#b91c1c', 2, 1);
+    // 台阶
+    aRect(ctx, cx0 + 12, base, cw - 24, 3, '#e3e6e6');
+    aRect(ctx, cx0 + 8, base + 3, cw - 16, 3, '#cfd5d8');
+    aRect(ctx, cx0 + 4, base + 6, cw - 8, 3, '#bcc4c9');
+  }
+
+  /* 南校门：石砌门墙 + 敞开的铁门 + UA 校徽 */
+  function drawCampusGate(ctx) {
+    const x = 17 * 16, y = 21 * 16; // 272,336
+    const wall = (wx) => {
+      aRect(ctx, wx, y + 4, 32, 44, '#cfc4ab');
+      aRect(ctx, wx, y + 4, 32, 4, '#e9e0cc');
+      aRect(ctx, wx, y + 4, 2, 44, '#b3a78c'); aRect(ctx, wx + 30, y + 4, 2, 44, '#9e9278');
+      for (let yy = y + 12; yy < y + 48; yy += 8) aRect(ctx, wx + 2, yy, 28, 1, '#b8ad93');
+      for (let yy = y + 8, k = 0; yy < y + 46; yy += 8, k++) for (let xx = wx + (k % 2 ? 9 : 4); xx < wx + 30; xx += 11) aRect(ctx, xx, yy, 1, 7, '#b8ad93');
+      aRect(ctx, wx - 1, y + 1, 34, 4, '#8f8878'); aRect(ctx, wx - 1, y + 1, 34, 1, '#d8d1bf');
+      aRect(ctx, wx + 14, y - 3, 4, 4, '#fde68a'); aRect(ctx, wx + 15, y - 2, 2, 2, '#fffbeb');
+    };
+    wall(x); wall(x + 64);
+    // 两侧门墙上的红底 UA 圆徽
+    for (const cx of [x + 16, x + 80]) {
+      const cy = y + 20;
+      fillEllipse(ctx, cx, cy, 10, 10, '#f1ece0');
+      fillEllipse(ctx, cx, cy, 9, 9, '#b91c1c');
+      drawMiniText(ctx, 'UA', cx - 3, cy - 2, '#fff7e6', 1, 1);
+    }
+    // 两扇向内拉开的铁门
+    for (const gx of [x + 31, x + 60]) {
+      aRect(ctx, gx, y + 18, 5, 2, '#3f4f60'); aRect(ctx, gx, y + 28, 5, 2, '#3f4f60');
+      for (let k = 0; k < 3; k++) aRect(ctx, gx + 1 + k * 2, y + 16, 1, 18, '#3f4f60');
+      aRect(ctx, gx + 2, y + 15, 1, 2, '#facc15');
+    }
+    // 细门楣横梁（不挡门洞）
+    aRect(ctx, x + 12, y + 3, 72, 8, '#e6dcc6');
+    aRect(ctx, x + 12, y + 3, 72, 2, '#f7f1e2');
+    aRect(ctx, x + 12, y + 11, 72, 1, '#948b76');
+    drawMiniText(ctx, 'UA', x + 46, y + 4, '#b91c1c', 1, 1);
+    aRect(ctx, x + 28, y + 5, 12, 2, '#b91c1c'); aRect(ctx, x + 56, y + 5, 12, 2, '#b91c1c');
+    // 门洞地面斑马线
+    for (let i = 0; i < 3; i++) aRect(ctx, x + 35, y + 22 + i * 8, 26, 3, 'rgba(248,250,252,.42)');
+  }
+
+  /* 雄英体育场：看台、跑道、草坪、校庆横幅 */
+  function drawStadium(ctx) {
+    const x = 25 * 16, y = 13 * 16, w = 13 * 16, h = 8 * 16; // 400,208,208,128
+    aRect(ctx, x, y, w, h, '#d6cfbc');
+    for (let xx = x; xx <= x + w; xx += 16) aRect(ctx, xx, y, 1, h, 'rgba(120,110,90,.16)');
+    for (let yy = y; yy <= y + h; yy += 16) aRect(ctx, x, yy, w, 1, 'rgba(120,110,90,.16)');
+    const cx = x + w / 2, cy = y + h / 2 + 2; // 504, 274
+    fillEllipse(ctx, cx, cy + 4, 102, 58, 'rgba(20,30,25,.28)');
+    fillEllipse(ctx, cx, cy, 101, 59, '#33434f');
+    fillEllipse(ctx, cx, cy - 1, 98, 56, '#5d7284');
+    fillEllipse(ctx, cx, cy, 93, 52, '#8094a7');
+    fillEllipse(ctx, cx, cy + 1, 87, 47, '#6a7d90');
+    // 看台彩色观众点阵
+    const crowd = ['#f8fafc', '#fbbf24', '#f97316', '#38bdf8', '#f87171', '#a78bfa', '#34d399'];
+    for (const r of ellipseRows(cx, cy + 1, 89, 49)) {
+      const band = Math.abs(r.y - (cy + 1));
+      if (band < 40 || band > 47) continue;
+      for (let xx = r.x0 + 2; xx < r.x1 - 1; xx += 4) aRect(ctx, xx, r.y, 1, 1, crowd[(xx * 7 + r.y * 13) % crowd.length]);
+    }
+    // 跑道
+    fillEllipse(ctx, cx, cy + 1, 76, 39, '#f1e4da');
+    fillEllipse(ctx, cx, cy + 1, 74, 37, '#c75b43');
+    ringEllipse(ctx, cx, cy + 1, 68, 32, 1, '#f4dfd2');
+    ringEllipse(ctx, cx, cy + 1, 62, 28, 1, '#f4dfd2');
+    // 内场条纹草坪
+    for (const r of ellipseRows(cx, cy + 1, 56, 25)) {
+      aRect(ctx, r.x0, r.y, r.x1 - r.x0 + 1, 1, (Math.floor((r.y - (cy - 24)) / 4) % 2) ? '#63ae58' : '#57a14f');
+    }
+    // 球场白线：中线 + 中心舞台（体育祭 1v1 擂台）
+    aRect(ctx, cx, cy - 22, 1, 46, 'rgba(238,247,233,.85)');
+    aRect(ctx, cx - 50, cy + 1, 100, 1, 'rgba(238,247,233,.45)');
+    fillEllipse(ctx, cx, cy + 1, 16, 8, '#eef3ea');
+    fillEllipse(ctx, cx, cy + 1, 14, 7, '#c9c2ae');
+    fillEllipse(ctx, cx, cy + 1, 10, 5, '#d9d3c2');
+    aRect(ctx, cx - 2, cy, 4, 1, '#b91c1c'); aRect(ctx, cx, cy - 1, 1, 3, '#b91c1c');
+    // 西侧入口和红毯
+    aRect(ctx, x + 2, 262, 22, 3, '#f3f6f8'); aRect(ctx, x + 2, 265, 22, 1, '#8d9aa6');
+    aRect(ctx, x, 266, 14, 18, '#d9e0e6'); aRect(ctx, x + 2, 268, 10, 16, '#26465e');
+    for (let i = 0; i < 4; i++) aRect(ctx, x + 4 + i * 3, 268, 1, 16, '#7fa9c4');
+    aRect(ctx, x - 1, 274, 4, 4, '#c0392b');
+    // 顶部记分牌
+    aRect(ctx, cx - 29, y + 1, 58, 12, '#102a43');
+    aRect(ctx, cx - 28, y + 2, 56, 10, '#163a5c');
+    aRect(ctx, cx - 26, y + 4, 8, 6, '#f8f4e8'); drawMiniText(ctx, 'UA', cx - 25, y + 3, '#b91c1c', 1, 0);
+    drawMiniText(ctx, 'SPORTS', cx - 14, y + 5, '#fde68a', 1, 1);
+    aRect(ctx, cx - 26, y + 12, 52, 1, '#0a1a2b');
+    // 四角照明灯
+    for (const [lx, ly] of [[x + 6, y + 8], [x + w - 12, y + 8], [x + 6, y + h - 16], [x + w - 12, y + h - 16]]) {
+      aRect(ctx, lx + 2, ly + 3, 2, 12, '#4b5563');
+      aRect(ctx, lx - 1, ly, 8, 4, '#334155'); aRect(ctx, lx, ly + 1, 6, 2, '#fde68a'); aRect(ctx, lx + 1, ly + 1, 2, 1, '#fffbeb');
+    }
+  }
+
+  /* 运动场γ：混凝土地、集装箱、水泥管、障碍矮墙与警示条 */
+  function drawContainer(ctx, x, y, w, h, color) {
+    aRect(ctx, x + 1, y + 1, w, h, 'rgba(0,0,0,.25)');
+    aRect(ctx, x, y, w, h, color);
+    aRect(ctx, x, y, w, 2, 'rgba(255,255,255,.28)');
+    aRect(ctx, x, y + h - 2, w, 2, 'rgba(0,0,0,.28)');
+    aRect(ctx, x + 1, y + 2, 1, h - 4, 'rgba(255,255,255,.22)');
+    aRect(ctx, x + w - 2, y + 2, 1, h - 4, 'rgba(0,0,0,.22)');
+    for (let xx = x + 4; xx < x + w - 3; xx += 4) aRect(ctx, xx, y + 2, 1, h - 4, 'rgba(0,0,0,.18)');
+  }
+  function drawTrainingGround(ctx) {
+    const x = 3 * 16, y = 15 * 16, w = 6 * 16, h = 4 * 16; // 48,240,96,64
+    aRect(ctx, x, y, w, h, '#8e959d');
+    for (let xx = x + 16; xx < x + w; xx += 16) aRect(ctx, xx, y, 1, h, '#7c848c');
+    for (let yy = y + 16; yy < y + h; yy += 16) aRect(ctx, x, yy, w, 1, '#7c848c');
+    for (let xx = x + 2; xx < x + w - 2; xx += 8) { aRect(ctx, xx, y + 1, 4, 2, '#facc15'); aRect(ctx, xx + 4, y + 1, 4, 2, '#1f2937'); aRect(ctx, xx, y + h - 3, 4, 2, '#facc15'); aRect(ctx, xx + 4, y + h - 3, 4, 2, '#1f2937'); }
+    aRect(ctx, x, y, 2, h, '#4b5563'); aRect(ctx, x + w - 2, y, 2, h, '#4b5563');
+    aRect(ctx, x + 6, y + 26, w - 12, 1, '#d7dde3'); aRect(ctx, x + w / 2, y + 8, 1, h - 16, '#d7dde3');
+    drawContainer(ctx, x + 8, y + 13, 26, 11, '#c05643');
+    drawContainer(ctx, x + 54, y + 31, 28, 12, '#3f6ea8');
+    for (const [px, py] of [[x + 39, y + 11], [x + 45, y + 10], [x + 51, y + 11]]) { aRect(ctx, px, py, 6, 6, '#aab2ba'); aRect(ctx, px + 1, py + 1, 4, 2, '#d4dae0'); aRect(ctx, px + 2, py + 4, 2, 1, '#6f7880'); }
+    aRect(ctx, x + 12, y + 36, 20, 3, '#d9dde1'); aRect(ctx, x + 12, y + 36, 20, 1, '#f3f5f7'); aRect(ctx, x + 14, y + 39, 2, 5, '#6b7280'); aRect(ctx, x + 28, y + 39, 2, 5, '#6b7280');
+    aRect(ctx, x + 74, y + 14, 8, 8, '#2f3338'); aRect(ctx, x + 75, y + 15, 6, 2, '#5a6068'); aRect(ctx, x + 78, y + 17, 2, 4, '#1e2126');
+    aRect(ctx, x + 66, y + 23, 5, 7, '#e07a2f'); aRect(ctx, x + 66, y + 24, 5, 1, '#f7b267'); aRect(ctx, x + 75, y + 23, 5, 7, '#e07a2f');
+    drawContainer(ctx, x + 5, y + 43, 12, 10, '#a07c4d');
+    drawContainer(ctx, x + 18, y + 47, 10, 9, '#8f6d42');
+    for (const [tx, ty] of [[x + 31, y + 48], [x + 40, y + 48], [x + 35, y + 54]]) { aRect(ctx, tx, ty, 8, 8, '#2f3338'); aRect(ctx, tx + 1, ty + 1, 6, 2, '#5a6068'); aRect(ctx, tx + 3, ty + 3, 2, 3, '#1e2126'); }
+    for (let k = 0; k < 4; k++) aRect(ctx, x + 8 + k * 8, y + 56, 5, 2, '#facc15');
+    aRect(ctx, x + 28, y - 1, 40, 9, '#e8edf1'); aRect(ctx, x + 29, y, 38, 7, '#ffffff');
+    drawMiniText(ctx, 'GAMMA', x + 28 + Math.round((40 - miniTextW('GAMMA', 1, 1)) / 2), y + 1, '#b91c1c', 1, 1);
+    aRect(ctx, x + 88, y + 4, 2, 10, '#374151'); aRect(ctx, x + 84, y + 2, 8, 4, '#fde68a'); aRect(ctx, x + 86, y + 3, 4, 1, '#fffbeb');
+  }
+
+  /* 校训碑（Plus Ultra） */
+  function drawPlaque(ctx) {
+    const cx = 21 * 16 + 8;
+    aRect(ctx, cx - 10, 126, 20, 4, 'rgba(15,25,20,.25)');
+    aRect(ctx, cx - 9, 123, 18, 4, '#b8ae97');
+    aRect(ctx, cx - 7, 104, 14, 20, '#d9d2c0');
+    aRect(ctx, cx - 7, 104, 2, 20, '#f1ebdc'); aRect(ctx, cx + 5, 104, 2, 20, '#a69c84');
+    aRect(ctx, cx - 8, 102, 16, 3, '#8e8573'); aRect(ctx, cx - 8, 102, 16, 1, '#cfc7b5');
+    fillEllipse(ctx, cx, 110, 4, 4, '#b91c1c');
+    drawMiniText(ctx, 'UA', cx - 4, 115, '#b91c1c', 1, 0);
+    aRect(ctx, cx - 5, 121, 10, 1, '#7c7361');
+    aRect(ctx, cx - 13, 126, 3, 2, '#3f8b45'); aRect(ctx, cx + 10, 126, 3, 2, '#3f8b45');
+    aRect(ctx, cx - 13, 125, 1, 1, '#f472b6'); aRect(ctx, cx + 12, 125, 1, 1, '#fde047');
+  }
+
+  /* 林间小池塘 */
+  function drawPond(ctx) {
+    const x = 15 * 16, y = 17 * 16, w = 3 * 16, h = 2 * 16;
+    aRect(ctx, x, y, w, h, '#7cbf5d');
+    const cx = x + w / 2, cy = y + h / 2;
+    fillEllipse(ctx, cx, cy, 24, 15, '#c9b789');
+    fillEllipse(ctx, cx, cy, 22, 13, '#3f88c2');
+    fillEllipse(ctx, cx, cy - 1, 19, 10, '#4b9bd6');
+    fillEllipse(ctx, cx - 2, cy - 2, 13, 6, '#5aa9de');
+    aRect(ctx, cx - 10, cy - 3, 8, 1, '#a6d8f4'); aRect(ctx, cx + 2, cy + 3, 9, 1, '#2f78b0'); aRect(ctx, cx - 2, cy + 6, 5, 1, '#8cc9ea');
+    aRect(ctx, cx - 10, cy + 1, 4, 2, '#3f8b45'); aRect(ctx, cx - 9, cy, 2, 1, '#6fc06a');
+    aRect(ctx, cx + 6, cy - 5, 4, 2, '#3f8b45'); aRect(ctx, cx + 7, cy - 6, 2, 1, '#6fc06a');
+    for (const rx of [x + 4, x + 8, x + w - 9]) { aRect(ctx, rx, cy - 10, 1, 8, '#3a7a42'); aRect(ctx, rx, cy - 11, 1, 2, '#7cc46b'); aRect(ctx, rx + 2, cy - 8, 1, 6, '#4a8f4c'); }
+    aRect(ctx, cx - 16, cy + 8, 3, 2, '#9da5ad'); aRect(ctx, cx + 13, cy - 9, 3, 2, '#8f979f'); aRect(ctx, cx + 18, cy + 4, 2, 2, '#aab2ba');
+  }
+
+  /* 校园小装饰：花丛、长椅、石墩（纯装饰，不改变碰撞） */
+  function drawCampusDecor(ctx) {
+    const dots = [
+      [2 * 16 + 3, 7 * 16 + 5, '#f472b6'], [11 * 16 + 6, 6 * 16 + 9, '#fde047'], [17 * 16 + 8, 6 * 16 + 4, '#f8fafc'],
+      [12 * 16 + 4, 8 * 16 + 10, '#f472b6'], [27 * 16 + 5, 11 * 16 + 4, '#f8fafc'], [35 * 16 + 7, 11 * 16 + 9, '#fde047'],
+      [25 * 16 + 6, 12 * 16 + 8, '#fb923c'], [8 * 16 + 5, 19 * 16 + 6, '#f472b6'], [16 * 16 + 6, 21 * 16 + 5, '#f8fafc'],
+      [22 * 16 + 7, 12 * 16 + 5, '#fde047'], [30 * 16 + 9, 22 * 16 + 7, '#f472b6'], [37 * 16 + 5, 21 * 16 + 5, '#fde047']
+    ];
+    for (const [fx, fy, fc] of dots) { aRect(ctx, fx, fy, 2, 2, fc); aRect(ctx, fx, fy + 2, 1, 2, '#3a7a42'); }
+    // 主大道两侧长椅
+    for (const bx of [5 * 16 + 4, 10 * 16 + 4, 28 * 16 + 4, 33 * 16 + 4]) {
+      aRect(ctx, bx, 8 * 16 + 11, 10, 2, '#8a5a33'); aRect(ctx, bx, 8 * 16 + 11, 10, 1, '#b9814f');
+      aRect(ctx, bx + 1, 8 * 16 + 13, 1, 2, '#4b3524'); aRect(ctx, bx + 8, 8 * 16 + 13, 1, 2, '#4b3524');
+    }
+  }
+
+  function drawCampusArt(ctx) {
+    drawDorm(ctx, 3, 1, 9, 5, '1-A', 5, 6);
+    drawDorm(ctx, 14, 2, 5, 3, '1-B', 4, 4);
+    drawMainBuilding(ctx);
+    drawPlaque(ctx);
+    drawPond(ctx);
+    drawTrainingGround(ctx);
+    drawStadium(ctx);
+    drawCampusGate(ctx);
+    drawCampusDecor(ctx);
+  }
+
+  function drawMapCanvas(cv) {
+    const ctx = cv.getContext('2d'); if (!ctx) return;
+    if (cv.width !== MAP_PX_W) cv.width = MAP_PX_W;
+    if (cv.height !== MAP_PX_H) cv.height = MAP_PX_H;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.imageSmoothingEnabled = false;
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    ctx.setTransform(2, 0, 0, 2, 0, 0);
+    for (let y = 0; y < MAP_H; y++) for (let x = 0; x < MAP_W; x++) {
+      const ch = tileAt(x, y);
+      let variant = (x * 3 + y * 5) % 2;
+      if (ch === 'G') variant = x % 2;
+      else if (ch === 'T' || ch === 'g' || ch === 'F') variant = (x * 5 + y * 7) % 3;
+      ctx.drawImage(tileCanvas(ch, variant), x * 16, y * 16);
+    }
+    drawCampusArt(ctx);
+  }
+
   function ensureNpcRuntime() {
     if (!npcRuntime) npcRuntime = {};
     TRAINERS.forEach((t) => {
@@ -1624,7 +2043,7 @@
       </div>`;
     }).join('');
     return `${festCard}${cupCard}${cards}
-      <div class="mha-panel"><div class="mha-panel-note">训练家和你在同一所雄英高中里玩《英雄兽录》。他们会在朋友圈发动态，也可能在手机通知里约你打一场；赢了之后当天首次获胜有奖金，钱会进支付宝余额和账单。输赢只记在对手本人心里（绿谷出久、爆豪胜己、轰焦冻），别人不会莫名其妙全知道。</div></div>`;
+      <div class="mha-panel"><div class="mha-panel-note">训练家和你在同一所雄英高中里玩《口袋柜柜》。他们会在朋友圈发动态，也可能在手机通知里约你打一场；赢了之后当天首次获胜有奖金，钱会进支付宝余额和账单。输赢只记在对手本人心里（绿谷出久、爆豪胜己、轰焦冻），别人不会莫名其妙全知道。</div></div>`;
   }
 
   /* ================= 渲染：弹层 ================= */
@@ -1632,7 +2051,7 @@
     return Object.keys(BEATS).map((t) => `<div class="mha-type-row">${typeBadge(t)}<span>克制</span>${BEATS[t].map((x) => typeBadge(x)).join('')}</div>`).join('');
   }
   function helpSheetHtml() {
-    return `<div class="mha-sheet-head"><div class="mha-sheet-title">📖 怎么玩英雄兽录</div><button class="mha-sheet-close" data-mha-action="close-sheet">×</button></div>
+    return `<div class="mha-sheet-head"><div class="mha-sheet-title">📖 怎么玩口袋柜柜</div><button class="mha-sheet-close" data-mha-action="close-sheet">×</button></div>
       <div class="mha-help-list">
         <p><b>地图</b>：点地面会自动走过去，也可以按住左下方向键。四个区域连在一起：1-A宿舍、雄英主校舍、后山林间、雄英体育场。草丛里能看到野生的像素伙伴，靠近后点它就能投喂、聊聊、扔球或开打；校园地上每天还会刷出 4 个可拾取的补给，点一下就能捡。</p>
         <p><b>头目</b>：野生伙伴偶尔会是「👑 头目」——等级更高、血更厚、更难抓，但打赢或收服后经验更多，收服到的头目会带「头目」标记。</p>
@@ -1650,7 +2069,7 @@
         <p><b>雄英体育祭</b>：对战页可以报名雄英体育祭，依次挑战障碍赛跑、骑马战、1对1淘汰战（决赛对手是爆豪胜己）；三项全部赢下就是冠军，有奖金和称号。</p>
         <p><b>皮肤</b>：每只伙伴可以单独换皮肤——原色、雄英校服（累计投喂 5 次解锁）、夜间训练（夜里收服伙伴解锁）、新秀杯冠军（夺冠解锁）。皮肤只变外观，不影响属性。</p>
         <p><b>图鉴与委托</b>：收服到 2/4/6/8 种可以在图鉴页领「雄英研究所」的里程碑奖励和称号；图鉴页还有每天刷新的研究所委托，完成后领球和奖金。</p>
-        <p><b>恢复与奖励</b>：战斗结束后队伍自动回满。训练家每天首次获胜有奖金；新秀杯 5 连胜有冠军奖励；看「看 TA 的手机」时，也能在别人的手机里看到兽录。</p>
+        <p><b>恢复与奖励</b>：战斗结束后队伍自动回满。训练家每天首次获胜有奖金；新秀杯 5 连胜有冠军奖励；看「看 TA 的手机」时，也能在别人的手机里看到口袋柜柜。</p>
       </div>`;
   }
   function shopSheetHtml(m) {
@@ -2600,7 +3019,7 @@
       m.dex[w.sp] = m.dex[w.sp] || { seen: 0, caught: 0 }; m.dex[w.sp].caught = (m.dex[w.sp].caught || 0) + 1;
       const place = w.placeName || placeInfo().name;
       clearWild(m);
-      try { if (host.addMemoryEvent) host.addMemoryEvent(`在英雄兽录里收服了一只${c.name}`); } catch (e) {}
+      try { if (host.addMemoryEvent) host.addMemoryEvent(`在口袋柜柜里收服了一只${c.name}`); } catch (e) {}
       if (inBattle && battle) {
         const exp = Math.round((18 + (w.lvl || 5) * 6) * (w.boss ? 1.5 : 1)); const active = currentAlly();
         let ups = 0; if (active) ups = grantExp(creatureById(m, active.id) || c, exp);
@@ -2715,7 +3134,7 @@
   function rememberBattleOutcome(trainerName, playerWon, s, extra) {
     if (!TRAINER_NPC_WHITELIST.includes(trainerName)) return;
     const last = lastAllyDesc();
-    const text = `${memToday(s)}在《英雄兽录》里${playerWon ? '输给了玩家' : '赢了玩家'}${last ? `（玩家最后派出的是${last}）` : ''}${extra ? '，' + extra : ''}。`;
+    const text = `${memToday(s)}在《口袋柜柜》里${playerWon ? '输给了玩家' : '赢了玩家'}${last ? `（玩家最后派出的是${last}）` : ''}${extra ? '，' + extra : ''}。`;
     try {
       if (typeof host.mhaNpcBattleMemory === 'function') host.mhaNpcBattleMemory(trainerName, text, playerWon ? 2 : 1);
     } catch (e) {}
@@ -2745,7 +3164,7 @@
         rememberBattleOutcome(tr.name, true, s);
         questOn('win_trainer', 1);
         let reward = 0; const firstToday = rec.lastRewardDay !== today;
-        if (firstToday) { reward = trainerReward(tr); rec.lastRewardDay = today; addMoney(reward, `英雄兽录 · 击败${tr.name}`, '🏆'); rewards.push(chip(`💰 ¥${reward}`, 'orange')); }
+        if (firstToday) { reward = trainerReward(tr); rec.lastRewardDay = today; addMoney(reward, `口袋柜柜 · 击败${tr.name}`, '🏆'); rewards.push(chip(`💰 ¥${reward}`, 'orange')); }
         if (rec.lastMomentDay !== today) {
           rec.lastMomentDay = today;
           postNpcMoment(tr.name, tr.moment, '🐾', tr.color);
@@ -2764,7 +3183,7 @@
           title = '新秀杯冠军'; kicker = 'CHAMPION'; art = battle.foeTeam[0].sp; trainerLine = battle.trainer.loseLine;
           lines = [`五连胜！你拿下了这一届新秀杯。`, `出战的伙伴获得经验${ups.length ? '，' + ups.map((x) => `${x.c.name} 升到 Lv.${x.c.lvl}`).join('，') : ''}。`];
           if (m.cup.day !== today) {
-            m.cup.day = today; addMoney(260, '英雄兽录 · 新秀杯冠军奖金', '🏆'); m.items.great = (m.items.great || 0) + 2;
+            m.cup.day = today; addMoney(260, '口袋柜柜 · 新秀杯冠军奖金', '🏆'); m.items.great = (m.items.great || 0) + 2;
             rewards.push(chip('💰 ¥260', 'orange')); rewards.push(chip('🔵 高级球 ×2', 'blue'));
           } else {
             lines.push('今天的冠军奖金已经领过了，这次只记录战绩。');
@@ -2786,10 +3205,10 @@
           lines = [`${stages.map((x) => x.name).join('、')}全部通过！你拿下了这届${FESTIVAL.title}的冠军。`, `出战的伙伴获得经验${ups.length ? '，' + ups.map((x) => `${x.c.name} 升到 Lv.${x.c.lvl}`).join('，') : ''}。`];
           rememberBattleOutcome('爆豪胜己', true, s, `${FESTIVAL.title}1对1决赛`);
           if (m.fest.day !== today) {
-            m.fest.day = today; addMoney(300, `英雄兽录 · ${FESTIVAL.title}冠军奖金`, '🏆'); m.items.great = (m.items.great || 0) + 2;
+            m.fest.day = today; addMoney(300, `口袋柜柜 · ${FESTIVAL.title}冠军奖金`, '🏆'); m.items.great = (m.items.great || 0) + 2;
             rewards.push(chip('💰 ¥300', 'orange')); rewards.push(chip('🔵 高级球 ×2', 'blue')); rewards.push(chip('🏅 称号：雄英体育祭冠军', 'teal'));
             postNpcMoment('爆豪胜己', '这届体育祭……冠军先让给你。下次不会了。', '🏅', '#f97316');
-            try { if (host.pushPhoneNotif) host.pushPhoneNotif('mha', '欧尔麦特', 'PLUS ULTRA！体育祭冠军，干得漂亮！', '英雄兽录'); } catch (e) {}
+            try { if (host.pushPhoneNotif) host.pushPhoneNotif('mha', '欧尔麦特', 'PLUS ULTRA！体育祭冠军，干得漂亮！', '口袋柜柜'); } catch (e) {}
           } else {
             lines.push('今天的冠军奖励已经领过了，这次只记录战绩。');
             rewards.push(chip('🏅 已夺冠', 'teal'));
@@ -2876,7 +3295,7 @@
     if (!m.starterGiven) { ensureStarterStock(s, m); m.starterGiven = true; }
     m.starterChosen = true; m.nextSearchAt = 0;
     ensureWilds(s, m);
-    try { if (host.addMemoryEvent) host.addMemoryEvent(`在英雄兽录里选了${c.name}作为第一只伙伴`); } catch (e) {}
+    try { if (host.addMemoryEvent) host.addMemoryEvent(`在口袋柜柜里选了${c.name}作为第一只伙伴`); } catch (e) {}
     maybeSeedMoments(m);
     postNpcMoment('爆豪胜己', '新秀杯的报名表我填了。别让我在半路碰到太弱的对手。', '💥', '#f97316');
     postNpcMoment('轰焦冻', '今天给轰猫换了冰形态。训练场的风很冷，它倒是很自在。', '❄️', '#3b82f6');
@@ -2935,7 +3354,7 @@
     const s = st(); const m = ensure(s);
     const info = kind === 'food' ? FOODS[key] : BALLS[kind];
     if (!info) return;
-    if (!spendMoney(info.price, `英雄兽录 · ${info.name}`, '🐾')) { toast(`余额不够，还差 ¥${(info.price - (Number(s.money) || 0)).toFixed(2)}`); return; }
+    if (!spendMoney(info.price, `口袋柜柜 · ${info.name}`, '🐾')) { toast(`余额不够，还差 ¥${(info.price - (Number(s.money) || 0)).toFixed(2)}`); return; }
     if (kind === 'food') m.items.food[key] = (m.items.food[key] || 0) + 1;
     else m.items[kind] = (m.items[kind] || 0) + 1;
     save(); render();
@@ -2989,7 +3408,7 @@
     } else {
       msg = tr.id === 'bakugo' ? '新秀杯开打了。别让我等太久。' : (tr.id === 'deku' ? '今天也一起来切磋一下吧！我在新秀杯等你。' : '新秀杯报名了。想打的话，随时来。');
     }
-    try { if (host.pushPhoneNotif) host.pushPhoneNotif('mha', tr.name, msg, '英雄兽录'); } catch (e) {}
+    try { if (host.pushPhoneNotif) host.pushPhoneNotif('mha', tr.name, msg, '口袋柜柜'); } catch (e) {}
     save();
   }
   function onOpen() {

@@ -1,5 +1,5 @@
 /* ============================================================
-   英雄兽录 · 内容数据与扩展接口
+   口袋柜柜 · 内容数据与扩展接口
    想追加新的宝可梦/伙伴，只需要在本文件末尾调用：
      MHA.registerMove('move_id', {...});
      MHA.registerSpecies('species_id', {...});
@@ -209,7 +209,7 @@
   M.trainers = [
     {
       id: 'deku', name: '绿谷出久', title: '1-A · 训练家', avatar: '谷', color: '#16a34a',
-      pixelImg: 'mha/pixel/trainer_deku.svg', mapPos: { zone: 'park', x: 10, y: 16 }, team: [['deku_sheep', 5, 'shy'], ['kirishima_dog', 4, 'bold']],
+      pixelImg: 'mha/pixel/trainer_deku.svg', mapPos: { zone: 'park', x: 12, y: 16 }, team: [['deku_sheep', 5, 'shy'], ['kirishima_dog', 4, 'bold']],
       quote: '我叫绿谷出久！这是我第一次和别人认真对战，请多指教！',
       intro: '我叫绿谷出久！这是我第一次和别人认真对战，请多指教！',
       winLine: '白线之外……你真的很强。我会把今天记在笔记本里，下次带着新搭档再来！',
@@ -222,7 +222,7 @@
     },
     {
       id: 'bakugo', name: '爆豪胜己', title: '1-A · 训练家', avatar: '爆', color: '#f97316',
-      pixelImg: 'mha/pixel/trainer_bakugo.svg', mapPos: { zone: 'street', x: 30, y: 6 }, team: [['dynamy', 6, 'bold'], ['shoto_cat', 5, 'calm']],
+      pixelImg: 'mha/pixel/trainer_bakugo.svg', mapPos: { zone: 'street', x: 28, y: 8 }, team: [['dynamy', 6, 'bold'], ['shoto_cat', 5, 'calm']],
       quote: '别磨蹭。要打就快点，我可没耐心等人。',
       intro: '别磨蹭。要打就快点，我可没耐心等人。',
       winLine: '哈？我居然输了？……行吧，下次绝对把你炸飞。',
@@ -235,7 +235,7 @@
     },
     {
       id: 'shoto', name: '轰焦冻', title: '1-A · 训练家', avatar: '轰', color: '#3b82f6',
-      pixelImg: 'mha/pixel/trainer_shoto.svg', mapPos: { zone: 'lake', x: 31, y: 18 }, team: [['shoto_cat', 6, 'calm'], ['deku_sheep', 5, 'shy']],
+      pixelImg: 'mha/pixel/trainer_shoto.svg', mapPos: { zone: 'lake', x: 24, y: 19 }, team: [['shoto_cat', 6, 'calm'], ['deku_sheep', 5, 'shy']],
       quote: '你的队伍搭配……有点意思。来一场吧。',
       intro: '你的队伍搭配……有点意思。来一场吧。',
       winLine: '我输了。你的判断比我快。',
@@ -299,13 +299,13 @@
   M.easterNpcs = [
     {
       id: 'allmight', name: '欧尔麦特', title: '雄英教师', avatar: '麦', color: '#eab308',
-      mapPos: { x: 33, y: 6 }, pixelImg: 'mha/pixel/npc_allmight.svg',
+      mapPos: { x: 35, y: 8 }, pixelImg: 'mha/pixel/npc_allmight.svg',
       note: '雄英高中的老师，曾经是被称为“和平的象征”的职业英雄。',
       lines: ['已经没事了！要问为什么？因为我来了！', 'Plus Ultra！——哈哈，雄英的校训，就是这样。', '少年，训练也好，对战也好，都别停下脚步！']
     },
     {
       id: 'aizawa', name: '相泽消太', title: '1年A组班主任', avatar: '相', color: '#475569',
-      mapPos: { x: 7, y: 13 }, pixelImg: 'mha/pixel/npc_aizawa.svg',
+      mapPos: { x: 11, y: 15 }, pixelImg: 'mha/pixel/npc_aizawa.svg',
       note: '1年A组的班主任，英雄名“橡皮头”，个性是抹消。',
       lines: ['……别堵在路口，讲点合理性。', '睡眠不足的时候，判断力会下降。你也一样。', '做该做的事，别浪费时间。']
     }
@@ -313,18 +313,18 @@
 
   /* ================= 校园地标（点一下看一段雄英的日常） ================= */
   M.landmarks = [
-    { id: 'dorm', name: '1年A组宿舍', icon: '🏠', x: 8, y: 4, title: '1年A组宿舍',
-      lines: ['1年A组的生活区。厨房、澡堂和每个人的房间都在这里。', '厨房冰箱上贴着便签：“夜宵做完记得把锅洗了。”'] },
-    { id: 'plaque', name: '校训碑', icon: '📜', x: 24, y: 6, title: '雄英校训碑',
-      lines: ['石碑上刻着雄英高中的名字，下面是一行校训：Plus Ultra。', '意思是“更进一步”——不要停在原地，继续向前。', '碑侧刻着校长的署名：根津。'] },
-    { id: 'class1a', name: '1年A组', icon: '🚪', x: 29, y: 5, title: '1年A组教室',
-      lines: ['门牌上写着：1年A组。', '班主任是相泽消太；班长是饭田天哉，副班长是八百万百。', '教室里整整齐齐摆着二十张桌子。'] },
-    { id: 'cafeteria', name: '食堂', icon: '🍱', x: 26, y: 5, title: '食堂「午餐英雄」',
+    { id: 'dorm', name: '1年A组宿舍', icon: '🏠', x: 7, y: 5, title: '1年A组宿舍',
+      lines: ['海茨同盟（Heights Alliance）的 1 年 A 组宿舍，一栋地上五层、带地下层的宿舍楼，旁边那栋是 1-B。', '一楼是公共区：厨房、澡堂、洗衣房和客厅；二楼到五楼才是每个人的房间。', '厨房冰箱上贴着便签：“夜宵做完记得把锅洗了。”'] },
+    { id: 'plaque', name: '校训碑', icon: '📜', x: 21, y: 7, title: '雄英校训碑',
+      lines: ['主校舍广场一侧立着校训碑，上面一行校训：Plus Ultra。', '意思是“更进一步”——不要停在原地，继续向前。', '碑侧刻着校长的署名：根津。'] },
+    { id: 'class1a', name: '1年A组', icon: '🚪', x: 25, y: 6, title: '1年A组教室',
+      lines: ['门牌上写着：1年A组。', '主校舍是四座玻璃塔拼成的 H 形建筑，从哪个方向看都是一个“H”——Hero 的 H。', '班主任是相泽消太；班长是饭田天哉，副班长是八百万百。', '教室里整整齐齐摆着二十张桌子。'] },
+    { id: 'cafeteria', name: '食堂', icon: '🍱', x: 32, y: 6, title: '食堂「午餐英雄」',
       lines: ['食堂掌勺的是职业英雄「午餐英雄」。', '他做饭的动作快到眼睛跟不上，味道却一点不含糊。', '今日特餐：猪排饭、麻婆豆腐、荞麦面。'] },
-    { id: 'sportsboard', name: '体育祭公告', icon: '🏆', x: 22, y: 16, title: '雄英体育祭公告板',
+    { id: 'sportsboard', name: '体育祭公告', icon: '🏆', x: 23, y: 16, title: '雄英体育祭公告板',
       lines: ['雄英体育祭，一年级的三项赛事：障碍赛跑、骑马战、1对1淘汰战。', '公告栏最下面贴着一行往届成绩：冠军——爆豪胜己。', '“想参加的人，去对战页报名。”'] },
-    { id: 'usj', name: 'USJ 指示牌', icon: '🚌', x: 33, y: 16, title: 'USJ 灾害训练场',
-      lines: ['「灾害训练场 USJ」——坐上大巴，去校外参加救援演习。', '13号老师会在这里教大家如何在灾害现场优先救人。'] }
+    { id: 'usj', name: 'USJ 指示牌', icon: '🚌', x: 23, y: 21, title: 'USJ 灾害训练场',
+      lines: ['校门旁的班车站牌：「灾害训练场 USJ」——坐上大巴，去校外参加救援演习。', '13号老师会在这里教大家如何在灾害现场优先救人。'] }
   ];
 
   /* ================= 雄英体育祭（动漫三项赛事：障碍赛跑 → 骑马战 → 1对1淘汰战） ================= */
