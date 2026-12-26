@@ -64,6 +64,14 @@
   const BALLS = CONTENT.balls || {};
   const TRAINERS = CONTENT.trainers || [];
   const CUP_FOES = CONTENT.cupFoes || [];
+  const SKINS = (CONTENT.skins && CONTENT.skins.length) ? CONTENT.skins : [{ id: 'default', name: '原色', icon: '✨', desc: '它原本的样子。', unlock: 'free', unlockText: '默认拥有' }];
+  const DEX_REWARDS = CONTENT.dexRewards || [];
+  const QUEST_TEMPLATES = CONTENT.questTemplates || [];
+  const EASTER_NPCS = CONTENT.easterNpcs || [];
+  const LANDMARKS = CONTENT.landmarks || [];
+  const FESTIVAL = CONTENT.festival || { title: '雄英体育祭', stages: [] };
+  const TRAINER_NPC_WHITELIST = ['绿谷出久', '爆豪胜己', '轰焦冻'];
+  const MAP_VER = 2;
   const SPECIES_IDS = () => Object.keys(SPECIES);
 
   /* ================= 存档 ================= */
@@ -83,7 +91,8 @@
     return FOOD_KEYS().filter((k) => likesFood(sp, k)).map((k) => FOODS[k].name);
   }
   const DEFAULT_ITEMS = () => ({ ball: 0, great: 0, food: Object.fromEntries(FOOD_KEYS().map((k) => [k, 0])) });
-  const DEFAULT_MAP = () => ({ x: 7, y: 6, dir: 'down', seeded: false });
+  const DEFAULT_MAP = () => ({ x: 8, y: 6, dir: 'down', seeded: false });
+  const DEFAULT_SPAWNS = { home: [8, 6], street: [29, 8], park: [10, 16], lake: [22, 16] };
   function ensure(s) {
     if (!s) return null;
     if (!s.mha || typeof s.mha !== 'object') s.mha = {};
@@ -107,9 +116,17 @@
     if (typeof m.seededMoments === 'boolean') { /* keep */ } else m.seededMoments = false;
     if (m.artStyle !== 'mono' && m.artStyle !== 'color') m.artStyle = 'color';
     if (!m.map || typeof m.map !== 'object') m.map = DEFAULT_MAP();
-    if (!Number.isInteger(m.map.x) || !Number.isInteger(m.map.y)) { m.map.x = 7; m.map.y = 6; }
+    if (!Number.isInteger(m.map.x) || !Number.isInteger(m.map.y)) { m.map.x = 8; m.map.y = 6; }
     m.map.dir = ['down', 'up', 'left', 'right'].includes(m.map.dir) ? m.map.dir : 'down';
-    if (!m.map.seeded) seedMapStart(m);
+    if (m.mapVer !== MAP_VER) {
+      /* 旧城市地图 → 雄英高中地图：把玩家放回 1-A 宿舍门口，旧野生位置作废重新生成 */
+      m.mapVer = MAP_VER;
+      m.map = { x: DEFAULT_SPAWNS.home[0], y: DEFAULT_SPAWNS.home[1], dir: 'down', seeded: true };
+      m.wilds = []; m.wild = null; m.wildSeeded = false; m.nextSearchAt = 0;
+      m.pickups = { day: '', list: [] };
+    }
+    if (!m.map.seeded) { seedMapStart(m); m.map.seeded = true; }
+    if (!walkable(m.map.x, m.map.y)) { m.map.x = DEFAULT_SPAWNS.home[0]; m.map.y = DEFAULT_SPAWNS.home[1]; }
     if (!m.wilds || !Array.isArray(m.wilds)) m.wilds = [];
     m.wilds = m.wilds.filter((w) => w && typeof w === 'object' && SPECIES[w.sp] && Number.isInteger(w.x) && Number.isInteger(w.y));
     if (!m.wild || typeof m.wild !== 'object' || !SPECIES[m.wild.sp]) m.wild = null;
@@ -118,11 +135,131 @@
       if (same) m.wild = same;
       else if (m.wilds.length) m.wild = null;
     }
-    m.creatures.forEach((c) => ensureCreatureMoves(c));
+    m.creatures.forEach((c) => {
+      ensureCreatureMoves(c);
+      if (!c.skin || !SKINS.some((x) => x.id === c.skin)) c.skin = 'default';
+      if (typeof c.boss !== 'boolean') c.boss = !!c.boss;
+    });
+    if (!m.skins || typeof m.skins !== 'object') m.skins = { unlocked: {}, feedTotal: 0 };
+    if (!m.skins.unlocked || typeof m.skins.unlocked !== 'object') m.skins.unlocked = {};
+    if (typeof m.skins.feedTotal !== 'number') m.skins.feedTotal = 0;
+    if (!Array.isArray(m.dexClaimed)) m.dexClaimed = [];
+    if (typeof m.dexTitle !== 'string') m.dexTitle = '';
+    if (!m.fest || typeof m.fest !== 'object') m.fest = { active: false, stage: 0, day: '', count: 0 };
+    if (typeof m.fest.active !== 'boolean') m.fest.active = false;
+    m.fest.stage = clamp(Number(m.fest.stage) || 0, 0, Math.max(0, FESTIVAL.stages.length - 1));
+    if (typeof m.fest.day !== 'string') m.fest.day = '';
+    if (typeof m.fest.count !== 'number') m.fest.count = 0;
+    if (!m.quests || typeof m.quests !== 'object') m.quests = { day: '', list: [] };
+    if (!Array.isArray(m.quests.list)) m.quests.list = [];
+    if (!m.pickups || typeof m.pickups !== 'object') m.pickups = { day: '', list: [] };
+    if (!Array.isArray(m.pickups.list)) m.pickups.list = [];
     if (typeof m.starterChosen !== 'boolean') m.starterChosen = m.creatures.length > 0;
     if (typeof m.starterGiven !== 'boolean') m.starterGiven = m.creatures.length > 0;
+    if (m.items && m.items.food && ('undefined' in m.items.food)) { try { delete m.items.food.undefined; } catch (e) {} }
+    ensureDaily(s, m);
     m.v = 2;
     return m;
+  }
+  /* ================= 每日刷新：研究所委托 + 校园拾取物 ================= */
+  function ensureDaily(s, m) {
+    if (!s || !m) return;
+    const today = dayKey(s.clock);
+    if (m.quests.day !== today) {
+      m.quests.day = today;
+      const pool = QUEST_TEMPLATES.slice();
+      const list = [];
+      while (pool.length && list.length < 3) {
+        const idx = Math.floor(Math.random() * pool.length);
+        const t = pool.splice(idx, 1)[0];
+        list.push({ id: 'q' + (list.length + 1), kind: t.kind, need: t.need, text: t.text, money: t.money || 0, ball: t.ball || 0, great: t.great || 0, food: t.food || null, prog: 0, claimed: false });
+      }
+      m.quests.list = list;
+    }
+    if (m.pickups.day !== today) {
+      m.pickups.day = today;
+      m.pickups.list = [];
+      const chars = 'PXQ';
+      zoneOrder().forEach((z) => {
+        const tiles = zoneTiles(z, chars).filter((t) => {
+          if (z === 'street' && t.y < 7) return false;
+          if (z === 'home' && t.y < 7) return false;
+          if (EASTER_NPCS.some((e) => e.mapPos && e.mapPos.x === t.x && e.mapPos.y === t.y)) return false;
+          if ((LANDMARKS || []).some((l) => l.x === t.x && l.y === t.y)) return false;
+          if (TRAINERS.some((tr) => tr.mapPos && Math.abs(tr.mapPos.x - t.x) + Math.abs(tr.mapPos.y - t.y) <= 1)) return false;
+          return !(m.map && Math.abs(m.map.x - t.x) + Math.abs(m.map.y - t.y) <= 1);
+        });
+        if (!tiles.length) return;
+        const spot = tiles[Math.floor(Math.random() * tiles.length)];
+        const roll = Math.random();
+        let kind = 'ball', amount = 1, foodKey = '';
+        if (roll < 0.34) kind = 'ball';
+        else if (roll < 0.62) { kind = 'food'; amount = 1; const fk = FOOD_KEYS(); foodKey = fk[Math.floor(Math.random() * fk.length)]; }
+        else if (roll < 0.74) kind = 'great';
+        else { kind = 'money'; amount = rand(8, 20); }
+        m.pickups.list.push(foodKey ? { id: 'pk_' + z, zone: z, x: spot.x, y: spot.y, kind, amount, foodKey } : { id: 'pk_' + z, zone: z, x: spot.x, y: spot.y, kind, amount });
+      });
+    }
+  }
+  function questOn(kind, n) {
+    const s = st(); const m = s && ensure(s); if (!m) return;
+    ensureDaily(s, m);
+    (m.quests.list || []).forEach((q) => {
+      if (q.claimed || q.kind !== kind) return;
+      if (q.prog < q.need) q.prog = Math.min(q.need, q.prog + (n || 1));
+    });
+  }
+  function questRewardText(q) {
+    const parts = [];
+    if (q.money) parts.push('¥' + q.money);
+    if (q.ball) parts.push('精灵球×' + q.ball);
+    if (q.great) parts.push('高级球×' + q.great);
+    if (q.food) parts.push((FOODS[q.food.key] ? FOODS[q.food.key].name : '饲料') + '×' + q.food.n);
+    return parts.join(' + ');
+  }
+  function claimQuest(m, id) {
+    const q = (m.quests.list || []).find((x) => x.id === id); if (!q || q.claimed || q.prog < q.need) return;
+    q.claimed = true;
+    if (q.money) addMoney(q.money, '英雄兽录 · 雄英研究所委托奖励', '📋');
+    if (q.ball) m.items.ball = (m.items.ball || 0) + q.ball;
+    if (q.great) m.items.great = (m.items.great || 0) + q.great;
+    if (q.food && q.food.key) m.items.food[q.food.key] = (m.items.food[q.food.key] || 0) + q.food.n;
+    save(); render();
+    toast('委托完成，奖励已领取：' + questRewardText(q), 2400);
+  }
+  function claimDexReward(m, n) {
+    const r = DEX_REWARDS.find((x) => x.n === Number(n)); if (!r) return;
+    if ((m.dexClaimed || []).includes(r.n)) return;
+    if (caughtCount(m) < r.n) { toast(`还差一点：已收服 ${caughtCount(m)}/${r.n} 种`); return; }
+    m.dexClaimed.push(r.n);
+    if (r.money) addMoney(r.money, '英雄兽录 · 雄英研究所图鉴奖励', '🎖️');
+    if (r.ball) m.items.ball = (m.items.ball || 0) + r.ball;
+    if (r.great) m.items.great = (m.items.great || 0) + r.great;
+    if (r.title) m.dexTitle = r.title;
+    save(); render();
+    toast(`图鉴里程碑达成${r.title ? '，获得称号「' + r.title + '」' : ''}！`, 2800);
+  }
+  function pickupLabel(p) {
+    if (!p) return '';
+    if (p.kind === 'ball') return { emoji: '🎁', text: '精灵球 ×' + p.amount };
+    if (p.kind === 'great') return { emoji: '🎁', text: '高级球 ×' + p.amount };
+    if (p.kind === 'money') return { emoji: '💰', text: '¥' + p.amount };
+    return { emoji: '🍬', text: (FOODS[p.foodKey] ? FOODS[p.foodKey].emoji + FOODS[p.foodKey].name : '饲料') + ' ×' + p.amount };
+  }
+  function pickupTap(id) {
+    const s = st(); const m = s && ensure(s); if (!m) return;
+    const idx = (m.pickups.list || []).findIndex((p) => p.id === id); if (idx < 0) return;
+    const p = m.pickups.list[idx];
+    if (p.kind === 'ball') m.items.ball = (m.items.ball || 0) + p.amount;
+    else if (p.kind === 'great') m.items.great = (m.items.great || 0) + p.amount;
+    else if (p.kind === 'money') addMoney(p.amount, '英雄兽录 · 校园里捡到的零钱', '🐾');
+    else if (p.kind === 'food' && p.foodKey) m.items.food[p.foodKey] = (m.items.food[p.foodKey] || 0) + p.amount;
+    const lb = pickupLabel(p);
+    m.pickups.list.splice(idx, 1);
+    const el = document.querySelector('#mha-map-entities .mha-entity-pickup[data-id="' + id + '"]');
+    if (el) el.remove();
+    save();
+    toast('捡到了 ' + lb.text, 2000);
   }
   function creatureById(m, id) { return m.creatures.find((c) => c.id === id) || null; }
   function topLevel(m) {
@@ -198,9 +335,38 @@
     const ty = TYPES[t]; if (!ty) return '';
     return `<span class="mha-type-badge ${t}">${ty.emoji} ${ty.name}</span>`;
   }
-  function imgOf(sp, cls) {
+  function imgOf(sp, cls, skin) {
     const x = SPECIES[sp];
-    return `<img src="${x.battleImg || x.img}" class="mha-art ${cls || ''}" alt="${esc(x.name)}">`;
+    const sk = (skin && skin !== 'default') ? (' mha-skin-' + skin) : '';
+    return `<img src="${x.battleImg || x.img}" class="mha-art${sk} ${cls || ''}" alt="${esc(x.name)}">`;
+  }
+  /* ================= 皮肤 ================= */
+  function skinDef(id) { return SKINS.find((s) => s.id === id) || SKINS[0]; }
+  function skinTag(c) {
+    const sk = skinDef(c && c.skin);
+    if (!sk || sk.id === 'default') return '';
+    return `<span class="mha-mini-tag mha-skin-tag">${sk.icon} ${esc(sk.name)}</span>`;
+  }
+  function unlockSkin(m, id, why) {
+    if (!m || !m.skins) return false;
+    if (m.skins.unlocked[id]) return false;
+    m.skins.unlocked[id] = true;
+    const sk = skinDef(id);
+    toast(`解锁新皮肤：${sk.icon} ${sk.name}（${why}）`, 2800);
+    return true;
+  }
+  function refreshSkinUnlocks(m) {
+    if (!m || !m.skins) return;
+    if (m.skins.feedTotal >= 5) unlockSkin(m, 'ua', '累计投喂 5 次');
+    if (m.skins.nightCatch) unlockSkin(m, 'night', '夜里收服过伙伴');
+    if (m.skins.champion) unlockSkin(m, 'champion', '新秀杯夺冠');
+  }
+  function setSkin(m, cid, skinId) {
+    const c = creatureById(m, cid); if (!c) return;
+    const sk = skinDef(skinId);
+    if (sk.id !== 'default' && !(m.skins.unlocked[sk.id])) { toast(`皮肤未解锁：${sk.unlockText}`); return; }
+    c.skin = sk.id; save(); render();
+    toast(`${c.name} 换上了「${sk.name}」`, 1800);
   }
   function pixelImgOf(sp, cls, frame) {
     const x = SPECIES[sp];
@@ -256,7 +422,7 @@
 
   /* ================= 地图与野生生态 ================= */
   const MAP_W = 40, MAP_H = 24, TILE = 32, MAP_PX_W = MAP_W * TILE, MAP_PX_H = MAP_H * TILE;
-  const WALKABLE = 'GgF PSC'.replace(/ /g, '');
+  const WALKABLE = 'GgFPSCXQA';
   let MAP_GRID_CACHE = null;
   function buildMapGrid() {
     const W = MAP_W, H = MAP_H;
@@ -265,32 +431,41 @@
     const fill = (x0, y0, x1, y1, ch) => {
       for (let y = Math.min(y0, y1); y <= Math.max(y0, y1); y++) for (let x = Math.min(x0, x1); x <= Math.max(x0, x1); x++) set(x, y, ch);
     };
-    // 家·小区：小屋、门前小路、草丛
-    fill(5, 2, 10, 2, 'R'); fill(5, 3, 10, 4, 'B'); set(7, 4, 'D'); fill(7, 5, 7, 9, 'P');
-    fill(12, 2, 18, 6, 'g'); fill(1, 9, 20, 9, 'P');
-    fill(12, 7, 13, 7, 'F'); fill(15, 7, 16, 7, 'F');
-    // 河坊街：石板街、商铺、摊位后草丛
-    fill(20, 8, 38, 10, 'S'); fill(29, 5, 29, 10, 'S');
-    fill(24, 2, 27, 2, 'R'); fill(24, 3, 27, 4, 'B'); fill(33, 2, 36, 2, 'R'); fill(33, 3, 36, 4, 'B');
-    fill(21, 2, 22, 7, 'g'); fill(38, 2, 38, 7, 'g');
-    set(24, 7, 'L'); set(34, 7, 'L'); set(26, 6, 'F'); set(32, 6, 'F');
-    // 孤山公园：池塘、草地、林间路、训练家小广场
-    fill(7, 10, 7, 18, 'P'); fill(4, 18, 28, 18, 'P'); fill(9, 16, 12, 17, 'P');
-    fill(13, 13, 16, 15, 'W');
-    fill(3, 14, 6, 16, 'g'); fill(12, 19, 18, 21, 'g'); fill(18, 13, 19, 15, 'g');
-    // 西湖边：湖面、长桥、环湖路、岸边草丛
-    fill(25, 14, 37, 21, 'W');
-    fill(20, 13, 28, 13, 'P'); fill(31, 13, 38, 13, 'P'); fill(20, 22, 38, 22, 'P');
-    fill(29, 13, 30, 22, 'C');
-    fill(22, 14, 27, 16, 'g'); fill(22, 19, 27, 21, 'g'); fill(32, 19, 37, 21, 'g');
-    fill(29, 10, 29, 13, 'P');
-    // 零散树木
-    const trees = [[2, 2], [3, 2], [2, 3], [17, 1], [18, 1], [17, 2], [2, 6], [3, 6], [18, 8], [2, 11], [3, 11], [17, 11], [18, 11], [2, 13], [3, 13], [17, 13], [18, 13], [2, 22], [3, 22], [16, 22], [17, 22], [21, 14], [21, 16], [21, 20], [21, 21], [33, 14], [34, 14], [37, 14], [38, 14], [38, 15], [38, 20], [38, 21], [21, 17], [21, 18], [33, 22], [34, 22]];
-    trees.forEach(([x, y]) => { if (g[y][x] === 'G') g[y][x] = 'T'; });
-    set(23, 7, 'L'); set(35, 7, 'L');
-    // 边界
+    /* ---- 1-A宿舍（左上）：宿舍楼、门前地砖、草丛 ---- */
+    fill(5, 2, 11, 2, 'R'); fill(5, 3, 11, 4, 'B'); set(8, 4, 'D');
+    fill(4, 5, 12, 6, 'X'); set(8, 7, 'P');
+    fill(13, 2, 18, 5, 'g'); fill(13, 6, 17, 6, 'F');
+    set(5, 7, 'F'); set(6, 7, 'F'); set(10, 7, 'F'); set(11, 7, 'F'); set(12, 7, 'L'); set(4, 7, 'L');
+    /* ---- 雄英主校舍（右上）：教学楼、食堂/1-A门、广场、校训碑 ---- */
+    fill(23, 2, 36, 3, 'R'); fill(23, 4, 36, 5, 'B'); set(26, 5, 'D'); set(29, 5, 'D');
+    fill(21, 6, 38, 7, 'X'); set(24, 6, 'U');
+    fill(21, 2, 22, 5, 'g'); fill(37, 2, 38, 5, 'g');
+    set(34, 6, 'F'); set(35, 6, 'F'); set(22, 7, 'L'); set(37, 7, 'L');
+    /* ---- 后山林间（左下）：树林、空地、草丛、小池塘、林间路 ---- */
+    fill(1, 12, 19, 22, 'T');
+    fill(1, 12, 6, 16, 'G'); fill(2, 13, 5, 15, 'g');
+    fill(8, 12, 12, 15, 'G'); fill(9, 13, 11, 14, 'g');
+    fill(13, 12, 18, 16, 'G'); fill(14, 13, 17, 14, 'W'); fill(13, 15, 17, 15, 'g');
+    fill(1, 17, 6, 22, 'G'); fill(2, 18, 5, 21, 'g');
+    fill(8, 17, 19, 22, 'G'); fill(11, 19, 17, 21, 'g');
+    set(8, 14, 'F'); set(12, 15, 'F'); set(18, 13, 'F'); set(9, 18, 'F'); set(18, 18, 'F');
+    fill(7, 12, 7, 22, 'P'); fill(7, 16, 19, 16, 'P');
+    set(6, 15, 'L'); set(13, 17, 'L');
+    /* ---- 雄英体育场（右下）：看台、跑道、草坪、入口广场 ---- */
+    fill(25, 12, 36, 12, 'R'); fill(25, 13, 36, 13, 'B');
+    fill(24, 15, 38, 21, 'Q'); fill(27, 17, 35, 19, 'A');
+    fill(20, 14, 23, 18, 'X');
+    fill(20, 20, 23, 22, 'g'); fill(25, 22, 36, 22, 'g');
+    set(37, 14, 'F'); set(38, 14, 'F'); set(21, 19, 'L'); set(38, 19, 'F');
+    /* ---- 主大道（横贯校园）与各区块之间的通路 ---- */
+    fill(2, 8, 38, 9, 'P');
+    fill(29, 10, 29, 15, 'P');
+    fill(19, 16, 24, 16, 'P');
+    /* ---- 边界与零散树木 ---- */
     for (let x = 0; x < W; x++) { set(x, 0, 'T'); set(x, H - 1, 'T'); }
     for (let y = 0; y < H; y++) { set(0, y, 'T'); set(W - 1, y, 'T'); }
+    const trees = [[2, 2], [3, 2], [2, 3], [17, 1], [18, 1], [17, 2], [2, 10], [17, 10], [18, 10], [21, 1], [22, 1], [37, 1], [38, 1], [20, 10], [21, 10], [37, 10], [38, 10], [38, 18], [38, 22], [24, 14], [20, 13]];
+    trees.forEach(([x, y]) => { if (g[y][x] === 'G') g[y][x] = 'T'; });
     return g;
   }
   function mapGrid() { if (!MAP_GRID_CACHE) MAP_GRID_CACHE = buildMapGrid(); return MAP_GRID_CACHE; }
@@ -307,15 +482,7 @@
   function zoneOrder() { return ZONE_ORDER.length ? ZONE_ORDER : ['home', 'street', 'park', 'lake']; }
   function zoneOfPlayer(m) { return zoneAt((m.map || DEFAULT_MAP()).x, (m.map || DEFAULT_MAP()).y); }
   function seedMapStart(m) {
-    const info = placeInfo();
-    let zone = 'home';
-    zoneOrder().some((id) => {
-      const z = ZONES[id];
-      if (z && Array.isArray(z.phonePlaces) && z.phonePlaces.includes(info.id)) { zone = id; return true; }
-      return false;
-    });
-    const spawns = { home: [7, 6], street: [29, 8], park: [10, 17], lake: [30, 13] };
-    const sp = spawns[zone] || spawns.home;
+    const sp = DEFAULT_SPAWNS.home;
     m.map = { x: sp[0], y: sp[1], dir: 'down', seeded: true };
   }
   function zoneTiles(zone, chars) {
@@ -387,9 +554,11 @@
     if (!sp) return null;
     const p = pos || pickGrassTile(zoneId, m);
     const pers = pickPersonality(h, w);
+    const boss = Math.random() < ((h >= 20 || h < 5 || (w && (w.rain || w.snow))) ? 0.16 : 0.1);
+    const lvl = clamp(topLevel(m) + rand(-1, 2) + (boss ? 3 : 0), 3, 30);
     return {
       id: 'wild_' + Date.now().toString(36) + '_' + Math.floor(Math.random() * 9999).toString(36),
-      sp, lvl: clamp(topLevel(m) + rand(-1, 2), 3, 30), pers,
+      sp, lvl, pers, boss,
       mood: (PERSONALITIES[pers] || PERSONALITIES.calm).mood,
       catchBoost: 0, fedCount: 0, reaction: null,
       placeId: zoneId, placeName: zoneDef(zoneId).name, zone: zoneId,
@@ -450,10 +619,10 @@
     const z = zone || zoneOfPlayer(ensure(st()));
     const h = new Date(st().clock).getHours();
     const lines = [];
-    if (z === 'home') lines.push('小区草丛和屋后最容易藏着伙伴');
-    else if (z === 'park') lines.push('公园草地和池塘边常能听见动静');
-    else if (z === 'street') lines.push('河坊街的摊位后面和巷子口有草丛');
-    else lines.push('西湖边的岸草和长桥附近总有小家伙');
+    if (z === 'home') lines.push('1-A宿舍楼下和楼侧的草丛最容易藏着伙伴');
+    else if (z === 'park') lines.push('后山林间的空地和小池塘边常能听见动静');
+    else if (z === 'street') lines.push('主校舍两侧的花坛草丛里有动静');
+    else lines.push('体育场跑道边和看台后面的草丛里总有小家伙');
     if (h >= 21 || h < 6) lines.push('深夜更容易遇到爆炸蛋子');
     else if (h >= 6 && h < 11) lines.push('清晨的绿谷羊比较活跃');
     return lines.join('；') + '。';
@@ -474,6 +643,7 @@
     p += (w.catchBoost || 0);
     p += (pr.catch || 0);
     if (ballKey === 'great') p += 0.18;
+    if (w.boss) p *= 0.84;
     return clamp(p, 0.08, 0.94);
   }
 
@@ -670,7 +840,16 @@
     if (info.kind === 'trainer') {
       const tr = info.tr; const rec = (m.trainers && m.trainers[tr.id]) || {};
       const wl = `${rec.wins || 0}胜${rec.losses || 0}负`;
-      sys = `你在模拟手机游戏《英雄兽录》里扮演训练家「${tr.name}」。性格：${tr.persona || tr.title}。你现在在「${zone.name}」附近，时间是${timeLabel(s.clock)}，天气是${weatherText(w)}。你和这个玩家的对战记录：${wl}。请用第一人称中文口语回复，1~2 句，不超过 48 个字；符合角色口吻；不要替玩家行动，不要编造系统奖励或数值，不要提 AI、提示词、游戏系统。只输出台词，不加名字前缀。`;
+      let mems = '';
+      try { if (typeof host.mhaNpcMemories === 'function') mems = host.mhaNpcMemories(tr.name, 4) || ''; } catch (e) {}
+      const lastRes = rec.lastResult && rec.lastResult.text ? `最近一场：${rec.lastResult.text}。` : '';
+      const team = teamOf(m).map((c) => `${c.name} Lv.${c.lvl}`).join('、') || '（没带伙伴）';
+      const titles = [];
+      if (m.cup && m.cup.champCount) titles.push('拿过新秀杯冠军');
+      if (m.fest && m.fest.count) titles.push('拿过雄英体育祭冠军');
+      if (m.dexTitle) titles.push('拥有称号「' + m.dexTitle + '」');
+      const knows = `你知道的事：你本人的记忆：${mems || '（暂时没有特别记录）'}。${lastRes}你看得到玩家身边的伙伴：${team}；图鉴已收服 ${caughtCount(m)}/${Object.keys(SPECIES).length} 种${titles.length ? '；' + titles.join('，') : ''}。`;
+      sys = `你在模拟手机游戏《英雄兽录》里扮演雄英高中 1年A组的学生「${tr.name}」。性格：${tr.persona || tr.title}。你现在在雄英高中的「${zone.name}」附近，时间是${timeLabel(s.clock)}，天气是${weatherText(w)}。你俩在游戏里的对战记录：${wl}。${knows} 请用第一人称中文口语回复，1~2 句，不超过 48 个字；符合角色口吻；只使用上面这些你真正知道的信息，不要编造没发生过的对局或玩家没告诉你的私事，不要替玩家行动，不要提 AI、提示词或游戏系统。只输出台词，不加名字前缀。`;
     } else {
       const ent = info.w; const sp = SPECIES[ent.sp]; const pr = PERSONALITIES[ent.pers] || PERSONALITIES.calm;
       sys = `你在模拟手机游戏《英雄兽录》里扮演一只野生的「${sp.name}」。它的样子：${sp.kind}；性格：${pr.name}，${pr.desc.replace(/[。；].*$/, '')}。现在它在「${zone.name}」的草丛里遇到这个人，之前被投喂过 ${ent.fedCount || 0} 次。请只写它此刻的一个细小动作或声音反应，一句话，15~42 个汉字；像小动物，不要写成人台词，不要引号，不要解释，不要提玩家、AI 或游戏系统。`;
@@ -762,7 +941,7 @@
       <div class="mha-wild-card-top">
         ${pixelImgOf(w.sp, 'mha-wild-pixel')}
         <div class="mha-wild-card-info">
-          <div class="mha-wild-name">${esc(sp.name)} <span>Lv.${w.lvl}</span> ${typeBadge(sp.type)}</div>
+          <div class="mha-wild-name">${w.boss ? '<span class="mha-boss-tag">👑 头目</span>' : ''}${esc(sp.name)} <span>Lv.${w.lvl}</span> ${typeBadge(sp.type)}</div>
           <div class="mha-wild-sub">${esc(pr.name)} · ${esc(wildMood(w))}${w.fedCount ? ` · 已投喂 ${w.fedCount}/2` : ''}</div>
           ${reaction}
         </div>
@@ -777,7 +956,7 @@
   }
   function zoneLabelsHtml() {
     const labels = [
-      ['home', 2, 7], ['street', 21, 5], ['park', 2, 12], ['lake', 21, 12]
+      ['home', 1, 1], ['street', 24, 1], ['park', 1, 12], ['lake', 20, 13]
     ];
     return labels.map(([z, x, y]) => {
       const d = zoneDef(z);
@@ -858,6 +1037,27 @@
       fill('#ddc9a0'); dot(0, 0, '#a8845c', 16, 1); dot(0, 8, '#c2a77b', 16, 1); dot(variant ? 4 : 9, 3, '#6d8fb0', 4, 4); dot((variant ? 4 : 9) + 1, 3, '#9dc0dc', 1, 3); dot((variant ? 4 : 9) + 3, 3, '#9dc0dc', 1, 3); dot(0, 15, '#a8845c', 16, 1);
     } else if (ch === 'D') {
       fill('#e2d2ad'); dot(2, 1, '#5a3a22', 12, 15); dot(4, 3, '#7a4f2c', 8, 11); dot(10, 9, '#fbbf24', 2, 2); dot(2, 1, '#3f2717', 1, 15); dot(13, 1, '#3f2717', 1, 15);
+    } else if (ch === 'X') {
+      /* 校舍米色地砖 */
+      fill(variant ? '#e6dcc4' : '#ebe2cd');
+      dot(0, 7, '#cbbf9f', 16, 1); dot(0, 15, '#cbbf9f', 16, 1); dot(variant ? 8 : 4, 0, '#cbbf9f', 1, 7); dot(variant ? 4 : 11, 8, '#cbbf9f', 1, 7);
+      dot(2, 2, '#f7f1e2', 2, 1); dot(10, 10, '#f7f1e2', 2, 1);
+    } else if (ch === 'Q') {
+      /* 体育场红色塑胶跑道 */
+      fill(variant ? '#c2543c' : '#c95b42');
+      dot(0, 3, '#e9b6a4', 16, 1); dot(0, 11, '#e9b6a4', 16, 1);
+      dot(3, 6, '#b0452e', 2, 1); dot(10, 14, '#b0452e', 2, 1); dot(11, 1, '#d97a60', 2, 1);
+    } else if (ch === 'A') {
+      /* 体育场草坪 */
+      fill(variant ? '#5aa552' : '#60ad57');
+      dot(0, 7, '#e8f3e4', 16, 1); dot(7, 0, '#e8f3e4', 1, 7); dot(11, 8, '#e8f3e4', 1, 8);
+      dot(3, 3, '#6fbb65', 2, 1); dot(12, 12, '#4c9545', 2, 1);
+    } else if (ch === 'U') {
+      /* 校训碑：灰色石碑 + UA 字样 */
+      fill(baseGrass);
+      dot(2, 2, '#64748b', 12, 11); dot(3, 3, '#cbd5e1', 10, 8); dot(1, 13, '#475569', 14, 2); dot(3, 15, '#334155', 10, 1);
+      dot(4, 4, '#b91c1c', 2, 5); dot(5, 8, '#b91c1c', 2, 1); dot(6, 4, '#b91c1c', 2, 5);
+      dot(9, 4, '#b91c1c', 2, 5); dot(11, 4, '#b91c1c', 2, 5); dot(10, 7, '#b91c1c', 2, 2); dot(10, 5, '#cbd5e1', 1, 1);
     } else {
       fill(baseGrass);
     }
@@ -890,9 +1090,13 @@
     if (npcRuntime) {
       for (const id of Object.keys(npcRuntime)) { const r = npcRuntime[id]; if (r.x === x && r.y === y) return true; }
     }
+    if (EASTER_NPCS.some((e) => e.mapPos && e.mapPos.x === x && e.mapPos.y === y)) return true;
+    if (LANDMARKS.some((l) => l.x === x && l.y === y)) return true;
+    if (m && m.pickups && Array.isArray(m.pickups.list) && m.pickups.list.some((p) => p.x === x && p.y === y)) return true;
     return false;
   }
   function trainerAt(exceptId, x, y) {
+    if (EASTER_NPCS.some((e) => e.mapPos && e.mapPos.x === x && e.mapPos.y === y)) return true;
     if (!npcRuntime) return false;
     return Object.keys(npcRuntime).some((id) => id !== exceptId && npcRuntime[id].x === x && npcRuntime[id].y === y);
   }
@@ -977,8 +1181,11 @@
     const trainers = TRAINERS.filter((t) => t.mapPos && npcRuntime[t.id]);
     entities.innerHTML = `
       <div class="mha-entity mha-entity-player" id="mha-player-sprite"><img class="mha-art mha-pixel-img" src="${playerSpriteSrc(m.map.dir, 0)}" alt="你" draggable="false"></div>
-      ${wilds.map((w) => `<button class="mha-entity mha-entity-wild ${m.wild && m.wild.id === w.id ? 'selected' : ''}" data-mha-action="wild-tap" data-id="${esc(w.id)}" style="transform:translate(${w.x * TILE}px,${w.y * TILE}px)">${pixelImgOf(w.sp, 'mha-entity-img')}<span class="mha-entity-tag">Lv.${w.lvl}</span></button>`).join('')}
+      ${wilds.map((w) => `<button class="mha-entity mha-entity-wild ${w.boss ? 'boss' : ''} ${m.wild && m.wild.id === w.id ? 'selected' : ''}" data-mha-action="wild-tap" data-id="${esc(w.id)}" style="transform:translate(${w.x * TILE}px,${w.y * TILE}px)">${pixelImgOf(w.sp, 'mha-entity-img')}<span class="mha-entity-tag">${w.boss ? '👑头目 ' : ''}Lv.${w.lvl}</span></button>`).join('')}
       ${trainers.map((t) => `<button class="mha-entity mha-entity-trainer" data-mha-action="trainer-tap" data-id="${esc(t.id)}">${`<img class="mha-art mha-pixel-img" src="${npcSpriteSrc(t, npcRuntime[t.id].dir, npcRuntime[t.id].frame)}" alt="${esc(t.name)}" draggable="false">`}<span class="mha-entity-tag">${esc(t.name)}</span></button>`).join('')}
+      ${EASTER_NPCS.map((e) => `<button class="mha-entity mha-entity-easter" data-mha-action="easter-tap" data-id="${esc(e.id)}" style="transform:translate(${e.mapPos.x * TILE}px,${e.mapPos.y * TILE}px)"><img class="mha-art mha-pixel-img" src="${esc(e.pixelImg)}" alt="${esc(e.name)}" draggable="false"><span class="mha-entity-tag">${esc(e.name)}</span></button>`).join('')}
+      ${LANDMARKS.map((l) => `<button class="mha-entity mha-entity-landmark" data-mha-action="landmark-tap" data-id="${esc(l.id)}" style="transform:translate(${l.x * TILE}px,${l.y * TILE}px)"><span class="mha-entity-icon">${l.icon}</span></button>`).join('')}
+      ${(m.pickups.list || []).map((p) => { const lb = pickupLabel(p); return `<button class="mha-entity mha-entity-pickup" data-mha-action="pickup-tap" data-id="${esc(p.id)}" style="transform:translate(${p.x * TILE}px,${p.y * TILE}px)"><span class="mha-entity-icon">${lb.emoji}</span></button>`; }).join('')}
     `;
     const playerEl = entities.querySelector('.mha-entity-player');
     const npcEls = {};
@@ -1175,6 +1382,7 @@
   }
 
   /* ================= 渲染：训练家与聊天弹层 ================= */
+  function trainerReward(t) { return Number(t && t.reward) || (t && t.id === 'bakugo' ? 80 : (t && t.id === 'shoto' ? 70 : 60)); }
   function trainerRec(m, id) {
     if (!m.trainers[id] || typeof m.trainers[id] !== 'object') m.trainers[id] = { wins: 0, losses: 0, lastRewardDay: '', lastMsg: '', lastMomentDay: '' };
     const r = m.trainers[id];
@@ -1194,12 +1402,14 @@
     const tr = TRAINERS.find((t) => t.id === id); if (!tr) return '';
     const rec = trainerRec(m, id);
     const line = trainerLine(m, tr);
+    const lastRes = rec.lastResult && rec.lastResult.text ? `<div class="mha-trainer-title">上一场：${esc(rec.lastResult.text)}</div>` : '';
     return `<div class="mha-sheet-head"><div class="mha-sheet-title">${esc(tr.name)}</div><button class="mha-sheet-close" data-mha-action="close-sheet">×</button></div>
       <div class="mha-trainer-meet">
         <img class="mha-art mha-trainer-pixel" src="${npcSpriteSrc(tr, 'down', 0)}" alt="${esc(tr.name)}">
         <div class="mha-trainer-meet-main">
           <div class="mha-trainer-name">${esc(tr.name)} <span class="mha-mini-tag">${esc(tr.title)}</span></div>
           <div class="mha-trainer-title">战绩 ${rec.wins || 0}胜${rec.losses || 0}负</div>
+          ${lastRes}
           <div class="mha-trainer-dialogue">“${esc(line)}”</div>
         </div>
       </div>
@@ -1286,11 +1496,11 @@
     const inTeam = m.team.includes(c.id);
     const last = (c.reactions || [])[0];
     return `<div class="mha-creature-card ${inTeam ? 'team' : ''}" data-mha-action="creature-detail" data-id="${esc(c.id)}">
-      ${imgOf(c.sp)}
+      ${imgOf(c.sp, '', c.skin)}
       <div class="mha-creature-main">
         <div class="mha-creature-name">${esc(c.name)} <span style="font-size:11px;color:#9fb2ca;font-weight:600">Lv.${c.lvl}</span> ${typeBadge(sp.type)}</div>
         <div class="mha-creature-meta">${esc(pr.name)} · ${esc(c.mood || pr.mood)}</div>
-        <div class="mha-creature-tags"><span class="mha-mini-tag ${inTeam ? 'team' : ''}">${inTeam ? '队伍中' : '盒子里'}</span><span class="mha-mini-tag">${esc(sp.abilityName)}</span>${last ? `<span class="mha-mini-tag">“${esc(last.text.slice(0, 16))}${last.text.length > 16 ? '…' : ''}”</span>` : ''}</div>
+        <div class="mha-creature-tags"><span class="mha-mini-tag ${inTeam ? 'team' : ''}">${inTeam ? '队伍中' : '盒子里'}</span>${c.boss ? '<span class="mha-mini-tag boss">👑 头目</span>' : ''}${skinTag(c)}<span class="mha-mini-tag">${esc(sp.abilityName)}</span>${last ? `<span class="mha-mini-tag">“${esc(last.text.slice(0, 16))}${last.text.length > 16 ? '…' : ''}”</span>` : ''}</div>
       </div>
       <span class="mha-creature-arrow">›</span>
     </div>`;
@@ -1324,11 +1534,40 @@
         <div class="mha-dex-state">${caught ? `已收服${(d.caught || 0) > 1 ? ' ×' + d.caught : ''}` : seen ? '见过，还没收服' : '尚未遇见'}</div>
       </button>`;
     }).join('');
+    const caughtN = caughtCount(m);
+    const totalN = Object.keys(SPECIES).length;
+    const rewardRows = DEX_REWARDS.map((r) => {
+      const done = caughtN >= r.n;
+      const claimed = (m.dexClaimed || []).includes(r.n);
+      const parts = [];
+      if (r.money) parts.push('¥' + r.money);
+      if (r.ball) parts.push('精灵球×' + r.ball);
+      if (r.great) parts.push('高级球×' + r.great);
+      let btn = `<span class="mha-quest-pill">${done ? '已达成' : caughtN + '/' + r.n}</span>`;
+      if (claimed) btn = '<span class="mha-quest-pill done">已领取</span>';
+      else if (done) btn = `<button class="mha-btn primary" style="padding:6px 10px;font-size:11px" data-mha-action="claim-dex" data-n="${r.n}">领取</button>`;
+      return `<div class="mha-quest-row"><div class="mha-quest-main"><div class="mha-quest-text">${esc(r.label)}${r.title ? ' · 称号「' + esc(r.title) + '」' : ''}</div><div class="mha-quest-sub">${esc(parts.join(' + '))}</div></div>${btn}</div>`;
+    }).join('');
+    const qRows = (m.quests.list || []).map((q) => {
+      const done = q.prog >= q.need;
+      let btn = `<span class="mha-quest-pill">${q.prog}/${q.need}</span>`;
+      if (q.claimed) btn = '<span class="mha-quest-pill done">已完成</span>';
+      else if (done) btn = `<button class="mha-btn primary" style="padding:6px 10px;font-size:11px" data-mha-action="claim-quest" data-id="${esc(q.id)}">领取</button>`;
+      return `<div class="mha-quest-row"><div class="mha-quest-main"><div class="mha-quest-text">${esc(q.text)}</div><div class="mha-quest-sub">奖励：${esc(questRewardText(q))}</div></div>${btn}</div>`;
+    }).join('');
     return `<div class="mha-panel">
-        <div class="mha-panel-head"><div class="mha-panel-title">📖 英雄兽图鉴</div><span class="mha-mini-tag">已收服 ${caughtCount(m)}/${Object.keys(SPECIES).length}</span></div>
-        <div class="mha-panel-note">见过一面就会留在这里。图鉴不排强弱，只记录习性和它们自己的小脾气。</div>
+        <div class="mha-panel-head"><div class="mha-panel-title">📖 英雄兽图鉴</div><span class="mha-mini-tag">已收服 ${caughtN}/${totalN}</span></div>
+        <div class="mha-panel-note">见过一面就会留在这里。图鉴不排强弱，只记录习性和它们自己的小脾气。${m.dexTitle ? `<br><b style="color:#fde68a">🎖️ 雄英研究所认证：${esc(m.dexTitle)}</b>` : ''}</div>
       </div>
       <div class="mha-dex-grid">${cards}</div>
+      <div class="mha-panel" style="margin-top:12px">
+        <div class="mha-panel-head"><div class="mha-panel-title">🎖️ 雄英研究所 · 图鉴里程碑</div><span class="mha-mini-tag">收齐 ${totalN} 种</span></div>
+        ${rewardRows}
+      </div>
+      <div class="mha-panel">
+        <div class="mha-panel-head"><div class="mha-panel-title">📋 雄英研究所 · 今日委托</div><span class="mha-mini-tag">每天刷新</span></div>
+        ${qRows || '<div class="mha-panel-note">今天没有委托。</div>'}
+      </div>
       <div class="mha-panel" style="margin-top:12px">
         <div class="mha-panel-head"><div class="mha-panel-title">⚖️ 属性克制</div><button class="mha-btn ghost" style="padding:5px 9px;font-size:10.5px" data-mha-action="open-sheet" data-sheet="help">完整规则</button></div>
         <div class="mha-type-chart">
@@ -1354,6 +1593,16 @@
     const cupClaimed = cup.day === today;
     const cupDone = cup.wins || 0;
     const cupDots = [0, 1, 2, 3, 4].map((i) => `<span class="mha-cup-dot ${i < cupDone ? 'done' : (cup.active && i === cupDone ? 'now' : '')}"></span>`).join('');
+    const fest = m.fest || { active: false, stage: 0, day: '', count: 0 };
+    const stages = FESTIVAL.stages || [];
+    const festClaimed = fest.day === today;
+    const festDots = stages.map((st, i) => `<span class="mha-cup-dot ${i < (fest.active ? fest.stage : (festClaimed ? stages.length : 0)) ? 'done' : (fest.active && i === fest.stage ? 'now' : '')}"></span>`).join('');
+    const festCard = `<div class="mha-cup-card mha-fest-card">
+      <div class="mha-cup-title">🏅 ${esc(FESTIVAL.title)} · 三项赛事</div>
+      <div class="mha-cup-sub">${stages.map((st) => `${st.icon} ${esc(st.name)}`).join(' → ')}。三项依次通关就是体育祭冠军；中途退出保留进度，输掉任意一项要从头再来。${festClaimed ? '今日冠军奖励已领，仍可再打。' : '今日首冠奖励：¥300 + 高级球 ×2 + 称号「雄英体育祭冠军」。'}</div>
+      <div class="mha-cup-dots">${festDots}</div>
+      <button class="mha-btn ${fest.active ? 'primary' : 'orange'} wide" data-mha-action="fest-start">${fest.active ? `继续体育祭 · ${esc((stages[fest.stage] || {}).name || '下一项')}` : (festClaimed ? '再报名雄英体育祭' : '报名雄英体育祭')}</button>
+    </div>`;
     const cupCard = `<div class="mha-cup-card">
       <div class="mha-cup-title">🏆 新秀杯 · 5 连胜挑战</div>
       <div class="mha-cup-sub">连续击败 5 位对手就能拿下新秀杯。中途退出会保留进度；输掉任意一轮要从第一轮重来。${cupClaimed ? '今日冠军奖励已领，仍可再打。' : '今日首冠奖励：¥260 + 高级球 ×2。'}</div>
@@ -1368,14 +1617,14 @@
       const quote = rec.lastMsg || t.quote;
       const wl = rec.wins || 0, ll = rec.losses || 0;
       return `<div class="mha-trainer-card">
-        <div class="mha-trainer-head"><div class="mha-avatar" style="background:${t.color}">${esc(t.avatar)}</div><div style="flex:1;min-width:0"><div class="mha-trainer-name">${esc(t.name)}</div><div class="mha-trainer-title">${esc(t.title)} · 战绩 ${wl}胜${ll}负</div></div><span class="mha-chip ${done ? '' : 'orange'}">${done ? '今日奖励已领' : '今日奖励 ¥' + t.reward}</span></div>
+        <div class="mha-trainer-head"><div class="mha-avatar" style="background:${t.color}">${esc(t.avatar)}</div><div style="flex:1;min-width:0"><div class="mha-trainer-name">${esc(t.name)}</div><div class="mha-trainer-title">${esc(t.title)} · 战绩 ${wl}胜${ll}负</div></div><span class="mha-chip ${done ? '' : 'orange'}">${done ? '今日奖励已领' : '今日奖励 ¥' + trainerReward(t)}</span></div>
         <div class="mha-trainer-quote">“${esc(quote)}”</div>
         <div class="mha-trainer-team">${pills}</div>
         <div class="mha-trainer-actions"><button class="mha-btn ${done ? 'ghost' : 'primary'}" data-mha-action="trainer-battle" data-id="${t.id}">${done ? '再切磋（无奖励）' : '挑战'}</button></div>
       </div>`;
     }).join('');
-    return `${cupCard}${cards}
-      <div class="mha-panel"><div class="mha-panel-note">训练家和你在同一座城市玩《英雄兽录》。他们会在朋友圈发动态，也可能在手机通知里约你打一场；赢了之后当天首次获胜有奖金，钱会进支付宝余额和账单。</div></div>`;
+    return `${festCard}${cupCard}${cards}
+      <div class="mha-panel"><div class="mha-panel-note">训练家和你在同一所雄英高中里玩《英雄兽录》。他们会在朋友圈发动态，也可能在手机通知里约你打一场；赢了之后当天首次获胜有奖金，钱会进支付宝余额和账单。输赢只记在对手本人心里（绿谷出久、爆豪胜己、轰焦冻），别人不会莫名其妙全知道。</div></div>`;
   }
 
   /* ================= 渲染：弹层 ================= */
@@ -1385,8 +1634,10 @@
   function helpSheetHtml() {
     return `<div class="mha-sheet-head"><div class="mha-sheet-title">📖 怎么玩英雄兽录</div><button class="mha-sheet-close" data-mha-action="close-sheet">×</button></div>
       <div class="mha-help-list">
-        <p><b>地图</b>：点地面会自动走过去，也可以按住左下方向键。四个区域连在一起：家·小区、河坊街、孤山公园、西湖边。草丛里能看到野生的像素伙伴，靠近后点它就能投喂、聊聊、扔球或开打。</p>
-        <p><b>训练家</b>：绿谷出久在孤山公园，爆豪胜己在河坊街，轰焦冻在西湖边。他们会在附近慢慢走动；点一下可以对话、聊天或挑战，赢了当天首次有奖金。</p>
+        <p><b>地图</b>：点地面会自动走过去，也可以按住左下方向键。四个区域连在一起：1-A宿舍、雄英主校舍、后山林间、雄英体育场。草丛里能看到野生的像素伙伴，靠近后点它就能投喂、聊聊、扔球或开打；校园地上每天还会刷出 4 个可拾取的补给，点一下就能捡。</p>
+        <p><b>头目</b>：野生伙伴偶尔会是「👑 头目」——等级更高、血更厚、更难抓，但打赢或收服后经验更多，收服到的头目会带「头目」标记。</p>
+        <p><b>训练家</b>：绿谷出久在后山林间，爆豪胜己在雄英主校舍前的广场，轰焦冻在雄英体育场。他们会在附近慢慢走动；点一下可以对话、聊天或挑战，赢了当天首次有奖金，输赢还会被对方记在心里。</p>
+        <p><b>雄英彩蛋</b>：校舍广场有校训碑、1年A组教室和食堂「午餐英雄」，体育场有体育祭公告板，后山林间入口有相泽消太，主校舍广场上有欧尔麦特——点一下可以看看他们说什么。</p>
         <p><b>招式</b>：每只伙伴有 7 个可学招式，初始 4 个，Lv.8 / 12 / 16 各学 1 个；出战时带 4 个招式，可以在伙伴详情里随时调整。招式描述都只有一句话。</p>
         <p><b>状态</b>：战斗里只有 5 种简单状态——蓄爆、护盾、灼烧、迟缓、破甲；血条下方会显示图标。没有 PP、命中率、努力值这些复杂数值。</p>
         <p><b>对战</b>：1v1，队伍最多 3 只。每回合可以出招、换人、扔球、投喂或逃跑；训练家对战是 3v3，伙伴倒下后可以免费换下一只。深度来自属性克制、4 个特性、换人、状态和 0~2 回合冷却。</p>
@@ -1396,6 +1647,9 @@
         <p><b>特性</b>：爆炸蛋子「蓄爆」叠满 3 层后下一发爆破技增伤；绿谷羊「继承」在队友倒下时接住其最后一招并加攻；轰猫「半冷半燃」在冷静/燃烧形态间切换；切岛狗「硬化」先手减伤反伤，但下一回合会慢半拍。</p>
         <p><b>投喂与精灵球</b>：野生伙伴最多喂 2 次，每次提高捕捉率并触发小反应；不同的食物加成和反应都不一样。高级球比普通球多 18% 捕捉率。伙伴每天也能喂一次。</p>
         <p><b>画风</b>：右上角可以在彩色/黑白之间切换；黑白模式下地图、像素小人、野生伙伴、战斗高精度 SVG 和图鉴都会一起变灰。</p>
+        <p><b>雄英体育祭</b>：对战页可以报名雄英体育祭，依次挑战障碍赛跑、骑马战、1对1淘汰战（决赛对手是爆豪胜己）；三项全部赢下就是冠军，有奖金和称号。</p>
+        <p><b>皮肤</b>：每只伙伴可以单独换皮肤——原色、雄英校服（累计投喂 5 次解锁）、夜间训练（夜里收服伙伴解锁）、新秀杯冠军（夺冠解锁）。皮肤只变外观，不影响属性。</p>
+        <p><b>图鉴与委托</b>：收服到 2/4/6/8 种可以在图鉴页领「雄英研究所」的里程碑奖励和称号；图鉴页还有每天刷新的研究所委托，完成后领球和奖金。</p>
         <p><b>恢复与奖励</b>：战斗结束后队伍自动回满。训练家每天首次获胜有奖金；新秀杯 5 连胜有冠军奖励；看「看 TA 的手机」时，也能在别人的手机里看到兽录。</p>
       </div>`;
   }
@@ -1534,6 +1788,7 @@
       <div class="mha-panel"><div class="mha-panel-head"><div class="mha-panel-title">✨ 特性 · ${esc(x.abilityName || '')}</div></div><div class="mha-panel-note">${esc(x.abilityDesc || '')}</div>${likedFoodNames(sp).length ? `<div class="mha-panel-note" style="margin-top:6px">🍽️ 最爱吃：${esc(likedFoodNames(sp).join('、'))}</div>` : ''}</div>
       <div class="mha-panel"><div class="mha-panel-head"><div class="mha-panel-title">⚔️ 招式 <span class="mha-mini-tag">${(x.moves || []).length + (x.learn || []).length} 个</span></div></div>${movesHtml(sp)}</div>
       <div class="mha-panel"><div class="mha-panel-head"><div class="mha-panel-title">🗺️ 常出没</div></div><div class="mha-panel-note">${esc((x.hints || []).join('；'))}。</div></div>
+      ${x.egg ? `<div class="mha-panel mha-egg-panel"><div class="mha-panel-head"><div class="mha-panel-title">🥚 雄英小彩蛋</div></div><div class="mha-panel-note">${esc(x.egg)}</div></div>` : ''}
       ${caught ? `<div class="mha-panel-note" style="text-align:center;color:#5eead4">已收服 ${d.caught} 只</div>` : ''}`;
   }
   function creatureDetailHtml(m, c) {
@@ -1542,7 +1797,7 @@
     const today = dayKey(st().clock); const fed = c.fedDay === today;
     const reactions = c.reactions || [];
     const next = (sp.learn || []).filter((p) => Number(p[0]) > c.lvl).sort((a, b) => a[0] - b[0])[0];
-    return `<div class="mha-detail-hero">${imgOf(c.sp)}<div class="mha-detail-name">${esc(c.name)}</div><div class="mha-detail-kicker">Lv.${c.lvl} · ${typeBadge(sp.type)} <span class="mha-mini-tag">${esc(pr.name)}</span></div></div>
+    return `<div class="mha-detail-hero">${imgOf(c.sp, '', c.skin)}<div class="mha-detail-name">${esc(c.name)}${c.boss ? ' <span class="mha-mini-tag boss">👑 头目</span>' : ''}</div><div class="mha-detail-kicker">Lv.${c.lvl} · ${typeBadge(sp.type)} <span class="mha-mini-tag">${esc(pr.name)}</span>${skinTag(c)}</div></div>
       <div class="mha-panel"><div class="mha-panel-head"><div class="mha-panel-title">现在</div><span class="mha-mini-tag">${inTeam ? '队伍中' : '盒子里'}</span></div>
         <div class="mha-panel-note">${esc(pr.desc)}<br>它现在的样子：<b>${esc(c.mood || pr.mood)}</b>${fed ? ' · 今天已经喂过' : ' · 今天还没喂'}</div>
         ${statBarsHtml(c.sp, c.lvl, c.pers)}
@@ -1551,6 +1806,18 @@
       <div class="mha-panel"><div class="mha-panel-head"><div class="mha-panel-title">⚔️ 出战招式 <span class="mha-mini-tag">${c.moves.length}/4</span></div><button class="mha-btn ghost" style="padding:5px 9px;font-size:10.5px" data-mha-action="edit-moves" data-id="${esc(c.id)}">调整招式</button></div>
         ${creatureMovesHtml(c)}
         <div class="mha-panel-note" style="margin-top:6px">${next ? `下一招：Lv.${next[0]} 学会「${esc((MOVES[next[1]] || {}).name || '新招')}」。` : '已经学会全部招式。'}</div>
+      </div>
+      <div class="mha-panel"><div class="mha-panel-head"><div class="mha-panel-title">🎨 皮肤 <span class="mha-mini-tag">${esc(skinDef(c.skin).icon + ' ' + skinDef(c.skin).name)}</span></div></div>
+        <div class="mha-skin-grid">${SKINS.map((sk) => {
+          const unlocked = sk.id === 'default' || !!(m.skins.unlocked && m.skins.unlocked[sk.id]);
+          const active = (c.skin || 'default') === sk.id;
+          return `<button class="mha-skin-btn ${active ? 'active' : ''} ${unlocked ? '' : 'locked'}" data-mha-action="set-skin" data-skin="${esc(sk.id)}" data-id="${esc(c.id)}">
+            <span class="mha-skin-ico">${sk.icon}</span>
+            <span class="mha-skin-nm">${esc(sk.name)}</span>
+            <span class="mha-skin-ds">${unlocked ? esc(sk.desc) : '🔒 ' + esc(sk.unlockText)}</span>
+          </button>`;
+        }).join('')}</div>
+        <div class="mha-panel-note" style="margin-top:6px">皮肤只是外观，不影响属性和对战；每只伙伴可以单独换。</div>
       </div>
       <div class="mha-panel"><div class="mha-panel-head"><div class="mha-panel-title">🍃 它的小反应</div></div>
         ${reactions.length ? reactions.slice(0, 4).map((r) => `<div class="mha-reaction" style="margin-top:6px"><span class="mha-reaction-tag">小反应</span>${esc(r.text)}</div>`).join('') : '<div class="mha-panel-note">还没有投喂记录。喂它一次，它会留下一个小反应。</div>'}
@@ -1585,6 +1852,28 @@
     else if (sheet.type === 'trainer') {
       body = trainerSheetHtml(m, sheet.id);
     }
+    else if (sheet.type === 'landmark') {
+      const l = LANDMARKS.find((x) => x.id === sheet.id); if (!l) { ui.sheet = null; return ''; }
+      title = l.title || l.name;
+      body = `<div class="mha-sheet-head"><div class="mha-sheet-title">${l.icon} ${esc(l.title || l.name)}</div><button class="mha-sheet-close" data-mha-action="close-sheet">×</button></div>
+        <div class="mha-landmark-body">${(l.lines || []).map((x) => `<p>${esc(x)}</p>`).join('')}</div>
+        <button class="mha-btn ghost wide" data-mha-action="close-sheet">离开</button>`;
+    }
+    else if (sheet.type === 'easter') {
+      const e = EASTER_NPCS.find((x) => x.id === sheet.id); if (!e) { ui.sheet = null; return ''; }
+      title = e.name;
+      body = `<div class="mha-sheet-head"><div class="mha-sheet-title">${esc(e.name)}</div><button class="mha-sheet-close" data-mha-action="close-sheet">×</button></div>
+        <div class="mha-trainer-meet">
+          <img class="mha-art mha-trainer-pixel" src="${esc(e.pixelImg)}" alt="${esc(e.name)}">
+          <div class="mha-trainer-meet-main">
+            <div class="mha-trainer-name">${esc(e.name)} <span class="mha-mini-tag">${esc(e.title)}</span></div>
+            <div class="mha-trainer-title">${esc(e.note || '')}</div>
+            <div class="mha-trainer-dialogue">“${esc(e.lines[Math.floor(Math.random() * e.lines.length)])}”</div>
+          </div>
+        </div>
+        <button class="mha-btn primary wide" data-mha-action="easter-tap" data-id="${esc(e.id)}">再说一句</button>
+        <button class="mha-btn ghost wide" style="margin-top:7px" data-mha-action="close-sheet">离开</button>`;
+    }
     else if (sheet.type === 'chat') {
       body = chatSheetHtml(m, sheet);
     }
@@ -1601,7 +1890,7 @@
     }
     else if (sheet.type === 'confirmForfeit') {
       body = `<div class="mha-sheet-head"><div class="mha-sheet-title">要认输吗？</div><button class="mha-sheet-close" data-mha-action="close-sheet">×</button></div>
-        <div class="mha-panel-note" style="margin-bottom:10px">认输会直接结束这场比赛；新秀杯会从第一轮重来。</div>
+        <div class="mha-panel-note" style="margin-bottom:10px">认输会直接结束这场比赛；新秀杯和雄英体育祭会从第一项重来。</div>
         <div style="display:flex;gap:8px"><button class="mha-btn ghost" style="flex:1" data-mha-action="close-sheet">继续打</button><button class="mha-btn danger" style="flex:1" data-mha-action="confirm-forfeit">认输</button></div>`;
     }
     else if (sheet.type === 'battleMoves' || sheet.type === 'battleSwitch' || sheet.type === 'battleFeed' || sheet.type === 'battleBalls') {
@@ -1668,6 +1957,7 @@
     if (!unitMoves.length) unitMoves.push('struggle');
     return {
       id: c.id, sp, name: c.name || SPECIES[sp].name, lvl, pers: c.pers || 'calm', isWild: !!isWild,
+      skin: c.skin || 'default', boss: !!c.boss,
       side: isWild ? 'foe' : 'ally', stats: { ...stt }, hp: stt.hp, maxHp: stt.hp, moves: unitMoves,
       charge: 0, form: abilityKeyOf(sp) === 'form' ? 'ice' : '', formSwitched: false,
       hardened: false, shield: 0, burnTurns: 0, armorTurns: 0, slowedTurn: -1, inherited: null, lastMove: null, cd: {}, used: {}
@@ -1704,9 +1994,9 @@
     const hpPct = clamp(Math.round(u.hp / u.maxHp * 100), 0, 100);
     const hp = `<div class="mha-hp ${hpClass(u)}"><i style="width:${hpPct}%"></i></div><div class="mha-hp-num">${Math.max(0, u.hp)} / ${u.maxHp}</div>`;
     if (side === 'foe') {
-      return `<div class="mha-foe-card">${imgOf(u.sp, 'mha-foe-img')}<div class="mha-foe-info"><div class="mha-unit-name">${esc(u.name)} <span style="font-size:10.5px;color:#9fb2ca;font-weight:600">Lv.${u.lvl}</span> ${typeBadge(sp.type)}</div><div class="mha-unit-sub">${esc(pr.name)}${u.isWild ? ' · 野生' : ' · 训练家的伙伴'}</div>${hp}<div class="mha-statuses">${statusChips(u)}</div></div></div>`;
+      return `<div class="mha-foe-card">${imgOf(u.sp, 'mha-foe-img')}<div class="mha-foe-info"><div class="mha-unit-name">${u.boss ? '<span class="mha-boss-tag">👑 头目</span>' : ''}${esc(u.name)} <span style="font-size:10.5px;color:#9fb2ca;font-weight:600">Lv.${u.lvl}</span> ${typeBadge(sp.type)}</div><div class="mha-unit-sub">${esc(pr.name)}${u.isWild ? ' · 野生' : ' · 训练家的伙伴'}</div>${hp}<div class="mha-statuses">${statusChips(u)}</div></div></div>`;
     }
-    return `<div class="mha-ally-card">${imgOf(u.sp, 'mha-ally-img')}<div class="mha-ally-info"><div class="mha-unit-name">${esc(u.name)} <span style="font-size:10.5px;color:#9fb2ca;font-weight:600">Lv.${u.lvl}</span> ${typeBadge(sp.type)}</div><div class="mha-unit-sub">${esc(pr.name)} · 你的伙伴</div>${hp}<div class="mha-statuses">${statusChips(u)}</div></div></div>`;
+    return `<div class="mha-ally-card">${imgOf(u.sp, 'mha-ally-img', u.skin)}<div class="mha-ally-info"><div class="mha-unit-name">${u.boss ? '<span class="mha-boss-tag">👑 头目</span>' : ''}${esc(u.name)} <span style="font-size:10.5px;color:#9fb2ca;font-weight:600">Lv.${u.lvl}</span> ${typeBadge(sp.type)}</div><div class="mha-unit-sub">${esc(pr.name)} · 你的伙伴</div>${hp}<div class="mha-statuses">${statusChips(u)}</div></div></div>`;
   }
   function pixelIntroSrc(sp) {
     const x = SPECIES[sp] || {};
@@ -1722,6 +2012,7 @@
     if (!battle) return '';
     if (battle.kind === 'wild') return `野生 · ${SPECIES[battle.foeTeam[battle.foeIdx].sp].name}`;
     if (battle.kind === 'cup') return `新秀杯 · 第 ${battle.cupRound + 1}/5 轮`;
+    if (battle.kind === 'fest') { const stg = (FESTIVAL.stages || [])[battle.festStage || 0] || {}; return `${FESTIVAL.title} · ${stg.name || '赛事'}`; }
     return `训练家 · ${battle.trainer ? battle.trainer.name : '对战'}`;
   }
   function battleHtml() {
@@ -1782,7 +2073,7 @@
     if (sheet.type === 'battleSwitch' && battle) {
       inner = `<div class="mha-sheet-head"><div class="mha-sheet-title">🔄 换谁上场</div><button class="mha-sheet-close" data-mha-action="close-sheet">×</button></div>
         ${battle.allyTeam.map((u, i) => `<button class="mha-option" data-mha-action="battle-switch" data-idx="${i}" ${u.hp <= 0 || i === battle.allyIdx ? 'disabled' : ''}>
-          <div class="mha-option-emoji">${u.hp > 0 ? imgOf(u.sp) : '💤'}</div>
+          <div class="mha-option-emoji">${u.hp > 0 ? imgOf(u.sp, '', u.skin) : '💤'}</div>
           <div class="mha-option-main"><div class="mha-option-title">${esc(u.name)} <span class="mha-mini-tag">Lv.${u.lvl}</span> ${i === battle.allyIdx ? '<span class="mha-mini-tag team">当前</span>' : ''}</div><div class="mha-option-desc">体力 ${Math.max(0, u.hp)}/${u.maxHp}${u.hp <= 0 ? ' · 已倒下' : ''}${i === battle.allyIdx ? '' : (battle.needSwitch ? ' · 免费换上' : ' · 换人会消耗一回合')}</div></div>
           <div class="mha-option-side">${u.hp > 0 ? (i === battle.allyIdx ? '在场' : '上场') : '不能'}</div>
         </button>`).join('')}`;
@@ -1810,6 +2101,8 @@
     const rewards = (r.rewards || []).map((x) => typeof x === 'string' ? x : chip(x.text, x.cls || 'orange')).join('');
     let buttons = '';
     if (r.nextCup) buttons = `<button class="mha-btn primary" data-mha-action="result-continue">先收下这场胜利</button><button class="mha-btn orange" data-mha-action="result-cup-next">继续下一轮 →</button>`;
+    else if (r.nextFest) buttons = `<button class="mha-btn primary" data-mha-action="result-continue">先收下这场胜利</button><button class="mha-btn orange" data-mha-action="result-fest-next">进入下一项 →</button>`;
+    else if (r.retryFest) buttons = `<button class="mha-btn ghost" data-mha-action="result-continue">返回</button><button class="mha-btn primary" data-mha-action="result-retry">从障碍赛跑重新挑战</button>`;
     else if (r.retryCup) buttons = `<button class="mha-btn ghost" data-mha-action="result-continue">返回</button><button class="mha-btn primary" data-mha-action="result-retry">从第一轮重新挑战</button>`;
     else if (r.retryTrainer) buttons = `<button class="mha-btn ghost" data-mha-action="result-continue">返回</button><button class="mha-btn primary" data-mha-action="result-retry">再打一场</button>`;
     else buttons = `<button class="mha-btn primary wide" data-mha-action="result-continue">继续探索</button>`;
@@ -1838,6 +2131,12 @@
     const w = m.wild;
     const foe = makeUnit({ id: w.id, sp: w.sp, name: SPECIES[w.sp].name, lvl: w.lvl, pers: w.pers }, true);
     foe.maxHp = foe.hp = statsOf(w.sp, w.lvl, w.pers).hp;
+    if (w.boss) {
+      foe.boss = true;
+      foe.maxHp = foe.hp = Math.round(foe.maxHp * 1.22);
+      foe.stats.atk = Math.round(foe.stats.atk * 1.08);
+      foe.stats.def = Math.round(foe.stats.def * 1.06);
+    }
     const allies = team.map((c) => makeUnit(c, false));
     battle = {
       kind: 'wild', trainer: null, cupRound: 0, foeTeam: [foe], foeIdx: 0, allyTeam: allies, allyIdx: 0,
@@ -1845,7 +2144,33 @@
       result: null, participants: [allies[0].id], startedAt: Date.now(), introSp: w.sp
     };
     ui.sheet = null; ui.tab = 'explore';
-    addLog(`野生的<b>${esc(foe.name)}</b>（Lv.${foe.lvl}）跳了出来！`);
+    if (w.boss) addLog(`<b>👑 头目</b>的<b>${esc(foe.name)}</b>（Lv.${foe.lvl}）气势汹汹地挡在了路中间！`);
+    else addLog(`野生的<b>${esc(foe.name)}</b>（Lv.${foe.lvl}）跳了出来！`);
+    save(); render(); scheduleClearBattleIntro();
+  }
+  function startFestFlow(forceRestart) {
+    const m = ensure(st()); if (busy || battle) return;
+    if (!FESTIVAL.stages.length) { toast('体育祭还没准备好'); return; }
+    if (forceRestart || !m.fest.active) { m.fest.active = true; m.fest.stage = 0; }
+    save(); startFestBattle();
+  }
+  function startFestBattle() {
+    const m = ensure(st()); const idx = clamp(m.fest.stage || 0, 0, FESTIVAL.stages.length - 1);
+    const stg = FESTIVAL.stages[idx]; const team = teamOf(m); if (!team.length) { toast('队伍里没有伙伴'); return; }
+    const tl = cupTeam(stg.foe);
+    const foeTeam = tl.map((x) => { const u = makeUnit({ id: 'fest_' + x.sp + Math.random(), sp: x.sp, name: SPECIES[x.sp].name, lvl: x.lvl, pers: x.pers }, true); u.isWild = false; return u; });
+    const allies = team.map((c) => makeUnit(c, false));
+    lastBattleConfig = { type: 'fest', stage: idx };
+    const tr = { id: 'fest_' + stg.id, name: stg.foe.name, title: stg.foe.title, avatar: stg.foe.avatar, color: stg.foe.color, intro: stg.intro, winLine: stg.winLine, loseLine: stg.loseLine, reward: 0 };
+    battle = {
+      kind: 'fest', trainer: tr, festStage: idx, cupRound: 0, foeTeam, foeIdx: 0, allyTeam: allies, allyIdx: 0,
+      turn: 1, busy: false, over: false, needSwitch: false, log: [], reaction: '', reactionSource: 'local',
+      result: null, participants: [allies[0].id], startedAt: Date.now(), introSp: foeTeam[0].sp
+    };
+    ui.sheet = null; ui.tab = 'battle';
+    addLog(`<b>${esc(FESTIVAL.title)}</b> · ${esc(stg.name)}：<b>${esc(stg.foe.name)}</b> 走上场！`);
+    addLog(`规则：${esc(stg.rule)}`);
+    addLog(`<b>${esc(stg.foe.name)}</b>：「${esc(stg.intro)}」`);
     save(); render(); scheduleClearBattleIntro();
   }
   function startTrainerBattle(id) {
@@ -2235,6 +2560,7 @@
     const food = FOODS[foodKey];
     m.items.food[foodKey] = Math.max(0, (m.items.food[foodKey] || 0) - 1);
     w.fedCount = (w.fedCount || 0) + 1;
+    m.skins.feedTotal = (m.skins.feedTotal || 0) + 1; questOn('feed', 1); if (likesFood(w.sp, foodKey)) questOn('feed_liked', 1); refreshSkinUnlocks(m);
     const pr = PERSONALITIES[w.pers] || PERSONALITIES.calm;
     w.catchBoost = Math.min(0.5, (w.catchBoost || 0) + 0.11 * (pr.feedMul || 1) * (food.boost || 1) * (likesFood(w.sp, foodKey) ? 1.35 : 1));
     w.mood = '放松了一点'; w.lastFeedTs = s.clock;
@@ -2262,7 +2588,13 @@
     await runBallAnimation(ok, shakes);
     if (ok) {
       const c = makeCreature(w.sp, w.lvl, w.pers, null);
+      c.boss = !!w.boss;
       m.creatures.push(c);
+      questOn('catch', 1);
+      if (w.boss) questOn('boss', 1);
+      const hr = new Date(s.clock).getHours();
+      if (hr >= 19 || hr < 5) m.skins.nightCatch = true;
+      refreshSkinUnlocks(m);
       let inTeam = false;
       if (m.team.length < 3) { m.team.push(c.id); inTeam = true; }
       m.dex[w.sp] = m.dex[w.sp] || { seen: 0, caught: 0 }; m.dex[w.sp].caught = (m.dex[w.sp].caught || 0) + 1;
@@ -2270,7 +2602,7 @@
       clearWild(m);
       try { if (host.addMemoryEvent) host.addMemoryEvent(`在英雄兽录里收服了一只${c.name}`); } catch (e) {}
       if (inBattle && battle) {
-        const exp = 18 + (w.lvl || 5) * 6; const active = currentAlly();
+        const exp = Math.round((18 + (w.lvl || 5) * 6) * (w.boss ? 1.5 : 1)); const active = currentAlly();
         let ups = 0; if (active) ups = grantExp(creatureById(m, active.id) || c, exp);
         battle.over = true; battle.busy = false;
         battle.result = {
@@ -2367,18 +2699,33 @@
     battle.participants.forEach((id) => {
       const c = creatureById(m, id); if (!c) return;
       const unit = battle.allyTeam.find((u) => u.id === id);
-      const base = 16 + (unit ? unit.lvl : c.lvl) * 8;
+      const bossMul = (battle.foeTeam && battle.foeTeam[battle.foeIdx] && battle.foeTeam[battle.foeIdx].boss) ? 1.5 : 1;
+      const base = Math.round((16 + (unit ? unit.lvl : c.lvl) * 8) * bossMul);
       const ups = grantExp(c, base);
       out.push({ c, exp: base, ups });
     });
     return out;
+  }
+  function memToday(s) { const d = new Date(s.clock); return `${d.getMonth() + 1}月${d.getDate()}日`; }
+  function lastAllyDesc() {
+    if (!battle) return '';
+    const u = battle.allyTeam[battle.allyIdx] || battle.allyTeam[0];
+    return u ? `${u.name} Lv.${u.lvl}` : '';
+  }
+  function rememberBattleOutcome(trainerName, playerWon, s, extra) {
+    if (!TRAINER_NPC_WHITELIST.includes(trainerName)) return;
+    const last = lastAllyDesc();
+    const text = `${memToday(s)}在《英雄兽录》里${playerWon ? '输给了玩家' : '赢了玩家'}${last ? `（玩家最后派出的是${last}）` : ''}${extra ? '，' + extra : ''}。`;
+    try {
+      if (typeof host.mhaNpcBattleMemory === 'function') host.mhaNpcBattleMemory(trainerName, text, playerWon ? 2 : 1);
+    } catch (e) {}
   }
   function finishBattle(outcome, opts) {
     if (!battle || battle.over) return;
     const o = opts || {};
     const s = st(); const m = ensure(s); const today = dayKey(s.clock);
     battle.over = true; battle.busy = false; battle.needSwitch = false;
-    let title = '', kicker = 'BATTLE', lines = [], rewards = [], trainerLine = '', art = '', retryCup = false, retryTrainer = false, nextCup = false;
+    let title = '', kicker = 'BATTLE', lines = [], rewards = [], trainerLine = '', art = '', retryCup = false, retryTrainer = false, nextCup = false, nextFest = false, retryFest = false;
     if (outcome === 'win') {
       const expRes = participantsExp();
       const ups = expRes.filter((x) => x.ups > 0);
@@ -2387,13 +2734,18 @@
         art = battle.foeTeam[0].sp;
         lines = ['野生的伙伴退到了一边，喘着气看着你。', `出战的伙伴共获得 ${expRes.reduce((a, b) => a + b.exp, 0)} 点经验。`];
         if (ups.length) lines.push(ups.map((x) => `${x.c.name} 升到了 Lv.${x.c.lvl}`).join('，') + '。');
+        if (battle.foeTeam[0] && battle.foeTeam[0].boss) { lines.push('头目被你打服了，它退进草丛里，没有再冲上来。'); questOn('boss', 1); }
         if (Math.random() < 0.36) { m.items.food.berry = (m.items.food.berry || 0) + 1; rewards.push(chip('🫐 树莓小饼 ×1', 'teal')); }
+        questOn('win_wild', 1);
         clearWild(m);
       } else if (battle.kind === 'trainer') {
         const tr = battle.trainer; const rec = trainerRecord(m, tr.id);
         rec.wins += 1; rec.lastMsg = tr.winLine;
+        rec.lastResult = { playerWon: true, day: today, text: `你击败了 ${tr.name}（最后上场：${lastAllyDesc()}）` };
+        rememberBattleOutcome(tr.name, true, s);
+        questOn('win_trainer', 1);
         let reward = 0; const firstToday = rec.lastRewardDay !== today;
-        if (firstToday) { reward = tr.reward; rec.lastRewardDay = today; addMoney(reward, `英雄兽录 · 击败${tr.name}`, '🏆'); rewards.push(chip(`💰 ¥${reward}`, 'orange')); }
+        if (firstToday) { reward = trainerReward(tr); rec.lastRewardDay = today; addMoney(reward, `英雄兽录 · 击败${tr.name}`, '🏆'); rewards.push(chip(`💰 ¥${reward}`, 'orange')); }
         if (rec.lastMomentDay !== today) {
           rec.lastMomentDay = today;
           postNpcMoment(tr.name, tr.moment, '🐾', tr.color);
@@ -2406,6 +2758,9 @@
         m.cup.wins = Math.min(5, battle.cupRound + 1);
         if (m.cup.wins >= 5) {
           m.cup.active = false;
+          m.cup.champCount = (m.cup.champCount || 0) + 1;
+          m.skins.champion = true; refreshSkinUnlocks(m);
+          rememberBattleOutcome('爆豪胜己', true, s, '新秀杯决赛');
           title = '新秀杯冠军'; kicker = 'CHAMPION'; art = battle.foeTeam[0].sp; trainerLine = battle.trainer.loseLine;
           lines = [`五连胜！你拿下了这一届新秀杯。`, `出战的伙伴获得经验${ups.length ? '，' + ups.map((x) => `${x.c.name} 升到 Lv.${x.c.lvl}`).join('，') : ''}。`];
           if (m.cup.day !== today) {
@@ -2422,6 +2777,29 @@
           lines = [`你击败了 ${battle.trainer.name}。`, `出战的伙伴获得经验${ups.length ? '，' + ups.map((x) => `${x.c.name} 升到 Lv.${x.c.lvl}`).join('，') : ''}。`];
           rewards.push(chip(`🏆 新秀杯 ${m.cup.wins}/5`, 'orange')); nextCup = true;
         }
+      } else if (battle.kind === 'fest') {
+        const stages = FESTIVAL.stages || []; const idx = battle.festStage || 0; const stg = stages[idx] || {};
+        questOn('win_trainer', 1);
+        if (idx >= stages.length - 1) {
+          m.fest.active = false; m.fest.stage = 0; m.fest.count = (m.fest.count || 0) + 1;
+          title = `${FESTIVAL.title}冠军`; kicker = 'CHAMPION'; art = battle.foeTeam[0].sp; trainerLine = stg.winLine;
+          lines = [`${stages.map((x) => x.name).join('、')}全部通过！你拿下了这届${FESTIVAL.title}的冠军。`, `出战的伙伴获得经验${ups.length ? '，' + ups.map((x) => `${x.c.name} 升到 Lv.${x.c.lvl}`).join('，') : ''}。`];
+          rememberBattleOutcome('爆豪胜己', true, s, `${FESTIVAL.title}1对1决赛`);
+          if (m.fest.day !== today) {
+            m.fest.day = today; addMoney(300, `英雄兽录 · ${FESTIVAL.title}冠军奖金`, '🏆'); m.items.great = (m.items.great || 0) + 2;
+            rewards.push(chip('💰 ¥300', 'orange')); rewards.push(chip('🔵 高级球 ×2', 'blue')); rewards.push(chip('🏅 称号：雄英体育祭冠军', 'teal'));
+            postNpcMoment('爆豪胜己', '这届体育祭……冠军先让给你。下次不会了。', '🏅', '#f97316');
+            try { if (host.pushPhoneNotif) host.pushPhoneNotif('mha', '欧尔麦特', 'PLUS ULTRA！体育祭冠军，干得漂亮！', '英雄兽录'); } catch (e) {}
+          } else {
+            lines.push('今天的冠军奖励已经领过了，这次只记录战绩。');
+            rewards.push(chip('🏅 已夺冠', 'teal'));
+          }
+        } else {
+          m.fest.active = true; m.fest.stage = idx + 1;
+          title = `${stg.name} · 通过`; kicker = `EVENT ${idx + 1}/${stages.length}`; art = battle.foeTeam[0].sp; trainerLine = stg.winLine;
+          lines = [`你赢下了${stg.name}！下一项是${(stages[idx + 1] || {}).name || '下一项'}。`, `出战的伙伴获得经验${ups.length ? '，' + ups.map((x) => `${x.c.name} 升到 Lv.${x.c.lvl}`).join('，') : ''}。`];
+          rewards.push(chip(`🏅 ${FESTIVAL.title} ${idx + 1}/${stages.length}`, 'orange')); nextFest = true;
+        }
       }
     } else if (outcome === 'lose') {
       title = o.forfeit ? '已认输' : '战斗失败'; kicker = o.forfeit ? 'FORFEIT' : 'LOSE';
@@ -2430,20 +2808,30 @@
         clearWild(m);
       } else if (battle.kind === 'trainer') {
         const tr = battle.trainer; const rec = trainerRecord(m, tr.id);
-        rec.losses += 1; rec.lastMsg = tr.loseLine; trainerLine = tr.loseLine; art = tr.team[0][0];
+        rec.losses += 1; rec.lastMsg = tr.loseLine;
+        rec.lastResult = { playerWon: false, day: today, text: `你输给了 ${tr.name}（最后上场：${lastAllyDesc()}）` };
+        rememberBattleOutcome(tr.name, false, s);
+        trainerLine = tr.loseLine; art = tr.team[0][0];
         lines = [`${tr.name} 赢下了这场切磋。`, '队伍已经恢复，可以再挑战一次。'];
         retryTrainer = true;
       } else if (battle.kind === 'cup') {
         m.cup.active = false; m.cup.wins = 0; trainerLine = battle.trainer.loseLine; art = battle.foeTeam[0].sp;
+        if (battle.cupRound === 4) rememberBattleOutcome('爆豪胜己', false, s, '新秀杯决赛');
         lines = [`新秀杯的挑战停在了这一轮。`, '下次要从第一轮重新开始，队伍已经恢复。'];
         retryCup = true;
+      } else if (battle.kind === 'fest') {
+        const stg = (FESTIVAL.stages || [])[battle.festStage || 0] || {};
+        m.fest.active = false; m.fest.stage = 0; trainerLine = stg.loseLine; art = battle.foeTeam[0].sp;
+        if (battle.festStage === (FESTIVAL.stages || []).length - 1) rememberBattleOutcome('爆豪胜己', false, s, `${FESTIVAL.title}1对1决赛`);
+        lines = [`${FESTIVAL.title}的挑战停在了「${stg.name || '这一项'}」。`, '下次要从障碍赛跑重新开始，队伍已经恢复。'];
+        retryFest = true;
       }
     } else if (outcome === 'fled') {
       title = '它跑掉了'; kicker = 'ESCAPED'; art = battle.foeTeam[0].sp;
       lines = ['野生伙伴受惊钻进了草丛，这次没有收服成功。', '等一会儿再去地图上找找吧。'];
       clearWild(m);
     }
-    battle.result = { outcome, title, kicker, lines, rewards, trainerLine, art, nextCup, retryCup, retryTrainer };
+    battle.result = { outcome, title, kicker, lines, rewards, trainerLine, art, nextCup, retryCup, retryTrainer, nextFest, retryFest };
     save();
     render();
   }
@@ -2460,6 +2848,7 @@
     const kind = battle.kind; const trId = battle.trainer && battle.trainer.id;
     battle = null; ui.sheet = null;
     if (kind === 'cup') startCupFlow(true);
+    else if (kind === 'fest') startFestFlow(true);
     else if (kind === 'trainer' && trId) startTrainerBattle(trId);
     else { ui.tab = 'explore'; render(); }
   }
@@ -2468,6 +2857,12 @@
     battle = null; ui.sheet = null;
     const m = ensure(st()); m.cup.active = true;
     save(); startCupBattle();
+  }
+  function handleResultFestNext() {
+    if (!battle) return;
+    battle = null; ui.sheet = null;
+    const m = ensure(st()); m.fest.active = true;
+    save(); startFestBattle();
   }
 
   /* ================= 非战斗动作 ================= */
@@ -2513,6 +2908,7 @@
       const w = m.wild; if (!w) return;
       if ((w.fedCount || 0) >= 2) { toast('它已经吃饱了'); return; }
       busy = true; m.items.food[foodKey]--; w.fedCount = (w.fedCount || 0) + 1;
+      m.skins.feedTotal = (m.skins.feedTotal || 0) + 1; questOn('feed', 1); if (likesFood(w.sp, foodKey)) questOn('feed_liked', 1); refreshSkinUnlocks(m);
       const pr = PERSONALITIES[w.pers] || PERSONALITIES.calm;
       w.catchBoost = Math.min(0.5, (w.catchBoost || 0) + 0.11 * (pr.feedMul || 1) * (food.boost || 1) * (likesFood(w.sp, foodKey) ? 1.35 : 1));
       w.mood = '放松了一点'; w.lastFeedTs = s.clock;
@@ -2526,6 +2922,7 @@
     const today = dayKey(s.clock);
     if (c.fedDay === today) { toast(`${c.name}今天已经吃过了`); return; }
     busy = true; m.items.food[foodKey]--; c.fedDay = today; c.lastFeedTs = s.clock; c.mood = '满足';
+    m.skins.feedTotal = (m.skins.feedTotal || 0) + 1; questOn('feed', 1); if (likesFood(c.sp, foodKey)) questOn('feed_liked', 1); refreshSkinUnlocks(m);
     c.reactions = c.reactions || [];
     c.reactions.unshift({ text: '它凑过来闻了闻……', source: 'local', ts: s.clock, food: food.name });
     ui.sheet = { type: 'detail', id: c.id }; render();
@@ -2576,16 +2973,30 @@
     const h = new Date(s.clock).getHours();
     if (h < 8 || h > 23) return;
     m.noticeDay = today;
-    const tr = pick(TRAINERS);
-    try {
-      if (host.pushPhoneNotif) host.pushPhoneNotif('mha', tr.name, tr.id === 'bakugo' ? '新秀杯开打了。别让我等太久。' : (tr.id === 'deku' ? '今天也一起来切磋一下吧！我在新秀杯等你。' : '新秀杯报名了。想打的话，随时来。'), '英雄兽录');
-    } catch (e) {}
+    const y = dayKey(s.clock - 86400000);
+    let recent = null;
+    TRAINERS.some((t) => {
+      const r = m.trainers && m.trainers[t.id];
+      if (r && r.lastResult && r.lastResult.day === y) { recent = { tr: t, won: !!r.lastResult.playerWon }; return true; }
+      return false;
+    });
+    const tr = recent ? recent.tr : pick(TRAINERS);
+    let msg;
+    if (recent && recent.won) {
+      msg = tr.id === 'bakugo' ? '昨天那场不算数。今天再来。' : (tr.id === 'deku' ? '昨天输给你了……我又想到新打法了！今天再来一场吧！' : '昨天那场，我想再打一次。');
+    } else if (recent) {
+      msg = tr.id === 'bakugo' ? '上次的结果，今天还想重温一遍吗？' : (tr.id === 'deku' ? '昨天谢谢指教！今天也来一场吧！' : '上次的打法，今天再试一次。');
+    } else {
+      msg = tr.id === 'bakugo' ? '新秀杯开打了。别让我等太久。' : (tr.id === 'deku' ? '今天也一起来切磋一下吧！我在新秀杯等你。' : '新秀杯报名了。想打的话，随时来。');
+    }
+    try { if (host.pushPhoneNotif) host.pushPhoneNotif('mha', tr.name, msg, '英雄兽录'); } catch (e) {}
     save();
   }
   function onOpen() {
     const s = st(); if (!s) return;
     const m = ensure(s);
     if (!m.starterChosen) { ui.tab = 'explore'; ui.sheet = null; render(); return; }
+    refreshSkinUnlocks(m);
     maybeDailyNpcNotice();
     ensureWilds(s, m);
     render();
@@ -2658,7 +3069,15 @@
         case 'confirm-forfeit': forfeitBattle(); return;
         case 'result-continue': handleResultContinue(); return;
         case 'result-cup-next': handleResultCupNext(); return;
+        case 'result-fest-next': handleResultFestNext(); return;
         case 'result-retry': handleResultRetry(); return;
+        case 'set-skin': setSkin(ensure(st()), btn.dataset.id, btn.dataset.skin); return;
+        case 'claim-quest': claimQuest(ensure(st()), btn.dataset.id); return;
+        case 'claim-dex': claimDexReward(ensure(st()), Number(btn.dataset.n)); return;
+        case 'pickup-tap': pickupTap(btn.dataset.id); return;
+        case 'landmark-tap': ui.sheet = { type: 'landmark', id: btn.dataset.id }; render(); return;
+        case 'easter-tap': ui.sheet = { type: 'easter', id: btn.dataset.id }; render(); return;
+        case 'fest-start': startFestFlow(false); return;
         case 'toggle-style': {
           const m = ensure(st()); m.artStyle = artStyle(m) === 'mono' ? 'color' : 'mono';
           save(); render(); toast(m.artStyle === 'mono' ? '已切换为黑白画风' : '已切换为彩色画风', 1600); return;

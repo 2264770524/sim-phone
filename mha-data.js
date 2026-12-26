@@ -109,7 +109,7 @@
     learn: [[8, 'smoke_bomb'], [12, 'chain_bomb'], [16, 'big_bang']],
     habitat: { home: 22, street: 28, park: 8, lake: 8 },
     intro: '整颗绿色的手榴弹身子，金色刺猬头，黑色眼罩，尾巴是一截灰色拉环。没有四肢，但移动起来一点也不慢。',
-    hints: ['深夜的家里、河坊街', '阴雨或下雪天也容易遇到'],
+    hints: ['深夜的雄英主校舍、1-A宿舍附近草丛', '阴雨或下雪天也容易遇到'],
     chatLines: ['引信别乱碰，会炸的。', '哼，今天看起来挺有精神嘛。', '别一直盯着我的拉环看。', '要出门？那我跟着。']
   });
   M.registerSpecies('deku_sheep', {
@@ -121,7 +121,7 @@
     learn: [[8, 'leaf_guard'], [12, 'root_bind'], [16, 'leap_kick']],
     habitat: { home: 14, street: 10, park: 34, lake: 27 },
     intro: '整身蓝绿色的蓬松羊毛，大团炸毛绿发，垂着两只内侧粉色的长耳，四只脚上穿着红色高帮球鞋。',
-    hints: ['清晨与白天的孤山公园、西湖', '咖啡馆、旧书店和画室附近'],
+    hints: ['清晨与白天的后山林间、雄英体育场边', '林间空地和花坛附近'],
     chatLines: ['咩……这里风很舒服。', '刚才那场，我记下来了。', '你走前面，我跟着。', '草叶沙沙响的时候，我就想打滚。']
   });
   M.registerSpecies('shoto_cat', {
@@ -133,7 +133,7 @@
     learn: [[8, 'ice_wall'], [12, 'heat_wave'], [16, 'ice_shard']],
     habitat: { home: 24, street: 14, park: 8, lake: 32 },
     intro: '一半红一半白的脸，异色瞳，尾尖一跳一跳地闪着冰晶和火苗。它睡觉时总要占两个位置。',
-    hints: ['家里、咖啡馆、西湖边', '下雨或下雪时更常出现'],
+    hints: ['1-A宿舍附近、食堂后门、雄英体育场边', '下雨或下雪时更常出现'],
     chatLines: ['别碰尾巴，冷的那边会结霜。', '这里的水声很轻。', '你走太快了。', '……我在听。']
   });
   M.registerSpecies('kirishima_dog', {
@@ -145,7 +145,7 @@
     learn: [[8, 'skull_crush'], [12, 'double_tackle'], [16, 'boulder_drop']],
     habitat: { home: 12, street: 30, park: 20, lake: 14 },
     intro: '红色刺猬头，颈圈上挂着 R 字领牌，背和肩头长着几块小岩片。看起来凶，其实很容易被夸得尾巴停不下来。',
-    hints: ['白天的河坊街、孤山公园', '跑步或走动多的地方'],
+    hints: ['白天的雄英主校舍前、后山林间', '跑步或走动多的地方'],
     chatLines: ['汪！今天也要硬气一点！', '岩石味道的风，闻着就踏实。', '你夸我一句，我能走快两步。', '有我在，别怕。']
   });
 
@@ -158,7 +158,7 @@
     learn: [[8, 'smoke_bomb'], [12, 'chain_bomb'], [16, 'big_bang']],
     habitat: { home: 20, street: 30, park: 12, lake: 8 },
     intro: '奶白色的吉娃娃，一对粉色大耳朵几乎竖到头顶，橙色眼罩纹配锯齿嘴，前腿套着绿色手榴弹护具，后脚是黑橙小靴。个子小，脾气很大。',
-    hints: ['河坊街、家·小区', '夜里更容易遇到'],
+    hints: ['雄英主校舍后侧、1-A宿舍附近', '夜里更容易遇到'],
     chatLines: ['汪！看什么看，想打架吗？', '别摸头，会炸的。', '这么点路就累了？跟紧我。', '哼，今天心情还行。']
   });
   M.registerSpecies('chimi_deku', {
@@ -170,7 +170,7 @@
     learn: [[8, 'leaf_guard'], [12, 'root_bind'], [16, 'leap_kick']],
     habitat: { home: 12, street: 8, park: 32, lake: 20 },
     intro: '一整只裹在青绿色猫耳连体衣里的小绿谷，蓬松的深绿头发从帽檐下探出来，圆眼睛、小雀斑、腼腆的笑，短短的胳膊和腿，身后还翘着一条圆滚滚的小尾巴。',
-    hints: ['孤山公园、西湖边', '清晨和白天更容易遇到'],
+    hints: ['后山林间、雄英体育场边', '清晨和白天更容易遇到'],
     chatLines: ['我、我会努力的！', '刚才那个对手，我记下来了。', '你走前面，我跟着你。', '唔……有点饿，想吃猪排饭。']
   });
   M.registerSpecies('chimi_bakugo', {
@@ -182,7 +182,7 @@
     learn: [[8, 'dizzy_bite'], [12, 'chain_bomb'], [16, 'big_bang']],
     habitat: { home: 18, street: 30, park: 10, lake: 8 },
     intro: '橙色猫耳连体衣裹得圆滚滚，两只圆角猫耳立在帽顶两侧，金色刺猬头和红眼睛露在外面，嘴角往下撇着，身后还翘着一条圆滚滚的小尾巴。',
-    hints: ['河坊街、家·小区', '夜里更容易遇到'],
+    hints: ['雄英主校舍附近、1-A宿舍后侧', '夜里更容易遇到'],
     chatLines: ['哈？连体衣怎么了，很暖和啊。', '别揪我的尾巴，会炸。', '要打就打，别磨蹭。', '辣的东西才够劲。']
   });
   M.registerSpecies('chimi_shoto', {
@@ -194,35 +194,35 @@
     learn: [[8, 'ice_wall'], [12, 'heat_wave'], [16, 'ice_shard']],
     habitat: { home: 18, street: 8, park: 10, lake: 32 },
     intro: '左边连体衣雪白、右边深红，帽子上的两只猫耳也是一白一红；白发垂在灰蓝眼睛旁，红发下露出带旧痕的蓝眼，安安静静地坐着，尾巴一半凉一半暖。',
-    hints: ['西湖边、家·小区', '下雨下雪天更容易遇到'],
-    chatLines: ['……湖边很安静。', '一半冷，一半暖，习惯了。', '荞麦面，还不错。', '你在看什么？']
+    hints: ['雄英体育场边、1-A宿舍附近', '下雨下雪天更容易遇到'],
+    chatLines: ['……这里风很轻。', '一半冷，一半暖，习惯了。', '荞麦面，还不错。', '你在看什么？']
   });
 
-  /* ================= 地图区域（四个连通区块） ================= */
-  M.registerZone('home', { name: '家·小区', emoji: '🏠', phonePlaces: ['home'], order: 1 });
-  M.registerZone('street', { name: '河坊街', emoji: '🏮', phonePlaces: ['street'], order: 2 });
-  M.registerZone('park', { name: '孤山公园', emoji: '🌳', phonePlaces: ['gushan', 'cafe', 'bookstore', 'studio'], order: 3 });
-  M.registerZone('lake', { name: '西湖边', emoji: '🌊', phonePlaces: ['xihu'], order: 4 });
+  /* ================= 地图区域（雄英高中校园，四个连通区块；内部 id 沿用旧名保证旧档兼容） ================= */
+  M.registerZone('home', { name: '1-A宿舍', emoji: '🏠', order: 1 });
+  M.registerZone('street', { name: '雄英主校舍', emoji: '🏫', order: 2 });
+  M.registerZone('park', { name: '后山林间', emoji: '🌳', order: 3 });
+  M.registerZone('lake', { name: '雄英体育场', emoji: '🏟️', order: 4 });
   M.zoneOrder = ['home', 'street', 'park', 'lake'];
 
   /* ================= 训练家（原名） ================= */
   M.trainers = [
     {
-      id: 'deku', name: '绿谷出久', title: '新人训练家', avatar: '谷', color: '#16a34a',
-      pixelImg: 'mha/pixel/trainer_deku.svg', mapPos: { zone: 'park', x: 11, y: 17 }, team: [['deku_sheep', 5, 'shy'], ['kirishima_dog', 4, 'bold']],
+      id: 'deku', name: '绿谷出久', title: '1-A · 训练家', avatar: '谷', color: '#16a34a',
+      pixelImg: 'mha/pixel/trainer_deku.svg', mapPos: { zone: 'park', x: 10, y: 16 }, team: [['deku_sheep', 5, 'shy'], ['kirishima_dog', 4, 'bold']],
       quote: '我叫绿谷出久！这是我第一次和别人认真对战，请多指教！',
       intro: '我叫绿谷出久！这是我第一次和别人认真对战，请多指教！',
       winLine: '白线之外……你真的很强。我会把今天记在笔记本里，下次带着新搭档再来！',
       loseLine: '太好了！我会把今天记在笔记本里！',
       persona: '绿谷出久，认真、礼貌、容易紧张，但一聊到伙伴和对战就会变得很专注；会记笔记，尊敬对手。',
-      chatLines: ['我、我有点紧张……不过我会认真打的！', '刚才我记了好多笔记，原来还可以这样换人。', '你的伙伴们看起来都很信赖你。', '下一次，我想试试新的招式搭配。', '新秀杯里有很多厉害的人，我想多学一点。'],
+      chatLines: ['在雄英训练的时候，我总觉得还能再努力一点。', '我、我有点紧张……不过我会认真打的！', '刚才我记了好多笔记，原来还可以这样换人。', '你的伙伴们看起来都很信赖你。', '下一次，我想试试新的招式搭配。', '新秀杯里有很多厉害的人，我想多学一点。'],
       afterWinLines: ['输给你之后，我把每一回合都记下来了。下次不会一样。', '你真的好强……不过我不会放弃的！', '我会回去再练的，下次再打一场吧！'],
       afterLoseLines: ['太好了！今天学到好多，谢谢你认真和我打。', '我会把这场记在笔记本里的。下次再来！'],
       quick: ['最近在练什么？', '新秀杯准备得怎么样？', '你的伙伴呢？']
     },
     {
-      id: 'bakugo', name: '爆豪胜己', title: '锋芒训练家', avatar: '爆', color: '#f97316',
-      pixelImg: 'mha/pixel/trainer_bakugo.svg', mapPos: { zone: 'street', x: 29, y: 5 }, team: [['dynamy', 6, 'bold'], ['shoto_cat', 5, 'calm']],
+      id: 'bakugo', name: '爆豪胜己', title: '1-A · 训练家', avatar: '爆', color: '#f97316',
+      pixelImg: 'mha/pixel/trainer_bakugo.svg', mapPos: { zone: 'street', x: 30, y: 6 }, team: [['dynamy', 6, 'bold'], ['shoto_cat', 5, 'calm']],
       quote: '别磨蹭。要打就快点，我可没耐心等人。',
       intro: '别磨蹭。要打就快点，我可没耐心等人。',
       winLine: '哈？我居然输了？……行吧，下次绝对把你炸飞。',
@@ -234,14 +234,14 @@
       quick: ['你最近在练什么招式？', '新秀杯你参加吗？', '爆炸蛋子听你的吗？']
     },
     {
-      id: 'shoto', name: '轰焦冻', title: '冷静训练家', avatar: '轰', color: '#3b82f6',
-      pixelImg: 'mha/pixel/trainer_shoto.svg', mapPos: { zone: 'lake', x: 32, y: 13 }, team: [['shoto_cat', 6, 'calm'], ['deku_sheep', 5, 'shy']],
+      id: 'shoto', name: '轰焦冻', title: '1-A · 训练家', avatar: '轰', color: '#3b82f6',
+      pixelImg: 'mha/pixel/trainer_shoto.svg', mapPos: { zone: 'lake', x: 31, y: 18 }, team: [['shoto_cat', 6, 'calm'], ['deku_sheep', 5, 'shy']],
       quote: '你的队伍搭配……有点意思。来一场吧。',
       intro: '你的队伍搭配……有点意思。来一场吧。',
       winLine: '我输了。你的判断比我快。',
       loseLine: '承让。下次我会换一种打法。',
       persona: '轰焦冻，冷静、直白、话少，不怎么说客套话；对强弱和战术看得很清楚，提到猫会稍微柔和。',
-      chatLines: ['湖边风很冷，轰猫倒是很自在。', '你的换人时机不错。', '我在想，下一场要不要先换气。', '……嗯，今天状态可以。', '有空的话，再打一场。'],
+      chatLines: ['体育场的风很冷，轰猫倒是很自在。', '你的换人时机不错。', '我在想，下一场要不要先换气。', '……嗯，今天状态可以。', '有空的话，再打一场。'],
       afterWinLines: ['你的判断比我快。下次我会换一种打法。', '这场我记下了。回去重新想一遍。', '输了就是输了。下次再打。'],
       afterLoseLines: ['承让。下次我会换一种打法。', '打得不错。不过还没结束。', '……你的队伍，比看起来更难对付。'],
       quick: ['你的轰猫最近怎么样？', '新秀杯你怎么看？', '有什么对战建议吗？']
@@ -269,4 +269,93 @@
     ball: { name: '精灵球', emoji: '🔴', price: 20, desc: '标准捕捉球，野外遇到伙伴时使用。' },
     great: { name: '高级球', emoji: '🔵', price: 60, desc: '捕捉率更高的球，球壳上有一圈蓝色反光。' }
   };
+  /* ================= 皮肤（每个伙伴独立换装，不改变物种与数值） ================= */
+  M.skins = [
+    { id: 'default', name: '原色', icon: '✨', desc: '它原本的样子。', unlock: 'free', unlockText: '默认拥有' },
+    { id: 'ua', name: '雄英校服', icon: '🎓', desc: '白蓝校服配色，像刚放学就赶来训练。', unlock: 'feedTotal', unlockText: '累计投喂 5 次解锁' },
+    { id: 'night', name: '夜间训练', icon: '🌙', desc: '夜训场的深蓝配色，安静又专注。', unlock: 'night', unlockText: '在夜里（19:00~5:00）收服一只伙伴解锁' },
+    { id: 'champion', name: '新秀杯冠军', icon: '👑', desc: '金色冠军配色，带着奖杯的反光。', unlock: 'champion', unlockText: '拿下一次新秀杯冠军解锁' }
+  ];
+
+  /* ================= 图鉴里程碑奖励（雄英研究所发放） ================= */
+  M.dexRewards = [
+    { n: 2, money: 60, ball: 3, title: '', label: '收服 2 种' },
+    { n: 4, money: 120, great: 2, title: '', label: '收服 4 种' },
+    { n: 6, money: 200, great: 2, title: '雄英图鉴·见习研究员', label: '收服 6 种' },
+    { n: 8, money: 400, great: 5, title: '雄英图鉴·研究员', label: '收服全部 8 种' }
+  ];
+
+  /* ================= 雄英研究所 · 每日委托模板 ================= */
+  M.questTemplates = [
+    { kind: 'feed', need: 3, text: '给伙伴投喂 3 次', money: 40, ball: 1 },
+    { kind: 'catch', need: 1, text: '收服 1 只野生英雄兽', money: 50, ball: 2 },
+    { kind: 'win_trainer', need: 1, text: '战胜 1 位训练家或体育祭对手', money: 60, ball: 1 },
+    { kind: 'win_wild', need: 2, text: '赢下 2 场野生对战', money: 35, food: { key: 'berry', n: 2 } },
+    { kind: 'feed_liked', need: 2, text: '喂 2 次伙伴最爱吃的食物', money: 45, great: 1 },
+    { kind: 'boss', need: 1, text: '收服或打赢 1 只头目英雄兽', money: 120, great: 1 }
+  ];
+
+  /* ================= 雄英小彩蛋 NPC（校园里的老师，只聊天不战斗） ================= */
+  M.easterNpcs = [
+    {
+      id: 'allmight', name: '欧尔麦特', title: '雄英教师', avatar: '麦', color: '#eab308',
+      mapPos: { x: 33, y: 6 }, pixelImg: 'mha/pixel/npc_allmight.svg',
+      note: '雄英高中的老师，曾经是被称为“和平的象征”的职业英雄。',
+      lines: ['已经没事了！要问为什么？因为我来了！', 'Plus Ultra！——哈哈，雄英的校训，就是这样。', '少年，训练也好，对战也好，都别停下脚步！']
+    },
+    {
+      id: 'aizawa', name: '相泽消太', title: '1年A组班主任', avatar: '相', color: '#475569',
+      mapPos: { x: 7, y: 13 }, pixelImg: 'mha/pixel/npc_aizawa.svg',
+      note: '1年A组的班主任，英雄名“橡皮头”，个性是抹消。',
+      lines: ['……别堵在路口，讲点合理性。', '睡眠不足的时候，判断力会下降。你也一样。', '做该做的事，别浪费时间。']
+    }
+  ];
+
+  /* ================= 校园地标（点一下看一段雄英的日常） ================= */
+  M.landmarks = [
+    { id: 'dorm', name: '1年A组宿舍', icon: '🏠', x: 8, y: 4, title: '1年A组宿舍',
+      lines: ['1年A组的生活区。厨房、澡堂和每个人的房间都在这里。', '厨房冰箱上贴着便签：“夜宵做完记得把锅洗了。”'] },
+    { id: 'plaque', name: '校训碑', icon: '📜', x: 24, y: 6, title: '雄英校训碑',
+      lines: ['石碑上刻着雄英高中的名字，下面是一行校训：Plus Ultra。', '意思是“更进一步”——不要停在原地，继续向前。', '碑侧刻着校长的署名：根津。'] },
+    { id: 'class1a', name: '1年A组', icon: '🚪', x: 29, y: 5, title: '1年A组教室',
+      lines: ['门牌上写着：1年A组。', '班主任是相泽消太；班长是饭田天哉，副班长是八百万百。', '教室里整整齐齐摆着二十张桌子。'] },
+    { id: 'cafeteria', name: '食堂', icon: '🍱', x: 26, y: 5, title: '食堂「午餐英雄」',
+      lines: ['食堂掌勺的是职业英雄「午餐英雄」。', '他做饭的动作快到眼睛跟不上，味道却一点不含糊。', '今日特餐：猪排饭、麻婆豆腐、荞麦面。'] },
+    { id: 'sportsboard', name: '体育祭公告', icon: '🏆', x: 22, y: 16, title: '雄英体育祭公告板',
+      lines: ['雄英体育祭，一年级的三项赛事：障碍赛跑、骑马战、1对1淘汰战。', '公告栏最下面贴着一行往届成绩：冠军——爆豪胜己。', '“想参加的人，去对战页报名。”'] },
+    { id: 'usj', name: 'USJ 指示牌', icon: '🚌', x: 33, y: 16, title: 'USJ 灾害训练场',
+      lines: ['「灾害训练场 USJ」——坐上大巴，去校外参加救援演习。', '13号老师会在这里教大家如何在灾害现场优先救人。'] }
+  ];
+
+  /* ================= 雄英体育祭（动漫三项赛事：障碍赛跑 → 骑马战 → 1对1淘汰战） ================= */
+  M.festival = {
+    title: '雄英体育祭',
+    stages: [
+      { id: 'obstacle', name: '障碍赛跑', icon: '🏃', rule: '4 公里绕校跑，窄路、障碍都拦不住要冲线的人。',
+        intro: '先跑过第一道障碍的人先走！', winLine: '……被超了。下一项目不会输。', loseLine: '脚程不错。后面还有骑马战。',
+        foe: { name: '小森', title: '体育祭 · 障碍赛跑', avatar: '森', color: '#16a34a', scale: 0, team: [['dynamy', 5, 'bold'], ['deku_sheep', 5, 'shy']] } },
+      { id: 'cavalry', name: '骑马战', icon: '🐎', rule: '两到四人组队，骑手头上系着分值头巾。抢走对面的头巾，同时别让自己的掉下来。',
+        intro: '骑马战开始——盯紧对面的头巾！', winLine: '头巾被抢走了……可恶。', loseLine: '好！头巾是我们的了！',
+        foe: { name: '阿铁 & 凛', title: '体育祭 · 骑马战', avatar: '铁', color: '#b45309', scale: 1, team: [['kirishima_dog', 6, 'bold'], ['shoto_cat', 6, 'calm']] } },
+      { id: 'tournament', name: '1对1淘汰战', icon: '🏆', rule: '最后的 1对1 淘汰战。赢了这场，你就是这届雄英体育祭的冠军。',
+        intro: '决赛了。全校都在看，别让我失望。', winLine: '……这届的冠军，先让给你。下次我赢回来。', loseLine: '冠军还是我的。你还差远了。',
+        foe: { name: '爆豪胜己', title: '体育祭 · 1对1决赛', avatar: '爆', color: '#f97316', scale: 2, team: [['dynamy', 7, 'bold'], ['shoto_cat', 7, 'calm']] } }
+    ]
+  };
+})();
+
+/* ================= 雄英小彩蛋（物种页） ================= */
+(function () {
+  const M = window.MHA = window.MHA || {};
+  const EGG = {
+    dynamy: '爆豪胜己嘴上嫌它吵、嫌它炸得满身烟灰，每次对战却总第一个把它派上场。',
+    deku_sheep: '绿谷出久随身带着一本写满英雄分析的笔记，给绿谷羊顺毛时也会顺手记上两页。',
+    shoto_cat: '轰焦冻偏爱凉的东西，给轰猫点荞麦面时会先把面吹凉再推过去。',
+    kirishima_dog: '切岛锐儿郎的个性是「硬化」，总把“够爷们”挂在嘴边；切岛狗也爱挺起胸口等人夸。',
+    bakudog: '爆吉个子小嗓门大，一炸毛，爆豪胜己就一边嫌它吵一边丢过去一块麻婆豆腐。',
+    chimi_deku: '麻chimi 会学着绿谷出久的样子小声念招式名，念错了会自己捂住嘴。',
+    chimi_bakugo: '猴chimi 一被夸就炸毛嘴硬，和爆豪胜己一个脾气。',
+    chimi_shoto: '轰chimi 左边怕热右边怕冷，递荞麦面得摆正中间才肯动筷子。'
+  };
+  Object.keys(EGG).forEach(function (id) { if (M.species && M.species[id]) M.species[id].egg = EGG[id]; });
 })();

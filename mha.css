@@ -555,3 +555,48 @@ button.mha-starter-card, button.mha-dex-card { font-family: inherit; color: inhe
 /* 弹层永远压在地图方向键和野遇卡之上 */
 #app-mha .mha-overlay { z-index: 200; }
 #app-mha .mha-ball-layer { z-index: 220; }
+
+/* ================= 雄英高中版新增：皮肤 / 头目 / 委托 / 图鉴 / 体育祭 / 地图实体 ================= */
+.mha-art.mha-skin-ua { filter: saturate(.84) hue-rotate(6deg) drop-shadow(0 0 2px rgba(56,189,248,.85)) drop-shadow(0 0 1px rgba(255,255,255,.9)); }
+.mha-art.mha-skin-night { filter: brightness(.8) saturate(.9) drop-shadow(0 0 5px rgba(96,165,250,.8)); }
+.mha-art.mha-skin-champion { filter: saturate(1.2) drop-shadow(0 0 5px rgba(250,204,21,.95)); }
+#app-mha.mha-mono .mha-art.mha-skin-ua,
+#app-mha.mha-mono .mha-art.mha-skin-night,
+#app-mha.mha-mono .mha-art.mha-skin-champion { filter: grayscale(1) contrast(1.1) drop-shadow(0 0 2px rgba(255,255,255,.55)); }
+
+.mha-boss-tag { display: inline-block; font-size: 9.5px; font-weight: 800; color: #451a03; background: linear-gradient(135deg, #fde047, #f59e0b); border-radius: 6px; padding: 1px 5px; margin-right: 4px; vertical-align: 1px; letter-spacing: .3px; }
+.mha-mini-tag.boss { color: #451a03; background: linear-gradient(135deg, #fde047, #f59e0b); border-color: transparent; }
+
+.mha-egg-panel { border-color: rgba(250,204,21,.35) !important; background: linear-gradient(180deg, rgba(250,204,21,.1), rgba(15,23,42,.6)) !important; }
+.mha-egg-panel .mha-panel-note { font-size: 12px; line-height: 1.75; color: #e2e8f0; }
+
+.mha-skin-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+.mha-skin-btn { text-align: left; display: flex; flex-direction: column; gap: 3px; padding: 8px 9px; border-radius: 11px; border: 1px solid rgba(148,163,184,.28); background: rgba(15,23,42,.55); color: #e2e8f0; cursor: pointer; font-family: inherit; }
+.mha-skin-btn.active { border-color: #38bdf8; background: rgba(56,189,248,.16); box-shadow: 0 0 0 1px rgba(56,189,248,.45) inset; }
+.mha-skin-btn.locked { opacity: .58; }
+.mha-skin-ico { font-size: 15px; line-height: 1; }
+.mha-skin-nm { font-size: 12px; font-weight: 700; }
+.mha-skin-ds { font-size: 10px; line-height: 1.45; color: #94a3b8; }
+.mha-skin-tag { background: rgba(56,189,248,.16); color: #7dd3fc; border-color: rgba(56,189,248,.4); }
+
+.mha-quest-row { display: flex; align-items: center; gap: 8px; padding: 8px 9px; border-radius: 10px; background: rgba(15,23,42,.5); border: 1px solid rgba(148,163,184,.18); margin-top: 6px; }
+.mha-quest-main { flex: 1; min-width: 0; }
+.mha-quest-text { font-size: 11.5px; font-weight: 600; color: #e2e8f0; line-height: 1.45; }
+.mha-quest-sub { font-size: 10px; color: #94a3b8; margin-top: 2px; }
+.mha-quest-pill { flex: none; font-size: 10.5px; font-weight: 700; padding: 5px 9px; border-radius: 999px; background: rgba(148,163,184,.16); color: #cbd5e1; border: 1px solid rgba(148,163,184,.25); white-space: nowrap; }
+.mha-quest-pill.ready { background: linear-gradient(135deg, #fbbf24, #f97316); color: #431407; border-color: transparent; cursor: pointer; }
+.mha-quest-pill.done { background: rgba(34,197,94,.16); color: #86efac; border-color: rgba(34,197,94,.35); }
+
+.mha-fest-card { margin: 0 0 10px; padding: 10px 11px; border-radius: 13px; background: linear-gradient(135deg, rgba(249,115,22,.2), rgba(220,38,38,.16)); border: 1px solid rgba(249,115,22,.4); }
+.mha-fest-card .mha-fest-title { font-size: 13px; font-weight: 800; color: #ffedd5; display: flex; align-items: center; gap: 6px; }
+.mha-fest-card .mha-fest-sub { font-size: 10.5px; color: #fed7aa; line-height: 1.6; margin-top: 4px; }
+
+.mha-entity-easter { width: 32px; height: 32px; }
+.mha-entity-easter img { width: 32px; height: 32px; image-rendering: pixelated; display: block; pointer-events: none; filter: drop-shadow(0 3px 2px rgba(0,0,0,.35)); }
+.mha-entity-easter::after { content: '✨'; position: absolute; top: -4px; right: -4px; font-size: 9px; }
+.mha-entity-landmark { width: 30px; height: 30px; opacity: .95; }
+.mha-entity-landmark .mha-entity-icon { font-size: 18px; line-height: 30px; text-align: center; display: block; pointer-events: none; filter: drop-shadow(0 2px 2px rgba(0,0,0,.45)); }
+.mha-entity-pickup { width: 26px; height: 26px; animation: mhaPickupFloat 1.8s ease-in-out infinite; }
+.mha-entity-pickup .mha-entity-icon { font-size: 15px; line-height: 26px; text-align: center; display: block; pointer-events: none; filter: drop-shadow(0 2px 2px rgba(0,0,0,.4)); }
+@keyframes mhaPickupFloat { 0%,100% { transform: translate(var(--tx, 0), 0); } 50% { filter: brightness(1.25); } }
+.mha-landmark-body { font-size: 12px; line-height: 1.8; color: #dbeafe; white-space: pre-line; }
