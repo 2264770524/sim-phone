@@ -57,7 +57,7 @@
       social: { watched: {}, feed: [] },
       world: { day: '', sessions: [], seq: 0 },
       appointments: [], incoming: [], incomingSeq: 0,
-      festival: { lastDay: '', lastResult: null, run: null },
+      festival: { lastDay: '', lastResult: null, run: null, medals: { gold: 0, silver: 0, bronze: 0 } },
       license: { passed: false, day: '', attempts: 0, lastTryDay: '', best: 0, last: null },
       examRun: null
     };
@@ -118,6 +118,8 @@
     if (typeof sp.festival.lastDay !== 'string') sp.festival.lastDay = '';
     if (!('lastResult' in sp.festival)) sp.festival.lastResult = null;
     if (!('run' in sp.festival)) sp.festival.run = null;
+    if (!sp.festival.medals || typeof sp.festival.medals !== 'object') sp.festival.medals = { gold: 0, silver: 0, bronze: 0 };
+    ['gold', 'silver', 'bronze'].forEach(k => { if (!Number.isFinite(sp.festival.medals[k])) sp.festival.medals[k] = 0; });
     if (!sp.license || typeof sp.license !== 'object') sp.license = { passed: false, day: '', attempts: 0, lastTryDay: '', best: 0, last: null };
     if (typeof sp.license.passed !== 'boolean') sp.license.passed = false;
     if (typeof sp.license.day !== 'string') sp.license.day = '';
@@ -366,7 +368,9 @@
       ? `<div class="sp-cred-row"><span class="sp-cred-ico">🎓</span><div><b>仮免许（模拟）</b><small>${esc(lic.day || '')} 通过 · 最高平均 ${Number(lic.best) || 0} 分 · 考了 ${Number(lic.attempts) || 1} 次</small></div><em class="ok">已取得</em></div>`
       : `<div class="sp-cred-row"><span class="sp-cred-ico lock">🎓</span><div><b>仮免许（模拟）</b><small>${esc(licenseStatusText(sp).text)}</small></div><em>${sp.examRun && !sp.examRun.finished && sp.examRun.day === todayKey() ? '进行中' : (licenseEligible(sp) ? '可报名' : '未解锁')}</em></div>`;
     const fl = sp.festival && sp.festival.lastResult;
-    const festBlock = `<div class="sp-cred-row"><span class="sp-cred-ico">🎪</span><div><b>雄英体育祭</b><small>${fl ? `${esc(fl.day)} · 总分 ${fl.playerTotal}${fl.bonus ? ` · 奖金 ¥${fl.bonus}` : ''}` : '还没有参加过，去训练页报名'}</small></div><em class="${fl && fl.rank === 1 ? 'ok' : ''}">${fl ? `第 ${fl.rank} 名` : '未参加'}</em></div>`;
+    const fmedals = (sp.festival && sp.festival.medals) || {};
+    const fmedalTxt = (Number(fmedals.gold) || Number(fmedals.silver) || Number(fmedals.bronze)) ? ` · 🥇${Number(fmedals.gold) || 0} 🥈${Number(fmedals.silver) || 0} 🥉${Number(fmedals.bronze) || 0}` : '';
+    const festBlock = `<div class="sp-cred-row"><span class="sp-cred-ico">🎪</span><div><b>雄英体育祭</b><small>${fl ? `${esc(fl.day)} · 总分 ${fl.playerTotal}${fl.bonus ? ` · 奖金 ¥${fl.bonus}` : ''}${fmedalTxt}` : '还没有参加过，去训练页报名'}</small></div><em class="${fl && fl.rank === 1 ? 'ok' : ''}">${fl ? `${fl.medal === 'gold' ? '🥇' : fl.medal === 'silver' ? '🥈' : fl.medal === 'bronze' ? '🥉' : ''}第 ${fl.rank} 名` : '未参加'}</em></div>`;
     const tip = pick([
       '障碍冲刺：先看障碍种类再动，矮栏上滑、低杆下滑、箱子就换道。',
       '救援行动：准星移到被困者身上再松手，靠得越准分越高。',
@@ -385,7 +389,7 @@
         </div>
       </div>
       <div class="sp-panel"><div class="sp-panel-title">📊 能力面板</div>${attrRows}</div>
-      <div class="sp-panel"><div class="sp-panel-title">🎓 资格与荣誉</div><div class="sp-cred-list">${licBlock}${festBlock}</div></div>
+      <div class="sp-panel"><div class="sp-panel-title">🎓 资格与荣誉</div><div class="sp-cred-list">${licBlock}${festBlock}</div>${lic.passed ? licenseCardHtml(sp) : ''}</div>
       <div class="sp-panel"><div class="sp-panel-title">🎖 训练徽章 <small>${achievementsOf(sp).filter((b) => b.got).length}/${achievementsOf(sp).length}</small></div><div class="sp-badges">${badges}</div></div>
       <div class="sp-panel"><div class="sp-panel-title">🏆 各项最佳</div>${bestRows}</div>
       <div class="sp-panel"><div class="sp-panel-title">📒 训练记录</div>${hist}</div>
@@ -1105,14 +1109,60 @@
       return { npc: name, isPlayer: false, scores, total, avg: Math.round(total / 4) };
     });
   }
+  const FEST_DECL = {
+    '小柚': ['第一次参加体育祭，我会把每项都当成画稿最后一笔认真画完。', '我会尽力的，输了也不丢人吧……大概。'],
+    '妹妹': ['哥你别放水，我可不会让着你。', '体育祭而已，我认真起来可是很吓人的。'],
+    '陆野': ['老规矩，场上见真章，谁输谁请客。', '四门全上，这次我可没打算留手。'],
+    '陈默': ['我算过了，稳着来就能赢。', '别看我平时不出门，体能可没落下。'],
+    '苏晴': ['体育祭，重在参与——不过我可不打算输。', '按自己的节奏来，名次随缘。']
+  };
+  const FEST_DECL_GENERIC = ['四门都报了，场上见。', '这次想拿个好名次。'];
+  function festDeclFallback(name) {
+    const list = FEST_DECL[name] || FEST_DECL_GENERIC;
+    const rng = makeRng('fest-decl:' + todayKey() + ':' + name);
+    return list[Math.floor(rng() * list.length)];
+  }
+  async function genFestivalDeclares(run) {
+    if (!run || !run.declares) return;
+    const npcs = (run.npcResults || []).map(r => r.npc);
+    npcs.forEach(name => { if (!run.declares[name]) run.declares[name] = festDeclFallback(name); });
+    save();
+    const el0 = app(); if (el0 && el0.classList.contains('open') && ui.view === 'festival') render();
+    const s0 = st();
+    const useLLM = !!(s0 && s0.settings && s0.settings.useLLM && typeof host.npcThink === 'function');
+    if (!useLLM) { save(); return; }
+    for (const name of npcs) {
+      try {
+        const scene = `雄英高校正在举办「雄英体育祭」，你是参赛选手${name}，赛前要对同场选手（包括玩家）说一句赛前宣言。`;
+        const user = '用你平时说话的口吻来一句 15~30 字的赛前宣言，有干劲或符合你的性格；不要编造具体分数或名次，不要提规则。只输出宣言文字。';
+        const t = await withTimeout(host.npcThink(name, scene, { user, rules: '只输出要说的赛前宣言，不要引号、括号、旁白、角色名。', maxTokens: 60 }), 8000);
+        const line = cleanAiLine(t, 40);
+        const cur = st() && st().sport && st().sport.festival && st().sport.festival.run;
+        if (line && cur && cur === run) { run.declares[name] = line; save(); }
+        if (line && run === (st() && st().sport && st().sport.festival && st().sport.festival.run)) {
+          const el = app(); if (el && el.classList.contains('open') && ui.view === 'festival') render();
+        }
+      } catch (e) {}
+    }
+  }
   function startFestival() {
     const sp = ensureSport(st()); if (!sp) return;
     const run = sp.festival.run;
     if (!run || run.finished) {
       const cd = festivalCooldown(sp);
       if (cd > 0) { toast(`距离下一届体育祭还有 ${cd} 天`, 2000); return; }
-      sp.festival.run = { day: todayKey(), events: {}, order: COURSE_ORDER.slice(), npcResults: festivalNpcs(sp), startedAt: simClock(), finished: false };
+      const today = todayKey();
+      const rng = makeRng('festival-draw:' + today);
+      const order = COURSE_ORDER.slice();
+      for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); const t = order[i]; order[i] = order[j]; order[j] = t; }
+      const npcResults = festivalNpcs(sp);
+      const declares = {}; npcResults.forEach(r => { declares[r.npc] = ''; });
+      sp.festival.run = { day: today, events: {}, order, npcResults, declares, lastNote: '', lastNoteCid: '', startedAt: simClock(), finished: false };
       save();
+      genFestivalDeclares(sp.festival.run);
+      ui.view = 'festival'; ui.special = null; ui.result = null; render();
+      toast(`🎲 抽签结果：第一项「${COURSES[order[0]].name}」`, 2600);
+      return;
     }
     ui.view = 'festival'; ui.special = null; ui.result = null; render();
   }
@@ -1122,13 +1172,29 @@
     const cur = run.order.find(cid => !run.events[cid]); if (!cur) return;
     startCourse(cur, null, 'festival');
   }
+  function festivalEventNote(run, courseId, rating) {
+    const d = COURSES[courseId]; if (!d) return '';
+    const all = (run.npcResults || []).map(r => ({ npc: r.npc, v: (r.scores && r.scores[courseId]) || 0 }));
+    const sorted = all.concat([{ npc: '你', v: rating, me: true }]).sort((a, b) => b.v - a.v);
+    const rank = sorted.findIndex(x => x.me) + 1;
+    const top = sorted[0];
+    const ahead = sorted.slice(0, rank - 1).map(x => x.npc);
+    const behind = all.filter(x => x.v < rating).map(x => x.npc);
+    let tail = '';
+    if (rank === 1) tail = all.slice(0, 2).map(x => `${x.npc}（${x.v}）`).join('、') + '都没压住你';
+    else if (rank <= 3) tail = `被${ahead.join('、')}压了一头` + (behind.length ? `，压过了${behind.join('、')}` : '');
+    else tail = `${ahead.slice(0, 2).join('、')}等 ${ahead.length} 人都比这项高，下一项得找回场子`;
+    return `${d.icon} ${d.name}：你拿到 ${rating} 分，本项在 ${sorted.length} 人里排第 ${rank}（第一是 ${top.npc} ${top.v} 分）——${tail}。`;
+  }
   function handleFestivalFinish(sp, courseId, res) {
     const run = sp.festival && sp.festival.run; if (!run) return false;
     run.events[courseId] = { rating: clamp(Math.round(Number(res.rating) || 0), 0, 100), scoreText: res.scoreText || '', title: res.title || '' };
     const remaining = run.order.filter(cid => !run.events[cid]);
     if (remaining.length) {
+      run.lastNote = festivalEventNote(run, courseId, run.events[courseId].rating);
+      run.lastNoteCid = courseId;
       save(); ui.view = 'festival'; ui.special = null; ui.result = null; ui.courseId = null; render();
-      toast(`${(COURSES[courseId] || {}).name || '项目'}完成，继续下一项`, 2000);
+      toast(`${(COURSES[courseId] || {}).name || '项目'}完成，看看当前积分榜`, 2200);
       return true;
     }
     const playerScores = {}; let total = 0;
@@ -1138,6 +1204,7 @@
     const rows = (run.npcResults || []).map(r => Object.assign({}, r)).concat([playerRow]).sort((a, b) => b.total - a.total || b.avg - a.avg);
     rows.forEach((r, i) => { r.rank = i + 1; });
     const rank = rows.find(r => r.isPlayer).rank;
+    const medal = rank === 1 ? 'gold' : rank === 2 ? 'silver' : rank === 3 ? 'bronze' : '';
     const bonus = rank === 1 ? 180 : rank === 2 ? 80 : rank === 3 ? 30 : 0;
     if (bonus > 0) {
       try {
@@ -1146,6 +1213,10 @@
         if (host.updateStatsUI) host.updateStatsUI();
       } catch (e) {}
     }
+    if (medal) {
+      if (!sp.festival.medals) sp.festival.medals = { gold: 0, silver: 0, bronze: 0 };
+      sp.festival.medals[medal] = (Number(sp.festival.medals[medal]) || 0) + 1;
+    }
     rows.filter(r => !r.isPlayer).forEach(r => {
       try {
         if (host.npcTrainingMem) host.npcTrainingMem(r.npc, `参加了雄英体育祭，四项总分 ${r.total}，在 ${rows.length} 人里排第 ${r.rank} 名（玩家排第 ${rank} 名）`, { weight: 4, id: 'festival:' + run.day + ':' + r.npc });
@@ -1153,11 +1224,11 @@
       } catch (e) {}
     });
     sp.festival.lastDay = todayKey();
-    sp.festival.lastResult = { day: run.day, finishedAt: simClock(), rows, rank, bonus, playerTotal: total };
+    sp.festival.lastResult = { day: run.day, finishedAt: simClock(), rows, rank, bonus, medal, playerTotal: total };
     sp.festival.run = null;
     save();
     ui.view = 'festival'; ui.special = null; ui.courseId = null; ui.result = null; render();
-    toast(rank === 1 ? '🏆 雄英体育祭冠军！' : `体育祭结束，第 ${rank} 名`, 2800);
+    toast(rank === 1 ? '🥇 雄英体育祭冠军！' : rank === 2 ? '🥈 体育祭结束，第 2 名' : rank === 3 ? '🥉 体育祭结束，第 3 名' : `体育祭结束，第 ${rank} 名`, 2800);
     return true;
   }
 
@@ -1186,12 +1257,80 @@
     if (sp.examRun && !sp.examRun.finished && sp.examRun.day === todayKey()) return '考试进行中';
     return '三科连考 · 可报名';
   }
+  function examFallbackComment(courseId, rating, failed) {
+    const d = COURSES[courseId] || {}; const t = d.tutor || '教官'; const nm = d.name || '这一科';
+    if (failed) return `${t}：「${nm}只拿了 ${rating} 分，离 ${EXAM_PASS_PER} 分还差 ${Math.max(1, EXAM_PASS_PER - rating)} 分。问题不在运气，回去把这一项练到 60 分以上再来补考。」`;
+    const good = rating >= 80 ? '很漂亮' : rating >= 65 ? '算稳' : '擦着线过了';
+    return `${t}：「${nm} ${rating} 分，${good}。${rating >= 80 ? '别飘，下一科照样按这个标准来。' : '下一科别松劲，合格看的是三科。'}」`;
+  }
+  function examFallbackSummary(passed, avg, failedStage, scores) {
+    if (passed) return `相泽消太：「合格。平均 ${avg} 分，执照只是起点，别把今天的成绩当成上限。」`;
+    if (failedStage) {
+      const d = COURSES[failedStage] || {};
+      return `相泽消太：「${d.name || '有一科'}没过线，这次就到这。明天还有一次机会，别把时间浪费在后悔上。」`;
+    }
+    return `相泽消太：「三科单科都过了，平均 ${avg} 分还是差一点。回去把最低的那科补上来，补考见。」`;
+  }
+  function examAdvice(sp, failedStage, avg, scores) {
+    if (failedStage) {
+      const d = COURSES[failedStage] || {}; const sc = Number(scores && scores[failedStage]) || 0;
+      const cur = Number(sp.best && sp.best[failedStage]) || 0;
+      const target = cur < 60 ? 60 : Math.min(80, Math.max(62, cur + 5));
+      const nm = d.name || '这一科';
+      if (cur >= EXAM_PASS_PER) return `下一步：回训练场把「${nm}」再练到 ${target} 分以上（档案最佳 ${cur} 分，这次考了 ${sc} 分——不是不会，是不稳），补考时这一科要稳在 ${EXAM_PASS_PER} 分以上；其他科也别放下，平均要过 ${EXAM_PASS_AVG} 分。`;
+      return `下一步：回训练场把「${nm}」至少练到 ${target} 分（现在档案最佳 ${cur} 分，这次考了 ${sc} 分），补考时这一科要拿到 ${EXAM_PASS_PER} 分以上；其他科也别放下，平均要过 ${EXAM_PASS_AVG} 分。`;
+    }
+    const list = EXAM_STAGES.map(id => ({ id, v: Number(scores && scores[id]) || 0 })).sort((a, b) => a.v - b.v);
+    const low = list[0]; const d = COURSES[low.id] || {};
+    return `下一步：三科单科都过了，但平均 ${avg} 分差 ${Math.max(1, EXAM_PASS_AVG - avg)} 分。把最低的「${d.name || ''}」（${low.v} 分）再提 5~10 分，明天补考会稳很多。`;
+  }
+  async function genExamComment(run, courseId, rating, failed) {
+    try {
+      const s0 = st();
+      if (!s0 || !s0.settings || !s0.settings.useLLM || typeof host.npcThink !== 'function') return;
+      const d = COURSES[courseId] || {}; const tutor = d.tutor || '教官';
+      const scene = `雄英高校正在举行执照模拟考（仮免许模拟考），你是${tutor}，负责「${d.name}」这一科。玩家刚考完你负责的这一科。`;
+      const user = `请给你负责的考生一句 20~40 字的教官点评：这一科考了 ${rating} 分（合格线 ${EXAM_PASS_PER} 分，${failed ? '没合格，考试中止' : (rating >= 80 ? '成绩很漂亮' : '合格')}）。语气符合你的性格，肯定一处或指出一个具体问题，再给一句下一步建议；不要编造分数以外的成绩，不要提规则。只输出点评。`;
+      const t = await withTimeout(host.npcThink(tutor, scene, { user, rules: '只输出教官点评，不要引号、括号、旁白、角色名。', maxTokens: 90 }), 9000);
+      const line = cleanAiLine(t, 60);
+      if (!line) return;
+      const cur = st() && st().sport && st().sport.examRun;
+      if (cur && cur === run) {
+        if (!cur.comments) cur.comments = {};
+        cur.comments[courseId] = `${tutor}：${line}`;
+        save();
+        const el = app(); if (el && el.classList.contains('open') && ui.view === 'exam') render();
+      } else if (cur && cur.finished && cur.day === run.day && cur.comments) {
+        cur.comments[courseId] = `${tutor}：${line}`; save();
+      }
+    } catch (e) {}
+  }
+  async function genExamSummary(run, passed, avg, failedStage, scores) {
+    try {
+      const s0 = st();
+      if (!s0 || !s0.settings || !s0.settings.useLLM || typeof host.npcThink !== 'function') return;
+      const per = EXAM_STAGES.map(id => `${(COURSES[id] || {}).name} ${Number(scores && scores[id]) || 0} 分`).join('、');
+      const scene = '雄英高校正在举行执照模拟考（仮免许模拟考），你是相泽消太（雄英高中1-A班主任），作为主考官给玩家这次考试做总结。';
+      const user = `请给考生一句 20~45 字的总结点评：结果${passed ? '合格' : '不合格'}，平均 ${avg} 分（${per}${failedStage ? `，${(COURSES[failedStage] || {}).name}没过线` : ''}）。语气符合你的性格，不吹捧也不挖苦过火，给一句实在的下一步；不要编造，不要提规则。只输出点评。`;
+      const t = await withTimeout(host.npcThink('相泽消太', scene, { user, rules: '只输出教官点评，不要引号、括号、旁白、角色名。', maxTokens: 100 }), 9000);
+      const line = cleanAiLine(t, 64);
+      if (!line) return;
+      const text = `相泽消太：${line}`;
+      const s1 = st();
+      if (s1 && s1.sport && s1.sport.examRun === run) {
+        run.summary = text;
+        if (s1.sport.license.last && s1.sport.license.last.day === run.day) s1.sport.license.last.summary = text;
+        save();
+        const el = app(); if (el && el.classList.contains('open') && ui.view === 'exam') render();
+      }
+    } catch (e) {}
+  }
   function startExam() {
     const sp = ensureSport(st()); if (!sp) return;
     const stt = licenseStatusText(sp);
     if (stt.code !== 'ready' && stt.code !== 'resume') { toast(stt.text, 2200); return; }
     if (!sp.examRun || sp.examRun.finished || sp.examRun.day !== todayKey()) {
-      sp.examRun = { day: todayKey(), idx: 0, results: {}, scores: {}, failed: false, finished: false, startedAt: simClock() };
+      sp.examRun = { day: todayKey(), idx: 0, results: {}, scores: {}, comments: {}, summary: '', advice: '', failed: false, finished: false, startedAt: simClock() };
       save();
     }
     ui.view = 'exam'; ui.special = null; ui.result = null; render();
@@ -1205,6 +1344,7 @@
   function handleExamFinish(sp, courseId, res) {
     const run = sp.examRun; if (!run || run.finished) return false;
     const rating = clamp(Math.round(Number(res.rating) || 0), 0, 100);
+    if (!run.comments || typeof run.comments !== 'object') run.comments = {};
     run.results[courseId] = { rating, scoreText: res.scoreText || '', title: res.title || '' };
     run.scores[courseId] = rating;
     run.idx = (run.idx || 0) + 1;
@@ -1220,11 +1360,26 @@
       run.passed = passed; run.avg = avg;
       const lic = sp.license;
       lic.lastTryDay = todayKey(); lic.attempts = (Number(lic.attempts) || 0) + 1; lic.best = Math.max(Number(lic.best) || 0, avg);
-      lic.last = { day: todayKey(), passed, avg, scores: Object.assign({}, run.scores), failedStage: failedNow ? courseId : '' };
-      if (passed) { lic.passed = true; lic.day = todayKey(); }
+      // 教官点评 / 总结 / 下一步建议（先写兜底，再异步请 AI 按人设改写）
+      run.comments[courseId] = examFallbackComment(courseId, rating, failedNow);
+      run.summary = examFallbackSummary(passed, avg, failedNow ? courseId : '', run.scores);
+      run.advice = passed ? '' : examAdvice(sp, failedNow ? courseId : '', avg, run.scores);
+      lic.last = { day: todayKey(), passed, avg, scores: Object.assign({}, run.scores), failedStage: failedNow ? courseId : '', summary: run.summary, advice: run.advice };
+      if (passed) {
+        lic.passed = true; lic.day = todayKey();
+        if (!lic.no) { const nm = (st().player && st().player.name) || '学生'; lic.no = 'MH-' + lic.day.replace(/-/g, '') + '-' + String(100 + (hashStr(nm + lic.day) % 900)); }
+        genExamSummary(run, passed, avg, '', run.scores);
+      } else {
+        genExamComment(run, courseId, rating, failedNow);
+        genExamSummary(run, passed, avg, failedNow ? courseId : '', run.scores);
+      }
       save();
       msg = passed ? `🎓 执照模拟考合格！平均 ${avg} 分` : (failedNow ? `${(COURSES[courseId] || {}).name || '这一科'}没到 ${EXAM_PASS_PER} 分，这次不合格` : `平均 ${avg} 分，还差一点`);
-    } else save();
+    } else {
+      run.comments[courseId] = examFallbackComment(courseId, rating, false);
+      save();
+      genExamComment(run, courseId, rating, false);
+    }
     ui.view = 'exam'; ui.special = null; ui.result = null; ui.courseId = null; render();
     toast(msg, 2600);
     return true;
@@ -1237,16 +1392,39 @@
     const cd = festivalCooldown(sp);
     const back = `<button class="sp-game-back" data-sp-action="festival-back">← 返回</button>`;
     if (run) {
-      const cur = run.order.find(cid => !run.events[cid]);
-      const doneN = Object.keys(run.events || {}).length;
+      const cur = run.order.find(cid => run.events[cid] == null);
+      const doneN = run.order.filter(cid => run.events[cid] != null).length;
+      const evOf = (cid) => { const ev = run.events && run.events[cid]; if (ev == null) return null; if (typeof ev === 'number') return { rating: ev, title: '', scoreText: '' }; return { rating: Number(ev.rating) || 0, title: ev.title || '', scoreText: ev.scoreText || '' }; };
       const rows = run.order.map((cid, i) => {
-        const d = COURSES[cid]; const ev = run.events[cid];
-        return `<div class="sp-ev-row ${ev ? 'done' : ''} ${cid === cur ? 'cur' : ''}"><span class="sp-rec-ico" style="background:${d.grad}">${d.icon}</span><div class="sp-ev-main"><b>${i + 1}. ${esc(d.name)} <small>${esc(d.type)}</small></b><span>${esc(d.tutor)} · ${ev ? esc(ev.title || ev.scoreText) : (cid === cur ? '等待开始' : '待进行')}</span></div><div class="sp-ev-score ${ev ? '' : (cid === cur ? 'cur' : '')}">${ev ? `${ev.rating} 分` : (cid === cur ? '下一项' : '—')}</div></div>`;
+        const d = COURSES[cid]; const ev = evOf(cid);
+        return `<div class="sp-ev-row ${ev ? 'done' : ''} ${cid === cur ? 'cur' : ''}"><span class="sp-rec-ico" style="background:${d.grad}">${d.icon}</span><div class="sp-ev-main"><b>第 ${i + 1} 项 · ${esc(d.name)} <small>${esc(d.type)}</small></b><span>${esc(d.tutor)} · ${ev ? esc(ev.title || ev.scoreText || '已完成') : (cid === cur ? '等待开始' : '待进行')}</span></div><div class="sp-ev-score ${ev ? '' : (cid === cur ? 'cur' : '')}">${ev ? `${ev.rating} 分` : (cid === cur ? '下一项' : '—')}</div></div>`;
       }).join('');
+      const declNames = Object.keys(run.declares || {});
+      const declBlock = declNames.length ? `<div class="sp-panel"><div class="sp-panel-title">🎤 赛前宣言 <small>抽签结果已出 · 先听听对手怎么说</small></div><div class="sp-decl-list">${declNames.map(n => {
+        const txt = run.declares[n];
+        return `<div class="sp-decl-row">${avatarHtml(n, 'sm')}<div class="sp-decl-main"><b>${esc(n)}</b><span>${txt ? `「${esc(txt)}」` : '正在热身，还没开口…'}</span></div></div>`;
+      }).join('')}</div></div>` : '';
+      const doneCids = run.order.filter(cid => run.events[cid] != null);
+      let standBlock = '';
+      if (doneCids.length) {
+        const pname = (st().player && st().player.name) || '我';
+        const lastCid = run.lastNoteCid || doneCids[doneCids.length - 1];
+        const list = (run.npcResults || []).map(r => {
+          let tot = 0; doneCids.forEach(cid => { tot += (r.scores && r.scores[cid]) || 0; });
+          return { name: r.npc, isPlayer: false, total: tot, evScore: (r.scores && r.scores[lastCid]) || 0 };
+        });
+        let pTot = 0; doneCids.forEach(cid => { const e = evOf(cid); pTot += e ? e.rating : 0; });
+        const lastEv = evOf(lastCid);
+        list.push({ name: pname, isPlayer: true, total: pTot, evScore: lastEv ? lastEv.rating : 0 });
+        list.sort((a, b) => b.total - a.total || (a.isPlayer ? -1 : (b.isPlayer ? 1 : 0)));
+        const srows = list.map((x, i) => `<div class="sp-rank-row ${x.isPlayer ? 'me' : ''}"><span class="sp-rank-no r${i + 1}">${i + 1}</span>${x.isPlayer ? '<span class="sp-avatar sm" style="background:#f59e0b">我</span>' : avatarHtml(x.name, 'sm')}<div class="sp-rank-main"><b>${esc(x.name)}${x.isPlayer ? '（你）' : ''}</b><small>本项 ${x.evScore} 分 · 已赛 ${doneCids.length}/${run.order.length} 项</small></div><div class="sp-rank-total"><b>${x.total}</b><small>暂列总分</small></div></div>`).join('');
+        standBlock = `${run.lastNote ? `<div class="sp-panel sp-fest-note sp-note-hl"><b>📣 本项点评</b><span>${esc(run.lastNote)}</span></div>` : ''}<div class="sp-panel"><div class="sp-panel-title">📊 实时积分榜 <small>已赛 ${doneCids.length}/${run.order.length} 项 · 只算已完成项目</small></div><div class="sp-rank-list">${srows}</div></div>`;
+      }
       return `<div class="sp-page sp-fest-page">
         <div class="sp-fest-hero"><div class="sp-fest-kicker">雄英高校 · 特别赛程</div><div class="sp-fest-title">雄英体育祭</div><span>四项全能 · 一次排名 · 成绩会和联系人一起上榜</span></div>
-        <div class="sp-panel"><div class="sp-panel-title">📋 赛程 <small>已完成 ${doneN}/${run.order.length}</small></div>${rows}</div>
-        <div class="sp-panel sp-fest-note"><b>比赛规则</b><span>四项依次完成，按总分排名；中途退出会保留进度，可以回来接着比。</span></div>
+        <div class="sp-panel"><div class="sp-panel-title">📋 抽签赛程 <small>已完成 ${doneN}/${run.order.length}</small></div>${rows}</div>
+        ${standBlock}${declBlock}
+        <div class="sp-panel sp-fest-note"><b>比赛规则</b><span>四项依次完成，按总分排名；每一届开赛前抽签决定项目顺序。中途退出会保留进度，可以回来接着比。</span></div>
         <button class="sp-btn primary" data-sp-action="festival-play" ${cur ? '' : 'disabled'}>${cur ? `开始第 ${run.order.indexOf(cur) + 1} 项 · ${esc(COURSES[cur].name)}` : '结算中…'}</button>
         ${back}
       </div>`;
@@ -1256,7 +1434,10 @@
     let resultBlock = '';
     if (last && last.rows) {
       const rows = last.rows.map(r => `<div class="sp-rank-row ${r.isPlayer ? 'me' : ''}"><span class="sp-rank-no r${r.rank}">${r.rank}</span>${r.isPlayer ? '<span class="sp-avatar sm" style="background:#f59e0b">我</span>' : avatarHtml(r.npc, 'sm')}<div class="sp-rank-main"><b>${esc(r.npc)}${r.isPlayer ? '（你）' : ''}</b><small>体术 ${r.scores.obstacle} · 救助 ${r.scores.rescue} · 战斗 ${r.scores.duel} · 力量 ${r.scores.throw}</small></div><div class="sp-rank-total"><b>${r.total}</b><small>总分</small></div></div>`).join('');
-      resultBlock = `<div class="sp-panel"><div class="sp-panel-title">🏆 上届成绩 <small>${esc(last.day)}</small></div><div class="sp-rank-list">${rows}</div><div class="sp-fest-reward">你的名次：第 ${last.rank} 名${last.bonus ? ` · 奖金 ¥${last.bonus}` : ''}</div></div>`;
+      const medalIco = last.medal === 'gold' ? '🥇' : last.medal === 'silver' ? '🥈' : last.medal === 'bronze' ? '🥉' : '';
+      const md = (sp.festival && sp.festival.medals) || {};
+      const hasMedals = Number(md.gold) || Number(md.silver) || Number(md.bronze);
+      resultBlock = `<div class="sp-panel"><div class="sp-panel-title">🏆 上届成绩 <small>${esc(last.day)}</small></div><div class="sp-rank-list">${rows}</div><div class="sp-fest-reward">${medalIco ? medalIco + ' ' : ''}你的名次：第 ${last.rank} 名${last.bonus ? ` · 奖金 ¥${last.bonus}` : ''}${hasMedals ? `<br><span class="sp-medal-tally">历届奖牌　🥇 ${Number(md.gold) || 0}　🥈 ${Number(md.silver) || 0}　🥉 ${Number(md.bronze) || 0}</span>` : ''}</div></div>`;
     }
     const action = cd > 0
       ? `<div class="sp-fest-cd">距离下一届体育祭还有 ${cd} 天</div>`
@@ -1271,6 +1452,35 @@
     </div>`;
   }
 
+  function examCommentsHtml(run) {
+    const blocks = [];
+    EXAM_STAGES.forEach(cid => {
+      const txt = run.comments && run.comments[cid];
+      if (!txt) return;
+      const d = COURSES[cid] || {};
+      blocks.push(`<div class="sp-cmt-row"><span class="sp-cmt-ico" style="background:${d.grad || 'linear-gradient(135deg,#64748b,#334155)'}">${d.icon || '🗣'}</span><div class="sp-cmt-main"><b>${esc(d.tutor || '教官')} · ${esc(d.name || '')}</b><span>${esc(txt)}</span></div></div>`);
+    });
+    return blocks.length ? `<div class="sp-panel"><div class="sp-panel-title">🗣 教官点评</div><div class="sp-cmt-list">${blocks.join('')}</div></div>` : '';
+  }
+  function licenseCardHtml(sp) {
+    const lic = sp.license || {}; const p = (st() && st().player) || {}; const name = p.name || '学生';
+    const no = lic.no || ('MH-' + String(lic.day || '').replace(/-/g, '') + '-' + String(100 + (hashStr(name + (lic.day || '')) % 900)));
+    const passAvg = (lic.last && lic.last.passed && lic.last.avg) || lic.best || 0;
+    return `<div class="sp-lic-card">
+      <div class="sp-lic-top"><span class="sp-lic-org">🏫 雄英高校</span><em>仮免許（模拟）</em></div>
+      <div class="sp-lic-body">
+        <div class="sp-lic-photo">${esc(String(name).slice(0, 1))}</div>
+        <div class="sp-lic-info">
+          <div><small>姓名</small><b>${esc(name)}</b></div>
+          <div><small>资格</small><b>英雄科 · 一年</b></div>
+          <div><small>取得日</small><b>${esc(lic.day || '')}</b></div>
+          <div><small>平均分</small><b>${Number(passAvg) || 0} 分</b></div>
+        </div>
+        <div class="sp-lic-stamp">雄英<br>高校</div>
+      </div>
+      <div class="sp-lic-foot"><span>No. ${esc(no)}</span><span>仅限校内模拟训练使用</span></div>
+    </div>`;
+  }
   function examHtml(sp) {
     const lic = sp.license || {}; const run = sp.examRun;
     const active = run && !run.finished && run.day === todayKey();
@@ -1287,6 +1497,7 @@
       return `<div class="sp-page sp-fest-page">
         ${head}
         <div class="sp-panel"><div class="sp-panel-title">📋 考试科目 <small>已考 ${Object.keys(run.results || {}).length}/${EXAM_STAGES.length}</small></div>${stageList(run.scores, cur, '')}</div>
+        ${examCommentsHtml(run)}
         <div class="sp-panel sp-fest-note"><b>合格标准</b><span>三科都要考，每科评分不低于 ${EXAM_PASS_PER} 分，三科平均不低于 ${EXAM_PASS_AVG} 分。中途退出会保留已考成绩。</span></div>
         <button class="sp-btn primary" data-sp-action="exam-play">${cur ? `开始第 ${run.idx + 1} 科 · ${esc(COURSES[cur].name)}` : '结算中…'}</button>
         ${back}
@@ -1302,8 +1513,12 @@
           <div class="sp-exam-result-title">${passed ? '模拟考合格' : '这次不合格'}</div>
           <div class="sp-exam-result-sub">${passed ? `平均 ${avg} 分 · 仮免许（模拟）已记入档案` : (lastRun.failed ? '有一科没到合格线，考试中止' : `平均 ${avg} 分，离 ${EXAM_PASS_AVG} 分还差一点`) }</div>
         </div>
+        ${passed ? licenseCardHtml(sp) : ''}
         <div class="sp-panel"><div class="sp-panel-title">📋 各科成绩</div>${stageList(lastRun.scores, '', lastRun.failedStage || '')}</div>
-        <div class="sp-panel sp-fest-note"><b>${passed ? '之后' : '补考'}</b><span>${passed ? '执照已记录在训练档案里；带朋友一起练、继续提升综合评级都会更稳。' : '每天可以考一次，明天再来补考；先把弱项练稳。'}</span></div>
+        ${lastRun.summary ? `<div class="sp-panel sp-fest-note sp-note-hl"><b>🎙 主考官总结</b><span>${esc(lastRun.summary)}</span></div>` : ''}
+        ${examCommentsHtml(lastRun)}
+        ${(!passed && lastRun.advice) ? `<div class="sp-panel sp-advice-panel"><b>🧭 下一步建议</b><span>${esc(lastRun.advice)}</span></div>` : ''}
+        <div class="sp-panel sp-fest-note"><b>${passed ? '之后' : '补考'}</b><span>${passed ? '执照卡已经放进训练档案的「资格与荣誉」里；带朋友一起练、继续提升综合评级都会更稳。' : '每天可以考一次，明天再来补考。' + (lastRun.advice ? '' : '先把弱项练稳。')}</span></div>
         ${back}
       </div>`;
     }
@@ -1312,6 +1527,8 @@
       return `<div class="sp-page sp-fest-page">
         ${head}
         <div class="sp-panel sp-exam-pass"><div class="sp-exam-result-ico">🎓</div><div class="sp-exam-result-title">仮免许（模拟）已取得</div><div class="sp-exam-result-sub">${esc(lic.day || '')} 通过 · 最高平均 ${Number(lic.best) || 0} 分 · 考了 ${lic.attempts || 1} 次</div></div>
+        ${licenseCardHtml(sp)}
+        ${(lic.last && lic.last.summary) ? `<div class="sp-panel sp-fest-note sp-note-hl"><b>🎙 主考官总结</b><span>${esc(lic.last.summary)}</span></div>` : ''}
         <div class="sp-panel"><div class="sp-panel-title">📋 通过时的成绩</div>${stageList(scores, '', '')}</div>
         ${back}
       </div>`;

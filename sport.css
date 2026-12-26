@@ -497,3 +497,41 @@
 .sp-cred-list em.ok { color: #99f6e4; background: rgba(45,212,191,.14); border: 1px solid rgba(45,212,191,.3); }
 .sp-cred-ico { width: 34px; height: 34px; border-radius: 11px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; font-size: 18px; background: linear-gradient(145deg, rgba(45,212,191,.25), rgba(13,148,136,.25)); border: 1px solid rgba(45,212,191,.3); }
 .sp-cred-ico.lock { filter: grayscale(.7); opacity: .7; }
+
+/* ==== 体育祭/模拟考细化：赛前宣言、实时积分榜、教官点评、执照卡 ==== */
+.sp-note-hl { border-color: rgba(253,224,71,.26); background: linear-gradient(160deg, rgba(40,36,24,.6), rgba(13,19,32,.85)); }
+.sp-note-hl b { color: #fde68a; }
+.sp-medal-tally { display: inline-block; margin-top: 4px; font-size: 10.5px; font-weight: 800; color: #fef3c7; letter-spacing: .4px; }
+.sp-decl-list { display: flex; flex-direction: column; }
+.sp-decl-row { display: flex; align-items: flex-start; gap: 8px; padding: 6px 0; border-top: 1px solid rgba(148,163,184,.09); }
+.sp-decl-row:first-child { border-top: 0; }
+.sp-decl-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.sp-decl-main b { font-size: 11px; font-weight: 800; color: #eef4fc; }
+.sp-decl-main span { font-size: 10.5px; line-height: 1.5; color: #c7d2e3; }
+.sp-cmt-list { display: flex; flex-direction: column; }
+.sp-cmt-row { display: flex; align-items: flex-start; gap: 9px; padding: 7px 0; border-top: 1px solid rgba(148,163,184,.09); }
+.sp-cmt-row:first-child { border-top: 0; }
+.sp-cmt-ico { width: 30px; height: 30px; border-radius: 10px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; }
+.sp-cmt-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.sp-cmt-main b { font-size: 10.5px; font-weight: 800; color: #99f6e4; }
+.sp-cmt-main span { font-size: 10.5px; line-height: 1.55; color: #dbe7f5; }
+.sp-advice-panel { display: flex; flex-direction: column; gap: 4px; border-color: rgba(253,224,71,.32); background: linear-gradient(160deg, rgba(46,35,18,.75), rgba(14,19,32,.9)); }
+.sp-advice-panel b { font-size: 11.5px; font-weight: 900; color: #fde68a; }
+.sp-advice-panel span { font-size: 10.5px; line-height: 1.55; color: #e2d9c3; }
+.sp-lic-card {
+  position: relative; margin-top: 8px; border-radius: 16px; padding: 11px 12px 9px; color: #0f3b3a; overflow: hidden;
+  background: radial-gradient(circle at 92% 0%, rgba(45,212,191,.35), transparent 55%), linear-gradient(135deg, #f2fbf7, #d9f2ea 55%, #c8ecdf);
+  border: 1px solid rgba(15,118,110,.35); box-shadow: 0 6px 18px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.6);
+}
+.sp-lic-card::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(115deg, rgba(15,118,110,.05) 0 8px, transparent 8px 18px); pointer-events: none; }
+.sp-lic-top { position: relative; display: flex; align-items: center; justify-content: space-between; font-size: 10px; font-weight: 900; letter-spacing: .5px; color: #0f766e; }
+.sp-lic-org { font-size: 10.5px; }
+.sp-lic-top em { font-style: normal; font-size: 11px; font-weight: 900; color: #134e4a; background: rgba(15,118,110,.12); border: 1px solid rgba(15,118,110,.3); border-radius: 6px; padding: 2px 7px; }
+.sp-lic-body { position: relative; display: flex; align-items: center; gap: 9px; margin-top: 8px; }
+.sp-lic-photo { width: 46px; height: 56px; border-radius: 8px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 900; color: #e0f7f2; background: linear-gradient(160deg,#0f766e,#083f3c); border: 1.5px solid rgba(15,118,110,.55); }
+.sp-lic-info { flex: 1; min-width: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 8px; }
+.sp-lic-info > div { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; }
+.sp-lic-info small { font-size: 8px; font-weight: 700; color: #3f8580; letter-spacing: .4px; }
+.sp-lic-info b { font-size: 11.5px; font-weight: 900; color: #0b3b39; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sp-lic-stamp { flex-shrink: 0; width: 40px; height: 40px; border-radius: 50%; border: 2px solid rgba(190,18,60,.75); color: rgba(190,18,60,.85); display: flex; align-items: center; justify-content: center; text-align: center; font-size: 9px; font-weight: 900; line-height: 1.15; transform: rotate(-10deg); }
+.sp-lic-foot { position: relative; display: flex; justify-content: space-between; gap: 8px; margin-top: 8px; padding-top: 6px; border-top: 1px dashed rgba(15,118,110,.3); font-size: 8.5px; font-weight: 700; color: #3f8580; }
