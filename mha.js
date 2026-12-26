@@ -879,7 +879,7 @@
   let mapRuntime = null;
   let npcRuntime = null;
   let mapSaveTimer = null;
-  let ui = { tab: 'explore', sheet: null, starterPick: 'dynamy', pendingFeed: false, moveSlot: 0, chatBusy: false };
+  let ui = { tab: 'explore', sheet: null, starterPick: 'dynamy', starterPickTouched: false, starterPhase: 'story', starterStep: 0, starterReveal: null, pendingFeed: false, moveSlot: 0, chatBusy: false };
 
   /* ================= 渲染：通用小件 ================= */
   function chip(text, cls) { return `<span class="mha-chip ${cls || ''}">${text}</span>`; }
@@ -903,13 +903,122 @@
     return `<nav class="mha-tabs">${tabs.map((t) => `<button class="mha-tab ${ui.tab === t[0] ? 'active' : ''}" data-mha-action="tab" data-tab="${t[0]}"><i>${t[2]}</i><span>${t[1]}</span></button>`).join('')}</nav>`;
   }
 
-  /* ================= 渲染：开局选择 ================= */
-  function starterHtml() {
+  /* ================= 渲染：开局剧情与选择 ================= */
+  function playerStarterKey() {
+    const s = st();
+    const nm = String((s && s.player && s.player.name) || '').replace(/\s+/g, '');
+    if (nm === '绿谷出久') return 'deku';
+    if (nm === '爆豪胜己') return 'bakugo';
+    if (nm === '轰焦冻') return 'todoroki';
+    return 'default';
+  }
+  function defaultStarterPick() {
+    const key = playerStarterKey();
+    return key === 'deku' ? 'deku_sheep' : (key === 'todoroki' ? 'shoto_cat' : 'dynamy');
+  }
+  const STARTER_STORIES = {
+    default: {
+      kicker: 'POCKET CABINET · 序章',
+      accent: '#5eead4',
+      sprite: '',
+      beats: [
+        { loc: '雄英高中 · 海茨同盟宿舍', text: '开学第一周，雄英高中给每位新生发了一台「口袋柜柜」登记器。\n屏幕亮起，跳出一行字：「欢迎来到雄英高中。请选择你的第一位英雄兽搭档。」' },
+        { loc: '宿舍书桌 · 登记终端', text: '终端嗡嗡震了一下，玻璃屏里挤着八只小家伙：有的炸着毛瞪回来，有的抱着尾巴打哈欠，还有两只已经贴在屏幕边上看你了。' },
+        { loc: '登记终端', text: '「搭档不是选最强的，是选你愿意一起变强的。」\n出发之后，可以在草丛里遇到更多英雄兽，用精灵球收服，喂它们爱吃的食物，再一起去新秀杯和雄英体育祭。' }
+      ],
+      cta: '打开柜柜，选第一只伙伴',
+      pickTitle: '选一只伙伴，开始记录',
+      pickDesc: (n) => `旧掌机里亮起 ${n} 只小家伙。它们会跟着你走进像素地图，在草丛里遇到野生伙伴，用精灵球收服、投喂，再一起上场。`,
+      pickBtn: (sp) => `就选${sp.name}，出发`,
+      revealTitle: '搭档登记完成',
+      epilogue: (sp) => `登记器「咔哒」一声合上。${sp.name}从屏幕里探出头，凑近看了看你，像已经在等出发了。`,
+      memory: (c) => `在口袋柜柜里选了${c.name}作为第一只伙伴`
+    },
+    deku: {
+      kicker: 'SPECIAL STORY · 绿谷出久',
+      accent: '#34d399',
+      sprite: 'mha/pixel/trainer_deku_down_0.svg',
+      beats: [
+        { loc: '雄英高中 · 1-A宿舍', text: '绿谷出久把桌上的「英雄分析笔记」翻到空白的一页。兜里的口袋柜柜突然震了一下——今天是新生领取第一只英雄兽的日子。' },
+        { loc: '1-A宿舍 · 书桌', text: '屏幕里挤着八只小家伙。他下意识地开始记：「爆炸蛋子，蓄爆；绿谷羊，继承……啊，先别急着下结论。」' },
+        { loc: '英雄分析笔记 · 新的一页', text: '他想起欧尔麦特说过的话：不是每个人一开始就最强，重要的是肯不肯伸出手，再一步步练下去。\n绿谷深吸一口气，把笔夹在本子上，看向屏幕。' }
+      ],
+      cta: '翻开新的一页，选出伙伴',
+      pickTitle: '把第一只伙伴写进笔记',
+      pickDesc: () => '绿谷出久把英雄分析笔记翻到新的一页——先记下来，再一起变强。',
+      pickBtn: (sp) => `就选${sp.name}，写进笔记`,
+      revealTitle: '第一页，写好了',
+      epilogue: (sp) => `绿谷出久在新的一页写下「${sp.name}」，又在旁边补了一行小字：「第一个搭档」。${sp.name}凑过来盯着本子看，他忍不住笑了。`,
+      memory: (c) => `在雄英高中领取了第一只英雄兽${c.name}，并在英雄分析笔记里写下了它的名字`
+    },
+    bakugo: {
+      kicker: 'SPECIAL STORY · 爆豪胜己',
+      accent: '#fb923c',
+      sprite: 'mha/pixel/trainer_bakugo_down_0.svg',
+      beats: [
+        { loc: '雄英高中 · 主校舍走廊', text: '爆豪胜己单手插兜，另一只手把口袋柜柜往桌上一拍。\n「领个搭档还搞得跟入学考试一样，麻烦死了。」' },
+        { loc: '主校舍走廊 · 终端', text: '屏幕里八只英雄兽被他这一下吓得缩了缩，只有几只还瞪了回来。爆豪眯起眼：「行啊，有点胆子。」' },
+        { loc: '雄英高中 · 主校舍', text: '「听好了，选了你，就别拖老子后腿。」\n他把终端转过来，嘴角往上一挑，「新秀杯、体育祭——全都得赢。」' }
+      ],
+      cta: '少废话，挑一只',
+      pickTitle: '挑一只不拖后腿的',
+      pickDesc: () => '爆豪胜己把终端往桌上一放：「听好了，选了就别掉链子。」',
+      pickBtn: (sp) => `就你了，${sp.name}`,
+      revealTitle: '行，就你了',
+      epilogue: (sp) => `爆豪胜己扫了一眼${sp.name}，哼了一声：「别让我失望。」${sp.name}毫不示弱地瞪了回去，他反倒勾起了嘴角。`,
+      memory: (c) => `挑了${c.name}作为第一只英雄兽搭档，放话要拿下新秀杯和体育祭`
+    },
+    todoroki: {
+      kicker: 'SPECIAL STORY · 轰焦冻',
+      accent: '#7dd3fc',
+      sprite: 'mha/pixel/trainer_shoto_down_0.svg',
+      beats: [
+        { loc: '雄英高中 · 体育场看台', text: '轰焦冻在看台边停下脚步。左手有点凉，右手微微发热。口袋里的终端震了一下。' },
+        { loc: '体育场看台 · 风里', text: '屏幕亮起，八只英雄兽安安静静地看着他，没有吵闹，也没有催促。' },
+        { loc: '体育场看台', text: '「……先看看谁愿意跟我走。」\n他把终端转了半圈，让屏幕背对风，声音很轻，「慢慢选就好。」' }
+      ],
+      cta: '抬起头，选一位搭档',
+      pickTitle: '选一位愿意同行的搭档',
+      pickDesc: () => '轰焦冻把终端转了半圈，让屏幕背对风：「慢慢选，不急。」',
+      pickBtn: (sp) => `和${sp.name}一起出发`,
+      revealTitle: '以后请多指教',
+      epilogue: (sp) => `轰焦冻把${sp.name}的名字轻轻念了一遍，点了点头。看台的风还没停，他把围巾往上拉了拉：「以后请多指教。」`,
+      memory: (c) => `在雄英体育场看台边选了${c.name}作为第一只英雄兽搭档`
+    }
+  };
+  function starterStoryHtml() {
+    const key = playerStarterKey(); const story = STARTER_STORIES[key];
+    const step = clamp(Number(ui.starterStep) || 0, 0, story.beats.length - 1);
+    const beat = story.beats[step];
+    const dots = story.beats.map((_, i) => `<span class="mha-story-dot ${i === step ? 'on' : ''}"></span>`).join('');
+    const art = story.sprite
+      ? `<img class="mha-story-char" src="${esc(story.sprite)}" alt="">`
+      : `<div class="mha-story-console"><div class="mha-story-console-screen"><img src="mha/pixel/dynamy.svg" alt=""><img src="mha/pixel/deku_sheep.svg" alt=""><img src="mha/pixel/shoto_cat.svg" alt=""></div><div class="mha-story-console-row"><span></span><span class="mha-story-console-led"></span></div><div class="mha-story-console-brand">POCKET CABINET</div></div>`;
+    const paragraphs = esc(beat.text).split('\n').map((p) => `<p>${p}</p>`).join('');
+    return `<div class="mha-starter-overlay mha-story-overlay" style="--mha-story-accent:${story.accent}">
+      <div class="mha-story-top"><span class="mha-story-kicker">${esc(story.kicker)}</span><button class="mha-story-skip" data-mha-action="story-skip">跳过剧情 ›</button></div>
+      <div class="mha-story-dots">${dots}</div>
+      <div class="mha-story-art ${story.sprite ? 'has-char' : 'has-console'}">
+        <span class="mha-story-ring r1"></span><span class="mha-story-ring r2"></span>
+        ${art}
+        <div class="mha-story-loc">📍 ${esc(beat.loc)}</div>
+      </div>
+      <div class="mha-story-card">
+        <div class="mha-story-no">${String(step + 1).padStart(2, '0')} / ${String(story.beats.length).padStart(2, '0')}</div>
+        ${paragraphs}
+      </div>
+      <button class="mha-btn primary wide mha-story-next" data-mha-action="story-next">${step < story.beats.length - 1 ? '继续 ›' : esc(story.cta)}</button>
+    </div>`;
+  }
+  function starterHtml(m) {
+    if (ui.starterPhase === 'story') return starterStoryHtml();
+    const key = playerStarterKey(); const story = STARTER_STORIES[key];
     const ids = Object.keys(SPECIES);
-    let picked = ui.starterPick || 'dynamy';
+    let picked = ui.starterPick || defaultStarterPick();
     if (!SPECIES[picked]) picked = ids[0] || 'dynamy';
     const sp = SPECIES[picked]; const chosenPr = PERSONALITIES.calm;
     const stat = statsOf(picked, 5, 'calm');
+    const favs = likedFoodNames(picked);
     const cards = ids.map((k) => {
       const x = SPECIES[k];
       return `<button class="mha-starter-card ${k === picked ? 'sel' : ''}" data-mha-action="select-starter" data-sp="${k}">
@@ -920,20 +1029,57 @@
         <div class="ab">特性 · ${esc(x.abilityName)}</div>
       </button>`;
     }).join('');
-    return `<div class="mha-starter-overlay">
-      <div class="mha-starter-kicker">POCKET CABINET</div>
-      <div class="mha-starter-title">选一只伙伴，开始记录</div>
-      <div class="mha-starter-desc">旧掌机里亮起 ${ids.length} 只小家伙。它们会跟着你走进像素地图，在草丛里遇到野生伙伴，用精灵球收服、投喂，再一起上场。</div>
+    const specialBanner = key !== 'default'
+      ? `<div class="mha-starter-special"><img src="${esc(story.sprite)}" alt=""><div><b>${esc(story.kicker.replace('SPECIAL STORY · ', ''))}</b><span>专属开局剧情 · 选你的第一只伙伴</span></div></div>`
+      : '';
+    return `<div class="mha-starter-overlay ${key !== 'default' ? 'mha-starter-special-overlay' : ''}" style="--mha-story-accent:${story.accent}">
+      ${specialBanner}
+      <div class="mha-starter-kicker">${esc(key === 'default' ? 'POCKET CABINET' : story.kicker)}</div>
+      <div class="mha-starter-title">${esc(story.pickTitle)}</div>
+      <div class="mha-starter-desc">${esc(story.pickDesc(ids.length))}</div>
       <div class="mha-starter-grid">${cards}</div>
       <div class="mha-starter-detail">
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><b>${esc(sp.name)}</b> ${typeBadge(sp.type)} <span class="mha-mini-tag">Lv.5</span> <span class="mha-mini-tag">性格 · ${esc(chosenPr.name)}</span></div>
         <div style="margin-top:6px">${esc(sp.intro)}</div>
         <div style="margin-top:7px;color:#5eead4;font-weight:700">${esc(sp.abilityName)}</div>
         <div>${esc(sp.abilityDesc)}</div>
+        <div style="margin-top:6px;color:#fbbf24">爱吃 · ${esc(favs.length ? favs.join('、') : '不挑食')}</div>
         <div style="margin-top:6px;color:#93a8c2">体力 ${stat.hp} · 攻击 ${stat.atk} · 防御 ${stat.def} · 速度 ${stat.spd}</div>
       </div>
-      <button class="mha-btn primary wide mha-starter-go" data-mha-action="confirm-starter">就选${esc(sp.name)}，出发</button>
+      <button class="mha-btn primary wide mha-starter-go" data-mha-action="confirm-starter">${esc(story.pickBtn(sp))}</button>
       <div style="font-size:10.5px;color:#7389a3;text-align:center;line-height:1.65;margin-top:9px">出发会获得 6 个精灵球、1 个高级球和一份初始饲料。之后可以在补给站补充。</div>
+      <button class="mha-story-replay" data-mha-action="starter-replay">重看开场剧情</button>
+    </div>`;
+  }
+  function starterRevealHtml() {
+    const s = st(); const m = ensure(s);
+    const r = ui.starterReveal;
+    if (!r || !SPECIES[r.sp]) return starterHtml(m);
+    const key = r.key || 'default'; const story = STARTER_STORIES[key];
+    const sp = SPECIES[r.sp];
+    const c = (m.creatures || []).find((x) => x.id === r.cid) || m.creatures[m.creatures.length - 1];
+    const lv = c ? c.lvl : 5; const pr = PERSONALITIES[(c && c.pers) || 'calm'] || PERSONALITIES.calm;
+    const stat = statsOf(r.sp, lv, (c && c.pers) || 'calm');
+    const specialBanner = key !== 'default'
+      ? `<div class="mha-starter-special"><img src="${esc(story.sprite)}" alt=""><div><b>${esc(story.kicker.replace('SPECIAL STORY · ', ''))}</b><span>专属剧情 · 第一只搭档</span></div></div>`
+      : '';
+    return `<div class="mha-starter-overlay mha-reveal-overlay" style="--mha-story-accent:${story.accent}">
+      ${specialBanner}
+      <div class="mha-starter-kicker">${esc(key === 'default' ? 'STARTER REGISTERED' : story.kicker)}</div>
+      <div class="mha-starter-title">${esc(story.revealTitle)}</div>
+      <div class="mha-reveal-art">
+        <span class="mha-story-ring r1"></span><span class="mha-story-ring r2"></span>
+        ${imgOf(r.sp, 'mha-reveal-img')}
+      </div>
+      <div class="mha-reveal-name"><b>${esc(c ? c.name : sp.name)}</b>${typeBadge(sp.type)}<span class="mha-mini-tag">Lv.${lv}</span><span class="mha-mini-tag">性格 · ${esc(pr.name)}</span></div>
+      <div class="mha-starter-detail">
+        <div>${esc(story.epilogue(sp))}</div>
+        <div style="margin-top:8px;color:#5eead4;font-weight:700">${esc(sp.abilityName)}</div>
+        <div>${esc(sp.abilityDesc)}</div>
+        <div style="margin-top:6px;color:#93a8c2">体力 ${stat.hp} · 攻击 ${stat.atk} · 防御 ${stat.def} · 速度 ${stat.spd}</div>
+      </div>
+      <button class="mha-btn primary wide mha-starter-go" data-mha-action="starter-reveal-go">带${esc(sp.name)}出发</button>
+      <div style="font-size:10.5px;color:#7389a3;text-align:center;line-height:1.65;margin-top:9px">背包里已放好：精灵球 ×6、高级球 ×1、初始饲料。点地图草丛就能遇到野生伙伴。</div>
     </div>`;
   }
 
@@ -2326,7 +2472,8 @@
     const s = st(); if (!s) return;
     const m = ensure(s);
     app.classList.toggle('mha-mono', artStyle(m) === 'mono');
-    if (!m.starterChosen) { stopMap(); app.innerHTML = starterHtml(); return; }
+    if (!m.starterChosen) { stopMap(); app.innerHTML = starterHtml(m); return; }
+    if (ui.starterReveal) { stopMap(); app.innerHTML = starterRevealHtml(); return; }
     if (battle) {
       stopMap();
       app.innerHTML = battleHtml() + `<div id="mha-sheet-root">${sheetHtml(m)}</div>`;
@@ -3288,22 +3435,36 @@
   function chooseStarter(sp) {
     const s = st(); const m = ensure(s); if (m.starterChosen) return;
     if (!SPECIES[sp]) sp = 'dynamy';
+    const key = playerStarterKey(); const story = STARTER_STORIES[key];
+    const pn = String((s.player && s.player.name) || '').replace(/\s+/g, '');
     const c = makeCreature(sp, 5, 'calm', null);
     c.mood = '正好奇地打量四周';
     m.creatures.push(c); m.team = [c.id];
     m.dex[sp] = { seen: 1, caught: 1 };
     if (!m.starterGiven) { ensureStarterStock(s, m); m.starterGiven = true; }
     m.starterChosen = true; m.nextSearchAt = 0;
+    m.starterIntroSeen = true; m.starterStoryKey = key;
     ensureWilds(s, m);
-    try { if (host.addMemoryEvent) host.addMemoryEvent(`在口袋柜柜里选了${c.name}作为第一只伙伴`); } catch (e) {}
+    try { if (host.addMemoryEvent) host.addMemoryEvent(story.memory(c)); } catch (e) {}
     maybeSeedMoments(m);
-    postNpcMoment('爆豪胜己', '新秀杯的报名表我填了。别让我在半路碰到太弱的对手。', '💥', '#f97316');
-    postNpcMoment('轰焦冻', '今天给轰猫换了冰形态。训练场的风很冷，它倒是很自在。', '❄️', '#3b82f6');
+    if (pn !== '爆豪胜己') postNpcMoment('爆豪胜己', '新秀杯的报名表我填了。别让我在半路碰到太弱的对手。', '💥', '#f97316');
+    if (pn !== '轰焦冻') postNpcMoment('轰焦冻', '今天给轰猫换了冰形态。训练场的风很冷，它倒是很自在。', '❄️', '#3b82f6');
+    if (pn !== '绿谷出久') postNpcMoment('绿谷出久', `刚领到第一只英雄兽${c.name}，回去要把它的习惯好好记进笔记里。`, '📓', '#10b981');
     save();
     maybeDailyNpcNotice();
     ui.tab = 'explore'; ui.sheet = null;
+    ui.starterReveal = { sp, cid: c.id, key };
     render();
-    toast(`你和${c.name}搭档了！去地图草丛里找找野生伙伴吧`, 3200);
+  }
+  function finishStarterReveal() {
+    if (!ui.starterReveal) return;
+    const r = ui.starterReveal; ui.starterReveal = null;
+    ui.tab = 'explore'; ui.sheet = null;
+    render();
+    const m = ensure(st());
+    const c = r && (creatureById(m, r.cid) || m.creatures[0]);
+    const nm = c ? c.name : (r && SPECIES[r.sp] ? SPECIES[r.sp].name : '伙伴');
+    toast(`你和${nm}搭档了！去地图草丛里找找野生伙伴吧`, 3200);
   }
   function maybeSeedMoments(m) {
     if (m.seededMoments) return;
@@ -3414,7 +3575,13 @@
   function onOpen() {
     const s = st(); if (!s) return;
     const m = ensure(s);
-    if (!m.starterChosen) { ui.tab = 'explore'; ui.sheet = null; render(); return; }
+    if (!m.starterChosen) {
+      ui.tab = 'explore'; ui.sheet = null;
+      ui.starterPhase = m.starterIntroSeen ? 'pick' : 'story';
+      if (ui.starterPhase === 'story') ui.starterStep = 0;
+      ui.starterPick = defaultStarterPick(); ui.starterPickTouched = false; ui.starterReveal = null;
+      render(); return;
+    }
     refreshSkinUnlocks(m);
     maybeDailyNpcNotice();
     ensureWilds(s, m);
@@ -3437,14 +3604,25 @@
       }
       const btn = e.target.closest('[data-mha-action]'); if (!btn) return;
       const action = btn.getAttribute('data-mha-action');
-      if (action !== 'close' && action !== 'close-sheet' && action !== 'select-starter' && action !== 'confirm-starter' && action !== 'battle-open-help' && action !== 'result-continue' && action !== 'result-cup-next' && action !== 'result-retry' && action !== 'chat-send') {
+      if (action !== 'close' && action !== 'close-sheet' && action !== 'select-starter' && action !== 'confirm-starter' && action !== 'story-next' && action !== 'story-skip' && action !== 'starter-replay' && action !== 'starter-reveal-go' && action !== 'battle-open-help' && action !== 'result-continue' && action !== 'result-cup-next' && action !== 'result-retry' && action !== 'chat-send') {
         if (busy || (battle && battle.busy)) return;
       }
       switch (action) {
         case 'close': if (host.closeAllApps) host.closeAllApps(); else app.classList.remove('open'); return;
         case 'close-sheet': ui.sheet = null; render(); return;
-        case 'select-starter': ui.starterPick = btn.dataset.sp; render(); return;
+        case 'select-starter': ui.starterPick = btn.dataset.sp; ui.starterPickTouched = true; render(); return;
         case 'confirm-starter': chooseStarter(ui.starterPick); return;
+        case 'story-next': {
+          const s = st(); const m = ensure(s); const story = STARTER_STORIES[playerStarterKey()];
+          if ((Number(ui.starterStep) || 0) < story.beats.length - 1) { ui.starterStep = (Number(ui.starterStep) || 0) + 1; render(); return; }
+          ui.starterPhase = 'pick'; m.starterIntroSeen = true; save(); render(); return;
+        }
+        case 'story-skip': {
+          const s = st(); const m = ensure(s);
+          ui.starterPhase = 'pick'; m.starterIntroSeen = true; save(); render(); return;
+        }
+        case 'starter-replay': ui.starterPhase = 'story'; ui.starterStep = 0; render(); return;
+        case 'starter-reveal-go': finishStarterReveal(); return;
         case 'tab': ui.tab = btn.dataset.tab || 'explore'; ui.sheet = null; render(); return;
         case 'search': searchWild(); return;
         case 'start-battle': startWildBattle(); return;

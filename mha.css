@@ -609,3 +609,45 @@ button.mha-starter-card, button.mha-dex-card { font-family: inherit; color: inhe
 }
 .mha-entity-landmark .mha-entity-icon { font-size: 10px; line-height: 1; text-align: center; display: block; pointer-events: none; filter: none; }
 .mha-entity-pickup { left: 3px; top: 3px; }
+
+/* ===== 口袋柜柜 · 开局剧情 ===== */
+.mha-story-overlay { display: flex; flex-direction: column; padding: 64px 16px 24px; background: radial-gradient(circle at 50% 12%, rgba(45,212,191,.14), transparent 38%), linear-gradient(170deg,#0b1424,#0a101b); }
+.mha-story-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.mha-story-kicker { font-size: 10.5px; font-weight: 900; letter-spacing: 1.2px; color: var(--mha-story-accent,#5eead4); }
+.mha-story-skip { flex: none; background: none; border: 0; color: #93a8c2; font: inherit; font-size: 11px; padding: 8px 0 8px 14px; cursor: pointer; }
+.mha-story-dots { display: flex; justify-content: center; gap: 5px; margin: 9px 0 2px; }
+.mha-story-dot { width: 16px; height: 4px; border-radius: 99px; background: rgba(148,163,184,.28); transition: all .2s; }
+.mha-story-dot.on { width: 26px; background: var(--mha-story-accent,#5eead4); }
+.mha-story-art { position: relative; height: 198px; margin-top: 6px; border-radius: 24px; overflow: hidden; border: 1px solid rgba(148,163,184,.16); background: radial-gradient(circle at 50% 45%, rgba(45,212,191,.15), transparent 62%), linear-gradient(160deg,#13233a,#0e1727); display: flex; align-items: center; justify-content: center; flex: none; }
+.mha-story-art::after { content: ''; position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px); background-size: 20px 20px; pointer-events: none; }
+.mha-story-ring { position: absolute; border-radius: 50%; border: 1px solid var(--mha-story-accent,#5eead4); opacity: .22; pointer-events: none; }
+.mha-story-ring.r1 { width: 168px; height: 168px; }
+.mha-story-ring.r2 { width: 232px; height: 232px; opacity: .1; }
+.mha-story-char { width: 108px; height: 108px; object-fit: contain; image-rendering: pixelated; position: relative; z-index: 2; filter: drop-shadow(0 8px 14px rgba(0,0,0,.42)); animation: mhaStoryFloat 2.8s ease-in-out infinite; }
+@keyframes mhaStoryFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+.mha-story-console { width: 164px; height: 128px; border-radius: 22px; background: linear-gradient(155deg,#1e3a4f,#0f172a); border: 2px solid rgba(94,234,212,.45); box-shadow: 0 14px 30px rgba(0,0,0,.38), inset 0 0 24px rgba(94,234,212,.08); padding: 12px 12px 10px; position: relative; z-index: 2; animation: mhaStoryFloat 2.8s ease-in-out infinite; }
+.mha-story-console-screen { height: 74px; border-radius: 13px; background: linear-gradient(160deg,#0f766e,#1e3a8a); display: flex; align-items: center; justify-content: center; gap: 2px; border: 1px solid rgba(94,234,212,.28); overflow: hidden; }
+.mha-story-console-screen img { width: 42px; height: 42px; object-fit: contain; image-rendering: pixelated; }
+.mha-story-console-row { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; padding: 0 4px; }
+.mha-story-console-row span:first-child { width: 26px; height: 6px; border-radius: 99px; background: #38bdf8; opacity: .8; }
+.mha-story-console-led { width: 8px; height: 8px; border-radius: 50%; background: #fbbf24; box-shadow: 0 0 10px #fbbf24; animation: mhaLedPulse 1.4s ease-in-out infinite; }
+@keyframes mhaLedPulse { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
+.mha-story-console-brand { text-align: center; font-size: 8px; letter-spacing: 1.3px; color: #99f6e4; font-weight: 900; margin-top: 5px; }
+.mha-story-loc { position: absolute; left: 12px; bottom: 10px; z-index: 3; font-size: 10.5px; font-weight: 700; color: #dbeafe; background: rgba(2,6,23,.62); border: 1px solid rgba(148,163,184,.18); padding: 4px 9px; border-radius: 99px; }
+.mha-story-card { margin: 12px 0 14px; border-radius: 20px; padding: 15px 16px 16px; background: rgba(15,23,42,.72); border: 1px solid rgba(148,163,184,.16); box-shadow: 0 10px 26px rgba(0,0,0,.18); }
+.mha-story-no { font-size: 9.5px; letter-spacing: 1.3px; color: var(--mha-story-accent,#5eead4); font-weight: 900; margin-bottom: 7px; }
+.mha-story-card p { margin: 0 0 8px; font-size: 13.5px; line-height: 1.85; color: #dbe7f5; }
+.mha-story-card p:last-child { margin-bottom: 0; }
+.mha-story-next { margin-top: auto; flex: none; }
+.mha-story-replay { display: block; margin: 10px auto 0; background: none; border: 0; color: #8fa5bf; font: inherit; font-size: 11px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.mha-starter-special { display: flex; align-items: center; gap: 9px; margin: 0 2px 10px; padding: 8px 10px; border-radius: 16px; background: rgba(15,23,42,.66); border: 1px solid var(--mha-story-accent,#5eead4); box-shadow: 0 0 0 2px rgba(94,234,212,.07); }
+.mha-starter-special img { flex: none; width: 42px; height: 42px; object-fit: contain; image-rendering: pixelated; background: rgba(255,255,255,.04); border-radius: 12px; }
+.mha-starter-special b { display: block; font-size: 12.5px; color: #f8fafc; }
+.mha-starter-special span { display: block; font-size: 10px; color: #9fb2ca; margin-top: 2px; }
+.mha-starter-special-overlay { padding-top: 62px; }
+.mha-reveal-overlay { padding-top: 62px; }
+.mha-reveal-art { position: relative; height: 212px; margin: 8px 0 4px; border-radius: 24px; overflow: hidden; border: 1px solid rgba(148,163,184,.16); background: radial-gradient(circle at 50% 48%, rgba(45,212,191,.16), transparent 62%), linear-gradient(160deg,#13233a,#0e1727); display: flex; align-items: center; justify-content: center; flex: none; }
+.mha-reveal-img { width: 158px; height: 158px; object-fit: contain; position: relative; z-index: 2; filter: drop-shadow(0 12px 18px rgba(0,0,0,.42)); animation: mhaStoryFloat 2.8s ease-in-out infinite; }
+.mha-reveal-name { display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; margin: 9px 0 2px; font-size: 14px; }
+.mha-reveal-name b { font-size: 19px; color: #f8fafc; }
+.mha-reveal-overlay .mha-starter-title { margin-top: 4px; }
