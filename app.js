@@ -238,11 +238,59 @@
       food: ['说到吃的我可就不困了，你平时爱吃啥？', '我最近迷上了楼下那家小馄饨。', '奶茶三分糖去冰，谢谢。', '你有没有什么私藏的店呀，推荐一下。', '我做饭只会番茄炒蛋，但它真的很好吃。', '晚上饿了千万别刷美食视频，会出事。'],
       like: ['是杭州的呀？那还挺近的。', '我也喜欢慢慢逛，不赶时间的那种。', '最近天气不错，适合出门晃晃。', '同道中人！我就说我们有共同话题。', '我也是，平时就爱看这类东西，一看就停不下来。', '好巧，我也喜欢这个。'],
       night: ['这个点还没睡呀，都是夜猫子。', '我一般十二点后才进入状态，白天跟没醒一样。', '熬夜一时爽，第二天火葬场。', '明天一定要早睡（今天先算了）。', '晚上安静，脑子反而清醒。', '早点睡吧，别学我。'],
-      default: ['哈哈哈你好有意思。', '真的假的，展开说说？', '嗯嗯，我在听呢。', '我也是这么想的，太巧了。', '被你这么一说，好像还真是。', '好呀好呀，可以多聊聊。', '啊这，哈哈我不知道怎么接了。', '你说得对，听你的。', '有点意外，不过挺开心的。', '然后呢？后来怎么样了？']
+      default: ['哈哈哈你好有意思。', '真的假的，展开说说？', '嗯嗯，我在听呢。', '我也是这么想的，太巧了。', '被你这么一说，好像还真是。', '好呀好呀，可以多聊聊。', '啊这，哈哈我不知道怎么接了。', '你说得对，听你的。', '有点意外，不过挺开心的。', '然后呢？后来怎么样了？'],
+      comfort: ['辛苦了，先歇一会儿吧。', '别硬撑，喝口热的缓一缓。', '听着就累，今天早点休息吧。', '慢慢来，事情总做得完的。', '别太为难自己，身体要紧。']
     }
   };
+  function customNetStylePack(st) {
+    if (st === 'ancient') return {
+      jobs: ['书院学生', '茶肆伙计', '绣坊学徒', '郎中徒弟', '账房先生', '说书人', '货郎', '画师'],
+      habits: ['周末爱去茶肆听书', '爱吃街边小摊和夜宵', '养了一只狸花猫', '喜欢看闲书杂记', '最近在学做点心', '常在灯下看书到半夜', '一到休沐就想出门逛逛', '爱喝桂花酿', '喜欢收集旧书签', '下雨天最开心'],
+      bios: ['记录日常碎片 | 偶尔下厨', '爱逛茶肆和旧书摊', '慢慢生活，慢慢记录', '坐标' + '本地' + '，周末出没于巷口'],
+      food: ['说到吃的我可就不困了，你平时爱吃啥？', '我最近迷上了街口那家馄饨摊。', '桂花酿温一壶，谢谢。', '你有没有什么私藏的铺子呀，推荐一下。', '我做饭只会煮热汤面，但它真的很好吃。', '晚上饿了千万别听人报菜名，会出事。'],
+      like: ['是本地人呀？那还挺近的。', '我也喜欢慢慢逛，不赶时间的那种。', '最近天气不错，适合出门晃晃。', '同道中人！我就说我们有共同话题。', '我也是，平时就爱看这类东西，一看就停不下来。', '好巧，我也喜欢这个。'],
+      photo: ['傍晚的城墙是真好看，随便一看都像画。', '我最近在攒钱想买本画册，有没有推荐呀？', '我脑子里装的全是晚霞和檐角，朋友说我痴。', '下次遇到好看的景我也多看两眼。', '城里哪段路风景好，有什么建议吗？'],
+      night: ['这个点还没睡呀，都是夜猫子。', '我一般过了子时才睡，白天跟没醒一样。', '熬夜一时爽，第二天火葬场。', '明天一定要早睡（今天先算了）。', '夜里安静，脑子反而清醒。', '早点睡吧，别学我。'],
+      art: ['我画画就是三分钟热度，看到好看的还是忍不住想学。', '你平时用什么笔和纸呀？我最近也想试试。', '最近在临摹别人的画，手残但快乐。', '设色真的好难，每次都调成一锅粥。', '我只会画几笔，但我很会欣赏！', '看你画的东西好治愈，今天心情都变好了。'],
+      comfort: ['辛苦了，先坐下喝口茶歇一会儿。', '别硬撑，歇一歇再说。', '听着就累，今天早点回去歇着吧。', '慢慢来，事情总做得完的。', '别太为难自己，身子要紧。']
+    };
+    if (st === 'fantasy') return {
+      jobs: ['冒险者', '炼金学徒', '面包房学徒', '旅店帮工', '佣兵', '抄写员', '药剂师助手', '吟游诗人', '铁匠学徒', '牧场帮手'],
+      habits: ['喜欢在石板集市闲逛', '爱喝热香草饮', '养了一只报信鸟', '爱看旧航海图', '最近在学烤面包', '常在酒馆听吟游诗人弹琴', '一到周末就想出城走走', '爱收集奇怪的石头', '下雨天最喜欢窝在旅店', '喜欢研究草药'],
+      bios: ['记录日常碎片 | 偶尔下厨', '爱逛集市和旧书铺', '慢慢生活，慢慢记录', '周末出没于小馆和广场'],
+      food: ['说到吃的我可就不困了，你平时爱吃啥？', '我最近迷上了集市那家的烤肠。', '来一杯热香草饮，谢谢。', '你有没有什么私藏的小馆呀，推荐一下。', '我做饭只会烤面包，但它真的很好吃。', '晚上饿了千万别听人报菜名，会出事。'],
+      like: ['是本地人呀？那还挺近的。', '我也喜欢慢慢逛，不赶时间的那种。', '最近天气不错，适合出门晃晃。', '同道中人！我就说我们有共同话题。', '我也是，平时就爱看这类东西，一看就停不下来。', '好巧，我也喜欢这个。'],
+      photo: ['傍晚的城墙是真好看，随便一看都像画。', '我最近在攒钱想买一卷旧海图，有没有推荐呀？', '我脑子里装的全是晚霞和尖塔，朋友说我痴。', '下次遇到好看的景我也多看两眼。', '城里哪段路风景好，有什么建议吗？'],
+      night: ['这个点还没睡呀，都是夜猫子。', '我一般过了半夜才睡，白天跟没醒一样。', '熬夜一时爽，第二天火葬场。', '明天一定要早睡（今天先算了）。', '夜里安静，脑子反而清醒。', '早点睡吧，别学我。'],
+      art: ['我画画就是三分钟热度，看到好看的还是忍不住想学。', '你平时用什么笔和羊皮纸呀？我最近也想试试。', '最近在临摹别人的画，手残但快乐。', '设色真的好难，每次都调成一锅粥。', '我只会画几笔，但我很会欣赏！', '看你画的东西好治愈，今天心情都变好了。'],
+      comfort: ['辛苦了，先坐下歇一会儿。', '别硬撑，吃口热的缓一缓。', '听着就累，今天早点回旅店吧。', '慢慢来，事情总做得完的。', '别太为难自己，身体要紧。']
+    };
+    if (st === 'scifi') return {
+      jobs: ['轨道站维修员', '数据标注员', '义体店学徒', '货运调度员', '机甲测试员', '生态舱管理员', '全息广告设计师', '合成食品店员', '星港地勤', '网络巡检员'],
+      habits: ['喜欢在观景舱看星轨', '爱吃合成蛋白棒', '养了一只机械猫', '爱看老地球电影', '最近在调试二手义体', '常在深夜巡逻回来刷终端', '一有空就去下层集市淘零件', '爱喝营养茶', '喜欢收集旧芯片', '下雨天最喜欢待在舱里'],
+      bios: ['记录日常碎片 | 偶尔下厨', '爱逛旧货市集和终端铺', '慢慢生活，慢慢记录', '周末出没于霓虹地下街'],
+      food: ['说到吃的我可就不困了，你平时爱吃啥？', '我最近迷上了楼下那家营养面。', '来一杯合成拿铁，谢谢。', '你有没有什么私藏的店呀，推荐一下。', '我做饭只会热合成食材包，但它真的还行。', '晚上饿了千万别刷美食推送，会出事。'],
+      like: ['是本地人呀？那还挺近的。', '我也喜欢慢慢逛，不赶时间的那种。', '最近天气不错，适合出门晃晃。', '同道中人！我就说我们有共同话题。', '我也是，平时就爱看这类东西，一看就停不下来。', '好巧，我也喜欢这个。'],
+      photo: ['傍晚的霓虹和全息广告牌是真好看，随手拍都出片。', '我最近在攒钱想换个镜头，有没有推荐呀？', '我终端里全是天空和晚霞，朋友说我土。', '下次遇到好看的景我也拍一张发你。', '城市里哪段观景路好，有什么推荐吗？'],
+      night: ['这个点还没睡呀，都是夜猫子。', '我一般过了半夜才进入状态，白天跟没醒一样。', '熬夜一时爽，第二天火葬场。', '明天一定要早睡（今天先算了）。', '夜里安静，脑子反而清醒。', '早点睡吧，别学我。'],
+      art: ['我画点东西就是三分钟热度，看到好看的还是忍不住想学。', '你平时用什么笔刷和光屏呀？我最近也想试试。', '最近在临摹别人的图，手残但快乐。', '配色真的好难，每次都调成一锅粥。', '我只会画几笔，但我很会欣赏！', '看你画的东西好治愈，今天心情都变好了。'],
+      comfort: ['辛苦了，先歇一会儿缓一缓。', '别硬撑，喝口热的。', '听着就累，今天早点回舱休息吧。', '慢慢来，事情总做得完的。', '别太为难自己，身体要紧。']
+    };
+    if (st === 'japanese') return {
+      jobs: ['高中生', '大学生', '便利屋店员', '喫茶店店员', '漫画家助手', '乐队练习生', '花店打工', '面包店学徒', '旧书店店员', '摄影部学生'],
+      habits: ['放学爱去站前商店街', '爱吃章鱼烧', '养了一只猫', '喜欢看少年漫画', '最近在学做便当', '常在深夜听歌', '周末想去东京逛逛', '爱喝抹茶拿铁', '喜欢逛旧书店', '下雨天最开心'],
+      bios: ['记录日常碎片 | 偶尔下厨', '爱逛喫茶店和旧书店', '慢慢生活，慢慢记录', '周末出没于站前商店街'],
+      food: ['说到吃的我可就不困了，你平时爱吃啥？', '我最近迷上了站前那家的章鱼烧。', '来一杯抹茶拿铁，谢谢。', '你有没有什么私藏的店呀，推荐一下。', '我做饭只会做饭团，但它真的很好吃。', '晚上饿了千万别刷美食视频，会出事。'],
+      like: ['是本地人呀？那还挺近的。', '我也喜欢慢慢逛，不赶时间的那种。', '最近天气不错，适合出门晃晃。', '同道中人！我就说我们有共同话题。', '我也是，平时就爱看这类东西，一看就停不下来。', '好巧，我也喜欢这个。'],
+      photo: ['傍晚的电车街是真好看，随便拍都出片。', '我最近在攒钱买相机，有没有推荐呀？', '我相册里全是天空和晚霞，朋友说我土哈哈哈。', '下次遇到好看的景我也拍一张发你。', '手机拍夜景好糊，有什么小技巧吗？'],
+      night: ['这个点还没睡呀，都是夜猫子。', '我一般过了半夜才睡，白天跟没醒一样。', '熬夜一时爽，第二天火葬场。', '明天一定要早睡（今天先算了）。', '晚上安静，脑子反而清醒。', '早点睡吧，别学我。'],
+      art: ['我画画就是三分钟热度，看到好看的还是忍不住想学。', '你平时用什么软件画呀？我最近也想入坑。', '最近在临摹别人的图，手残但快乐。', '配色真的好难，每次都调成一锅粥。', '我只会画火柴人，但我很会欣赏！', '看你画的东西好治愈，今天心情都变好了。'],
+      comfort: ['辛苦了，先歇一会儿吧。', '别硬撑，喝口热的缓一缓。', '听着就累，今天早点休息吧。', '慢慢来，事情总做得完的。', '别太为难自己，身体要紧。']
+    };
+    return null;
+  }
   const NET_RANDOM_ORIG = JSON.parse(JSON.stringify(NET_RANDOM));
-  function applyCustomNetLexicon(city) {
+  function applyCustomNetLexicon(city, styleOverride) {
     const c = String(city || '北京').trim() || '北京';
     const base = NET_RANDOM_ORIG;
     const genericCities = ['北京', '上海', '广州', '深圳', '成都', '重庆', '武汉', '西安', '南京', '苏州', '长沙', '郑州'].filter(x => x !== c);
@@ -256,10 +304,19 @@
     NET_RANDOM.habits = base.habits.map(x => fixCity(x));
     NET_RANDOM.lines = {};
     Object.keys(base.lines).forEach(k => { NET_RANDOM.lines[k] = base.lines[k].map(x => fixCity(x)); });
+    let _st = 'modern'; try { _st = styleOverride || worldStyle(); } catch (e) {}
+    const sp = customNetStylePack(_st);
+    if (sp) {
+      NET_RANDOM.jobs = sp.jobs.slice();
+      NET_RANDOM.habits = sp.habits.slice();
+      NET_RANDOM.bios = {};
+      Object.keys(base.bios).forEach(k => { NET_RANDOM.bios[k] = sp.bios.map(x => x.replace('本地', c)); });
+      ['food', 'like', 'photo', 'night', 'art', 'comfort'].forEach(k => { if (sp[k]) NET_RANDOM.lines[k] = sp[k].map(x => fixCity(x)); });
+    }
   }
   function netRandomLines() {
     const L = NET_RANDOM.lines, out = {};
-    ['art', 'photo', 'food', 'like', 'night', 'default'].forEach(k => {
+    ['art', 'photo', 'food', 'like', 'night', 'comfort', 'default'].forEach(k => {
       const pool = (L[k] || []).slice();
       const arr = [];
       while (arr.length < 4 && pool.length) arr.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
@@ -287,8 +344,9 @@
     if (!state.netCustom || typeof state.netCustom !== 'object') state.netCustom = {};
     const name = netUniqueName(pf);
     const _cust = typeof isCustomWorld === 'function' && isCustomWorld();
-    const age = pick(NET_RANDOM.ages), city = _cust ? worldCity() : pick(NET_RANDOM.cities), job = pick(NET_RANDOM.jobs), habit = pick(NET_RANDOM.habits), tone = pick(NET_RANDOM.tones);
-    const bio = _cust ? pick(['记录日常碎片 | 偶尔下厨', '分享一些好看的小东西', '不专业但很热爱', '慢慢生活，慢慢记录']) : pick(NET_RANDOM.bios[pf]);
+    let _sp = null; try { if (_cust) _sp = customNetStylePack(worldStyle()); } catch (e) {}
+    const age = pick(NET_RANDOM.ages), city = _cust ? worldCity() : pick(NET_RANDOM.cities), job = pick(_sp ? _sp.jobs : NET_RANDOM.jobs), habit = pick(_sp ? _sp.habits : NET_RANDOM.habits), tone = pick(NET_RANDOM.tones);
+    const bio = _cust ? pick((_sp ? _sp.bios.map(x => x.replace('本地', city)) : ['记录日常碎片 | 偶尔下厨', '分享一些好看的小东西', '不专业但很热爱', '慢慢生活，慢慢记录'])) : pick(NET_RANDOM.bios[pf]);
     const id = 'gen_' + Date.now().toString(36) + Math.floor(Math.random() * 46656).toString(36);
     const greet = [];
     const gp = NET_RANDOM.greets.slice();
@@ -2192,6 +2250,39 @@
       return /爆豪胜己|绿谷出久|轰焦冻|爆豪|绿谷|雄英|UA\b|1-A|1年A|英雄科|职业英雄|我的英雄学院|英雄社会|USJ|海茨同盟|敌联合|敌联盟|切岛锐儿郎|上鸣电气|蛙吹梅雨|丽日御茶子|饭田天哉|八百万百|欧尔麦特|安德瓦|死柄木/.test(String(t || ''));
     } catch (e) { return false; }
   }
+  /* 只有明确的全名或 MHA 世界观词才算开启 MHA 世界；单个“爆豪/绿谷/轰”可能只是玩家玩梗，不触发 */
+  function mhaStrongSignalText(t) {
+    try {
+      return /爆豪胜己|绿谷出久|轰焦冻|切岛锐儿郎|上鸣电气|蛙吹梅雨|丽日御茶子|饭田天哉|八百万百|欧尔麦特|安德瓦|死柄木|我的英雄学院|雄英高中|雄英学园|雄英|英雄科|1年A组|1年A班|1-A|USJ|海茨同盟|敌联合|敌联盟|职业英雄|英雄社会|个性社会/.test(String(t || ''));
+    } catch (e) { return false; }
+  }
+  function worldStyle() {
+    try {
+      if (typeof isCustomWorld === 'function' && !isCustomWorld()) return 'modern';
+      if (state && state.cityPack && state.cityPack.style) return state.cityPack.style;
+      const w = (state && state.world) || {};
+      return (typeof cityWorldStyle === 'function') ? cityWorldStyle(w.city || '', w.worldview || '') : 'modern';
+    } catch (e) { return 'modern'; }
+  }
+  function isNonModernCustom() {
+    try { return typeof isCustomWorld === 'function' && isCustomWorld() && worldStyle() !== 'modern'; } catch (e) { return false; }
+  }
+  /* 固定节日（公历节日/中国节日/圣诞）只在固定世界和现代自定义世界启用；古风/奇幻/科幻/日系自定义世界不再硬过现实中国节日 */
+  function festivalCalendarEnabled() {
+    try { return !isCustomWorld() || worldStyle() === 'modern' || worldStyle() === 'japanese'; } catch (e) { return true; }
+  }
+  function worldClimateMode() {
+    try {
+      if (typeof isCustomWorld === 'function' && !isCustomWorld()) return '';
+      const w = (state && state.world) || {};
+      const s = String(w.worldview || '') + ' ' + String(w.home || '');
+      if (/永冬|终年积雪|极寒|冰封|长冬|永冻|核冬天/.test(s)) return 'eternal_winter';
+      if (/永夏|终年酷热|炎热沙漠|火焰山|长夏/.test(s)) return 'eternal_summer';
+      if (/四季如春|恒春|终年春/.test(s)) return 'eternal_spring';
+      if (/废土|末世|辐射尘|荒原/.test(s)) return 'wasteland';
+      return '';
+    } catch (e) { return ''; }
+  }
   function detectMhaOpening(g) {
     try {
       if (!g) return false;
@@ -2201,7 +2292,7 @@
       (g.groups || []).forEach(gr => { if (!gr) return; parts.push(gr.name); (gr.members || []).forEach(x => parts.push(x)); (gr.messages || []).forEach(m => { if (m) parts.push(m.author, m.text); }); });
       (g.loreEntries || []).forEach(e => { if (e) parts.push(e.target, e.content); });
       (g.npcRelations || []).forEach(r => { if (r) parts.push(r.a, r.b, r.note); });
-      return mhaSignalText(parts.filter(Boolean).join(' '));
+      return mhaStrongSignalText(parts.filter(Boolean).join(' '));
     } catch (e) { return false; }
   }
   function mhaWorldActive() {
@@ -2211,12 +2302,12 @@
       if (w.mhaMode === false) return false;
       /* 旧存档没有 mhaMode 时按明确的 MHA 元素判断；不再因为普通意义上的「个性」二字误触发 */
       const wb = userLoreEntries();
-      if (wb.some(e => mhaSignalText(String(e.target || '') + ' ' + String(e.content || '')))) return true;
-      if (state && state.char && mhaSignalText(String(state.char.name || '') + ' ' + String(state.char.persona || ''))) return true;
-      if ((state.contacts || []).some(c => c && mhaSignalText([c.name, c.realName, c.persona, c.note, c.relation].filter(Boolean).join(' ')))) return true;
+      if (wb.some(e => mhaStrongSignalText(String(e.target || '') + ' ' + String(e.content || '')))) return true;
+      if (state && state.char && mhaStrongSignalText(String(state.char.name || '') + ' ' + String(state.char.persona || ''))) return true;
+      if ((state.contacts || []).some(c => c && mhaStrongSignalText([c.name, c.realName, c.persona, c.note, c.relation].filter(Boolean).join(' ')))) return true;
       let pack = ''; try { pack = JSON.stringify(w.worldPack || '').slice(0, 1800); } catch (e) {}
       const txt = [w.worldview || '', w.city || '', (state.player && state.player.identity) || '', w.home || '', pack].join(' ');
-      return mhaSignalText(txt);
+      return mhaStrongSignalText(txt);
     } catch (e) { return false; }
   }
   function mhaBookPrompt(text, observers, limit, opts) {
@@ -2393,6 +2484,13 @@
       rep(/沈知夏/g, '家人', ['沈知夏']);
       rep(/小满画室|画室/g, studio, ['小满画室', '画室']);
       rep(/孤山公园/g, park, ['孤山']);
+      rep(/西溪|转塘|钱塘江|灵隐寺|灵隐|滨江区|滨江/g, place, ['西溪', '转塘', '钱塘江', '灵隐', '滨江']);
+      rep(/阿岛/g, '朋友', ['阿岛']);
+      rep(/春日散步指南/g, '本地散步笔记', ['春日散步指南']);
+      rep(/奶茶脑袋/g, '甜品脑袋', ['奶茶脑袋']);
+      rep(/栖迟民宿/g, '民宿', ['栖迟民宿']);
+      rep(/画加(?!上|入|进|到|起|上)/g, '约稿平台', ['画加']);
+      rep(/阿杰|林林/g, '朋友', ['阿杰', '林林']);
       return t;
     } catch (e) { return text; }
   }
@@ -6068,7 +6166,7 @@
           `关系：${STAGE_TONE_PLAIN[relStage()] || ''}`,
           (function () { try { const wv = worldViewText(); return wv ? '世界观：' + wv : ''; } catch (e) { return ''; } })(),
           (function () { try { return npcInnerPrompt(state.char.name); } catch (e) { return ''; } })(),
-          mhaAppKnowledgeText(),
+          mhaAppKnowledgeForWorld(),
           '只发微信文字，口语、简短（1~2 句），不要动作括号或心理描写，不要套路台词；只按角色设定和已知信息说话。不要主动报备自己刚才在做什么（如「刚在xxx / 手机没看 / 才看到消息 / 刚腾出手」），玩家没直接问就直接接话。'
         ].join('\n');
       }
@@ -6172,7 +6270,8 @@
       throw new Error(msg);
     }
     const data = await res.json();
-    return stripActions(String(data.content || ''));
+    const _t0 = stripActions(String(data.content || ''));
+    return (typeof sanitizeWorldText === 'function') ? sanitizeWorldText(_t0) : _t0;
   }
   async function llmComplete(system, user, maxTokens, opts) {
     if (!state.settings.useLLM) throw new Error('LLM disabled');
@@ -6202,8 +6301,9 @@
       throw new Error(msg);
     }
     const data = await res.json();
-    const text = stripActions(String(data.content || ''));
+    let text = stripActions(String(data.content || ''));
     if (!text) throw new Error('empty');
+    if (typeof sanitizeWorldText === 'function') text = sanitizeWorldText(text);
     return text;
   }
   function parseJsonLoose(text) {
@@ -8364,7 +8464,7 @@
     wbAiSearching = true;
     try {
       toast(`正在搜「${kw}」…`, 1400);
-      const sys = `你在为一个社交平台模拟器生成微博用户搜索结果。玩家搜「${kw}」，请生成 2 到 3 个可能搜到的用户，只输出 JSON 数组：[{"name":"昵称","bio":"简介15字内","followers":数字,"post":"他们发的一条微博正文，30字内"}]。名字要和搜索词相关或合理。${/英雄兽|chimi|爆吉|爆炸蛋子|绿谷|爆豪|轰|新秀杯|精灵球/.test(kw) ? ' 玩家搜的内容与手机游戏《口袋柜柜》相关：' + mhaAppBriefText() + ' 生成的用户应是柜柜玩家/图鉴博主/攻略号，微博内容严格符合这些设定。' : ''}`;
+      const sys = `你在为一个社交平台模拟器生成微博用户搜索结果。玩家搜「${kw}」，请生成 2 到 3 个可能搜到的用户，只输出 JSON 数组：[{"name":"昵称","bio":"简介15字内","followers":数字,"post":"他们发的一条微博正文，30字内"}]。名字要和搜索词相关或合理。${/英雄兽|chimi|爆吉|爆炸蛋子|绿谷|爆豪|轰|新秀杯|精灵球/.test(kw) ? ' 玩家搜的内容与手机游戏《口袋柜柜》相关：' + mhaAppBriefForWorld() + ' 生成的用户应是柜柜玩家/图鉴博主/攻略号，微博内容严格符合这些设定；若这不是 MHA 世界观，只把雄英/MHA 角色当游戏角色，不要写成现实人物。' : ''}`;
       const raw = await llmComplete(sys, `搜索词：${kw}`, 400);
       const arr = parseLooseArray(raw) || [];
       let added = 0;
@@ -8710,8 +8810,7 @@
   function xhsWorldCtx() {
     let w = (state && state.world) || {};
     let packText = ''; try { packText = JSON.stringify(w.worldPack || '').slice(0, 1800); } catch (e) {}
-    const m = new Date(state.clock || Date.now()).getMonth() + 1;
-    const season = m >= 3 && m <= 5 ? '春' : m >= 6 && m <= 8 ? '夏' : m >= 9 && m <= 11 ? '秋' : '冬';
+    let season = '冬'; try { season = worldSeasonText(state.clock).replace(/季$/, ''); } catch (e) {}
     let contactsText = ''; try { contactsText = (state.contacts || []).map(c => (c && ((c.name || '') + (c.relation ? '（' + c.relation + '）' : '') + (c.persona || '') + (c.note || ''))) || '').join('；').slice(0, 600); } catch (e) {}
     return {
       city: worldCity() || '杭州',
@@ -8968,7 +9067,7 @@
       w,
       `认识的角色：${xhsKnownListText()}。`,
       isSearch ? `玩家在小红书搜索「${qq}」，请生成 4 篇与搜索词直接相关、同时完全贴合上面世界观的笔记。每篇标题或正文必须自然出现「${qq}」或其近义内容；不要套通用模板，要有具体场景、地点、人物反应。` : '玩家点了「随便看看」，没有输入搜索词，请完全按世界观随机生成 4 篇不同主题的笔记，覆盖不同场景，不要重复已有标题。',
-      hero ? '如果内容涉及《口袋柜柜》/英雄兽，请严格按以上设定：8只英雄兽、爱吃的食物、新秀杯、体育祭、雄英校园地图等；若涉及角色，尊重原作称呼和性格（绿谷出久叫爆豪胜己“小胜”，爆豪胜己叫绿谷出久“废久”、叫轰焦冻“半边混蛋”；轰焦冻话少）。如果上面给了「角色当前设定（玩家私设优先级最高）」，必须先服从私设：私设说谁是女生就必须用女生称呼和「她」，私设说过的关系/经历/喜好不能再用原作默认覆盖。' : '不要出现杭州/小柚/阿岛等固定世界词，除非世界观里本来就有。',
+      hero ? '如果内容涉及《口袋柜柜》/英雄兽，请严格按以上设定：8只英雄兽、爱吃的食物、新秀杯、体育祭、雄英校园地图等；若涉及角色，尊重原作称呼和性格（绿谷出久叫爆豪胜己“小胜”，爆豪胜己叫绿谷出久“废久”、叫轰焦冻“半边混蛋”；轰焦冻话少）。如果上面给了「角色当前设定（玩家私设优先级最高）」，必须先服从私设：私设说谁是女生就必须用女生称呼和「她」，私设说过的关系/经历/喜好不能再用原作默认覆盖。' : (isCustomWorld() ? '不要出现杭州/小柚/阿岛等固定世界词，除非世界观里本来就有。手机里装着《口袋柜柜》这款以《我的英雄学院》为题材的同人像素收集小游戏（仅作为手机游戏存在，雄英/MHA角色只是游戏角色，不是这个世界里的真实人物或真实地点）；4 篇里最多 1 篇可以作为普通游戏聊到它，其余按正常生活内容。' : '不要出现杭州/小柚/阿岛等固定世界词，除非世界观里本来就有。'),
       '只输出一个 JSON 数组，不要 markdown、不要解释、不要写“好的”。每个元素字段：{"author":"作者名，10字内","title":"标题，10~24字","content":"正文，50~110字，口语化有具体细节","emoji":"一个贴合内容的emoji","likes":100到50000的整数,"bio":"陌生博主简介，20字内","comments":[{"author":"评论者名","text":"评论25字内"}]}。4 篇里至少 2 篇作者来自认识的角色列表，其余可以是陌生博主。',
       recentTitles ? `已有标题（尽量别重复）：${recentTitles}` : ''
     ].filter(Boolean).join('\n');
@@ -9159,10 +9258,68 @@
       renderXhsShop();
     }
   }
+  function ensureXhsNearbyNotes() {
+    try {
+      if (!isCustomWorld()) return;
+      if (state.xhsNearbySeeded) return;
+      if (!Array.isArray(state.xhs)) state.xhs = [];
+      if (state.xhs.some(n => n && n.nearby)) { state.xhsNearbySeeded = true; return; }
+      state.xhsNearbySeeded = true;
+      const city = worldCity() || '本地';
+      const st = worldStyle();
+      let p = null; try { p = currentCityPack(); } catch (e) {}
+      const places = [];
+      if (p) {
+        [p.street, p.park, p.cafe, p.river, p.book].forEach(x => { if (x && x.name) places.push(x.name); });
+      }
+      if (!places.length) places.push(city);
+      const names = ((state.contacts || []).map(c => c && c.name).filter(Boolean));
+      if (state.char && state.char.name) names.push(state.char.name);
+      const authors = names.length ? names.concat(['邻座阿岚', '散步的路人', '街角小周']) : ['邻座阿岚', '散步的路人', '街角小周'];
+      const seen = new Set((state.xhs || []).map(n => String((n && n.title) || '').trim()));
+      const season = worldSeasonText(state.clock);
+      const titles = st === 'ancient' || st === 'fantasy'
+        ? ['在%s待了一下午', '%s的%s，去%s走了走', '%s随手记', '傍晚的%s']
+        : st === 'scifi'
+        ? ['%s夜跑记录', '%s的%s，去%s转了转', '%s随手拍', '夜里路过%s']
+        : ['%s散步随手记', '%s的%s，去%s走了走', '%s打卡', '周末去了趟%s'];
+      const bodies = st === 'ancient'
+        ? ['傍晚沿着%s慢慢走，风里带着草木气，路过小摊买了点吃的。不赶时间真舒服。', '%s人不多，找了个地方坐了会儿，听旁边人闲聊，一下午就过去了。', '随手记一笔今天的%s，没什么大事，就是天气不错。']
+        : st === 'fantasy'
+        ? ['傍晚在%s转了一圈，风里带着烤面包和草药的香气，顺手记一下。', '%s今天挺安静，找了个角落坐了会儿，看人来人往。', '随手记一笔今天的%s，没什么大事，就是天气不错。']
+        : st === 'scifi'
+        ? ['夜里的%s灯牌一闪一闪，风道刚开，走一圈挺舒服。', '%s今天人不算多，站在观景口发了会儿呆。', '随手拍了几张%s的霓虹，回头再慢慢修。']
+        : ['%s天气不错，去走了一圈，随手拍了几张。不赶时间真舒服。', '%s今天人不算多，找了个地方坐了会儿，吹吹风挺舒服。', '随手记一笔今天的%s，没什么大事，就是天气不错。'];
+      let made = 0;
+      for (let i = 0; i < 4; i++) {
+        const place = places[i % places.length];
+        const tpl = titles[i % titles.length];
+        let title = tpl.replace('%s', place);
+        if (title.indexOf('%s') >= 0) title = title.replace('%s', season).replace('%s', place);
+        if (seen.has(title)) title = title + '（' + (i + 1) + '）';
+        if (seen.has(title)) continue;
+        seen.add(title);
+        const c = pick(XHS_COVERS);
+        const likeCount = Math.floor(Math.random() * 5200) + 180;
+        const bodyTpl = bodies[i % bodies.length];
+        const content = bodyTpl.indexOf('%s') >= 0 ? bodyTpl.replace('%s', place) : bodyTpl;
+        state.xhs.push({
+          cover: c[0], emoji: c[1], title, author: pick(authors), likes: formatCount(likeCount),
+          likeCount, collectCount: Math.round(likeCount * 0.5), liked: false, collected: false,
+          nearby: true, location: place, content,
+          gallery: [{ grad: c[0], emoji: c[1] }, { grad: pick(XHS_COVERS)[0], emoji: pick(XHS_COVERS)[1] }],
+          comments: [{ author: pick(authors), text: pick(['有空一起去', '收藏了', '看着不错', '周末就去']), time: fmtHM(state.clock), ts: state.clock, likes: Math.floor(Math.random() * 10), liked: false }]
+        });
+        made++;
+      }
+      if (made) saveState();
+    } catch (e) { console.warn('[xhs] nearby seed failed:', e); }
+  }
   function xhsFiltered() {
     if (window.__lifeInit && typeof algoEnsure === 'function' && xhsTopTab === 'discover' && !String(xhsQuery || '').trim() && state.algo && state.algo.xhs && state.algo.xhs.enabled !== false) {
       try { algoEnsure('xhs'); } catch (e) {}
     }
+    if (xhsTopTab === 'nearby' && isCustomWorld()) ensureXhsNearbyNotes();
     const all = state.xhs.map((n, i) => ({ n, i })).filter(({ n }) => n && typeof n === 'object');
     const q = String(xhsQuery || '').trim();
     if (xhsViewMode === 'random') return all.filter(({ n }) => n.randomTag && n.randomTag === xhsRandomTag);
@@ -9289,8 +9446,11 @@
   function contactByName(name) { return (state.contacts || []).find(c => c.name === name || c.realName === name); }
   async function generateXhsBatchViaLLM() {
     const knownList = (state.contacts || []).map(c => `${c.name}（${c.relation || '朋友'}${c.note ? '，' + c.note.slice(0, 20) : ''}）`).join('；');
-    const sys = `你是小红书内容生成器。生成 4 篇风格真实的中文小红书笔记。作者规则：至少 2 篇作者来自下面认识的角色列表，至少 2 篇作者是虚构的陌生博主；认识的角色名必须原样使用。每篇：标题 10~22 字，正文 40~90 字，口语化，有具体生活细节，不要 markdown。手机游戏《口袋柜柜》最近很流行（${mhaAppBriefText().slice(0, 180)}……），4 篇里最多可以有 1 篇是柜柜图鉴/投喂反应/新秀杯攻略，其余按正常生活内容。只输出一个 JSON 数组，不要解释。每个元素字段：{"author":"作者名","known":true或false,"title":"标题","content":"正文","emoji":"一个贴合内容的emoji","style":0到5的整数,"likes":100到50000的整数,"bio":"仅陌生博主需要，20字内简介","comments":[{"author":"评论者名","text":"评论内容"}]}`;
-    const user = `认识的角色：${knownList}\n玩家：${state.player.name}，${state.player.identity}\n当前是 12 月冬天，城市${worldCity()}。请生成 4 篇小红书笔记。`;
+    const _appLine = mhaWorldActive()
+      ? `手机游戏《口袋柜柜》最近很流行（${mhaAppBriefText().slice(0, 180)}……），4 篇里最多可以有 1 篇是柜柜图鉴/投喂反应/新秀杯攻略，其余按正常生活内容。`
+      : `手机里装着《口袋柜柜》这款以《我的英雄学院》为题材的同人像素收集小游戏（仅作为手机里的游戏存在；雄英高中、绿谷出久、爆豪胜己、轰焦冻等只是游戏角色，不是这个世界里的真实人物或真实地点）。4 篇里最多 1 篇可以作为普通游戏聊到它，不要写成现实新闻或让游戏角色以真人身份出现，其余按正常生活内容。`;
+    const sys = `你是小红书内容生成器。生成 4 篇风格真实的中文小红书笔记。作者规则：至少 2 篇作者来自下面认识的角色列表，至少 2 篇作者是虚构的陌生博主；认识的角色名必须原样使用。每篇：标题 10~22 字，正文 40~90 字，口语化，有具体生活细节，不要 markdown。${_appLine}只输出一个 JSON 数组，不要解释。每个元素字段：{"author":"作者名","known":true或false,"title":"标题","content":"正文","emoji":"一个贴合内容的emoji","style":0到5的整数,"likes":100到50000的整数,"bio":"仅陌生博主需要，20字内简介","comments":[{"author":"评论者名","text":"评论内容"}]}`;
+    const user = `认识的角色：${knownList}\n玩家：${state.player.name}，${state.player.identity}\n当前是${worldSeasonText(state.clock)}，城市${worldCity()}。请生成 4 篇小红书笔记。`;
     const raw = await llmComplete(sys, user, 1500);
     const arr = parseLooseArray(raw);
     if (!arr || !arr.length) return 0;
@@ -9438,8 +9598,11 @@
     const h = fanHash(f.id || f.name);
     let gender = (h % 100) < 68 ? 'f' : 'm';
     let age = 18 + (h % 15);
-    let city = NET_RANDOM.cities[(h >> 3) % NET_RANDOM.cities.length];
-    let job = pick(NET_RANDOM.jobs);
+    const _custFan = typeof isCustomWorld === 'function' && isCustomWorld();
+    const _fanStyle = _custFan ? worldStyle() : '';
+    const _fanSp = _custFan ? customNetStylePack(_fanStyle) : null;
+    let city = _custFan ? worldCity() : NET_RANDOM.cities[(h >> 3) % NET_RANDOM.cities.length];
+    let job = pick(_fanSp ? _fanSp.jobs : NET_RANDOM.jobs);
     let interest = 'life';
     if (f.npc) {
       gender = /爸爸|陆野|陈默/.test(f.name) ? 'm' : 'f';
@@ -9455,6 +9618,7 @@
           else if (u.persona) { const m = String(u.persona).match(/(\d{2})岁/); if (m) age = Number(m[1]); }
         }
       } catch (e) {}
+      if (_custFan) city = worldCity();
     }
     f.attrs = { gender, age, city, job, interest, pubLiked: ((h >> 5) % 100) < 70, pubFav: ((h >> 7) % 100) < 55 };
     return f.attrs;
@@ -10520,6 +10684,14 @@
     try { if (typeof renderLifeRound2Cards === 'function') renderLifeRound2Cards(); } catch (e) {}
     try { if (typeof renderRoomCareCard === 'function') renderRoomCareCard(); } catch (e) {}
   }
+  function homePlaceWord(kind) {
+    const st = worldStyle();
+    if (st === 'ancient') return kind === 'market' ? '东市菜摊' : kind === 'store' ? '巷口杂货铺' : kind === 'pharmacy' ? '城南药铺' : '家';
+    if (st === 'fantasy') return kind === 'market' ? '石板集市' : kind === 'store' ? '行囊杂货铺' : kind === 'pharmacy' ? '药草铺' : '家';
+    if (st === 'scifi') return kind === 'market' ? '自动食材站' : kind === 'store' ? '无人便利店' : kind === 'pharmacy' ? '医疗补给站' : '家';
+    if (st === 'japanese') return kind === 'market' ? '商店街菜摊' : kind === 'store' ? '便利屋' : kind === 'pharmacy' ? '药妆店' : '家';
+    return kind === 'market' ? '楼下菜场' : kind === 'store' ? '便利店' : kind === 'pharmacy' ? '药房' : '家';
+  }
   function homeAction(kind) {
     const h = ensureHomeState(), b = ensureBodyState();
     if (typeof healthAction === 'function' && (kind === 'pharmacy' || kind === 'clinic' || kind === 'rest')) { healthAction(kind); return; }
@@ -10534,10 +10706,10 @@
     };
     if (kind === 'buy') {
       if (state.money < 25) return toast('余额不够买菜了', 1600);
-      state.money -= 25; addBill('买菜 · 楼下菜场', -25, '🥬');
+      state.money -= 25; const _mk = homePlaceWord('market'); addBill('买菜 · ' + _mk, -25, '🥬');
       const kinds = ['egg', 'veg', 'meat', 'noodle'];
       kinds.sort(() => Math.random() - 0.5).slice(0, 2 + Math.floor(Math.random() * 2)).forEach(k => { h.fridge[k] = (h.fridge[k] || 0) + 1 + (Math.random() < 0.35 ? 1 : 0); });
-      lifeTrace('meal', '去楼下菜场买了菜 · ¥25', { money: 25, place: '楼下菜场', tags: ['买菜', '菜场', '做饭', '冰箱'], tone: 'neutral', weight: 1, detail: '买的菜', sourceKey: 'life:shop:grocery' });
+      lifeTrace('meal', `去${_mk}买了菜 · ¥25`, { money: 25, place: _mk, tags: ['买菜', '菜场', '做饭', '冰箱'], tone: 'neutral', weight: 1, detail: '买的菜', sourceKey: 'life:shop:grocery' });
       toast('买了菜放进冰箱，够做两顿', 1800);
     } else if (kind === 'cook') {
       if (total < 2) return toast('冰箱里的食材不够做一顿', 1600);
@@ -10547,7 +10719,7 @@
       state.stats.energy = clamp((state.stats.energy || 0) + 6, 0, 100);
       advanceMinutes(35);
       lifeTrace('meal', '在家做了顿热饭', { place: '家', tags: ['做饭', '厨房', '吃饭', '在家'], tone: 'warm', weight: 1, detail: '自己做的热饭', sourceKey: 'life:meal:home' });
-      addLifePostable({ kind: 'meal', sourceKey: 'post:meal:home', title: '在家做了顿热饭', text: pick(['今天没点外卖，自己下厨做了顿热饭，厨房里终于有点烟火气了。', '给自己做了顿热饭，卖相居然还行。', '忙完坐下来吃口热的，感觉整个人都缓过来了。']), grad: 'linear-gradient(135deg,#fdba74,#f97316)', emoji: '🍳', topics: ['#记录生活'] });
+      addLifePostable({ kind: 'meal', sourceKey: 'post:meal:home', title: '在家做了顿热饭', text: (isNonModernCustom() ? pick(['今天没凑合，自己下厨做了顿热饭，屋里终于有点烟火气了。', '给自己做了顿热饭，卖相居然还行。', '忙完坐下来吃口热的，感觉整个人都缓过来了。']) : pick(['今天没点外卖，自己下厨做了顿热饭，厨房里终于有点烟火气了。', '给自己做了顿热饭，卖相居然还行。', '忙完坐下来吃口热的，感觉整个人都缓过来了。'])), grad: 'linear-gradient(135deg,#fdba74,#f97316)', emoji: '🍳', topics: ['#记录生活'] });
       h.roommateNote = pick(['你做饭的香味飘到客厅了，室友问你是不是放了葱。', '室友说今天厨房归你，记得关火。']);
       toast('🍳 做了顿热饭，饱腹 +45 · 心情 +5', 2000);
     } else if (kind === 'lunchbox') {
@@ -10555,8 +10727,8 @@
       if (h.lunchbox) return toast('今天的便当已经装好了', 1500);
       consume(2); h.lunchbox = true; h.lunchboxDay = dayKey(state.clock);
       lifeTrace('meal', '多做了点饭，装好了明天的便当', { place: '家', tags: ['便当', '带饭', '上班', '做饭'], tone: 'neutral', weight: 1, detail: '便当', sourceKey: 'life:meal:lunchbox' });
-      addLifePostable({ kind: 'meal', sourceKey: 'post:meal:lunchbox', title: '装好了明天的便当', text: pick(['多做了点菜，顺手装成明天的便当，明天的午饭稳了。', '明天的便当装好了，比点外卖踏实一点。', '给自己装了份便当，明天带到店里去。']), grad: 'linear-gradient(135deg,#fcd34d,#84cc16)', emoji: '🍱', topics: ['#记录生活'] });
-      toast('🍱 便当装好了，下一班带去能省一顿外卖', 2000);
+      addLifePostable({ kind: 'meal', sourceKey: 'post:meal:lunchbox', title: '装好了明天的便当', text: pick(['多做了点菜，顺手装成明天的便当，明天的午饭稳了。', '明天的便当装好了，比随便凑合踏实一点。', '给自己装了份便当，明天带到店里去。']), grad: 'linear-gradient(135deg,#fcd34d,#84cc16)', emoji: '🍱', topics: ['#记录生活'] });
+      toast('🍱 便当装好了，明天带去能省一顿饭钱', 2000);
     } else if (kind === 'eye') {
       if (b.eyeDrops <= 0) return toast('眼药水用完了，去补个护理包', 1600);
       b.eyeDrops -= 1;
@@ -10573,15 +10745,15 @@
       toast('💊 吃了感冒药，感冒好了些', 1800);
     } else if (kind === 'care') {
       if (state.money < 35) return toast('余额不够买护理包', 1600);
-      state.money -= 35; addBill('药房 · 护理包', -35, '🧴');
+      state.money -= 35; const _ph = homePlaceWord('pharmacy'); addBill(_ph + ' · 护理包', -35, '🧴');
       b.eyeDrops += 1; b.solution += 1; b.coldMeds += 1;
-      lifeTrace('health', '去药房补了护理包 · ¥35', { money: 35, place: '药房', tags: ['药房', '眼药水', '感冒药', '护理'], tone: 'neutral', weight: 1, social: false, sourceKey: 'life:health:care' });
+      lifeTrace('health', `去${_ph}补了护理包 · ¥35`, { money: 35, place: _ph, tags: ['药房', '眼药水', '感冒药', '护理'], tone: 'neutral', weight: 1, social: false, sourceKey: 'life:health:care' });
       toast('🧴 护理包买回来了：眼药水、护理液、感冒药各 +1', 1900);
     } else if (kind === 'umbrella') {
       if (h.umbrella) return toast('包里已经有一把伞了', 1500);
       if (state.money < 18) return toast('余额不够买伞了', 1600);
-      state.money -= 18; addBill('便利店 · 折叠伞', -18, '☂️'); h.umbrella = true;
-      lifeTrace('daily', '在便利店买了把折叠伞 · ¥18', { money: 18, place: '便利店', tags: ['下雨', '雨伞', '出门', '天气'], tone: 'neutral', weight: 1, detail: '买了把伞', sourceKey: 'life:umbrella' });
+      state.money -= 18; const _sv = homePlaceWord('store'); addBill(_sv + ' · 折叠伞', -18, '☂️'); h.umbrella = true;
+      lifeTrace('daily', `在${_sv}买了把伞 · ¥18`, { money: 18, place: _sv, tags: ['下雨', '雨伞', '出门', '天气'], tone: 'neutral', weight: 1, detail: '买了把伞', sourceKey: 'life:umbrella' });
       toast('☂️ 买了一把折叠伞，以后下雨出门不会淋湿了', 2000);
     } else if (kind === 'weather') {
       openApp('weather'); return;
@@ -10592,8 +10764,17 @@
     const h = ensureHomeState(), b = ensureBodyState(), dk = dayKey(state.clock);
     if (h.lastHomeNoteDay === dk) return;
     h.lastHomeNoteDay = dk;
-    if (Math.random() < 0.45) h.roommateNote = pick(['室友把晾在阳台的衣服帮你收进来了，叠在沙发边。', '室友说这个月网费他先垫了，你回头记得转他。', '室友半夜煮了泡面，问你要不要也来一口。', '室友在冰箱上贴了张便签：剩的半个西瓜记得吃。']);
-    if (Math.random() < 0.30) h.landlordNote = pick(['房东把楼道灯修好了，顺便提醒你天冷关窗。', '房东在群里说下周要抄水表，家里留个人。', '房东说下个月水电可能会涨几块，让你心里有个数。']);
+    const _ws = worldStyle();
+    if (Math.random() < 0.45) {
+      if (_ws === 'ancient' || _ws === 'fantasy') h.roommateNote = pick(['同住的人把院里晾的衣裳帮你收进来了，叠在榻边。', '同住的人说这个月的柴火钱他先垫了，你回头记得补上。', '同住的人夜里煮了碗热汤，问你要不要也来一口。', '同住的人在灶台边留了张字条：锅里的点心记得吃。']);
+      else if (_ws === 'scifi') h.roommateNote = pick(['同住的人顺手把你晾在循环阳台的衣服收进来了，放在沙发上。', '同住的人说这个月的循环水费他先垫了，你回头记得转他。', '同住的人半夜煮了碗营养面，问你要不要也来一口。', '同住的人在冷藏柜上贴了张便签：剩的半盒合成点心记得吃。']);
+      else h.roommateNote = pick(['室友把晾在阳台的衣服帮你收进来了，叠在沙发边。', '室友说这个月网费他先垫了，你回头记得转他。', '室友半夜煮了泡面，问你要不要也来一口。', '室友在冰箱上贴了张便签：剩的半个西瓜记得吃。']);
+    }
+    if (Math.random() < 0.30) {
+      if (_ws === 'ancient' || _ws === 'fantasy') h.landlordNote = pick(['房东把巷口那盏灯修好了，顺便提醒你天冷关窗。', '房东托人带话，说月底来收这个月的租钱，家里留个人。', '房东说下个月柴炭可能会涨几文，让你心里有个数。']);
+      else if (_ws === 'scifi') h.landlordNote = pick(['房东把楼道感应灯修好了，顺便提醒你天冷关好气密窗。', '房东在群里说下周要检修循环水表，家里留个人。', '房东说下个月能源费可能会涨一点，让你心里有个数。']);
+      else h.landlordNote = pick(['房东把楼道灯修好了，顺便提醒你天冷关窗。', '房东在群里说下周要抄水表，家里留个人。', '房东说下个月水电可能会涨几块，让你心里有个数。']);
+    }
     if (b.cold === 0 && (b.sleepDebt >= 3 || Math.random() < 0.12) && Math.random() < 0.42) {
       b.cold = 1;
       pushPhoneNotif('life', '生活提醒', '早上起来嗓子有点疼，像是感冒了。去生活 App 里吃点感冒药，别硬扛着上班。', '生活');
@@ -11255,11 +11436,11 @@
   };
   let _xmasAct = null;
   let _xw = null;
-  function isXmasDay(ts) { try { const d = new Date(ts || state.clock); return d.getMonth() === 11 && d.getDate() === 25; } catch (e) { return false; } }
-  function isXmasEveOrDay(ts) { try { const d = new Date(ts || state.clock); return d.getMonth() === 11 && (d.getDate() === 24 || d.getDate() === 25); } catch (e) { return false; } }
+  function isXmasDay(ts) { try { if (!festivalCalendarEnabled()) return false; const d = new Date(ts || state.clock); return d.getMonth() === 11 && d.getDate() === 25; } catch (e) { return false; } }
+  function isXmasEveOrDay(ts) { try { if (!festivalCalendarEnabled()) return false; const d = new Date(ts || state.clock); return d.getMonth() === 11 && (d.getDate() === 24 || d.getDate() === 25); } catch (e) { return false; } }
   function xmasHash(str) { let h = 0; for (const ch of String(str || '')) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; }
   function xmasDateLabel(ts) {
-    try { const d = new Date(ts || state.clock); const md = (d.getMonth() + 1) + '-' + d.getDate(); if (md === '12-24') return '平安夜'; if (md === '12-25') return '圣诞节'; } catch (e) {}
+    try { if (!festivalCalendarEnabled()) return ''; const d = new Date(ts || state.clock); const md = (d.getMonth() + 1) + '-' + d.getDate(); if (md === '12-24') return '平安夜'; if (md === '12-25') return '圣诞节'; } catch (e) {}
     return '';
   }
   function xmasSnowAllowed() {
@@ -11271,6 +11452,7 @@
   }
   function xmasTimePhase(ts) {
     try {
+      if (!festivalCalendarEnabled()) return null;
       const d = new Date(ts || state.clock); const m = d.getMonth() + 1, day = d.getDate(), h = d.getHours();
       if (m === 12 && day === 24) {
         if (h < 18) return { key: 'eveDay', tag: '平安夜', short: '平安夜 · 白天', line: '平安夜白天，街上已经有人捧着小礼盒，店里在往窗户上贴装饰。' };
@@ -11407,7 +11589,7 @@
     } catch (e) {}
     return out;
   }
-  function xmasAfterglowWindow(ts) { try { const d = new Date(ts || state.clock); return d.getMonth() === 11 && (d.getDate() === 26 || d.getDate() === 27); } catch (e) { return false; } }
+  function xmasAfterglowWindow(ts) { try { if (!festivalCalendarEnabled()) return false; const d = new Date(ts || state.clock); return d.getMonth() === 11 && (d.getDate() === 26 || d.getDate() === 27); } catch (e) { return false; } }
   function xmasAfterglowCardHtml() {
     try {
       if (!xmasAfterglowWindow()) return '';
@@ -15709,6 +15891,33 @@
     secrets: ['其实不太会吃辣，但一直嘴硬说能吃', '偷偷在学画画，还没敢发出来', '有点怕狗，但从来不说', '最近在戒奶茶，第三天就失败了'],
     hobbies: ['周末喜欢骑车去江边', '爱逛二手书店', '喜欢做手冲咖啡', '在追一部老剧', '喜欢拍云和晚霞']
   };
+  function customNetDetailPool(st) {
+    if (st === 'ancient') return {
+      families: ['家里有个在书院念书的弟弟', '和爹娘住，天天被催早睡', '一个人租了个小院，养了盆兰草', '爹娘在乡下，偶尔托人带信', '和同乡合住，院里总有人来串门'],
+      troubles: ['最近在纠结要不要换个营生', '在攒钱，想年底出趟远门', '手头的活快到期了有点急', '和好友闹了点小别扭', '最近老睡不好，白天没精神'],
+      secrets: ['其实不太会喝酒，但一直嘴硬说能喝', '偷偷在学画，还没敢拿给人看', '有点怕狗，但从来不说', '最近在戒甜食，第三天就失败了'],
+      hobbies: ['休沐喜欢去河边走走', '爱逛旧书摊', '喜欢煮一壶热茶', '在听一出连台戏', '喜欢看云和晚霞']
+    };
+    if (st === 'fantasy') return {
+      families: ['家里有个在学徒的弟弟', '和家里人住，天天被催早睡', '一个人租了间小屋，养了盆草药', '家人在乡下，偶尔托人带信', '和同住的人合住，屋里总有人来串门'],
+      troubles: ['最近在纠结要不要换个差事', '在攒钱，想年底出趟远门', '手头的委托快到期了有点急', '和好友闹了点小别扭', '最近老睡不好，白天没精神'],
+      secrets: ['其实不太会喝酒，但一直嘴硬说能喝', '偷偷在学画，还没敢拿给人看', '有点怕狗，但从来不说', '最近在戒甜食，第三天就失败了'],
+      hobbies: ['周末喜欢出城走走', '爱逛石板集市的旧书摊', '喜欢烤面包和煮热饮', '在听吟游诗人讲连载故事', '喜欢看云和晚霞']
+    };
+    if (st === 'scifi') return {
+      families: ['家里有个在上学的弟弟', '和家里人住，天天被催早睡', '一个人租了个小舱，养了盆绿植', '家人不在本城，偶尔发消息', '和同住的人合住，屋里总有人来串门'],
+      troubles: ['最近在纠结要不要换岗位', '在攒钱，想年底出趟远门', '项目快截止了有点焦虑', '和好友闹了点小别扭', '最近老失眠，白天没精神'],
+      secrets: ['其实不太会吃辣，但一直嘴硬说能吃', '偷偷在学画，还没敢发出来', '有点怕狗，但从来不说', '最近在戒合成甜饮，第三天就失败了'],
+      hobbies: ['周末喜欢去观景舱看星轨', '爱逛旧货市集淘零件', '喜欢调合成饮品', '在追一部老地球片子', '喜欢拍云和晚霞']
+    };
+    if (st === 'japanese') return {
+      families: ['家里有个上初中的弟弟', '和爸妈住，天天被催早睡', '一个人租房住，养了盆绿萝', '父母在老家，偶尔打电话', '和室友合租，室友总带朋友回来'],
+      troubles: ['最近在纠结要不要换兼职', '在攒钱，想年底出去一趟', '作业/项目快截止了有点焦虑', '和好朋友闹了点小别扭', '最近老失眠，白天没精神'],
+      secrets: ['其实不太会吃辣，但一直嘴硬说能吃', '偷偷在学画画，还没敢发出来', '有点怕狗，但从来不说', '最近在戒奶茶，第三天就失败了'],
+      hobbies: ['周末喜欢骑车去河边', '爱逛旧书店', '喜欢去喫茶店喝抹茶拿铁', '在追一部老番', '喜欢拍云和晚霞']
+    };
+    return null;
+  }
   /* 网友的熟悉度：聊得越多，设定越具体（不到程度就不生成，省 token） */
   function netCloseness(u) {
     const ent = u && state.netChats ? state.netChats[u.id] : null;
@@ -15720,13 +15929,17 @@
     if (!state.netDetails || typeof state.netDetails !== 'object') state.netDetails = {};
     if (!state.netDetails[u.id]) state.netDetails[u.id] = {};
     const d = state.netDetails[u.id];
+    const _cust = typeof isCustomWorld === 'function' && isCustomWorld();
+    const _dp = _cust ? customNetDetailPool(worldStyle()) : null;
+    const _pool = _dp || NET_DETAIL_POOL;
+    const _sp = _cust ? customNetStylePack(worldStyle()) : null;
     if (!d.age) d.age = 19 + Math.floor(Math.random() * 10);
-    if (!d.city) d.city = pick(NET_RANDOM.cities);
-    if (!d.job) d.job = pick(NET_RANDOM.jobs);
-    if (!d.hobby) d.hobby = pick(NET_DETAIL_POOL.hobbies);
-    if (!d.family) d.family = pick(NET_DETAIL_POOL.families);
-    if (!d.trouble) d.trouble = pick(NET_DETAIL_POOL.troubles);
-    if (!d.secret) d.secret = pick(NET_DETAIL_POOL.secrets);
+    if (!d.city) d.city = _cust ? worldCity() : pick(NET_RANDOM.cities);
+    if (!d.job) d.job = pick(_sp ? _sp.jobs : NET_RANDOM.jobs);
+    if (!d.hobby) d.hobby = pick(_pool.hobbies);
+    if (!d.family) d.family = pick(_pool.families);
+    if (!d.trouble) d.trouble = pick(_pool.troubles);
+    if (!d.secret) d.secret = pick(_pool.secrets);
     return d;
   }
   function netPersonaForPrompt(u) {
@@ -15785,14 +15998,19 @@
       const hint = playerFactHint(0.14);
       if (hint) return hint;
     }
-    if (/微信|加个|加一下|联系方式/.test(t)) return pick(['好呀，我微信就叫这个名字，你搜搜看～', '可以呀，不过先在这儿聊着我也挺开心的。']);
+    if (/微信|加个|加一下|联系方式|传讯/.test(t)) {
+      const _ws = worldStyle();
+      if (_ws === 'ancient' || _ws === 'fantasy') return pick(['好呀，下回在街口碰面，我告诉你我住哪条巷。', '可以呀，不过先在这儿聊着我也挺开心的。']);
+      return pick(['好呀，我微信就叫这个名字，你搜搜看～', '可以呀，不过先在这儿聊着我也挺开心的。']);
+    }
     if (/画|稿|插画|设计|线条|配色|色稿|接稿/.test(t) && L.art) return pick(L.art);
     if (/拍|照片|摄影|相机|晚霞|机位|修图/.test(t) && L.photo) return pick(L.photo);
-    if (/吃|饭|奶茶|咖啡|喝|外卖|夜宵/.test(t) && L.food) return pick(L.food);
-    if (/猫|狗|宠物|年糕/.test(t) && L.like) return pick(L.like);
-    if (/杭州|西湖|哪里|散步|公园|好玩|路线|景点/.test(t) && L.like) return pick(L.like);
+    if (/吃|饭|奶茶|茶|咖啡|喝|外卖|夜宵|饿/.test(t) && L.food) return pick(L.food);
+    if (/猫|狗|宠物/.test(t) && L.like) return pick(L.like);
+    const _placeHit = (function () { try { const _c = worldCity(); return isCustomWorld() ? ((_c && t.indexOf(_c) >= 0) || /哪里|散步|公园|好玩|路线|景点|附近/.test(t)) : /杭州|西湖|哪里|散步|公园|好玩|路线|景点/.test(t); } catch (e) { return /哪里|散步|公园|好玩|路线|景点/.test(t); } })();
+    if (_placeHit && L.like) return pick(L.like);
     if (/晚|睡|失眠|熬夜|夜|困/.test(t) && L.night) return pick(L.night);
-    if (/累|烦|难受|不开心|甲方|压力/.test(t) && L.art) return pick(L.art);
+    if (/累|烦|难受|不开心|压力/.test(t)) return pick(L.comfort || NET_RANDOM.lines.comfort || ['辛苦了，先歇一会儿吧。', '别硬撑，喝口热的缓一缓。', '慢慢来，事情总做得完的。']);
     if (/哈哈|你好|嗨|在吗|认识|早上好|晚上好|早安|晚安/.test(t)) return pick(L.default || ['你好呀～', '嗨！没想到你会来私信我。', '在的在的，怎么啦？']);
     if (L.default) return pick(L.default);
     return pick(['嗯嗯，我在听。', '哈哈，你说得对。', '然后呢？', '有机会多聊聊～']);
@@ -17357,7 +17575,7 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
   const OLD_FEST_IDS = { xmasEve: 1, xmas: 1, nye: 1, newyear: 1, valentine: 1 };
   function mdOf(ts) { const d = new Date(ts); return pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
   function ymdOf(ts) { const d = new Date(ts); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
-  function festivalOfDay(ts) { return FESTIVALS[ymdOf(ts)] || FESTIVALS[mdOf(ts)] || null; }
+  function festivalOfDay(ts) { if (!festivalCalendarEnabled()) return null; const f = FESTIVALS[ymdOf(ts)] || FESTIVALS[mdOf(ts)] || null; if (f && isCustomWorld() && worldStyle() === 'japanese' && ['xmasEve', 'xmas', 'nye', 'newyear', 'valentine'].indexOf(f.id) < 0) return null; return f; }
   function ensureFestMakeup() { if (!Array.isArray(state.pendingFestivalMakeup)) state.pendingFestivalMakeup = []; return state.pendingFestivalMakeup; }
   function festivalWindow(fest, dayTs) {
     const d = new Date(dayTs); d.setHours(0, 0, 0, 0);
@@ -20518,7 +20736,25 @@ ${_relBriefG ? `\n群友之间的关系与记忆（可自然参考，绝不要�
   ];
   function xmasTakeoutOn() { try { return isXmasEveOrDay(); } catch (e) { return false; } }
   function takeoutList() {
-    const base = FOOD_MENU.slice();
+    let base = FOOD_MENU.slice();
+    if (isCustomWorld()) {
+      try {
+        const p = currentCityPack();
+        const st = worldStyle();
+        if (p && p.foods && p.foods.length && p.foods.some(x => !/番茄肥牛|炸鸡|芋泥奶茶|小馄饨|轻食沙拉|番茄牛腩/.test(String(x)))) {
+          const restPool = [p.street && p.street.name, p.cafe && p.cafe.name, p.store && p.store.name].filter(Boolean);
+          const drink = (p.cafeMenu && p.cafeMenu[0]) || p.foods[0];
+          const names = [p.foods[0], p.foods[1] || p.foods[0], drink, p.foods[2] || p.foods[0], p.foods[3] || p.foods[0], p.foods[0]];
+          const emojiPool = st === 'ancient' ? ['🍜', '🍡', '🍵', '🥟', '🥮', '🍵'] : st === 'fantasy' ? ['🍲', '🍢', '🥛', '🥖', '🍞', '🍎'] : st === 'scifi' ? ['🍜', '🥟', '🥤', '🍙', '🥛', '🍫'] : st === 'japanese' ? ['🍜', '🍙', '🍵', '🍡', '🥪', '🍛'] : ['🍜', '🥟', '🥤', '🍱', '🥗', '🍛'];
+          base = base.map((x, i) => Object.assign({}, x, {
+            name: names[i % names.length],
+            rest: restPool[i % Math.max(1, restPool.length)] || x.rest,
+            emoji: emojiPool[i % emojiPool.length],
+            desc: st === 'ancient' || st === 'fantasy' ? '现做的，趁热吃' : st === 'scifi' ? '合成食材现做，趁热' : '现做的，热乎'
+          }));
+        }
+      } catch (e) {}
+    }
     const xmas = XMAS_TAKEOUT.map(x => (state && state.world && x.id === 'xm_turkey') ? Object.assign({}, x, { rest: '街角咖啡馆 · 圣诞限定' }) : x);
     return xmasTakeoutOn() ? xmas.concat(base) : base;
   }
@@ -20541,6 +20777,13 @@ ${_relBriefG ? `\n群友之间的关系与记忆（可自然参考，绝不要�
     renderServices();
   }
   function svcPickRider() {
+    const st = worldStyle();
+    if (st === 'ancient' || st === 'fantasy') {
+      return { name: pick(['脚夫老王', '跑腿小李', '铺子伙计阿强', '送食的小陈', '街坊小周', '老赵']), phone: '——', avatar: pick(['🧺', '📦', '🧑‍🍳']), rating: (4.6 + Math.random() * 0.4).toFixed(1), orderNo: '#' + String(Math.floor(Math.random() * 9000 + 1000)) };
+    }
+    if (st === 'scifi') {
+      return { name: pick(['配送员王', '小李-07', '阿强', '陈师傅', '小周', '老赵']), phone: '138****' + String(1000 + Math.floor(Math.random() * 8999)), avatar: pick(['🛵', '🤖', '📦']), rating: (4.6 + Math.random() * 0.4).toFixed(1), orderNo: '#' + String(Math.floor(Math.random() * 9000 + 1000)) };
+    }
     return { name: pick(['王师傅', '小李', '阿强', '陈哥', '小周', '老赵']), phone: '138****' + String(1000 + Math.floor(Math.random() * 8999)), avatar: pick(['🛵', '🏍️', '🧑‍🍳']), rating: (4.6 + Math.random() * 0.4).toFixed(1), orderNo: '#' + String(Math.floor(Math.random() * 9000 + 1000)) };
   }
   function svcPickDriver() {
@@ -20694,7 +20937,9 @@ ${_relBriefG ? `\n群友之间的关系与记忆（可自然参考，绝不要�
     const rider = svcPickRider();
     const slowNote = [rainSlow ? '🌧️ 雨天路滑，配送比平时慢一些，骑手已经在赶了。' : '', xmasSlow ? ('🎄 ' + (xph ? xph.short + '，' : '圣诞夜，') + '商家出餐和配送都会慢一些，骑手已经在赶了。') : ''].filter(Boolean).join(' ');
     if (xmasSlow) { try { xmasTraceMark('takeout', null, { name: it.name, emoji: it.emoji }); } catch (e) {} }
-    const order = { id: uid('food'), itemId, name: it.name, emoji: it.emoji, price: it.price, packFee, paid: it.price + packFee, status: 'cooking', createdTs: state.clock, readyAt: state.clock + 60000, createdReal: Date.now(), etaMs, rainSlow, xmasSlow, rider, tip: 0, rated: 0, note: slowNote, chat: [{ from: 'them', text: `您好，我是${rider.name}，已接单，正在赶去商家取餐～` }] };
+    const _stOrd = worldStyle();
+    const _ordMsg = (_stOrd === 'ancient' || _stOrd === 'fantasy') ? `您好，我是${rider.name}，这就去铺子里取您要的吃食～` : `您好，我是${rider.name}，已接单，正在赶去商家取餐～`;
+    const order = { id: uid('food'), itemId, name: it.name, emoji: it.emoji, price: it.price, packFee, paid: it.price + packFee, status: 'cooking', createdTs: state.clock, readyAt: state.clock + 60000, createdReal: Date.now(), etaMs, rainSlow, xmasSlow, rider, tip: 0, rated: 0, note: slowNote, chat: [{ from: 'them', text: _ordMsg }] };
     state.foodOrders.unshift(order);
     if (state.foodOrders.length > 12) state.foodOrders = state.foodOrders.slice(0, 12);
     renderServices(); updateStatsUI(); saveState(); if (typeof renderDynamicIsland === 'function') renderDynamicIsland();
@@ -22725,16 +22970,27 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
     const m = new Date(ts || state.clock).getMonth() + 1;
     const table = { 12: ['winter', '冬'], 1: ['winter', '冬'], 2: ['winter', '冬'], 3: ['spring', '春'], 4: ['spring', '春'], 5: ['spring', '春'], 6: ['summer', '夏'], 7: ['summer', '夏'], 8: ['summer', '夏'], 9: ['autumn', '秋'], 10: ['autumn', '秋'], 11: ['autumn', '秋'] };
     const t = table[m] || ['winter', '冬'];
+    const mode = worldClimateMode();
+    if (mode === 'eternal_winter') return { key: 'winter', name: '冬', month: m, climate: mode };
+    if (mode === 'eternal_summer') return { key: 'summer', name: '夏', month: m, climate: mode };
+    if (mode === 'eternal_spring') return { key: 'spring', name: '春', month: m, climate: mode };
+    if (mode === 'wasteland') return { key: 'autumn', name: '荒', month: m, climate: mode };
     return { key: t[0], name: t[1], month: m };
   }
   function weatherTempAt(ts, rain) {
-    const d = new Date(ts), h = d.getHours(), m = d.getMonth() + 1, k = seasonOf(ts).key;
+    const d = new Date(ts), h = d.getHours(), m = d.getMonth() + 1;
+    const mode = worldClimateMode();
+    const k = seasonOf(ts).key;
     /* 按月份细调：12-2 月冷、7-8 月热，3-5 与 9-11 月过渡 */
     let curve;
     if (k === 'winter') curve = [3, 2, 1, 1, 2, 3, 4, 6, 8, 9, 10, 9, 9, 8, 7, 6, 5, 4, 3, 2, 2, 1, 0, -1];
     else if (k === 'spring') curve = [11, 10, 10, 9, 10, 12, 14, 16, 18, 20, 22, 21, 21, 20, 18, 16, 14, 13, 12, 12, 11, 10, 10, 9];
     else if (k === 'summer') curve = [26, 25, 25, 25, 26, 28, 30, 32, 34, 35, 36, 34, 34, 33, 32, 31, 30, 29, 28, 27, 27, 26, 26, 25];
     else curve = [12, 11, 11, 12, 13, 15, 17, 19, 21, 23, 22, 21, 20, 19, 18, 16, 15, 14, 13, 12, 11, 11, 11, 12];
+    if (mode === 'eternal_winter') return Math.round(curve[h] - 15 - (rain ? 3 : 0));
+    if (mode === 'eternal_summer') return Math.round(curve[h] + 13 - (rain ? 3 : 0));
+    if (mode === 'eternal_spring') return Math.round(curve[h] - (rain ? 3 : 0));
+    if (mode === 'wasteland') return Math.round(curve[h] + 2 - (rain ? 3 : 0));
     let t = curve[h];
     if (m === 12 || m === 1 || m === 2) t -= (m === 1 ? 3 : m === 12 ? 1 : 2);
     if (m === 7 || m === 8) t += (m === 7 ? 3 : 2);
@@ -22750,8 +23006,17 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
     const snow = (baseRain && temp <= 2) || xmasWhite;
     const cond = rain ? (snow ? (xmasWhite ? '🌨️ 圣诞小雪' : '🌨️ 小雪') : '🌧️ 小雨') : (sea.key === 'summer' && h >= 10 && h < 16 ? '☀️ 晴' : ((h >= 6 && h < 18) ? '⛅ 多云' : '🌙 晴间多云'));
     let tip;
+    const _ws = worldStyle();
     if (xmasWhite) tip = '圣诞夜下起了小雪，路滑，出门注意脚下和保暖。';
     else if (rain) tip = snow ? '下雪了，路滑，出门注意脚下和保暖。' : '下雨了，出门记得带伞，路上慢一点。';
+    else if (_ws === 'ancient' || _ws === 'fantasy') {
+      const _cm = worldClimateMode();
+      if (_cm === 'eternal_winter') tip = (h < 18 ? '风雪常年不化，出门裹紧厚衣裳，别在外头久留。' : '夜里更冷，早些回去烤火。');
+      else if (_cm === 'eternal_summer') tip = (h >= 10 && h < 16 ? '日头毒辣，正午少在外头走动。' : '夜里也闷热，找个阴凉处歇着。');
+      else tip = sea.key === 'winter' ? (h < 7 ? '天冷得厉害，添件厚衣裳，手炉别离身。' : h < 18 ? '日头难得暖和，可以出门晒晒太阳。' : '入夜风冷，早些回去歇着。') : sea.key === 'summer' ? (h >= 10 && h < 16 ? '日头正毒，正午少在外头走动。' : '夜里闷热，河边风还算凉快。') : sea.key === 'spring' ? (h < 9 ? '清晨微凉，添件薄衫。' : '春和不冷不热，适合出去走走。') : (h < 9 ? '晨间带凉，添件外衣。' : h < 18 ? '天高气爽，风里带着草木气。' : '夜里凉了，回去路上添件衣裳。');
+    }
+    else if (_ws === 'scifi') tip = sea.key === 'winter' ? (h < 7 ? '外面气温很低，防护外套和手套带上。' : h < 18 ? '难得放晴，可以出去透透气。' : '夜间降温，回舱路上注意保暖。') : sea.key === 'summer' ? (h >= 10 && h < 16 ? '城市穹顶下闷热，尽量避开正午出门。' : '夜里风道开了，还算舒服。') : sea.key === 'spring' ? (h < 9 ? '清晨微凉，加件薄外套。' : '气候适宜，适合出去走走。') : (h < 9 ? '早晨偏凉，记得穿件外套。' : h < 18 ? '空气干爽，风里有些机油味。' : '晚上降温了，注意保暖。');
+    else if (_ws === 'japanese') tip = sea.key === 'winter' ? (h < 7 ? '清晨很冷，围巾手套都带上。' : h < 18 ? '冬日难得有太阳，可以出去晒晒。' : '晚上冷得快，早点回去。') : sea.key === 'summer' ? (h >= 10 && h < 16 ? '午后很晒，尽量避开大太阳出门。' : '夏夜有点闷，晚风还算舒服。') : sea.key === 'spring' ? (h < 9 ? '春晨微凉，加件薄外套。' : '春天不冷不热，适合出去走走。') : (h < 9 ? '秋晨凉，记得穿外套。' : h < 18 ? '秋高气爽，风里有点凉意。' : '晚上降温了，回去路上注意保暖。');
     else if (sea.key === 'winter') tip = (h < 7 ? '清晨很冷，围巾手套都带上。' : h < 18 ? '冬日难得有太阳，可以出去晒晒。' : '晚上冷得快，早点回家。');
     else if (sea.key === 'summer') tip = (h >= 10 && h < 16 ? '午后很晒，尽量避开大太阳出门。' : '夏夜有点闷，晚风还算舒服。');
     else if (sea.key === 'spring') tip = (h < 9 ? '春晨微凉，加件薄外套。' : '春天不冷不热，适合出去走走。');
@@ -23690,7 +23955,10 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
     dyLoadingMore = true;
     try {
       const authors = [state.char.name, ...(state.contacts || []).filter(c => !c.isChar).map(c => c.name), ...netPoolBase().filter(u => u.platform === 'douyin').map(u => u.name), '柜柜图鉴君'].filter(Boolean);
-      const sys = `你在为生活模拟游戏里的抖音生成 3 条推荐短视频。世界观：${worldViewText() || '现代都市'}；城市：${worldCity()}；可用作者（只能从中选）：${authors.slice(0, 11).join('、')}；玩家：${state.player.name}。这个世界流行手机游戏《口袋柜柜》：${mhaAppBriefText().slice(0, 220)}…… 3 条里最多 1 条可以是柜柜相关（投喂反应、新秀杯、收服实况）。只输出 JSON 数组：[{"author":"作者名","text":"视频字幕/文案，20字内","emoji":"一个emoji","music":"BGM/原声名","likes":数字,"comments":[{"author":"评论者名字","text":"评论10字内"},{"author":"评论者名字","text":"评论"}]}]。内容要贴合世界观和城市，别套固定模板。`;
+      const _dyApp = mhaWorldActive()
+        ? `这个世界流行手机游戏《口袋柜柜》：${mhaAppBriefText().slice(0, 220)}…… 3 条里最多 1 条可以是柜柜相关（投喂反应、新秀杯、收服实况）。`
+        : `玩家手机里装着《口袋柜柜》这款以《我的英雄学院》为题材的同人像素收集小游戏（只是游戏，雄英/MHA 角色只是游戏角色，不是现实人物）；3 条里最多 1 条可以作为普通游戏内容提到它，不要当成现实事件。`;
+      const sys = `你在为生活模拟游戏里的抖音生成 3 条推荐短视频。世界观：${worldViewText() || '现代都市'}；城市：${worldCity()}；可用作者（只能从中选）：${authors.slice(0, 11).join('、')}；玩家：${state.player.name}。${_dyApp}只输出 JSON 数组：[{"author":"作者名","text":"视频字幕/文案，20字内","emoji":"一个emoji","music":"BGM/原声名","likes":数字,"comments":[{"author":"评论者名字","text":"评论10字内"},{"author":"评论者名字","text":"评论"}]}]。内容要贴合世界观和城市，别套固定模板。`;
       const raw = await llmComplete(sys, '生成抖音推荐视频', 900);
       const arr = parseLooseArray(raw) || [];
       let added = 0;
@@ -23901,8 +24169,11 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
   let wbGeneratingBatch = false;
   async function generateWeiboBatchViaLLM() {
     const knownList = (state.contacts || []).map(c => `${c.name}（${c.relation || '朋友'}）`).join('；');
-    const sys = '你是微博内容生成器。生成 4 条真实风格的中文微博，作者规则：至少 2 条作者来自下面认识的角色，至少 2 条作者是虚构的陌生博主；认识的角色名必须原样使用。每条：正文 25~70 字，口语化，有生活细节，可以带 emoji，不要 markdown。这个世界流行手机游戏《口袋柜柜》（' + mhaAppBriefText().slice(0, 200) + '……），4 条里最多 1 条可以聊到它（新秀杯、投喂反应等），其余按正常生活内容。只输出 JSON 数组，不要解释。元素字段：{"author":"作者名","known":true或false,"text":"正文","emoji":"一个贴合内容的emoji","style":0到5的整数,"likes":100到50000的整数,"bio":"陌生博主 20字内简介","comments":[{"author":"评论者","text":"评论"}]}';
-    const user = `认识的角色：${knownList}\n当前是 12 月冬天，城市${worldCity()}。请生成 4 条微博。`;
+    const _wbApp = mhaWorldActive()
+      ? '这个世界流行手机游戏《口袋柜柜》（' + mhaAppBriefText().slice(0, 200) + '……），4 条里最多 1 条可以聊到它（新秀杯、投喂反应等），其余按正常生活内容。'
+      : '玩家手机里装着《口袋柜柜》这款以《我的英雄学院》为题材的同人像素收集小游戏（只是游戏，雄英/MHA 角色只是游戏角色，不是现实人物）；4 条里最多 1 条可以作为普通游戏聊到它，不要写成现实事件。';
+    const sys = '你是微博内容生成器。生成 4 条真实风格的中文微博，作者规则：至少 2 条作者来自下面认识的角色，至少 2 条作者是虚构的陌生博主；认识的角色名必须原样使用。每条：正文 25~70 字，口语化，有生活细节，可以带 emoji，不要 markdown。' + _wbApp + '只输出 JSON 数组，不要解释。元素字段：{"author":"作者名","known":true或false,"text":"正文","emoji":"一个贴合内容的emoji","style":0到5的整数,"likes":100到50000的整数,"bio":"陌生博主 20字内简介","comments":[{"author":"评论者","text":"评论"}]}';
+    const user = `认识的角色：${knownList}\n当前是${worldSeasonText(state.clock)}，城市${worldCity()}。请生成 4 条微博。`;
     const raw = await llmComplete(sys, user, 1500);
     const arr = parseLooseArray(raw);
     if (!arr || !arr.length) return 0;
@@ -24656,6 +24927,28 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
   function mhaAppBriefText() {
     return '《口袋柜柜》是玩家手机里的虚拟掌机风收集对战 App（开局有雄英高中领取第一只英雄兽的先导剧情和搭档登记，玩家本人叫绿谷出久/爆豪胜己/轰焦冻时会有各自专属剧情），地图舞台是雄英高中（1-A宿舍、雄英主校舍、后山林间、雄英体育场），草丛遇野生英雄兽，可投喂、聊天、用精灵球/高级球收服、对战；偶有头目、地上拾取物、每日委托和雄英校园彩蛋（欧尔麦特、相泽消太、校训碑 Plus Ultra、1年A组教室、食堂午餐英雄、USJ 13号）。8 只英雄兽为爆炸蛋子（爆破，爆豪搭档，爱辣）、绿谷羊（草，绿谷搭档，爱猪排饭）、轰猫（冰，轰焦冻搭档，爱荞麦面）、切岛狗（岩）、爆吉（爆破，爆豪搭档，爱辣）、麻chimi（草，小绿谷，爱猪排饭）、猴chimi（爆破，小爆豪，爱辣）、轰chimi（冰，小轰，爱荞麦面）；属性为爆破/草/冰/岩/格斗循环克制；性格有六种，最多带 3 只，每只 7 招（出战带 4 招），状态只有蓄爆/护盾/灼烧/迟缓/破甲；有皮肤系统不做进化（原色、雄英校服、夜间训练、新秀杯冠军）；新秀杯是 5 连胜（小森、阿铁、凛、炎司、决赛爆豪胜己），首冠奖 ¥260+高级球×2；雄英体育祭是障碍赛跑→骑马战→1对1淘汰战（决赛爆豪胜己）三项连战，首冠奖 ¥300+高级球×2+称号；图鉴里程碑奖励和每日委托可在雄英研究所/图鉴领取；训练家绿谷出久在后山林间、爆豪胜己在雄英主校舍、轰焦冻在雄英体育场；支持彩色/黑白双画风；玩家手机上装着这个 App。';
   }
+  function mhaAppBriefForWorld() {
+    if (mhaWorldActive()) return mhaAppBriefText();
+    return '《口袋柜柜》是手机里一款以《我的英雄学院》为题材的像素风英雄兽收集对战小游戏（同人游戏，仅作为手机里的游戏存在；雄英高中、绿谷出久、爆豪胜己、轰焦冻等只是游戏角色，不是这个世界里的真实人物或真实地点）。玩法是在 2D 像素地图草丛里遇到野生英雄兽，投喂、聊天、用精灵球收服、对战，有八只英雄兽和新秀杯。';
+  }
+  function mhaAppKnowledgeForWorld() {
+    if (mhaWorldActive()) return mhaAppKnowledgeText();
+    return '【手机里的常驻小游戏《口袋柜柜》】玩家手机里装着《口袋柜柜》：一款以《我的英雄学院》为题材的像素风英雄兽收集对战小游戏（只是手机里的同人游戏，不是这个世界的真实事件；雄英高中、绿谷出久、爆豪胜己、轰焦冻等只作为游戏角色存在，不要把他们当成现实里的同学、朋友或真实地点，也不要说他们在这个世界里上学或生活）。你知道它大概有八只英雄兽、投喂、精灵球收服、新秀杯这些玩法；别人聊起时自然当作普通手机游戏接话，别人没提就不要主动硬聊，不要主动报玩家进度或编造不存在的系统。';
+  }
+  function mhaPlayerProgressForWorld() {
+    if (mhaWorldActive()) return mhaPlayerProgressText();
+    return '【玩家《口袋柜柜》近况】普通 NPC 最多只大概知道玩家在玩这款手机小游戏，不知道玩家的具体队伍、战绩和皮肤细节；除非玩家自己当面说过或公开发过动态。不要假装看过玩家的手机、队伍或对局，不要主动报数值或提进度，别人问起再自然带一句。';
+  }
+  function worldSeasonText(ts) {
+    try {
+      const m = worldClimateMode();
+      if (m === 'eternal_winter') return '长冬';
+      if (m === 'eternal_summer') return '长夏';
+      if (m === 'eternal_spring') return '常春';
+      if (m === 'wasteland') return '荒季';
+      return seasonOf(ts).name + '季';
+    } catch (e) { return '当季'; }
+  }
   function mhaPlayerProgressText() {
     try {
       const m = state.mha;
@@ -24690,8 +24983,8 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
       L.push('性别只影响称呼与措辞的细微差别，不限制恋爱对象、也不限制职业与兴趣；不同 NPC 对性别和恋爱有各自看法，按人设表达。');
       L.push('不要动不动就提起玩家的家人（妈妈/爸爸/兄弟姐妹等）；只有话题相关或玩家先提起时才自然带到，不要硬塞。');
       L.push('请遵守这些身份事实：未成年人不写成成年人（不涉及成年人的恋爱/夜生活/全职工作），称呼与生活内容要贴合年龄；职业/学生身份决定作息、话题、朋友圈与消费水平。');
-      L.push(mhaAppKnowledgeText());
-      L.push(mhaPlayerProgressText());
+      L.push(mhaAppKnowledgeForWorld());
+      L.push(mhaPlayerProgressForWorld());
       return L.join('\n');
     } catch (e) { return ''; }
   }
@@ -24722,12 +25015,14 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
       let extra = '';
       let country = '';
       try { if (isPack && state.cityPack.style === 'japanese') country = '日本'; else { const cb = cityBriefOf(city); if (cb) country = cb.split('·')[0]; } } catch (e) {}
-      if (mo === 12) extra = '街上已经挂起圣诞装饰，各家店在做年末活动。';
+      if (!festivalCalendarEnabled()) extra = '';
+      else if (mo === 12) extra = '街上已经挂起圣诞装饰，各家店在做年末活动。';
       else if (mo === 1 || mo === 2) extra = '快到新年了，商场和车站人多起来。';
       else if (mo === 4 && /日本/.test(country)) extra = '樱花开了，公园里全是拍照的人。';
       else if (mo === 8 && /日本/.test(country)) extra = '夏天花火大会的消息到处都是。';
       else if (mo === 10) extra = '长假快到了，车票和景点都紧张。';
-      const season = (mo >= 3 && mo <= 5) ? '春天' : (mo >= 6 && mo <= 8) ? '夏天' : (mo >= 9 && mo <= 11) ? '秋天' : '冬天';
+      const _sea = seasonOf(state.clock);
+      const season = _sea.climate === 'wasteland' ? '荒季' : (_sea.name + '天');
       const ev = { day: dk, city, country, season, title: title + (extra ? '。' + extra : '') };
       state.cityEvent = ev;
       return ev;
@@ -25494,7 +25789,7 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
     fresh.worldBook = { userEntries: loreDedupe((g.loreEntries || []).map(e => loreNormalizeEntry(e, { source: 'opening' })).filter(Boolean)) };
     try { fresh.cityPack = buildCustomCityPack({ city: fresh.world.city, home: fresh.world.home, worldview: fresh.world.worldview, identity: g.playerIdentity, job: g.playerJob, name: g.playerName }); } catch (e) { fresh.cityPack = null; }
     try { fresh.rumors = []; fresh.aftermaths = []; fresh.npcCircles = []; } catch (e) {}
-    applyCustomNetLexicon(fresh.world.city);
+    applyCustomNetLexicon(fresh.world.city, fresh.cityPack && fresh.cityPack.style);
     try { applyCustomPlaceLexicon(fresh.world.city, fresh.world.home, fresh.cityPack); } catch (e) {}
     try { applyCustomCityLexicon(fresh.world.city, fresh.cityPack); } catch (e) {}
     try { applyCustomMusicLexicon(g.charName, fresh.cityPack); } catch (e) {}
@@ -30600,7 +30895,7 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
       menu: [
         { name: '热豆浆', price: 5, emoji: '🥛', desc: '关东煮锅旁边温着的那一壶' },
         { name: '关东煮三串', price: 12, emoji: '🍢', desc: '萝卜、鱼豆腐、海带结' },
-        { name: '金枪鱼饭团', price: 7, emoji: '🍙', desc: '可以帮忙加热' }
+        { name: '金枪鱼饭团', price: 7, emoji: '🍙', desc: '可以帮忙热一下' }
       ]
     },
     studio: {
@@ -38398,8 +38693,14 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
     }
     if (!u) return null;
     if (generated && arch) {
-      u.bio = pick(arch.bios) || u.bio;
-      u.persona = `${pick(['19', '20', '21', '22', '23', '24', '25', '26'])}岁，在${worldCity()}，${pick(arch.jobs)}。${pick(arch.tones)}。`;
+      const _sp = _cust ? customNetStylePack(worldStyle()) : null;
+      if (_sp) {
+        u.bio = pick(_sp.bios).replace('本地', worldCity()) || u.bio;
+        u.persona = `${pick(['19', '20', '21', '22', '23', '24', '25', '26'])}岁，在${worldCity()}，${pick(_sp.jobs)}。${pick(arch.tones)}。`;
+      } else {
+        u.bio = pick(arch.bios) || u.bio;
+        u.persona = `${pick(['19', '20', '21', '22', '23', '24', '25', '26'])}岁，在${worldCity()}，${pick(arch.jobs)}。${pick(arch.tones)}。`;
+      }
       u.archetype = arch.key;
     }
     if (typeof isCustomWorld === 'function' && isCustomWorld()) { try { u.bio = sanitizeWorldText(String(u.bio || '')); u.persona = sanitizeWorldText(String(u.persona || '')); } catch (e) {} }
@@ -39070,13 +39371,30 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
     if (home) {
       p.river.desc += `从${p.areaName}过去不算远。`;
     }
-    const identityHome = kind === 'student' ? '书桌上堆着课本和写了一半的笔记。'
+    let identityHome = kind === 'student' ? '书桌上堆着课本和写了一半的笔记。'
       : kind === 'creative' ? '窗边留出一小块做东西的地方，桌上散着纸笔和半成品。'
       : kind === 'office' ? '门口挂着通勤包，桌上放着没喝完的杯子。'
       : kind === 'service' ? '衣柜里挂着上班穿的衣服，门口摆着常用鞋。'
       : kind === 'medical' ? '门口挂着换洗的工作服，桌上放着润喉糖。'
       : kind === 'night' ? '窗帘拉得严实，床头柜上放着耳塞和眼罩。'
       : kind === 'gig' ? '门口靠着头盔和保温箱，鞋架上全是磨旧的鞋。' : '';
+    if (style === 'ancient' || style === 'fantasy') {
+      identityHome = kind === 'student' ? '书案上堆着书册和写了一半的纸。'
+        : kind === 'creative' ? '窗边留出一小块做东西的地方，桌上散着笔墨、刻刀和半成品。'
+        : kind === 'office' ? '门边挂着出门用的包袱，桌上放着没喝完的茶。'
+        : kind === 'service' ? '柜里叠着干活穿的衣裳，门口摆着常穿的鞋。'
+        : kind === 'medical' ? '门边挂着换洗的衣裳，桌上放着药草和润喉的糖。'
+        : kind === 'night' ? '窗纸遮得严实，床头放着耳塞和眼罩。'
+        : kind === 'gig' ? '门边靠着扁担和行囊，鞋架上全是磨旧的鞋。' : '';
+    } else if (style === 'scifi') {
+      identityHome = kind === 'student' ? '书桌上摊着电子课本和写了一半的笔记。'
+        : kind === 'creative' ? '窗边留出一小块做东西的地方，桌上散着工具和半成品。'
+        : kind === 'office' ? '门口挂着通勤包，桌上放着没喝完的循环杯。'
+        : kind === 'service' ? '柜里挂着上班穿的衣服，门边摆着常用鞋。'
+        : kind === 'medical' ? '门边挂着换洗的工作服，桌上放着营养片。'
+        : kind === 'night' ? '遮光帘拉得严实，床头放着耳塞和眼罩。'
+        : kind === 'gig' ? '门边靠着防护头盔和配送箱，鞋架上全是磨旧的鞋。' : '';
+    }
     const homeBase = /老房子|老小区|六楼|没电梯/.test(home) ? '你住的地方有些年头了，楼道里堆着邻居的纸箱，屋里收拾得简单。'
       : /公寓|高层|电梯/.test(home) ? '你住在一间不大的公寓里，窗外能看到城里的灯火，屋里收拾得简单。'
       : /宿舍|合租/.test(home) ? '住处不大，关上门就是自己的小空间。' : '你住的地方，屋里收拾得简单。';
@@ -39088,8 +39406,8 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
     p.menus = {
       river: [{ name: p.foods[1] || '热饮一杯', price: 12, emoji: '🥟', desc: '路边小店的热乎小吃，捧在手里不冷' }],
       cafe: [
-        { name: p.cafeMenu[0], price: 24, emoji: '☕', desc: '店里当天的招牌特调' },
-        { name: p.cafeMenu[1], price: 26, emoji: '🥤', desc: '冷萃打底，冰的更好喝' },
+        { name: p.cafeMenu[0], price: 24, emoji: '☕', desc: '店里当天的招牌' },
+        { name: p.cafeMenu[1], price: 26, emoji: '🥤', desc: '放凉了更清爽' },
         { name: p.cafeMenu[2], price: 22, emoji: '🍰', desc: '每天只做几份，卖完为止' }
       ],
       park: [{ name: '鱼食一小包', price: 3, emoji: '🐟', desc: '喂池子里的鱼，别喂面包' }],
@@ -39100,8 +39418,8 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
       ],
       book: [{ name: '一杯热茶', price: 8, emoji: '🍵', desc: '老板泡的，可以续水' }, { name: '旧书一本', price: 0, emoji: '📖', desc: '不买也没关系，坐着看就好' }],
       store: [
-        { name: p.foods[3], price: 6, emoji: '🥛', desc: '收银台旁边温着的那一份' },
-        { name: p.foods[0], price: 12, emoji: '🍢', desc: '关东煮锅旁边刚热好的' },
+        { name: p.foods[3], price: 6, emoji: '🥛', desc: '柜台旁边温着的那一份' },
+        { name: p.foods[0], price: 12, emoji: '🍢', desc: '柜台边刚热好的' },
         { name: '饭团', price: 7, emoji: '🍙', desc: '可以帮忙加热' }
       ],
       studio: [
@@ -39169,6 +39487,72 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
       `${p.book.name}在整理旧书，说是这周末可以拿旧书去换`,
       `${p.store.name}夜班换了新关东煮，附近加班的人晚上会去`
     ];
+    if (style === 'ancient') {
+      p.activities.coffee_class = { title: '煮茶体验课', place: p.cafe.name, host: p.hosts.coffee_class, desc: `掌柜教你怎么煮出一壶好茶，还能配到${p.cafeMenu[0]}，茶具都备好了。`, tip: `集合点：${p.cafe.name}靠窗茶桌 · 提前一刻钟到，先挑茶叶` };
+      p.activities.night_walk.tip = `集合点：${p.river.name}入口 · 看见提着小灯笼的人就是`;
+      p.activities.book_swap.tip = `集合点：${p.book.name}门口木牌下 · 报上名号即可`;
+      p.activities.night_market.desc = `边走边吃，重点试试${p.foods[0]}和${p.foods[1]}。不强制寒暄，也不强制留影。`;
+      p.activities.night_market.tip = `集合点：${p.street.name}牌坊下面的灯笼旁 · 到了说一声`;
+      p.cityEvents.dyn_market = { title: `${city}周末庙会`, place: p.street.name + '口广场', desc: `各色小摊支了一路，卖手作、旧物和吃食，逛一圈能淘到小东西，还能吃到${p.foods[3]}。`, tip: `跟着人流走到${p.street.name}口` };
+      p.cityEvents.dyn_nightbazaar = { title: `${p.street.name}夜市加场`, place: p.street.name + '牌坊', desc: `这周摊主们多摆一晚，灯笼底下有${p.foods[0]}、${p.foods[1]}和旧书摊。`, tip: '牌坊下面灯笼旁集合' };
+      p.cityEvents.dyn_exhibit = { title: '本地手作小集', place: p.studio.name + ' · 里间', desc: '二十几个本地手艺人的书画和手作摆了一屋子，主理人说你的作品也可以拿去投下一期。', tip: `${p.studio.name}里间，找系围裙的掌柜` };
+      p.cityEvents.dyn_openair = { title: `${p.park.name}露天皮影戏`, place: p.park.name + '坪地', desc: '坪地上支起一块白布，夜里演一出老戏。带件外衣，站着看就行。', tip: '坪地西侧布幕前，自己带个小凳' };
+      p.cityEvents.dyn_live = { title: `${p.street.name}茶肆说书夜`, place: p.street.name + ' · 桥头茶肆', desc: '说书先生讲上半场，后面有人弹琴唱曲，最后一折大家都能跟着哼。', tip: '茶肆门口报上名号，开讲前一刻钟入场' };
+      p.cityEvents.dyn_coffee = { title: '新茶品鉴小聚', place: p.cafe.name, desc: `掌柜拿出一罐新到的茶叶，三泡对比着喝，还能尝到${p.cafeMenu[0]}。`, tip: `${p.cafe.name}靠窗茶桌` };
+      p.news = [
+        `周末${p.street.name}有庙会加场，摊位比平时多两排`,
+        `${p.park.name}这几天正好落叶，下午去散步的人不少`,
+        `${p.cafe.name}换季茶单上了${p.cafeMenu[0]}，路过的人都说香`,
+        `${p.studio.name}办了个小型手作集，主理人说还缺投稿`,
+        `${p.areaName}附近新开了一家${p.foods[0]}店，排队排到了巷口`,
+        `${p.river.name}傍晚风大，散步的人记得添件衣裳`,
+        `${p.book.name}在整理旧书，说是这周末可以拿旧书去换`,
+        `${p.store.name}新到了一批点心，夜里守更的人也去买`
+      ];
+    } else if (style === 'fantasy') {
+      p.activities.coffee_class = { title: '香草饮调配体验课', place: p.cafe.name, host: p.hosts.coffee_class, desc: `店主教你用几种香草熬一壶热饮，还能尝到${p.cafeMenu[0]}，器具都备好了。`, tip: `集合点：${p.cafe.name}靠窗木桌 · 提前一刻钟到，先挑香草` };
+      p.activities.night_walk.tip = `集合点：${p.river.name}入口 · 看见提着小提灯的人就是`;
+      p.activities.book_swap.tip = `集合点：${p.book.name}门口木牌下 · 报上名字即可`;
+      p.activities.night_market.desc = `边走边吃，重点试试${p.foods[0]}和${p.foods[1]}。不强制寒暄，也不强制作画留念。`;
+      p.activities.night_market.tip = `集合点：${p.street.name}牌坊下面的提灯旁 · 到了说一声`;
+      p.cityEvents.dyn_market = { title: `${city}周末集市`, place: p.street.name + '口广场', desc: `帐篷支了一路，卖手作、旧物和吃食，逛一圈能淘到小东西，还能吃到${p.foods[3]}。`, tip: `跟着人流走到${p.street.name}口` };
+      p.cityEvents.dyn_nightbazaar = { title: `${p.street.name}夜市加场`, place: p.street.name + '牌坊', desc: `这周摊主们多摆一晚，灯底下有${p.foods[0]}、${p.foods[1]}和旧乐谱摊。`, tip: '牌坊下面提灯旁集合' };
+      p.cityEvents.dyn_exhibit = { title: '本地手作小展', place: p.studio.name + ' · 里间', desc: '二十几个本地匠人的护符、刻件和手抄本摆了一屋子，主理人说你的作品也可以拿去投下一期。', tip: `${p.studio.name}里间，找系工牌的工作人员` };
+      p.cityEvents.dyn_openair = { title: `${p.park.name}露天幻灯会`, place: p.park.name + '草坪', desc: '草坪上支起一块白幕，用魔灯投一部旧故事。带件斗篷，坐地上就行。', tip: '草坪西侧幕布前，自己带垫子' };
+      p.cityEvents.dyn_live = { title: `${p.street.name}小馆吟游夜`, place: p.street.name + ' · 桥下小馆', desc: '三组吟游诗人轮着上，最后一首会唱大家都能跟的副歌。', tip: '门口报上名字，演出前一刻钟入场' };
+      p.cityEvents.dyn_coffee = { title: '香草饮品鉴快闪', place: p.cafe.name, desc: `店主拿出一包新到的香草，三杯对比着喝，还能尝到${p.cafeMenu[0]}。`, tip: `${p.cafe.name}吧台靠窗一侧` };
+      p.news = [
+        `周末${p.street.name}有夜市加场，摊位比平时多两排`,
+        `${p.park.name}这几天正好落叶，下午去散步的人不少`,
+        `${p.cafe.name}换季菜单上了${p.cafeMenu[0]}，路过的人都说香`,
+        `${p.studio.name}办了个小型手作展，主理人说还缺投稿`,
+        `${p.areaName}附近新开了一家${p.foods[0]}铺，排队排到了巷口`,
+        `${p.river.name}傍晚风大，散步的人记得加件斗篷`,
+        `${p.book.name}在整理旧书，说是这周末可以拿旧书去换`,
+        `${p.store.name}新到了一批干粮和药草，夜里值班的人也去买`
+      ];
+    } else if (style === 'scifi') {
+      p.activities.coffee_class = { title: '合成饮品调配课', place: p.cafe.name, host: p.hosts.coffee_class, desc: `店员教你怎么调一杯顺口的合成饮，还能试到${p.cafeMenu[0]}，器材都准备好了。`, tip: `集合点：${p.cafe.name}吧台 · 提前十分钟到，先选配方` };
+      p.activities.book_swap.tip = `集合点：${p.book.name}门口终端下 · 报终端编号后四位`;
+      p.activities.night_market.desc = `边走边吃，重点试试${p.foods[0]}和${p.foods[1]}。不强制寒暄，也不强制拍照。`;
+      p.activities.night_market.tip = `集合点：${p.street.name}牌坊下面的灯牌旁 · 到了在群里说一声`;
+      p.cityEvents.dyn_market = { title: `${city}周末旧货市集`, place: p.street.name + '口广场', desc: `旧零件、手作和合成小吃摊排了一路，逛一圈能淘到小东西，还能吃到${p.foods[3]}。`, tip: `跟着人流走到${p.street.name}口` };
+      p.cityEvents.dyn_nightbazaar = { title: `${p.street.name}夜市加场`, place: p.street.name + '牌坊', desc: `这周摊主们多摆一晚，霓虹灯下有${p.foods[0]}、${p.foods[1]}和旧芯片摊。`, tip: '牌坊下面灯牌旁集合' };
+      p.cityEvents.dyn_exhibit = { title: '旧芯片改造小展', place: p.studio.name + ' · 二层展台', desc: '二十几个本地创客的改造装置和小型投影摆了一屋子，主理人说你的作品也可以拿去投下一期。', tip: `${p.studio.name}二层，找戴工牌的工作人员` };
+      p.cityEvents.dyn_openair = { title: `${p.park.name}全息老片夜`, place: p.park.name + '草坪', desc: '草坪上空投出一部老地球片子。带件外套，坐地上就行。', tip: '草坪西侧投影区前，自己带垫子' };
+      p.cityEvents.dyn_live = { title: `${p.street.name}地下电子夜`, place: p.street.name + ' · 桥下小馆', desc: '三组本地乐手上台轮着放，最后一组会放大家都能跟的副歌。', tip: '门口报终端编号后四位，开场前十分钟入场' };
+      p.cityEvents.dyn_coffee = { title: '合成饮品品鉴快闪', place: p.cafe.name, desc: `店员拿出一支新到的合成豆，三杯对比着喝，还能尝到${p.cafeMenu[0]}。`, tip: `${p.cafe.name}吧台靠窗一侧` };
+      p.news = [
+        `周末${p.street.name}有夜市加场，摊位比平时多两排`,
+        `${p.park.name}穹顶下的绿植换了新一季，下午去散步的人不少`,
+        `${p.cafe.name}换季菜单上了${p.cafeMenu[0]}，路过的人都在拍`,
+        `${p.studio.name}办了个小型改造展，主理人说还缺投稿`,
+        `${p.areaName}附近新开了一家${p.foods[0]}铺，排队排到了巷口`,
+        `${p.river.name}傍晚风道开大了，散步的人记得加件外套`,
+        `${p.book.name}在整理旧终端，说是这周末可以拿旧书去换`,
+        `${p.store.name}夜班补了新到的营养面，附近加夜班的人会去`
+      ];
+    }
     const briefTail = identity ? `你在这里${kind === 'local' ? '生活' : '做' + cityIdentityLabel(kind).replace(/的人$/, '')}` : '';
     p.brief = `${city}：${p.air}。${briefTail}${briefTail ? '。' : ''}`;
     return p;
@@ -39204,6 +39588,26 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
     PLACE_DEFS.bookstore = { name: hb.name, emoji: '📚', desc: hb.desc, npcs: [{ name: ow.book, role: '旧书铺老板', avatar: '📚', hours: [9, 21], first: '随便看，书都可以翻。角落有热水，自己倒。', again: '来啦，上次那本看完没？慢慢看，不急。', known: '给你留了一本，品相不错，你先看。' }], meet: [] };
     PLACE_DEFS.store = { name: hstore.name, emoji: '🏪', desc: hstore.desc, npcs: [{ name: ow.store, role: '夜班店员', avatar: '🧑‍🦳', hours: [20, 8], first: '这么晚还没睡呀？关东煮刚煮好，热的。', again: '又来啦，还是老样子？给你留着呢。', known: '夜班看到你就踏实，今天也辛苦了。' }, { name: '兼职学生' + p.buddies[0].name, role: '兼职大学生', avatar: '🧑‍🎓', hours: [8, 20], first: '欢迎光临～要加热吗？', again: '又见面啦，今天饭团第二件半价。', known: '你来啦，我偷偷给你留了个靠窗的座位。' }], meet: [] };
     PLACE_DEFS.studio = { name: hstu.name, emoji: '🎨', desc: hstu.desc, npcs: [{ name: ow.studio, role: '手作空间主理人', avatar: '🎨', hours: [9, 21], first: '来做东西还是随便看看？材料都可以用。', again: '又来啦？今天材料有货，给你算便宜点。', known: '老熟人了，这包材料你拿去用，别客气。' }], meet: [] };
+    const _pst = p.style || 'modern';
+    if (_pst === 'ancient' || _pst === 'fantasy') {
+      const _cafeRole = _pst === 'ancient' ? '茶肆掌柜' : '小馆店主';
+      const _storeRole = _pst === 'ancient' ? '杂货铺掌柜' : '行囊铺掌柜';
+      const _studioRole = _pst === 'ancient' ? '工坊掌柜' : '工坊主理人';
+      PLACE_DEFS.cafe.npcs[0] = { name: ow.cafe, role: _cafeRole, avatar: '☕', hours: [8, 22], first: `欢迎光临，第一次来？今天${hc.specialty}不错。`, again: '来啦，靠窗的位置还空着。今天想喝点什么？', known: `来了。新到的茶叶给你留了一壶${p.cafeMenu[0]}。` };
+      PLACE_DEFS.store.npcs = [
+        { name: ow.store, role: _storeRole, avatar: '🧑‍🦳', hours: [20, 8], first: '这么晚还没睡呀？灶上刚热了吃的，来点？', again: '又来啦，还是老样子？给你留着呢。', known: '夜里看到你就踏实，今天也辛苦了。' },
+        { name: '帮工' + p.buddies[0].name, role: '铺里帮工', avatar: '🧑', hours: [8, 20], first: '欢迎光临，要点什么？', again: `又见面啦，今天${p.foods[3]}刚做好的。`, known: '你来啦，我偷偷给你留了个靠窗的位置。' }
+      ];
+      PLACE_DEFS.bookstore.npcs[0] = { name: ow.book, role: '旧书铺老板', avatar: '📚', hours: [9, 21], first: '随便看，书都可以翻。角落有热茶，自己倒。', again: '来啦，上次那本看完没？慢慢看，不急。', known: '给你留了一本，品相不错，你先看。' };
+      PLACE_DEFS.studio.npcs[0] = { name: ow.studio, role: _studioRole, avatar: '🎨', hours: [9, 21], first: '来做东西还是随便看看？材料都可以用。', again: '又来啦？今天材料有货，给你算便宜点。', known: '老熟人了，这包材料你拿去用，别客气。' };
+    } else if (_pst === 'scifi') {
+      PLACE_DEFS.cafe.npcs[0] = { name: ow.cafe, role: '合成饮品站店员', avatar: '☕', hours: [8, 22], first: `欢迎光临，第一次来？今天${hc.specialty}不错。`, again: '来啦，靠窗的位置还空着。今天想喝点什么？', known: `来了。新配方给你留了一杯${p.cafeMenu[0]}。` };
+      PLACE_DEFS.store.npcs = [
+        { name: ow.store, role: '夜班店员', avatar: '🧑‍🦳', hours: [20, 8], first: '这么晚还没睡呀？热食柜刚补了货，热的。', again: '又来啦，还是老样子？给你留着呢。', known: '夜班看到你就踏实，今天也辛苦了。' },
+        { name: '兼职学生' + p.buddies[0].name, role: '兼职学生', avatar: '🧑‍🎓', hours: [8, 20], first: '欢迎光临～要加热吗？', again: `又见面啦，今天${p.foods[3]}第二件半价。`, known: '你来啦，我偷偷给你留了个靠窗的位置。' }
+      ];
+      PLACE_DEFS.bookstore.npcs[0] = { name: ow.book, role: '旧书库管理员', avatar: '📚', hours: [9, 21], first: '随便看，旧书和旧终端都可以翻。角落有热饮，自己倒。', again: '来啦，上次那本看完没？慢慢看，不急。', known: '给你留了一本，品相不错，你先看。' };
+    }
     /* RIDE_PLACES */
     Object.keys(RIDE_PLACES_ORIG).forEach(k => { RIDE_PLACES[k] = JSON.parse(JSON.stringify(RIDE_PLACES_ORIG[k])); });
     const ride = RIDE_PLACES;
@@ -39212,7 +39616,7 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
     ride[2] = { id: 'gushan', name: hp.name, emoji: '🌿', price: 15, eta: 12, tip: '安静，适合散步', mood: 7, photo: true, pin: [22, 66] };
     ride[3] = { id: 'street', name: hs.name, emoji: '🏮', price: 20, eta: 18, tip: `晚上很热闹，${p.foods[0]}和${p.foods[1]}都不错`, mood: 6, photo: true, pin: [74, 68] };
     ride[4] = { id: 'bookstore', name: hb.name, emoji: '📚', price: 14, eta: 10, tip: '能坐一下午', mood: 6, photo: false, pin: [48, 14] };
-    ride[5] = { id: 'store', name: hstore.name, emoji: '🏪', price: 9, eta: 5, tip: '24 小时营业', mood: 4, photo: false, pin: [56, 76] };
+    ride[5] = { id: 'store', name: hstore.name, emoji: '🏪', price: 9, eta: 5, tip: (_pst === 'ancient' || _pst === 'fantasy' || _pst === 'scifi') ? '开到很晚' : '24 小时营业', mood: 4, photo: false, pin: [56, 76] };
     ride[6] = { id: 'studio', name: hstu.name, emoji: '🎨', price: 13, eta: 9, tip: '可以买材料，也能坐着做手工', mood: 7, photo: true, pin: [82, 28] };
     /* PLACE_SVC_DEFS */
     Object.keys(PLACE_SVC_DEFS_ORIG).forEach(k => { PLACE_SVC_DEFS[k] = JSON.parse(JSON.stringify(PLACE_SVC_DEFS_ORIG[k])); });
