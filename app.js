@@ -1568,6 +1568,78 @@
       return Array.isArray(arr) ? arr.slice() : [];
     } catch (e) { return []; }
   }
+  /* 随机“动机方向”：先随机抽一个符合人设的方向，再由 LLM 结合人设展开成今天的具体心事；无 LLM 时用固定池兜底 */
+  const MHA_MOTIVE_POOLS = {
+    '爆豪胜己': ['想变强、想赢过所有人', '不服输的自尊心', '想证明自己比谁都强', '训练或战斗里发现了不足', '和同伴较劲', '做饭和日常琐事'],
+    '绿谷出久': ['想成为像欧尔麦特那样的英雄', '分析英雄和个性', '训练上想突破', '想帮上别人的忙', '担心自己做得还不够好'],
+    '轰焦冻': ['想把半冷半燃练好', '想证明不用父亲的火也能成为英雄', '想和班上同学拉近关系', '对爆豪和绿谷的事有点在意'],
+    '丽日御茶子': ['想多攒一点钱帮家里', '想把无重力练得更实用', '想和同学处好关系', '今天想好好吃一顿'],
+    '饭田天哉': ['想把班级事务做得更好', '想严格训练引擎个性', '想当一个可靠的人', '在担心哥哥'],
+    '切岛锐儿郎': ['想变得更硬派、更可靠', '想和爆豪搞好关系', '想加强硬化训练', '想帮朋友撑场面'],
+    '上鸣电气': ['想控制好放电', '想跟大家混熟', '今天想偷懒放松一下', '担心自己又掉链子'],
+    '蛙吹梅雨': ['想帮上大家的忙', '想练好蛙系个性的应用', '在观察身边的人', '今天天气让她很舒服'],
+    '八百万百': ['想补强知识面和创造个性', '想把班级事务做好', '想做出更实用的装备', '不想因为推荐入学被看轻'],
+    '欧尔麦特': ['想教好英雄科的学生', '在担心绿谷的成长', '想维持和平象征的样子'],
+    '相泽消太': ['想安排好实战训练', '在留意绿谷和爆豪', '只想多睡一会儿'],
+    '恢复女郎': ['在操心学生受伤', '想让学生别太乱来'],
+    '安德瓦': ['想变强、想超越欧尔麦特', '在关注轰焦冻的训练'],
+    '死柄木弔': ['想摧毁英雄社会', '在盘算下一步行动', '对欧尔麦特的事很不耐烦']
+  };
+  function mhaMotiveOf(name) {
+    try {
+      const pool = MHA_MOTIVE_POOLS[name]; if (!pool || !pool.length) return '';
+      const dk = dayKey(state.clock);
+      return pool[Math.abs(fanHash('mhamotive:' + name + ':' + dk)) % pool.length];
+    } catch (e) { return ''; }
+  }
+  function mhaIntentFallbackOf(name) {
+    try {
+      const pool = (MHA_DAILY_POOLS[name] && MHA_DAILY_POOLS[name].length) ? MHA_DAILY_POOLS[name] : [];
+      if (!pool.length) return '';
+      const dk = dayKey(state.clock);
+      return pool[Math.abs(fanHash('mhadaily:' + name + ':' + dk)) % pool.length];
+    } catch (e) { return ''; }
+  }
+  async function ensureMhaIntentAsync(name) {
+    let n = null;
+    try {
+      if (!mhaVoiceOf(name) || !MHA_MOTIVE_POOLS[name]) return npcIntentOf(name);
+      if (!state.settings || !state.settings.useLLM) return npcIntentOf(name);
+      n = npcEnsure(name); if (!n) return '';
+      const dk = dayKey(state.clock);
+      if (n.intent && n.intentDay === dk && n.intentSrc === 'llm') return n.intent;
+      if (n._intentBusyDay === dk) return n.intent || '';
+      n._intentBusyDay = dk;
+      const mv = mhaVoiceOf(name);
+      const motive = mhaMotiveOf(name) || (mv && mv.daily) || '';
+      const cx = (typeof buildNpcContext === 'function') ? buildNpcContext(name) : null;
+      const per = String((state.char && state.char.name === name) ? (state.char.persona || '') : (((state.contacts || []).find(x => x.name === name) || {}).persona || ''));
+      const ov = loreVoiceOverrideOf(name, name);
+      const sys = [
+        '你是一个角色内心独白生成器，不是助手，不要解释。',
+        `角色：${name}${per ? '。' + per : ''}`,
+        cx && cx.worldView ? '世界观：' + cx.worldView : '',
+        cx && cx.lore ? cx.lore : '',
+        mhaVoicePrompt(name),
+        ov ? '玩家私设（最高优先级）：' + ov : '',
+        `现在时间：${fmtHM(state.clock)}。`,
+        `任务：根据“今天的动机方向”和角色人设，生成一句${name}今天心里装着的事/心事，10~28字，具体、有生活感，用“在……”或“今天……”开头；要像这个角色自己会想的现实事情，不要软萌卖萌、不要恋爱脑、不要套话、不要编造原作没有的重大秘密、不要出现“动机方向”四个字。只输出这一句。`
+      ].filter(Boolean).join('\n');
+      const raw = await llmComplete(sys, `今天的动机方向：${motive}`, 60);
+      let t = String(raw || '').replace(/^["「『]|["」』]$/g, '').trim().replace(/\s*\n+\s*/g, ' ').slice(0, 60);
+      try { t = stripActions(t); } catch (e) {}
+      if (t && !/^(抱歉|我无法|作为|好的|当然)/.test(t) && !/动机方向/.test(t)) {
+        n.intent = t; n.intentDay = dk; n.intentUntil = state.clock + 86400000; n.intentSrc = 'llm';
+        try { saveState(); } catch (e) {}
+        return t;
+      }
+      return npcIntentOf(name);
+    } catch (e) {
+      return npcIntentOf(name);
+    } finally {
+      try { if (n) delete n._intentBusyDay; } catch (e) {}
+    }
+  }
   function mhaVoiceOf(name) {
     try {
       const k = String(name || '');
@@ -1576,9 +1648,13 @@
     } catch (e) {}
     return null;
   }
-  function mhaVoicePrompt(name) {
+  function mhaVoicePrompt(name, observer) {
     const mv = mhaVoiceOf(name);
     if (!mv) return '';
+    const ov = (typeof loreVoiceOverrideOf === 'function') ? loreVoiceOverrideOf(name, observer || name) : '';
+    if (ov) {
+      return `【角色说话铁律 · ${name}】玩家私设覆盖（最高优先级，必须执行）：${ov}。这条私设优先于原作默认语气和任何禁用词规则；如果玩家要求说话带「～」「~」、会撒娇、语气变软或换口癖，就按玩家私设执行，允许使用相应语气词；玩家没改的性格和身份仍按原作。聊天记录里旧的不符合现设定的说法不要模仿，一律按当前设定来。`;
+    }
     return `【角色说话铁律 · ${name}】${mv.style || ''}。不要套用通用恋爱/软萌/客服腔，不要突然吃醋、审问玩家行踪、撒娇或说肉麻话；关心人也按角色自己的方式表达。聊天记录里如果出现你之前说得不像自己的话，不要模仿，一律以这条铁律为准。`;
   }
   const MHA_WORLD_BOOK = [
@@ -1668,6 +1744,19 @@
     if (e.target && e.target === observer) return true;
     return Array.isArray(e.knowers) && e.knowers.indexOf(observer) >= 0;
   }
+  function loreVoiceOverrideOf(name, observer) {
+    try {
+      const nm = String(name || '').trim(); if (!nm) return '';
+      const hits = [];
+      userLoreEntries().forEach(e => {
+        if (e.target !== nm || !loreEntryVisibleTo(e, observer || nm)) return;
+        const c = String(e.content || '').trim();
+        if (!c) return;
+        if (/(说话|语气|口癖|口头禅|撒娇|软萌|温柔|粘人|黏人|波浪|～|~|尾音|语调|声线|称呼|叫玩家)/.test(c)) hits.push(c);
+      });
+      return hits.join('；');
+    } catch (e) { return ''; }
+  }
   function loreGenderOverrideOf(name, observer) {
     try {
       let g = '';
@@ -1734,16 +1823,36 @@
       return `【只有你知道的秘密设定（${observer} 知道；不要随便告诉不知道的人，也不要替别人说出他们不知道的秘密）】\n` + lines.join('\n');
     } catch (e) { return ''; }
   }
+  function mhaSignalText(t) {
+    try {
+      return /爆豪胜己|绿谷出久|轰焦冻|爆豪|绿谷|雄英|UA\b|1-A|1年A|英雄科|职业英雄|我的英雄学院|英雄社会|USJ|海茨同盟|敌联合|敌联盟|切岛锐儿郎|上鸣电气|蛙吹梅雨|丽日御茶子|饭田天哉|八百万百|欧尔麦特|安德瓦|死柄木/.test(String(t || ''));
+    } catch (e) { return false; }
+  }
+  function detectMhaOpening(g) {
+    try {
+      if (!g) return false;
+      const parts = [g.playerName, g.playerIdentity, g.playerBackground, g.worldview, g.charName, g.charPersona, g.charStyle, g.charPost, g.openingMessage, g.city, g.home];
+      (g.family || []).forEach(f => { if (f) parts.push(f.name, f.relation, f.desc); });
+      (g.friends || []).forEach(f => { if (f) parts.push(f.name, f.relation, f.desc); });
+      (g.groups || []).forEach(gr => { if (!gr) return; parts.push(gr.name); (gr.members || []).forEach(x => parts.push(x)); (gr.messages || []).forEach(m => { if (m) parts.push(m.author, m.text); }); });
+      (g.loreEntries || []).forEach(e => { if (e) parts.push(e.target, e.content); });
+      (g.npcRelations || []).forEach(r => { if (r) parts.push(r.a, r.b, r.note); });
+      return mhaSignalText(parts.filter(Boolean).join(' '));
+    } catch (e) { return false; }
+  }
   function mhaWorldActive() {
     try {
-      const wb = userLoreEntries();
-      if (wb.some(e => /爆豪|绿谷|轰焦冻|雄英|1-A|1年A|英雄科|职业英雄|个性|USJ/.test(String(e.target || '') + ' ' + String(e.content || '')))) return true;
-      if (state && state.char && /爆豪胜己|绿谷出久|轰焦冻|雄英|1年A班/.test(String(state.char.name || '') + ' ' + String(state.char.persona || ''))) return true;
-      if ((state.contacts || []).some(c => c && /爆豪胜己|绿谷出久|轰焦冻|切岛锐儿郎|雄英|1年A|1-A|英雄科/.test([c.name, c.realName, c.persona, c.note, c.relation].filter(Boolean).join(' ')))) return true;
       const w = (state && state.world) || {};
+      if (w.mhaMode === true) return true;
+      if (w.mhaMode === false) return false;
+      /* 旧存档没有 mhaMode 时按明确的 MHA 元素判断；不再因为普通意义上的「个性」二字误触发 */
+      const wb = userLoreEntries();
+      if (wb.some(e => mhaSignalText(String(e.target || '') + ' ' + String(e.content || '')))) return true;
+      if (state && state.char && mhaSignalText(String(state.char.name || '') + ' ' + String(state.char.persona || ''))) return true;
+      if ((state.contacts || []).some(c => c && mhaSignalText([c.name, c.realName, c.persona, c.note, c.relation].filter(Boolean).join(' ')))) return true;
       let pack = ''; try { pack = JSON.stringify(w.worldPack || '').slice(0, 1800); } catch (e) {}
       const txt = [w.worldview || '', w.city || '', (state.player && state.player.identity) || '', w.home || '', pack].join(' ');
-      return /雄英|英雄社会|英雄科|职业英雄|个性|我的英雄学院|爆豪|绿谷出久|轰焦冻|切岛锐儿郎|USJ|1-A|1年A|海茨同盟/.test(txt);
+      return mhaSignalText(txt);
     } catch (e) { return false; }
   }
   function mhaBookPrompt(text, observers, limit, opts) {
@@ -3828,12 +3937,11 @@
       const n = npcEnsure(name);
       const _mv = mhaVoiceOf(name);
       if (_mv) {
-        const pool = (MHA_DAILY_POOLS[name] && MHA_DAILY_POOLS[name].length) ? MHA_DAILY_POOLS[name] : (_mv.daily ? [_mv.daily] : []);
-        if (!pool.length) return '';
         const dk0 = dayKey(state.clock);
-        if (!n.intent || n.intentDay !== dk0 || pool.indexOf(n.intent) < 0) {
-          const h0 = fanHash('mhadaily:' + name + dk0) % pool.length;
-          n.intent = pool[h0]; n.intentDay = dk0; n.intentUntil = state.clock + 86400000;
+        if (n.intent && n.intentDay === dk0 && n.intentSrc === 'llm') return n.intent;
+        if (!n.intent || n.intentDay !== dk0 || n.intentSrc !== 'pool') {
+          n.intent = mhaIntentFallbackOf(name) || _mv.daily || '';
+          n.intentDay = dk0; n.intentSrc = 'pool'; n.intentUntil = state.clock + 86400000;
         }
         return n.intent;
       }
@@ -3869,7 +3977,11 @@
     try {
       const n = npcEnsure(name);
       const _mv = mhaVoiceOf(name);
-      if (_mv) { if (!_mv.phrase) return ''; n.phrase = _mv.phrase; n.phraseV = 3; if (!n.phraseAt) n.phraseAt = 0; return _mv.phrase; }
+      if (_mv) {
+        if (loreVoiceOverrideOf(name, name)) return '';
+        if (!_mv.phrase) return '';
+        n.phrase = _mv.phrase; n.phraseV = 3; if (!n.phraseAt) n.phraseAt = 0; return _mv.phrase;
+      }
       if (n.phraseV === 3) return n.phrase || '';
       const c = (state.contacts || []).find(x => x.name === name);
       const per = (name === state.char.name ? (state.char.persona || '') : (c ? [c.relation, c.persona, c.note].filter(Boolean).join(' ') : '')) + ' ' + (c ? String(c.relation || '') : '');
@@ -3883,7 +3995,7 @@
     try {
       const n = npcEnsure(name);
       const _mv = mhaVoiceOf(name);
-      if (_mv) return _mv.style || '';
+      if (_mv) { const _ov = loreVoiceOverrideOf(name, name); if (_ov) return '玩家私设覆盖（最高优先级）：' + _ov; return _mv.style || ''; }
       if (n.style) return n.style;
       const c = (state.contacts || []).find(x => x.name === name);
       const isChar = !!(state.char && state.char.name === name);
@@ -4158,7 +4270,7 @@
     let cat = 'home';
     try { cat = (npcPhoneProfile(name).cat) || 'home'; } catch (e) {}
     const out = [];
-    const _mvSp = (function () { try { return mhaVoiceOf(name) ? mhaSpeakPoolOf(name, kind) : null; } catch (e) { return null; } })();
+    const _mvSp = (function () { try { if (!mhaVoiceOf(name)) return null; if (loreVoiceOverrideOf(name, name)) return null; return mhaSpeakPoolOf(name, kind); } catch (e) { return null; } })();
     if (_mvSp) {
       _mvSp.forEach(x => out.push(x));
       if (o.extra && Array.isArray(o.extra)) o.extra.forEach(x => out.push(x));
@@ -6189,7 +6301,10 @@
     try { const _mm = npcMoodOf(state.char.name); _moodF = _mm < 35 ? 1.45 : (_mm >= 75 ? 0.8 : 1); if (npcBusyNow(state.char.name)) _moodF *= 1.25; } catch (e) {}
     const waitMs = (awayNow ? 5600 : baseWait) * _moodF;
     const sulkMin = ur.upset >= 55 ? 3600 : 0;
+    let _mhaIntentP = null;
+    try { if (typeof ensureMhaIntentAsync === 'function') _mhaIntentP = ensureMhaIntentAsync(state.char.name); } catch (e) {}
     await new Promise(resolve => setTimeout(resolve, Math.min(Math.max(waitMs, sulkMin), 6000)));
+    try { if (_mhaIntentP) await _mhaIntentP; } catch (e) {}
     let reply = '';
     try { reply = await askLLM(false, gapMin); }
     catch (err) {
@@ -6360,6 +6475,7 @@
         const t0 = await llmComplete(liteSys, `玩家发来：${text}`, 200);
         if (t0) return t0.replace(/^["「]|["」]$/g, '').slice(0, 100);
       }
+      try { if (typeof ensureMhaIntentAsync === 'function') await ensureMhaIntentAsync(c.name); } catch (e) {}
       const rr = relOf(c.id);
       const tier = contactTier(rr.score);
       const all = (state.contactChats || {})[c.id] || [];
@@ -17846,6 +17962,12 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     $('#wx-chat-more').addEventListener('click', () => $('#wx-chat-menu').classList.toggle('hidden'));
     function mainPatFallbackLines(name) {
       try {
+        const _ovPat = loreVoiceOverrideOf(name, name);
+        if (_ovPat) {
+          if (/软|撒娇|温柔|黏|粘|可爱/.test(_ovPat)) return ['干嘛突然拍我呀～', '嗯？找我呀～', '被拍到了，嘿嘿。'];
+          if (/～|~|波浪/.test(_ovPat)) return ['干嘛～', '拍什么拍～', '有事说事～'];
+          return ['怎么了？', '嗯？找我？', '我在。'];
+        }
         if (mhaVoiceOf(name)) {
           if (name === '爆豪胜己') return ['干嘛。', '拍什么拍。', '手欠啊。', '……有事说事。'];
           if (name === '绿谷出久') return ['啊、怎么了？', '那个……找我有什么事吗？', '嗯？我在的。'];
@@ -17868,8 +17990,9 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
         try {
           if (state.settings && state.settings.useLLM) {
             const _mv = mhaVoiceOf(state.char.name);
+            const _ovPat2 = loreVoiceOverrideOf(state.char.name, state.char.name);
             line = await npcThink(state.char.name, '玩家在微信里拍了拍你', {
-              user: '玩家拍了拍你。回一句很短的话（2～12字），符合你的性格和你们的关系；只输出这句话，不要动作括号、不要旁白。' + (_mv ? '严格按你的说话风格，绝不能软萌撒娇，也不要说「嘿嘿」「～」「抱抱」这类不符合你的话。' : ''),
+              user: '玩家拍了拍你。回一句很短的话（2～12字），符合你的性格和你们的关系；只输出这句话，不要动作括号、不要旁白。' + (_mv ? (_ovPat2 ? '按玩家私设的语气说话：' + _ovPat2 + '。' : '严格按你的说话风格，绝不能软萌撒娇，也不要说「嘿嘿」「～」「抱抱」这类不符合你的话。') : ''),
               maxTokens: 40
             });
           }
@@ -23809,6 +23932,8 @@ ${_relBriefG ? `\n群友之间的关系与记忆（可自然参考，绝不要�
   }
   function startFixedOpening() {
     const fresh = freshState();
+    fresh.world = fresh.world || {};
+    fresh.world.mhaMode = false;
     obApplyApiTo(fresh);
     fresh.openingDone = true;
     state = fresh;
@@ -24753,7 +24878,7 @@ ${_relBriefG ? `\n群友之间的关系与记忆（可自然参考，绝不要�
     fresh.account = { wbFans: 0, xhsFans: 0, dyFans: 0, blocked: [] };
     fresh.creator = null;
     fresh.openingMode = 'custom';
-    fresh.world = { custom: true, city: g.city || '北京', home: g.home || '', worldview: String(g.worldview || ''), groupNames: { family: g.familyGroupName || '', friends: g.friendsGroupName || '' } };
+    fresh.world = { custom: true, city: g.city || '北京', home: g.home || '', worldview: String(g.worldview || ''), groupNames: { family: g.familyGroupName || '', friends: g.friendsGroupName || '' }, mhaMode: detectMhaOpening(g) };
     fresh.worldBook = { userEntries: loreDedupe((g.loreEntries || []).map(e => loreNormalizeEntry(e, { source: 'opening' })).filter(Boolean)) };
     try { fresh.cityPack = buildCustomCityPack({ city: fresh.world.city, home: fresh.world.home, worldview: fresh.world.worldview, identity: g.playerIdentity, job: g.playerJob, name: g.playerName }); } catch (e) { fresh.cityPack = null; }
     try { fresh.rumors = []; fresh.aftermaths = []; fresh.npcCircles = []; } catch (e) {}
@@ -29551,7 +29676,10 @@ ${_relBriefG ? `\n群友之间的关系与记忆（可自然参考，绝不要�
     return ` · ${m.emoji}${m.label}`;
   }
   function charStyleReply(reply) {
-    if (typeof mhaVoiceOf === 'function' && mhaVoiceOf(state && state.char && state.char.name)) return String(reply || '');
+    if (typeof mhaVoiceOf === 'function' && mhaVoiceOf(state && state.char && state.char.name)) {
+      const _ovS = (typeof loreVoiceOverrideOf === 'function') ? loreVoiceOverrideOf(state.char.name, state.char.name) : '';
+      if (!/～|~|软|撒娇|温柔|黏|粘/.test(_ovS)) return String(reply || '');
+    }
     if (typeof charRomanceOn === 'function' && !charRomanceOn()) return String(reply || '');
     const m = charMoodNow();
     let r = String(reply || '');
@@ -40490,7 +40618,7 @@ ${_relBriefG ? `\n群友之间的关系与记忆（可自然参考，绝不要�
     weatherNow, seasonOf, weatherTempAt, renderWeather, weatherOutingCheck, weatherJobMod,
     ensureRentLife, rentLifeDaily, rentLifeAction, renderRentLifeCard, rentDaysLeft, rentMovesForState, rentLandlordContact,
     contactRoutine, contactAwake, contactBusyNow, contactReplyDelay, customPersonaKind, customContactRelKind, customStoryLocalDef, customStoryPickTarget, startCustomStory, customStoryFireBeat, customStoryPromptFor, customStoryLLMDef, applyCustomNetLexicon, customAlgoTopic, fanNoteTag,
-    startCustomOpening, _setPendingOnboarding: p => { pendingOnboarding = p; }, _netRandom: () => NET_RANDOM, worldBook: () => state.worldBook, userLoreEntries, effectiveProfile, loreGenderOverrideOf, loreFixGenderText, extractExplicitLore, loreProfilesForText, npcLoreContext, groupLorePrompt, mhaBookPrompt, openWorldBookModal, closeWorldBookModal, saveWorldBookEntryFromForm, deleteWorldBookEntry, editWorldBookEntry, wbkParseLines, lockEntryLine: wbkEntryLine, obLoreAddRow, obLoreCollectRows, renderWorldBookModal, renderWorldBookCard, applyLoreToStoredProfiles, _setWorldLoreEntries: entries => { state.worldBook = { userEntries: (Array.isArray(entries) ? entries : []).map(e => loreNormalizeEntry(e)).filter(Boolean) }; applyLoreToStoredProfiles(); try { state.npcPhones = {}; } catch (e) {} saveState(); }, storyPromptLine, applyCustomPlaceLexicon, applyCustomCityLexicon, buildCustomCityPack, addRumor, addAftermath, notePlayerShare, rumorLocalLine, aftermathLocalLine, spreadRumorsDaily, circleDailyTick, socialDailyTick, refreshNpcCircles, aftermathStage, rumorPromptFor, aftermathPromptFor, npcInnerPrompt, isExplicitRelayText, scheduleMentionRelay, _rumors: () => state.rumors, _aftermaths: () => state.aftermaths, _npcCircles: () => state.npcCircles, _cityPack: () => state.cityPack,
+    startCustomOpening, _setPendingOnboarding: p => { pendingOnboarding = p; }, _netRandom: () => NET_RANDOM, mhaWorldActive, detectMhaOpening, mhaVoicePrompt, loreVoiceOverrideOf, mhaMotiveOf, ensureMhaIntentAsync, npcIntentOf, worldBook: () => state.worldBook, userLoreEntries, effectiveProfile, loreGenderOverrideOf, loreFixGenderText, extractExplicitLore, loreProfilesForText, npcLoreContext, groupLorePrompt, mhaBookPrompt, openWorldBookModal, closeWorldBookModal, saveWorldBookEntryFromForm, deleteWorldBookEntry, editWorldBookEntry, wbkParseLines, lockEntryLine: wbkEntryLine, obLoreAddRow, obLoreCollectRows, renderWorldBookModal, renderWorldBookCard, applyLoreToStoredProfiles, _setWorldLoreEntries: entries => { state.worldBook = { userEntries: (Array.isArray(entries) ? entries : []).map(e => loreNormalizeEntry(e)).filter(Boolean) }; applyLoreToStoredProfiles(); try { state.npcPhones = {}; } catch (e) {} saveState(); }, storyPromptLine, applyCustomPlaceLexicon, applyCustomCityLexicon, buildCustomCityPack, addRumor, addAftermath, notePlayerShare, rumorLocalLine, aftermathLocalLine, spreadRumorsDaily, circleDailyTick, socialDailyTick, refreshNpcCircles, aftermathStage, rumorPromptFor, aftermathPromptFor, npcInnerPrompt, isExplicitRelayText, scheduleMentionRelay, _rumors: () => state.rumors, _aftermaths: () => state.aftermaths, _npcCircles: () => state.npcCircles, _cityPack: () => state.cityPack,
     scanCodesForState, applyCustomJobLexicon, applyCustomMusicLexicon, renderFavorCard, renderXhsShop, openXhsProduct, xhsSearchNotes, xhsRandomLook, xhsMallRefreshLocal, xhsMallGenerateAi, xhsMallList, xhsWorldBrief, xhsLocalNotesBatch, xhsGenerateNotesViaLLM, openDyLive, updatePaycode, _commissionPool: () => COMMISSION_POOL, _dyLiveHosts: () => DY_LIVE_HOSTS, _xhsProducts: () => xhsMallList().map(xhsProductView), _huajiaPool: () => HUAJIA_POOL, _meetPlaces: () => MEET_PLACES, _cityBuddies: () => CITY_BUDDIES, _cityActivities: () => CITY_ACTIVITIES, _placeDefs: () => PLACE_DEFS, _placeSvcDefs: () => PLACE_SVC_DEFS, _ridePlaces: () => RIDE_PLACES, _regularDefs: () => REGULAR_DEFS, _r2MeetPlaces: () => R2_MEET_PLACES, _cityEventPool: () => cityEventPool(), takeoutList,
     ensureCreditState, creditRunCycle, creditBorrow, creditRepay, creditCardHtml, creditBuyInstall, CREDIT_INSTALL_ITEMS, creditInstallQuote,
     renderGallery, jbEnsureState, jbJobLevel, jbCrew, jbListHtml, openGalleryItem, renderRentLifeCard,
