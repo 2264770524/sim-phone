@@ -7683,10 +7683,20 @@
       renderWeibo(); if (typeof currentWb !== 'undefined' && currentWb >= 0) renderWbDetail();
       renderWbMessages(); renderBadges();
     } else if (kind === 'xhs') {
-      const cAuthor = who.name;
-      item.comments.push({ author: cAuthor, text, time: fmtHM(state.clock), ts: state.clock, likes: 0 });
+      let cAuthor = who.name, cFan = 0;
+      try {
+        const isKnown = cAuthor === state.char.name || (state.contacts || []).some(cc => cc.name === cAuthor) || cAuthor === (state.player.name || '我');
+        const fans = xhsEnsureFans().filter(f => f.net);
+        if (!isKnown && fans.length && Math.random() < 0.55) {
+          const f = fans[Math.floor(Math.random() * fans.length)];
+          xhsFanInteract(f, 1);
+          cAuthor = f.name; cFan = f.tier;
+        }
+      } catch (e) {}
+      const cText = cFan >= 2 ? (text + pick(['（老粉报到）', '（上篇我也存着呢）', '（又来看你啦）'])) : text;
+      item.comments.push({ author: cAuthor, text: cText, fan: cFan || undefined, time: fmtHM(state.clock), ts: state.clock, likes: 0 });
       item.likeCount = (item.likeCount || 0) + 1;
-      state.xhsMessages.unshift({ author: cAuthor, avatar: av, color, text: `赞了并评论了你的笔记：${String(text).slice(0, 18)}`, postId: ensurePostId(item), time: fmtHM(state.clock), ts: state.clock });
+      state.xhsMessages.unshift({ author: cAuthor, avatar: av, color, text: `赞了并评论了你的笔记：${String(cText).slice(0, 18)}`, postId: ensurePostId(item), time: fmtHM(state.clock), ts: state.clock });
       if (isMinePost(item) && (who.name === state.char.name || (state.contacts || []).some(c => c.name === who.name))) pushPhoneNotif('xhs', who.name, `评论了你的笔记：${String(text).slice(0, 22)}`, '小红书', { link: { kind: 'xhs', postId: ensurePostId(item) } });
       state.badges.xhs = (state.badges.xhs || 0) + 1;
       renderXhs(); if (currentNote >= 0) renderXhsDetail(true);
@@ -7891,7 +7901,7 @@
           const vue = netPoolBase().find(u => u.platform === 'xhs') || netPoolBase()[0] || null;
           if (vue) {
             const fg = 40 + Math.floor(Math.random() * 80);
-            try { if (!state.account) state.account = { wbFans: 0, xhsFans: 0, dyFans: 0 }; state.account.xhsFans = (state.account.xhsFans || 0) + fg; } catch (e) {}
+            try { xhsFansSync(fg, 'repost'); } catch (e) {}
             state.xhsMessages.unshift({ author: vue.name, avatar: vue.avatar || '网', color: vue.color || '#f97316', text: `转发了你的笔记《${String(item.title || '').slice(0, 12)}》，关注者 +${fg}`, time: fmtHM(state.clock), ts: state.clock });
             state.badges.xhs = (state.badges.xhs || 0) + 1;
             pushPhoneNotif('xhs', vue.name, `转发了你的笔记，关注者 +${fg}`, '小红书');
@@ -7967,8 +7977,8 @@
         renderWeibo(); if (typeof currentWb !== 'undefined' && currentWb >= 0 && !$('#wb-detail-pane').classList.contains('hidden')) renderWbDetail(); renderWbMessages(); renderWbMe(); renderBadges();
       } else if (kind === 'xhs') {
         item.likeCount = (item.likeCount || 0) + likeGain; item.collectCount = (item.collectCount || 0) + Math.round(likeGain * 0.42);
-        acct.xhsFans = (acct.xhsFans || 0) + fanGain;
-        if (fanGain) state.xhsMessages.unshift({ author: '小红书', avatar: '红', color: '#e8193f', text: `你的笔记获得曝光，新增 ${fanGain} 位粉丝`, time: fmtHM(state.clock), ts: state.clock });
+        const _fansGained = xhsFansSync(fanGain, xhsNoteArchetypes(item));
+        if (fanGain) state.xhsMessages.unshift({ author: '小红书', avatar: '红', color: '#e8193f', text: `你的笔记获得曝光，新增 ${_fansGained} 位粉丝`, time: fmtHM(state.clock), ts: state.clock });
         if (trollAuthor) state.xhsMessages.unshift({ author: trollAuthor, avatar: trollAuthor.slice(0, 1), color: '#9ca3af', text: `评论了你的笔记：${item.comments[item.comments.length - 1].text}`, time: fmtHM(state.clock), ts: state.clock });
         state.badges.xhs = (state.badges.xhs || 0) + (fanGain ? 1 : 0) + (trollAuthor ? 1 : 0);
         renderXhs(); if (currentNote >= 0 && !$('#xhs-detail-pane').classList.contains('hidden')) renderXhsDetail(true); renderXhsMessages(); renderBadges(); if (currentApp === 'xhs') renderXhs();
@@ -9387,15 +9397,153 @@
     if (p) return { name, bio: p.bio || '热爱生活的普通人', followers: p.followers || 3200, color: p.color || '#8b5cf6' };
     return { name, bio: '小红书用户 · 分享日常', followers: 520, color: '#8b5cf6' };
   }
+  let xhsFanTab = 'notes';
+  let xhsFanCur = '';
+  let xhsFansMode = 'fans';
+  const FAN_NOTE_POOL = {
+    art: ['今天的速写练习', '新买的马克笔试色', '临摹了一张喜欢的画', '画室的一角'],
+    food: ['楼下的宝藏小面馆', '便利店新品测评', '周末早午餐记录', '奶茶踩雷实录'],
+    craft: ['这周的手账拼贴', '新入的文具', '桌面收纳改造'],
+    cat: ['我家猫今天又在发脾气', '猫猫的午睡时间', '领养第 100 天'],
+    outdoor: ['周末去了趟植物园', '沿着河边走了两小时', '杭州秋天的第一场散步'],
+    work: ['下班后的十分钟', '实习第 30 天', '打工人午饭图鉴'],
+    life: ['这周的日常碎片', '一个人也要好好吃饭', '记录一下今天']
+  };
+  const FAN_NOTE_TAG = { art: '#插画日常', food: '#杭州探店', craft: '#手工手账', cat: '#猫猫日常', outdoor: '#周末去哪儿', work: '#兼职打工', life: '#记录生活' };
   function fanNoteTag(interest) {
     if (state && state.world) {
       const m = { art: '#画画日常', food: '#同城探店', craft: '#手工手账', cat: '#猫猫日常', outdoor: '#周末出门', work: '#打工日常', life: '#记录生活' };
       return m[interest] || '#记录生活';
     }
-    const t = { art: '#插画日常', food: '#杭州探店', craft: '#手工手账', cat: '#猫猫日常', outdoor: '#周末去哪儿', work: '#兼职打工', life: '#记录生活' };
-    return t[interest] || '#记录生活';
+    return FAN_NOTE_TAG[interest] || '#记录生活';
   }
   function fanHash(str) { let h = 0; const t = String(str || ''); for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) >>> 0; return h; }
+  function fanAttrs(f) {
+    if (f.attrs) return f.attrs;
+    const h = fanHash(f.id || f.name);
+    let gender = (h % 100) < 68 ? 'f' : 'm';
+    let age = 18 + (h % 15);
+    let city = NET_RANDOM.cities[(h >> 3) % NET_RANDOM.cities.length];
+    let job = pick(NET_RANDOM.jobs);
+    let interest = 'life';
+    if (f.npc) {
+      gender = /爸爸|陆野|陈默/.test(f.name) ? 'm' : 'f';
+      age = /妈妈|爸爸|房东/.test(f.name) ? (46 + h % 8) : (22 + h % 6);
+      city = worldCity(); job = '你的熟人'; interest = 'life';
+    } else {
+      try {
+        const u = (state.netCustom || {})[f.id] || ((typeof isCustomWorld === 'function' && isCustomWorld()) ? null : (NET_USERS || []).find(x => x.id === f.id));
+        if (u) {
+          if (u.archetype) interest = u.archetype;
+          const d = (state.netDetails || {})[u.id] || u.detail || null;
+          if (d) { if (d.age) age = d.age; if (d.city) city = d.city; if (d.job) job = d.job; }
+          else if (u.persona) { const m = String(u.persona).match(/(\d{2})岁/); if (m) age = Number(m[1]); }
+        }
+      } catch (e) {}
+    }
+    f.attrs = { gender, age, city, job, interest, pubLiked: ((h >> 5) % 100) < 70, pubFav: ((h >> 7) % 100) < 55 };
+    return f.attrs;
+  }
+  function fanNotes(f) {
+    const h = fanHash(f.id || f.name); const at = fanAttrs(f);
+    if (h % 10 < 3) return [];
+    const pool = FAN_NOTE_POOL[at.interest] || FAN_NOTE_POOL.life;
+    const n = 1 + (h % 3);
+    const emo = ['🍜', '🌿', '📷', '🎨', '☕', '🐱', '🛍️'];
+    const out = [];
+    for (let i = 0; i < n; i++) out.push({ title: pool[(h + i * 7) % pool.length], emoji: emo[(h + i) % emo.length] });
+    return out;
+  }
+  function fanDirectionPosts(f, salt, n) {
+    const at = fanAttrs(f);
+    const arch = XHS_FAN_ARCHETYPES.find(a => a.key === at.interest) || XHS_FAN_ARCHETYPES[XHS_FAN_ARCHETYPES.length - 1];
+    const h = fanHash(String(f.id || f.name) + salt);
+    const pool = [];
+    (state.xhs || []).forEach(n => { if (n && arch.match.test(String(n.title || '') + ' ' + String(n.content || '') + ' ' + ((n.topics || []).join(' ')))) pool.push({ id: n.id || '', title: n.title, author: n.author, emoji: n.emoji || '📝' }); });
+    const titles = FAN_NOTE_POOL[at.interest] || FAN_NOTE_POOL.life;
+    const emo = ['🍜', '🌿', '📷', '🎨', '☕', '🐱', '🛍️'];
+    for (let i = 0; i < 4; i++) pool.push({ id: '', title: titles[(h + i * 3) % titles.length], author: pick(['一只柚子', '阿岛', '小鹿', '南风', '林林']), emoji: emo[(h + i) % emo.length] });
+    const out = []; const seen = new Set();
+    for (let i = 0; i < n * 4 && out.length < n && pool.length; i++) {
+      const item = pool[(h + i * 5) % pool.length];
+      if (!item || seen.has(item.title)) continue;
+      seen.add(item.title); out.push(item);
+    }
+    return out;
+  }
+  function fanLikedPosts(f) { return fanDirectionPosts(f, 'like', fanHash(String(f.id || f.name) + 'like') % 5); }
+  function fanFavPosts(f) { return fanDirectionPosts(f, 'fav', fanHash(String(f.id || f.name) + 'fav') % 4); }
+  function fanBadgeTxt(t) { return t >= 3 ? '铁粉' : (t >= 2 ? '常客' : '新粉'); }
+  function renderXhsFans() {
+    const box = $('#xhs-fans-list'); if (!box) return;
+    const titleEl = $('#xhs-fans-title'); if (titleEl) titleEl.textContent = xhsFansMode === 'following' ? '我的关注' : '我的粉丝';
+    if (xhsFansMode === 'following') {
+      const names = state.following || [];
+      box.innerHTML = names.length ? '<div class="list-card">' + names.map(nm => {
+        const isFan = xhsEnsureFans().some(f => f.name === nm);
+        return `<div class="list-row"><div class="avatar" style="background:#60a5fa">${esc(nm.slice(0, 1))}</div><div class="rt">${esc(nm)}<span style="display:block;font-size:11px;color:#9aa0a6;font-weight:400">${isFan ? '你的粉丝' : '关注中'}</span></div><button type="button" class="xhs-follow-btn" data-unfollow="${esc(nm)}" style="margin-left:auto">取关</button></div>`;
+      }).join('') + '</div>' : '<div style="text-align:center;color:#9aa0a6;font-size:13px;padding:28px 0">还没有关注任何人</div>';
+      return;
+    }
+    const fans = xhsEnsureFans().slice().sort((a, b) => (b.tier || 1) - (a.tier || 1) || (b.score || 0) - (a.score || 0));
+    if (!fans.length) { box.innerHTML = '<div style="text-align:center;color:#9aa0a6;font-size:13px;padding:28px 0">还没有粉丝，多发笔记涨粉吧</div>'; return; }
+    box.innerHTML = '<div class="list-card">' + fans.map(f => {
+      const at = fanAttrs(f);
+      return `<div class="list-row" data-fan-open="${esc(f.id)}" style="cursor:pointer">
+        <div class="avatar" style="background:${f.net ? '#f472b6' : '#60a5fa'}">${esc((f.name || '?').slice(0, 1))}</div>
+        <div class="rt">${esc(f.name)}<span style="display:block;font-size:11px;color:#9aa0a6;font-weight:400">${at.gender === 'f' ? '女' : '男'} · ${at.age}岁 · ${esc(at.city)} · ${esc(at.job)}</span></div>
+        <span class="rs">${fanBadgeTxt(f.tier || 1)}</span>
+      </div>`;
+    }).join('') + '</div>';
+  }
+  function openXhsFans(mode) { xhsFansMode = mode === 'following' ? 'following' : 'fans'; renderXhsFans(); $('#xhs-fans-pane').classList.remove('hidden'); }
+  function toggleFanFollow(f) {
+    const i = state.following.indexOf(f.name);
+    if (i >= 0) { state.following.splice(i, 1); toast('已取消关注'); }
+    else {
+      state.following.push(f.name);
+      xhsFanInteract(f, 1);
+      if (Math.random() < 0.5) { xhsFanInteract(f, 2); toast(`${f.name} 回关了你`, 2200); }
+      else toast(`已关注 ${f.name}`);
+    }
+    saveState(); renderXhsFan();
+    try { renderXhs(); } catch (e) {}
+  }
+  function renderXhsFan() {
+    const f = xhsEnsureFans().find(x => x.id === xhsFanCur);
+    if (!f) return;
+    const at = fanAttrs(f);
+    const following = state.following.includes(f.name);
+    const head = $('#xhs-fan-head');
+    if (head) head.innerHTML = `<div style="display:flex;gap:14px;align-items:center;padding:16px 16px 10px">
+      <div class="avatar round" style="width:62px;height:62px;font-size:26px;background:${f.net ? 'linear-gradient(135deg,#fb7185,#ec4899)' : 'linear-gradient(135deg,#60a5fa,#2563eb)'}">${esc((f.name || '?').slice(0, 1))}</div>
+      <div style="flex:1;min-width:0"><div style="font-size:18px;font-weight:800">${esc(f.name)}</div>
+      <div style="font-size:12px;color:#9aa0a6;margin-top:4px">${at.gender === 'f' ? '女' : '男'} · ${at.age}岁 · ${esc(at.city)} · ${esc(at.job)}</div>
+      <div style="font-size:12px;color:#9aa0a6;margin-top:2px">${esc(fanNoteTag(at.interest))} · ${fanBadgeTxt(f.tier || 1)}</div></div>
+      <button id="xhs-fan-follow" class="xhs-follow-btn ${following ? 'following' : ''}">${following ? '已关注' : '关注'}</button></div>`;
+    const tabs = $('#xhs-fan-tabs');
+    if (tabs) tabs.innerHTML = [['notes', '笔记', ''], ['liked', '喜欢', at.pubLiked ? '' : ' 🔒'], ['fav', '收藏', at.pubFav ? '' : ' 🔒']].map(([k, n, lk]) => `<button type="button" class="${xhsFanTab === k ? 'sel' : ''}" data-fan-tab="${k}">${n}${lk}</button>`).join('');
+    const body = $('#xhs-fan-body');
+    if (body) {
+      const emptyTxt = { notes: '这个粉丝还没有发布过笔记', liked: '还没有点过喜欢', fav: '还没有收藏' }[xhsFanTab];
+      if (xhsFanTab === 'notes') {
+        const notes = fanNotes(f);
+        body.innerHTML = notes.length ? `<div class="xhs-grid">${notes.map(n => `<div class="xhs-card"><div class="xhs-cover" style="background:linear-gradient(135deg,#fbc2eb,#a6c1ee)">${n.emoji}</div><div class="xhs-body"><div class="xhs-title">${esc(n.title)}</div></div></div>`).join('')}</div>` : `<div style="text-align:center;color:#9aa0a6;font-size:13px;padding:28px 0">${emptyTxt}</div>`;
+      } else {
+        const isPub = xhsFanTab === 'liked' ? at.pubLiked : at.pubFav;
+        const loaded = f.loaded && f.loaded[xhsFanTab];
+        if (!isPub) {
+          body.innerHTML = `<div style="text-align:center;color:#9aa0a6;font-size:13px;padding:28px 0">TA 没有公开${xhsFanTab === 'liked' ? '喜欢' : '收藏'}的内容 🔒</div>`;
+        } else if (!loaded) {
+          body.innerHTML = `<div style="text-align:center;padding:24px 0"><div style="font-size:12px;color:#9aa0a6;margin-bottom:10px">公开的${xhsFanTab === 'liked' ? '喜欢' : '收藏'}（方向：${esc(fanNoteTag(at.interest))}）</div><button type="button" class="primary-btn" data-fan-load="${xhsFanTab}" style="background:#ff2442;padding:8px 18px">加载 TA 的${xhsFanTab === 'liked' ? '喜欢' : '收藏'}</button></div>`;
+        } else {
+          const list = xhsFanTab === 'liked' ? fanLikedPosts(f) : fanFavPosts(f);
+          body.innerHTML = list.length ? `<div class="list-card">${list.map(n => `<div class="list-row" style="cursor:pointer" data-fan-note="${esc(n.id || '')}"><div class="avatar" style="background:#f3f4f6">${esc(n.emoji || '📝')}</div><div class="rt">${esc(String(n.title || '').slice(0, 18))}<span style="display:block;font-size:11px;color:#9aa0a6;font-weight:400">@${esc(n.author || '')}</span></div></div>`).join('')}</div>` : `<div style="text-align:center;color:#9aa0a6;font-size:13px;padding:28px 0">${emptyTxt}</div>`;
+        }
+      }
+    }
+  }
+  function openXhsFan(id) { xhsFanCur = id; xhsFanTab = 'notes'; renderXhsFan(); $('#xhs-fan-pane').classList.remove('hidden'); }
   function openXhsProfile(name) {
     if (!name) return;
     currentXhsProfile = name;
@@ -9624,7 +9772,7 @@
     $('#xhs-detail-comments-title').textContent = `共 ${total} 条评论`;
     const canManage = !!(n.mine || n.author === state.player.name || n.author === '我');
     $('#xhs-detail-comments').innerHTML = cs.map((c, ci) => `
-      <div class="xhs-comment"><div class="cav">${esc(c.author.slice(0, 1))}</div><div style="flex:1;min-width:0"><b>${esc(c.author)}</b>${esc(c.text)}<div style="font-size:11px;color:#b0b4ba;margin-top:3px">${esc(fmtWhen(c.ts, c.time || '刚刚'))} · <span class="xhs-cmt-like" data-xhs-clike="${ci}">${c.liked ? '❤️' : '🤍'} ${c.likes || 0}</span> · <button type="button" class="clike" data-xhs-reply="${ci}">回复</button></div>
+      <div class="xhs-comment"><div class="cav">${esc(c.author.slice(0, 1))}</div><div style="flex:1;min-width:0"><b>${esc(c.author)}</b>${fanBadgeHtml(c)}${esc(c.text)}<div style="font-size:11px;color:#b0b4ba;margin-top:3px">${esc(fmtWhen(c.ts, c.time || '刚刚'))} · <span class="xhs-cmt-like" data-xhs-clike="${ci}">${c.liked ? '❤️' : '🤍'} ${c.likes || 0}</span> · <button type="button" class="clike" data-xhs-reply="${ci}">回复</button></div>
         ${(c.replies && c.replies.length) ? `<div class="c-replies">${c.replies.map((r, ri) => `
           <div class="c-reply"><span class="cname">${esc(r.author)}</span>${r.toAuthor ? `<span class="rto"> 回复 @${esc(r.toAuthor)}</span>` : ''}：${esc(r.text)}
             <div class="rmeta">${esc(fmtWhen(r.ts, r.time || '刚刚'))} · <button type="button" class="clike" data-xhs-reply="${ci}:${ri}">回复</button> · <button class="clike ${r.liked ? 'liked' : ''}" data-xhs-clike="${ci}:${ri}">${r.liked ? '❤️' : '🤍'} ${r.likes || 0}</button></div>
@@ -15818,6 +15966,7 @@
     }
     ent.lastUserTs = state.clock;
     ent.msgs.push({ role: 'user', text, time: fmtHM(state.clock), ts: state.clock });
+    try { if (typeof xhsFanBumpByNetId === 'function') xhsFanBumpByNetId(u.id, 1); } catch (e) {}
     if (beforeCount === 0) addMemoryEvent(`在网上认识了网友「${u.name}」（${NET_PLATFORM_LABEL[u.platform] || '社交平台'}）`);
     const started = Date.now();
     const minWait = netReplyDelay();
@@ -18772,6 +18921,23 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
       if (row) openXhsMessage(Number(row.dataset.xhsmsg));
     });
     $('#xhs-profile-back').addEventListener('click', closeXhsProfile);
+    const xfb = $('#xhs-fans-back'); if (xfb) xfb.addEventListener('click', () => $('#xhs-fans-pane').classList.add('hidden'));
+    const xfback = $('#xhs-fan-back'); if (xfback) xfback.addEventListener('click', () => $('#xhs-fan-pane').classList.add('hidden'));
+    const xflist = $('#xhs-fans-list'); if (xflist) xflist.addEventListener('click', e => {
+      const ub = e.target.closest('[data-unfollow]');
+      if (ub) { const i = state.following.indexOf(ub.dataset.unfollow); if (i >= 0) state.following.splice(i, 1); saveState(); renderXhsFans(); renderXhs(); toast('已取关'); return; }
+      const r = e.target.closest('[data-fan-open]'); if (r) openXhsFan(r.dataset.fanOpen);
+    });
+    const ofans = $('#xhs-open-fans'); if (ofans) ofans.addEventListener('click', () => openXhsFans('fans'));
+    const ofol = $('#xhs-open-following'); if (ofol) ofol.addEventListener('click', () => openXhsFans('following'));
+    const xftabs = $('#xhs-fan-tabs'); if (xftabs) xftabs.addEventListener('click', e => { const b = e.target.closest('[data-fan-tab]'); if (b) { xhsFanTab = b.dataset.fanTab; renderXhsFan(); } });
+    const xfhead = $('#xhs-fan-head'); if (xfhead) xfhead.addEventListener('click', e => { const b = e.target.closest('#xhs-fan-follow'); if (!b) return; const f = xhsEnsureFans().find(x => x.id === xhsFanCur); if (f) toggleFanFollow(f); });
+    const xfbody = $('#xhs-fan-body'); if (xfbody) xfbody.addEventListener('click', e => {
+      const lb = e.target.closest('[data-fan-load]');
+      if (lb) { const f = xhsEnsureFans().find(x => x.id === xhsFanCur); if (f) { f.loaded = f.loaded || {}; f.loaded[lb.dataset.fanLoad] = true; saveState(); renderXhsFan(); } return; }
+      const r = e.target.closest('[data-fan-note]');
+      if (r && r.dataset.fanNote) { const idx = (state.xhs || []).findIndex(n => n && n.id === r.dataset.fanNote); if (idx >= 0) { $('#xhs-fan-pane').classList.add('hidden'); openXhsNote(idx); } }
+    });
     $('#xhs-profile-grid').addEventListener('click', e => {
       const card = e.target.closest('.xhs-card');
       if (!card) return;
@@ -38040,6 +38206,148 @@ ${_relBriefG ? `\n群友之间的关系与记忆（可自然参考，绝不要�
     saveState();
   }
 
+  function noteSourceSplit(note) {
+    if (!note) return { rec: 60, search: 20, follow: 20 };
+    const f = note.fate || 'normal';
+    let rec = f === 'viral' ? 86 : f === 'flop' ? 18 : f === 'limited' ? 5 : 60;
+    let search = (Array.isArray(note.topics) ? note.topics.length : 0) * 8 + (f === 'normal' ? 16 : 10);
+    search = Math.min(search, 40);
+    let follow = Math.max(5, 100 - rec - search);
+    const t = rec + search + follow;
+    const r = Math.round(rec / t * 100), se = Math.round(search / t * 100);
+    return { rec: r, search: se, follow: Math.max(0, 100 - r - se) };
+  }
+  const XHS_FAN_ARCHETYPES = [
+    { key: 'art', match: /插画|手绘|画|稿|配色|线稿/, bios: ['画画是生活的一部分', '接稿中，随缘更新', '正在练线条的第 N 天'], jobs: ['美术生', '自由插画师', '游戏原画师', '设计专业学生'], tones: ['说话温温柔柔，爱夸人', '话不多但会认真点评', '活泼话密，爱用感叹号'] },
+    { key: 'food', match: /探店|美食|吃|咖啡|奶茶|面|做饭|外卖/, bios: ['本地吃货，专挑小店', '一日三餐都要认真吃', '奶茶三分糖去冰'], jobs: ['本地吃货', '咖啡店店员', '甜品店学徒', '美食记录者'], tones: ['热情自来熟，爱安利', '说话带点馋'] },
+    { key: 'craft', match: /手账|文具|手工|收纳|贴纸/, bios: ['手账三年生', '文具控，钱包杀手', '喜欢把生活贴进本子里'], jobs: ['文具店店员', '在读研究生', '平面设计师'], tones: ['说话细声细气，爱讲细节'] },
+    { key: 'cat', match: /猫|狗|宠物|铲屎/, bios: ['两个人（一人一猫）', '猫猫头号粉丝', '分享我家猫的日常'], jobs: ['广告文案', '宠物店兼职', '自由职业'], tones: ['爱用猫猫表情，说话软软的'] },
+    { key: 'outdoor', match: /周末|散步|出门|旅行|公园|爬山|去哪儿|西湖/, bios: ['周末不出门会死星人', '杭州周末去哪儿', '喜欢一个人走走'], jobs: ['户外领队', '摄影师助理', '公司职员'], tones: ['爽朗大方，爱约人'] },
+    { key: 'work', match: /兼职|打工|上班|实习|通勤|加班/, bios: ['打工人，互相取暖', '实习中，求顺利', '下班后才活过来'], jobs: ['实习生', '新媒体运营', '程序员', '咖啡店兼职'], tones: ['有点丧又好笑，爱自嘲'] },
+    { key: 'life', match: /生活|记录|日常|心情|碎片/, bios: ['记录日常碎片', '生活嘛，开心最重要', '慢慢生活，慢慢记录'], jobs: ['公司文员', '自由摄影师', '小学老师'], tones: ['说话温柔，爱用「呀」「～」'] }
+  ];
+  function xhsNoteArchetypes(note) {
+    const txt = [note && note.title, note && note.content, (note && note.topics) || []].flat().join(' ');
+    let list = XHS_FAN_ARCHETYPES.filter(a => a.match.test(txt));
+    if (!list.length) list = [pick(XHS_FAN_ARCHETYPES)];
+    return list;
+  }
+  function xhsEnsureFans() {
+    if (!Array.isArray(state.xhsFansList)) {
+      const legacy = (state.creator && Array.isArray(state.creator.fans)) ? state.creator.fans : null;
+      state.xhsFansList = legacy ? legacy.slice() : [];
+      const hasBase = (Number(state.account && state.account.xhsFans) || 0) > 0;
+      const _customWorld = (typeof isCustomWorld === 'function' && isCustomWorld());
+      if (!state.xhsFansList.length && hasBase) {
+        /* 通讯录里玩小红书的熟人 NPC（自定义世界不把角色塞成粉丝） */
+        if (!_customWorld) (state.contacts || []).filter(x => !x.isChar).slice(0, 3).forEach(x => {
+          state.xhsFansList.push({ id: 'contact:' + x.id, name: x.name, tier: 1, score: 0, joinedTs: state.clock - 30 * 86400000, lastTs: state.clock, npc: true });
+        });
+        /* 已经认识的网友 + 自带的网友（自定义世界不自动塞固定网友） */
+        const netList = [];
+        Object.keys(state.netChats || {}).forEach(id => { const u = (typeof netUserById === 'function') ? netUserById(id) : null; if (u) netList.push(u); });
+        if (!(typeof isCustomWorld === 'function' && isCustomWorld())) (typeof NET_USERS !== 'undefined' ? NET_USERS : []).forEach(u => { if (!netList.some(x => x.id === u.id)) netList.push(u); });
+        netList.slice(0, 4).forEach(u => {
+          if (!state.xhsFansList.some(f => f.name === u.name)) state.xhsFansList.push({ id: u.id, name: u.name, tier: 1, score: 0, joinedTs: state.clock - 20 * 86400000, lastTs: state.clock, net: true });
+        });
+      }
+    }
+    return state.xhsFansList;
+  }
+  /* 按笔记的「类型」吸引网友成为粉丝：优先从已认识的网友里挑，不够就现生成一个 */
+  function xhsAttractNetFan(archetypes) {
+    const fans = xhsEnsureFans();
+    const used = new Set(fans.map(f => f.name));
+    const arch = (Array.isArray(archetypes) && archetypes.length) ? pick(archetypes) : pick(XHS_FAN_ARCHETYPES);
+    const _cust = typeof isCustomWorld === 'function' && isCustomWorld();
+    const pool = (_cust ? [] : (NET_USERS || [])).concat(Object.values(state.netCustom || {})).filter(u => u && !used.has(u.name));
+    let u = null;
+    let generated = false;
+    if (pool.length && Math.random() < 0.5) {
+      const cands = pool.filter(x => arch.match.test(String(x.persona || '') + ' ' + String(x.bio || '')));
+      u = cands.length ? pick(cands) : pick(pool);
+    } else {
+      try { u = genRandomNetUser('xhs'); generated = true; } catch (e) { u = null; }
+    }
+    if (!u) return null;
+    if (generated && arch) {
+      u.bio = pick(arch.bios) || u.bio;
+      u.persona = `${pick(['19', '20', '21', '22', '23', '24', '25', '26'])}岁，在${worldCity()}，${pick(arch.jobs)}。${pick(arch.tones)}。`;
+      u.archetype = arch.key;
+    }
+    if (typeof isCustomWorld === 'function' && isCustomWorld()) { try { u.bio = sanitizeWorldText(String(u.bio || '')); u.persona = sanitizeWorldText(String(u.persona || '')); } catch (e) {} }
+    if (state.netCustom && !state.netCustom[u.id] && generated) state.netCustom[u.id] = u;
+    try { netChatOf(u.id); } catch (e) {}
+    return { id: u.id, name: u.name, tier: 1, score: 0, joinedTs: state.clock, lastTs: state.clock, net: true };
+  }
+  function xhsFanAdd(count, archetypes) {
+    const fans = xhsEnsureFans();
+    let added = 0;
+    for (let i = 0; i < count && fans.length < 60; i++) {
+      const fan = xhsAttractNetFan(archetypes);
+      if (!fan) break;
+      fans.push(fan); added++;
+    }
+    return added;
+  }
+  function xhsFanRemove(count) {
+    const fans = xhsEnsureFans();
+    let removed = 0;
+    for (let i = 0; i < count && fans.length > 2; i++) {
+      let idx = fans.findIndex(f => f.tier === 1);
+      if (idx < 0) idx = Math.floor(Math.random() * fans.length);
+      fans.splice(idx, 1);
+      removed++;
+    }
+    return removed;
+  }
+  function xhsFanInteract(fan, gain) {
+    if (!fan) return;
+    fan.lastTs = state.clock;
+    fan.score = (fan.score || 0) + (gain || 1);
+    if (fan.score >= 6) fan.tier = 3;
+    else if (fan.score >= 2) fan.tier = 2;
+  }
+  function creatorFanBumpByNetId(netId, gain) {
+    try {
+      const u = netUserById(netId);
+      const f = xhsEnsureFans().find(x => x.id === netId || (u && x.name === u.name));
+      if (f) xhsFanInteract(f, gain || 1);
+    } catch (e) {}
+  }
+  function pickCreatorFan() {
+    const fans = xhsEnsureFans();
+    if (!fans.length) return { name: '路过的读者', tier: 1, score: 0 };
+    const strong = fans.filter(f => f.tier >= 2);
+    const pool = strong.length ? strong : fans;
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+  function isXhsFan(name) {
+    try { const f = xhsEnsureFans().find(x => x.name === name); return f ? f.tier : 0; } catch (e) { return 0; }
+  }
+  function fanBadgeHtml(c) {
+    const t = Number(c && (c.fan || isXhsFan(c.author))) || 0;
+    return t >= 2 ? `<span class="fan-badge">${t >= 3 ? '铁粉' : '常客'}</span>` : '';
+  }
+
+  function xhsFansSync(delta, archetypes) {
+    if (!state.account) state.account = { wbFans: 0, xhsFans: 0, dyFans: 0 };
+    const before = Math.max(0, Number(state.account.xhsFans) || 0);
+    const n = Math.round(Number(delta) || 0);
+    const after = Math.max(0, before + n);
+    state.account.xhsFans = after;
+    if (n > 0) {
+      try { xhsFanAdd(Math.max(1, Math.min(n, Math.ceil(n / 4))), archetypes); } catch (e) {}
+      [1000, 3000, 5000, 10000, 20000].forEach(m => {
+        if (before < m && after >= m) {
+          try { pushPhoneNotif('xhs', '粉丝里程碑', `你的小红书粉丝破 ${m} 了。开始有固定读者在评论区等更新。`, '小红书'); } catch (e) {}
+          try { toast(`🎉 小红书粉丝破 ${m}！`, 2600); } catch (e) {}
+          try { addMemoryEvent(`小红书粉丝突破 ${m}`); } catch (e) {}
+        }
+      });
+    } else if (n < 0) { try { xhsFanRemove(Math.min(4, Math.abs(n))); } catch (e) {} }
+    return after - before;
+  }
   /* 完成作品后只记录生活技能/手作，不再维护创作者作品集 */
   function recordCompletedWork(o) {
     const item = Object.assign({ id: r2id('wk'), ts: state.clock, emoji: '🎨', source: 'commission', rating: 0 }, o || {});
@@ -40534,7 +40842,7 @@ ${_relBriefG ? `\n群友之间的关系与记忆（可自然参考，绝不要�
     openXhsCompose, publishXhs, lifeTrace, lifeLogPush, addLifePostable, renderLifePostableStrip, renderAllLifePostableStrips, pickLifePostable, markLifePostablePosted, renderLifeNowCard, runLifeQuick, openLifeService, renderHomeLife, homeAction, ensureHomeState, ensureBodyState, ensurePasses, bodyPenaltyInfo, homeDailyEvents, pushPhoneNotif, renderShade, updateLockNotif, jbOpenSlip, jbLongMemoryDaily, orderFood, bankUpcomingBills, bankPassAction, phoneBillsReminder, jbHolidayToday, jbCommuteOptions, doSleep, openXmasHub, openXmasGame, xmasStart, xmasInvite, xmasEchoAdd, xmasEchoLine, isXmasDay, xmasWrapOpen, xmasWrapSwitch, xmasWrapSticker, xmasAppleSvg, xmasAppleKeep, xmasDinnerRoute, xmasLuyeDinner, xmasTakeoutOn, XMAS_STICKERS, XMAS_TAKEOUT,
     weatherNow, seasonOf, weatherTempAt, renderWeather, weatherOutingCheck, weatherJobMod,
     ensureRentLife, rentLifeDaily, rentLifeAction, renderRentLifeCard, rentDaysLeft, rentMovesForState, rentLandlordContact,
-    contactRoutine, contactAwake, contactBusyNow, contactReplyDelay, customPersonaKind, customContactRelKind, customStoryLocalDef, customStoryPickTarget, startCustomStory, customStoryFireBeat, customStoryPromptFor, customStoryLLMDef, applyCustomNetLexicon, customAlgoTopic, fanNoteTag,
+    contactRoutine, contactAwake, contactBusyNow, contactReplyDelay, customPersonaKind, customContactRelKind, customStoryLocalDef, customStoryPickTarget, startCustomStory, customStoryFireBeat, customStoryPromptFor, customStoryLLMDef, applyCustomNetLexicon, customAlgoTopic, fanNoteTag, xhsFansSync, xhsEnsureFans, xhsNoteArchetypes,
     startCustomOpening, _setPendingOnboarding: p => { pendingOnboarding = p; }, _netRandom: () => NET_RANDOM, mhaWorldActive, detectMhaOpening, mhaVoicePrompt, worldViewText, loreVoiceOverrideOf, mhaMotiveOf, ensureMhaIntentAsync, npcIntentOf, worldBook: () => state.worldBook, userLoreEntries, effectiveProfile, loreGenderOverrideOf, loreFixGenderText, extractExplicitLore, loreProfilesForText, npcLoreContext, groupLorePrompt, mhaBookPrompt, openWorldBookModal, closeWorldBookModal, saveWorldBookEntryFromForm, deleteWorldBookEntry, editWorldBookEntry, wbkParseLines, lockEntryLine: wbkEntryLine, obLoreAddRow, obLoreCollectRows, renderWorldBookModal, renderWorldBookCard, applyLoreToStoredProfiles, loreRelationEntries, loreRelationOverrides, loreRelationBetween, loreRelationsForPerson, loreRelationPrompt, lorePersonRelationPrompt, loreConflictCheck, loreOverrideNotices, loreEffectStatus, loreClearCachesAndRefresh, npcPhonePeople, _mhaRelationGraph: () => MHA_RELATION_GRAPH, _setWorldLoreEntries: entries => { state.worldBook = { userEntries: (Array.isArray(entries) ? entries : []).map(e => loreNormalizeEntry(e)).filter(Boolean) }; applyLoreToStoredProfiles(); try { state.npcPhones = {}; } catch (e) {} saveState(); }, storyPromptLine, applyCustomPlaceLexicon, applyCustomCityLexicon, buildCustomCityPack, addRumor, addAftermath, notePlayerShare, rumorLocalLine, aftermathLocalLine, spreadRumorsDaily, circleDailyTick, socialDailyTick, refreshNpcCircles, aftermathStage, rumorPromptFor, aftermathPromptFor, npcInnerPrompt, isExplicitRelayText, scheduleMentionRelay, _rumors: () => state.rumors, _aftermaths: () => state.aftermaths, _npcCircles: () => state.npcCircles, _cityPack: () => state.cityPack,
     scanCodesForState, applyCustomJobLexicon, applyCustomMusicLexicon, renderFavorCard, renderXhsShop, openXhsProduct, xhsSearchNotes, xhsRandomLook, xhsMallRefreshLocal, xhsMallGenerateAi, xhsMallList, xhsWorldBrief, xhsLocalNotesBatch, xhsGenerateNotesViaLLM, openDyLive, updatePaycode, _commissionPool: () => COMMISSION_POOL, _dyLiveHosts: () => DY_LIVE_HOSTS, _xhsProducts: () => xhsMallList().map(xhsProductView), _huajiaPool: () => HUAJIA_POOL, _meetPlaces: () => MEET_PLACES, _cityBuddies: () => CITY_BUDDIES, _cityActivities: () => CITY_ACTIVITIES, _placeDefs: () => PLACE_DEFS, _placeSvcDefs: () => PLACE_SVC_DEFS, _ridePlaces: () => RIDE_PLACES, _regularDefs: () => REGULAR_DEFS, _r2MeetPlaces: () => R2_MEET_PLACES, _cityEventPool: () => cityEventPool(), takeoutList,
     ensureCreditState, creditRunCycle, creditBorrow, creditRepay, creditCardHtml, creditBuyInstall, CREDIT_INSTALL_ITEMS, creditInstallQuote,
