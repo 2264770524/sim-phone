@@ -778,8 +778,8 @@
     let out = r;
     if (!charIsArtist() && (r.key === 'drawing' || r.key === 'work')) {
       out = Object.assign({}, r, {
-        label: r.key === 'drawing' ? '工作' : '忙事情',
-        status: r.key === 'drawing' ? '正在工作' : '在忙',
+        label: r.key === 'drawing' ? '处理手边的工作' : '处理手边的事',
+        status: r.key === 'drawing' ? '正在处理手边的工作' : '正在处理手边的事',
         proactive: r.key === 'drawing' ? '上午有点忙，晚点找你。' : '忙完了，现在有空。'
       });
     }
@@ -790,8 +790,8 @@
     try {
       if (state && state.world && out && (out.key === 'work' || out.key === 'drawing')) {
         out = Object.assign({}, out, {
-          label: out.key === 'work' ? '做稿' : '忙手上的活',
-          status: out.key === 'work' ? '正在做稿' : '正在忙手上的活',
+          label: out.key === 'work' ? '处理手边的工作' : '做手边的事',
+          status: out.key === 'work' ? '正在处理手边的工作' : '正在做手边的事',
           proactive: out.key === 'work' ? '忙完手头这点就来找你。' : '上午有点忙，晚点找你。'
         });
       }
@@ -3059,7 +3059,7 @@
       <div>相处感觉：${esc(stage || '—')}</div>
       <div>当前状态：${esc(isChar ? getRoutine(state.clock).status : (c ? (c.relation || '') : ''))}</div>
       <div>最近心事：${esc(npcIntentOf(name) || '—')}</div>
-      <div>心情：${esc(npcMoodLabel(name))} · 现在：${esc(npcActivityOf(name) || '—')}</div>
+      <div>心情：${esc(npcMoodLabel(name))} · 现在：${esc(npcStatusOf(name) || '—')}</div>
       <div>说话风格：${esc(npcStyleOf(name) || '—')}</div>
       <div>生日：${esc(npcTraitsOf(name).birthday || '—')} · 喜欢：${esc(npcTraitsOf(name).likes || '—')} · 忌口：${esc(npcTraitsOf(name).taboo || '—')}</div>
       <div>秘密：${npcRelationToPlayer(name) >= 60 ? esc(npcTraitsOf(name).secret || '—') : '（关系再近一些才会告诉你）'}</div>
@@ -3092,7 +3092,7 @@
         try {
           const rel = Math.round(npcRelationToPlayer(nm));
           const tag = nm === state.char.name ? '角色' : ((state.contacts || []).some(c => c.name === nm) ? '联系人' : '网友/其他');
-          return `<button type="button" data-npc-view="${esc(nm)}" style="display:block;width:100%;text-align:left;border:0;border-bottom:1px solid #eef0f3;background:transparent;padding:8px 2px;font-family:inherit;font-size:13px;cursor:pointer"><b>${esc(nm)}</b> <span style="color:#9aa0a6;font-size:11px">${tag} · 好感 ${rel} · ${esc(npcMoodLabel(nm))} · ${esc(npcActivityOf(nm) || '')}</span><br><span style="color:#6b7280;font-size:11.5px">${esc(npcStyleOf(nm) || '')}${npcIntentOf(nm) ? ' · 心事：' + esc(npcIntentOf(nm)) : ''}</span></button>`;
+          return `<button type="button" data-npc-view="${esc(nm)}" style="display:block;width:100%;text-align:left;border:0;border-bottom:1px solid #eef0f3;background:transparent;padding:8px 2px;font-family:inherit;font-size:13px;cursor:pointer"><b>${esc(nm)}</b> <span style="color:#9aa0a6;font-size:11px">${tag} · 好感 ${rel} · ${esc(npcMoodLabel(nm))} · ${esc(npcStatusOf(nm) || '')}</span><br><span style="color:#6b7280;font-size:11.5px">${esc(npcStyleOf(nm) || '')}${npcIntentOf(nm) ? ' · 心事：' + esc(npcIntentOf(nm)) : ''}</span></button>`;
         } catch (e) { return ''; }
       }).join('')}</div>`;
       openGtSheet('NPC 档案（' + names.length + '）', html);
@@ -3374,13 +3374,265 @@
       };
       if (table[cls]) return table[cls];
       if (h < 9) return '吃早餐 / 准备出门';
-      if (h < 12) return '在忙自己的事';
+      if (h < 12) return '做手边的事';
       if (h < 14) return '吃午饭 / 午休';
-      if (h < 18) return '在忙自己的事';
+      if (h < 18) return '做手边的事';
       if (h < 20) return '吃晚饭';
       if (h < 23) return '在家休息';
       return '洗漱准备睡觉';
     } catch (e) { return ''; }
+  }
+  /* ===== NPC 动态状态/说话文案层：规则只给事实，展示句按人设+时段动态生成，AI 可用时再润色 ===== */
+  const NPC_STATUS_POOL = {
+    art: ['桌灯开着，刚把手里那张稿的线稿收住', '杯子里的热饮还剩一半，笔搁在速写本旁边', '窗帘拉开了一点，光落在画纸边上', '刚把调色盘擦干净，手上还留着一点颜料味', '稿子改到一半，正对着屏幕发呆找感觉', '把散在桌上的笔一支支插回笔筒', '椅子往后挪了挪，正活动有点发酸的肩膀', '窗外天色变了，起身去把阳台的窗关小一点'],
+    work: ['刚把电脑合上，端起旁边的水喝了一口', '手头那页刚改完，正靠在椅背上缓一下', '会议刚散，脑子里还嗡嗡的', '杯子里的热饮快凉了，刚想起来喝', '桌面理出了一小块空地，心情松了一点', '刚回完一串消息，手指还停在键盘边上', '站在窗边活动脖子，楼下的车流声很密', '把今天要做的事划掉了一项，正在看下一项'],
+    study: ['课本摊在桌上，刚把这一页的笔记补完', '刚合上笔袋，正对着题发了一会儿呆', '教室的窗开了一条缝，风吹得书页轻轻响', '书包放在脚边，手里的那本书翻到一半', '刚把昨天的错题重新看了一遍', '课间刚接满水，正靠着走廊的窗喘口气', '桌上的便签撕掉了一张，又写了一张新的', '耳机摘下来挂在脖子上，正收拾桌面'],
+    food: ['刚把吧台擦完，杯子倒扣在架子上晾着', '热饮的香气还绕在柜台边，正清点剩下的原料', '店里刚安静下来，把椅子一张张摆正', '收银台的零钱理好了，正靠着台面歇脚', '刚把新到的原料搬进后厨', '水壶咕噜响着，正等它烧开', '门口的招牌灯刚开，街上还不太热闹', '把今天的单子捋了一遍，正在备忘录上记一笔'],
+    shop: ['刚把货架理齐，正站在门口透口气', '收银台边上的小票理成一摞，刚收好', '店门开着一条缝，风把门口的牌子吹得轻响', '刚补完一批货，纸箱折好放在门后', '柜台上的杯子见底了，正想着要不要再续', '把货单对了一遍，正靠着柜台活动肩膀', '店里的灯调暖了一点，正准备把地再扫一遍', '刚送走一位熟客，正把找零放回抽屉'],
+    elder: ['阳台的衣服收了，正把衣架一把把叠好', '刚把菜洗好放在篮子里，水还在滴', '电视开着，声音调得不大，正靠着沙发歇脚', '手里的茶杯还温着，坐在窗边晒太阳', '刚把楼道里的花浇完，手上沾了点水', '厨房的火关上了，正掀开锅盖看了一眼', '把桌上的报纸叠好，放在手边', '刚散完步回来，正换鞋'],
+    home: ['刚把房间收拾出一块空地，靠着椅背歇一下', '耳机里放着歌，手里的杯子还剩半杯', '窗开着一点，风把窗帘吹起一角', '桌上的书翻到一半，正压着书签', '刚洗完手，正擦着指尖的水', '把购物袋放在门边，正准备一样样拿出来', '手机充上电放在一边，正伸直腿放松', '刚把换下来的外套挂好，坐回位子上']
+  };
+  const NPC_STATUS_MHA = {
+    '绿谷出久': ['刚把英雄分析本翻到新的一页，笔还没盖上', '训练刚结束，正坐在场边缓一口气', '课本摊在桌上，笔记写到一半', '刚把训练鞋上的灰拍干净'],
+    '爆豪胜己': ['刚把护手拆下来重新调了一遍', '训练场的余烟还没散干净，正往回走', '水刚灌了两口，准备再做一组', '刚把汗擦掉，手套扔在一边'],
+    '轰焦冻': ['左半边的霜刚化开，正慢慢收着温度', '刚把训练记录写完，笔搁在桌角', '窗边站了一会儿，风有点凉', '荞麦面刚端上来，筷子还没动'],
+    '切岛锐儿郎': ['刚做完一组硬质化练习，手臂还有点发酸', '正对着镜子把头发理回去', '训练背心搭在椅背上，水杯刚拧开']
+  };
+  const NPC_STATUS_SLEEP = ['已经关灯躺下了，手机塞在枕头边', '睡下了，呼吸慢慢匀下来', '已经钻进被窝，眼睛闭上了'];
+  const NPC_WIDGET_LINE_POOL = {
+    art: ['桌灯亮着，杯子里的热饮还剩一半', '窗外光线正好，适合把手上这张慢慢画完', '今天想早点收工，把桌面先理出来', '纸笔都摊开了，就差坐下来动笔'],
+    work: ['电脑还开着，先让眼睛歇一会儿', '今天的事一件接一件，总算快收尾了', '下班前再把桌面整理一下', '杯子见底了，等会儿再去接一杯'],
+    study: ['书翻开在桌上，先把这一页看完', '今天的笔记还没整理完', '课间偷一点空，把脑子放空一下', '等会儿要去图书馆占个位子'],
+    food: ['店里刚空下来一点，先把吧台擦干净', '新到的原料摆好了，今天也慢慢来', '热饮还温着，等下一波客人', '门口的灯亮着，街上人还不多'],
+    shop: ['店里今天不算忙，慢慢来', '货架刚理齐，看着舒服多了', '门口的风一阵一阵的', '先把今天的账记完再歇'],
+    elder: ['家里安静下来，电视声音调小了一点', '阳台的花刚浇过，叶子上还挂着水', '等会儿出去走两圈，顺便买点菜', '茶还热着，坐一会儿再说'],
+    home: ['房间刚收拾过，空气里清爽了一点', '今天按自己的节奏来', '窗开着一条缝，风不冷不热', '先把手边的事做完，再想别的']
+  };
+  const NPC_SPEAK_CAT = {
+    art: ['刚把手上那笔颜色收住才看到消息。', '画笔还夹在指间，看到就回了。', '刚才在对稿子，手机扣在一边没留意。', '手边这页刚收尾，总算能抬头看消息了。'],
+    work: ['刚从一堆事里抬起头，看到你消息了。', '刚才在赶手上的事，现在能回你两句。', '电脑刚合上，手机这才亮起来。', '手头那段刚弄完，才腾出手看手机。'],
+    study: ['刚才在写题，笔还没放下才看到。', '课本刚翻过一页，手机在桌角震了一下。', '刚把这节课的笔记整理完，才拿起手机。', '刚才在教室/书桌前，手机静了一会儿没留意。'],
+    food: ['店里刚送走一波客人，才腾出手。', '手上的活儿刚放下，看到你消息了。', '刚把吧台收好，手机在围裙口袋里响了一下。', '水刚烧上，这才有空看消息。'],
+    shop: ['刚才在店里理货，手机放柜台里面了。', '店里刚空下来一点，才看到消息。', '手上的活儿刚收尾，来晚了。', '门口刚有人进来，忙完这阵才拿手机。'],
+    elder: ['刚把厨房收拾完，才看见。', '手机放屋里了，刚走过去拿起来。', '手边的事刚放下，看到你消息了。', '刚才在阳台忙活，没听见手机响。'],
+    home: ['刚把手边的事收尾，才看到。', '手机扣在桌上没留意，刚拿起来。', '刚忙完一阵，现在能好好回你。', '刚才走开了一下，回来才看见消息。']
+  };
+  const NPC_SPEAK_PERSONA = {
+    code: ['刚才在改代码，眼睛还盯在屏幕上。', '手上那个 bug 刚有点头绪，才看到你消息。'],
+    write: ['刚才在码字，卡了一段才停下来。', '手上的稿刚写到一半，看到消息了。'],
+    med: ['刚忙完手边的事，才看到消息。', '刚才手上不空，现在能回了。'],
+    teach: ['刚把课上的东西收尾，才看见。', '嗓子有点干，刚喝口水就看到你消息了。'],
+    media: ['刚才在剪东西/对素材，看得眼睛有点花。', '手头的片段刚导出来，才看到消息。'],
+    gig: ['刚跑完一趟，停下来才看手机。', '刚才在路上没顾上看，现在能回了。'],
+    craft: ['手上的活儿刚放下，才看到消息。', '刚把手边这件收尾，来晚了。']
+  };
+  const NPC_SPEAK_TIME = {
+    early: ['刚坐下没多久，手里还捧着早饭。', '早上刚醒透，正慢慢收拾出门。'],
+    morning: ['上午的事刚开了个头，看到消息就回了。', '手边还在弄上午那摊事。'],
+    noon: ['刚吃完午饭，正坐着歇一会儿。', '午饭刚收尾，才拿起手机。'],
+    afternoon: ['下午有点犯困，正揉眼睛的时候看到消息。', '手上的事做到一半，先回你。'],
+    evening: ['晚饭刚吃过，正坐着消食。', '傍晚刚歇下来，手机这才到手边。'],
+    night: ['刚洗漱完，正准备躺下就看到消息了。', '夜里安静下来，才有空看手机。'],
+    late: ['这么晚还没睡，手机亮了一下就看到了。', '刚准备放下手机，正好看到你消息。']
+  };
+  let npcStatusPending = {};
+  function npcDaySlot(ts) { const d = new Date(ts || state.clock); return Math.floor(d.getHours() / 3); }
+  function npcTimeCueOf(h) { return h < 5 ? 'late' : h < 9 ? 'early' : h < 12 ? 'morning' : h < 14 ? 'noon' : h < 18 ? 'afternoon' : h < 20 ? 'evening' : h < 23 ? 'night' : 'late'; }
+  function npcStatusKey(name) {
+    const label = (function () { try { return npcActivityOf(name); } catch (e) { return ''; } })();
+    return [dayKey(state.clock), npcDaySlot(state.clock), label].join('|');
+  }
+  function npcStatusGetValid(name) {
+    try {
+      if (!state.npcStatus || typeof state.npcStatus !== 'object') return null;
+      const box = state.npcStatus[name];
+      if (!box || box.key !== npcStatusKey(name) || !box.text) return null;
+      return box;
+    } catch (e) { return null; }
+  }
+  function npcStatusStore(name, text, source, key, aiTried) {
+    try {
+      if (!state.npcStatus || typeof state.npcStatus !== 'object') state.npcStatus = {};
+      state.npcStatus[name] = { key: key || npcStatusKey(name), text: String(text || '').slice(0, 60), source: source || 'local', aiTried: !!aiTried, ts: Date.now() };
+      return state.npcStatus[name];
+    } catch (e) { return null; }
+  }
+  function npcStatusCleanLLM(raw) {
+    let t = String(raw || '').trim().replace(/^["「『“]|["」』”]$/g, '').replace(/\s+/g, ' ').trim();
+    if (!t) return '';
+    if (t.length > 36) t = t.slice(0, 36);
+    if (/[{}\[\]]|activityLine|widgetLine|JSON|作为|玩家|查看|手机里|模拟/i.test(t)) return '';
+    if (/^(在忙|正在忙|忙|没事|闲着|无聊|刚刚在忙|在忙自己的事|忙手上的活)/.test(t)) return '';
+    if (/在忙自己的事|忙手上的活|正在忙手上的活/.test(t)) return '';
+    return t;
+  }
+  function npcStatusLocal(name) {
+    try {
+      const label = String(npcActivityOf(name) || '');
+      const h = new Date(state.clock).getHours(), slot = npcDaySlot(state.clock);
+      let pool = null;
+      if (/睡觉/.test(label)) pool = NPC_STATUS_SLEEP;
+      if (!pool && NPC_STATUS_MHA[name]) pool = NPC_STATUS_MHA[name];
+      if (!pool) {
+        let cat = 'home';
+        try { cat = (npcPhoneProfile(name).cat) || 'home'; } catch (e) {}
+        pool = NPC_STATUS_POOL[cat] || NPC_STATUS_POOL.home;
+      }
+      if (!pool || !pool.length) pool = NPC_STATUS_POOL.home;
+      const seed = Math.abs(fanHash('npcstatus:' + name + ':' + dayKey(state.clock) + ':' + slot + ':' + label));
+      const box = state.npcStatus && state.npcStatus[name];
+      let out = pool[seed % pool.length];
+      for (let k = 1; k < pool.length; k++) { const cand = pool[(seed + k) % pool.length]; if (!box || box.text !== cand) { out = cand; break; } }
+      return out;
+    } catch (e) { return '刚把手边的事收尾，正停下来歇一口气'; }
+  }
+  function npcWidgetLineLocal(name) {
+    try {
+      let cat = 'home';
+      try { cat = (npcPhoneProfile(name).cat) || 'home'; } catch (e) {}
+      const pool = NPC_WIDGET_LINE_POOL[cat] || NPC_WIDGET_LINE_POOL.home;
+      const d = new Date(state.clock);
+      return pool[Math.abs(fanHash('npcwidget:' + name + ':' + dayKey(state.clock) + ':' + npcDaySlot(state.clock))) % pool.length];
+    } catch (e) { return '先把手边的事做完，再想别的'; }
+  }
+  function npcStatusOf(name) {
+    try {
+      const box = npcStatusGetValid(name);
+      if (box) return box.text;
+      const local = npcStatusLocal(name);
+      npcStatusStore(name, local, 'local');
+      return local;
+    } catch (e) { return '刚把手边的事收尾'; }
+  }
+  function npcStatusPrompt(name, key) {
+    let persona = '', city = '';
+    try { const c = (state.contacts || []).find(x => x.name === name); const isChar = !!(state.char && state.char.name === name); persona = isChar ? (state.char.persona || '') : (c ? [c.relation, c.persona, c.note].filter(Boolean).join(' ') : ''); } catch (e) {}
+    try { city = worldCity() || ''; } catch (e) {}
+    let label = ''; try { label = npcActivityOf(name) || ''; } catch (e) {}
+    let sch = ''; try { sch = npcScheduleOf(name) || ''; } catch (e) {}
+    let mood = ''; try { mood = npcMoodLabel(name) || ''; } catch (e) {}
+    const h = new Date(state.clock).getHours();
+    const mh = npcPhoneMhaHints(name);
+    const hero = mh ? `身份：${mh.hero}。` : '';
+    return `你是${name}。${persona ? persona.slice(0, 100) : ''}${hero}${city ? '现在在' + city + '。' : ''}此刻时间 ${fmtHM(state.clock)}（${h < 12 ? '上午' : h < 18 ? '下午' : '晚上'}）。规则事实：此刻在做「${label}」，心情「${mood}」，今天的安排是「${sch}」。\n只写一句第一人称“此刻状态”，14~28字，要具体到手上的动作或刚发生的小事，符合你的身份、性格和世界观。不要写“在忙”“正在忙”“忙自己的事”这种空话，不要提手机/AI/被查看，不要引号，不要解释，只输出这一句。`;
+  }
+  async function npcStatusEnsure(name) {
+    try {
+      const cur = npcStatusGetValid(name);
+      if (!state.settings || !state.settings.useLLM) {
+        if (cur) return cur.text;
+        return npcStatusOf(name);
+      }
+      if (cur && cur.source === 'llm') return cur.text;
+      if (cur && cur.source === 'local' && cur.aiTried && cur.ts && (Date.now() - Number(cur.ts)) < 8 * 60 * 1000) return cur.text;
+      const key = npcStatusKey(name);
+      const pendKey = name + '|' + key;
+      if (npcStatusPending[pendKey]) return npcStatusPending[pendKey];
+      npcStatusPending[pendKey] = (async () => {
+        try {
+          const raw = await llmComplete(npcStatusPrompt(name, key), '只输出这一句状态，不要多余内容。', 70);
+          const clean = npcStatusCleanLLM(raw);
+          if (clean) {
+            npcStatusStore(name, clean, 'llm', key);
+            try { saveState(); } catch (e) {}
+            try { npcPhoneRefreshStatusDom(name); } catch (e) {}
+            return clean;
+          }
+        } catch (e) {}
+        const local = cur && cur.text ? cur.text : npcStatusLocal(name);
+        npcStatusStore(name, local, 'local', key, true);
+        return local;
+      })();
+      const out = await npcStatusPending[pendKey];
+      delete npcStatusPending[pendKey];
+      return out;
+    } catch (e) { return npcStatusOf(name); }
+  }
+  function npcSpeakCandidates(name, kind, opts) {
+    const o = opts || {};
+    const h = new Date(state.clock).getHours();
+    let cat = 'home';
+    try { cat = (npcPhoneProfile(name).cat) || 'home'; } catch (e) {}
+    const out = [];
+    const mh = npcPhoneMhaHints(name);
+    if (mh) {
+      if (kind === 'busy_excuse' || kind === 'missed_message' || kind === 'busy_reply') {
+        if (name === '绿谷出久') out.push('刚才在记笔记，笔还没收好才看到。', '训练刚停一下，手还在发酸就回你了。');
+        else if (name === '爆豪胜己') out.push('刚把手套摘了才看到。', '训练刚收尾，腾出手了。');
+        else if (name === '轰焦冻') out.push('刚把训练记录写完，才看手机。', '刚才在收温度，腾不开手。');
+        else if (name === '切岛锐儿郎') out.push('刚练完一组，喘口气才看到消息。', '硬质化刚收回来，手还麻着就回了。');
+      }
+    }
+    let personaKind = '';
+    try {
+      const isChar = !!(state.char && state.char.name === name);
+      const c = (state.contacts || []).find(x => x.name === name);
+      personaKind = customPersonaKind(isChar ? customCharacterPersona() : (c ? (c.persona || c.note || '') : ''));
+    } catch (e) {}
+    const addCat = (bank) => { if (bank && bank[cat]) bank[cat].forEach(x => out.push(x)); };
+    if (kind === 'busy_excuse' || kind === 'missed_message' || kind === 'busy_reply') {
+      addCat(NPC_SPEAK_CAT);
+      if (personaKind && NPC_SPEAK_PERSONA[personaKind]) NPC_SPEAK_PERSONA[personaKind].forEach(x => out.push(x));
+      if (kind !== 'busy_reply') NPC_SPEAK_TIME[npcTimeCueOf(h)].forEach(x => out.push(x));
+    } else if (kind === 'missed_call') {
+      addCat(NPC_SPEAK_CAT);
+      out.push('刚才手上不方便接，现在回你。', '手机静音了没听见，怎么了？', '刚腾出手就看见未接来电了。');
+      if (personaKind && NPC_SPEAK_PERSONA[personaKind]) NPC_SPEAK_PERSONA[personaKind].forEach(x => out.push(x));
+    } else if (kind === 'away') {
+      out.push('在外面办点事，回去再慢慢跟你说。', '现在不太方便看手机，等我回去回你。', '人还在外头，手边没腾出来。');
+      if (personaKind && NPC_SPEAK_PERSONA[personaKind]) NPC_SPEAK_PERSONA[personaKind].forEach(x => out.push(x));
+    } else if (kind === 'in_busy') {
+      addCat(NPC_SPEAK_CAT);
+      out.push('手边还有一点收尾，等会儿好好跟你说。', '刚好停下手，能回你两句。');
+      if (personaKind && NPC_SPEAK_PERSONA[personaKind]) NPC_SPEAK_PERSONA[personaKind].forEach(x => out.push(x));
+    } else if (kind === 'plain_away') {
+      out.push('我在外面，晚点回你。', '现在不太方便，回去说。', '人在外头，等会儿再聊。');
+    } else if (kind === 'plain_busy') {
+      addCat(NPC_SPEAK_CAT);
+      out.push('手边还有事，晚点回你。', '等我把这阵忙完。');
+    } else if (kind === 'plain_in_busy') {
+      addCat(NPC_SPEAK_CAT);
+      out.push('手边有点事，等下说。', '刚停一下，怎么了？');
+    } else if (kind === 'sleep') {
+      out.push('已经睡下了，明早再回你。', '困得眼睛都睁不开了，明天说。', '睡了睡了，你也早点休息。');
+    } else if (kind === 'greet') {
+      out.push('在的，今天怎么样？', '我在呀，刚坐下来。', '嗨，正好有空理你。');
+      if (h >= 23 || h < 5) out.push('这么晚还没睡呀？');
+      else if (h < 9) out.push('早呀，刚醒没多久。');
+    } else if (kind === 'ambient') {
+      if (personaKind && NPC_SPEAK_PERSONA[personaKind]) NPC_SPEAK_PERSONA[personaKind].forEach(x => out.push(x));
+      addCat(NPC_SPEAK_CAT);
+    } else if (kind === 'ack') {
+      out.push('嗯嗯，我在听。', '然后呢？', '好呀。', '我记下了。', '原来是这样。', '你接着说。');
+      if (personaKind && NPC_SPEAK_PERSONA[personaKind]) out.push(NPC_SPEAK_PERSONA[personaKind][0]);
+    } else if (kind === 'plain_ack') {
+      out.push('嗯。', '然后呢？', '知道了。', '行。', '你说的我记下了。');
+    } else if (kind === 'group_ack') {
+      out.push('我都可以，你们定。', '我听着呢。', '这个我赞同。', '回头细说？', '嗯嗯，我在。');
+    }
+    if (o.extra && Array.isArray(o.extra)) o.extra.forEach(x => out.push(x));
+    return out.filter(x => x && !/^(在忙|正在忙|忙|没事|闲着|无聊)/.test(x) && !/在忙自己的事|忙手上的活/.test(x));
+  }
+  function npcSpeakLine(name, kind, fallback, opts) {
+    try {
+      const pool = npcSpeakCandidates(name, kind, opts);
+      const flat = (fallback || []).filter(x => x && !/刚才在忙|刚在忙|忙完才看到|在忙自己的事|忙手上的活/.test(x));
+      const cands = pool.length ? pool.slice() : [];
+      flat.forEach(x => { if (cands.indexOf(x) < 0) cands.push(x); });
+      if (!cands.length) cands.push('嗯，我在。');
+      let n = null; try { n = npcEnsure(name); } catch (e) {}
+      const used = (n && Array.isArray(n.lastLines)) ? n.lastLines : [];
+      let avail = cands.filter(x => used.indexOf(x) < 0);
+      if (!avail.length) avail = cands;
+      const seed = Math.abs(fanHash('npcspeak:' + name + ':' + kind + ':' + Math.floor(state.clock / 60000))) + Math.floor(Math.random() * avail.length);
+      const out = avail[seed % avail.length];
+      if (n) {
+        if (!Array.isArray(n.lastLines)) n.lastLines = [];
+        n.lastLines.push(out);
+        if (n.lastLines.length > 8) n.lastLines = n.lastLines.slice(-8);
+      }
+      return out;
+    } catch (e) { return (fallback && fallback[0]) || '嗯，我在。'; }
   }
   function buildNpcContext(name, opts) {
     try {
@@ -3450,7 +3702,8 @@
     try {
       const cx = buildNpcContext(name);
       if (!cx) return '';
-      let t = `你现在的状态：${cx.activity || '在忙'}，心情：${cx.mood || '平静'}。说话风格：${cx.style || '自然'}。`;
+      let _curLine = ''; try { _curLine = npcStatusOf(name); } catch (e) {}
+      let t = `你现在的状态：${_curLine || cx.activity || '做手边的事'}，心情：${cx.mood || '平静'}。说话风格：${cx.style || '自然'}。`;
       try {
         const n = npcEnsure(name);
         const ph = npcPhraseOf(name);
@@ -4934,17 +5187,18 @@
 
   function localReplyPlain(text) {
     const r = getRoutine(state.clock);
-    if (typeof charIsAway === 'function' && charIsAway()) return pick(['我在外面，晚点回你。', '现在不方便看手机，回去说。']);
+    const _nm = (state.char && state.char.name) || '';
+    if (typeof charIsAway === 'function' && charIsAway()) return npcSpeakLine(_nm, 'plain_away', ['我在外面，晚点回你。', '现在不方便看手机，回去说。']);
     if (relOf('c_char').upset >= 55 && !isApology(text)) return pick(['……嗯。', '哦。', '先这样吧。', '回头再说。']);
-    if (r.mode === 'sleep') return '我睡了，明早再说。';
-    if (r.mode === 'busy') return pick(['在忙，晚点回你。', '现在有点事，等会儿说。', '手上还有事，等一下。']);
-    if (/在忙|干嘛|做什么|干什么/.test(text)) return pick([`在${r.label}。你呢？`, `刚在${r.label}，怎么了？`]);
+    if (r.mode === 'sleep') return npcSpeakLine(_nm, 'sleep', ['我睡了，明早再说。']);
+    if (r.mode === 'busy') return npcSpeakLine(_nm, 'plain_busy', ['在忙，晚点回你。', '现在有点事，等会儿说。', '手上还有事，等一下。']);
+    if (/在忙|干嘛|做什么|干什么/.test(text)) return npcSpeakLine(_nm, 'plain_in_busy', [`在${r.label}。你呢？`, `刚在${r.label}，怎么了？`]);
     if (/饿|吃|饭|外卖|奶茶/.test(text)) return pick(['去吃点东西吧。', '记得按时吃饭。', '想吃什么就去买。']);
     if (/累|困|睡|晚安/.test(text)) return pick(['早点休息吧。', '困了就睡，别熬夜。', '晚安。']);
     if (/谢谢|多谢/.test(text)) return '不用谢。';
     if (/喜欢|想你|爱你/.test(text)) return '嗯，知道了。';
     if (/[？?]$/.test(text)) return pick(['嗯，怎么了？', '不太清楚。', '你觉得呢？']);
-    return pick(['嗯。', '然后呢？', '知道了。', '行。', '你说的我记下了。']);
+    return npcSpeakLine(_nm, 'plain_ack', ['嗯。', '然后呢？', '知道了。', '行。', '你说的我记下了。']);
   }
   /* ===== 自定义开局：本地兜底也按人设说话，不写死默认角色/城市/梗 ===== */
   function customCharacterPersona() {
@@ -5008,8 +5262,8 @@
     if (/在吗|干嘛|在忙|做什么|做什么呢|最近怎么样/.test(t)) {
       if (rel === 'elder') return pick(['家里都挺好，你顾好自己。', '我还行，你最近怎么样？', '别惦记我，忙你的。']);
       if (rel === 'younger') return pick(['在呢，怎么啦？', '我最近还行呀，你呢？', '刚忙完，正想找你呢。']);
-      const fl = customPersonaLine(customPersonaKind(p)); if (fl) return fl;
-      return pick(['老样子，还行。', '在呢，怎么了？', '最近挺好的，你呢？']);
+      const _st = npcStatusOf(c.name).replace(/[。！!]$/,'');
+      return _st + (rel === 'work' || rel === 'landlord' ? '，有事吗？' : '，怎么了？');
     }
     const fl = customPersonaLine(customPersonaKind(p));
     if (rel === 'elder') return pick(['吃了吗？别老凑合。', '最近还好吧？别太累。', '有事就跟家里说。']);
@@ -5019,31 +5273,33 @@
     if (rel === 'roommate') return pick(['我在呢，怎么了？', '刚回来，晚点聊。', '家里这边挺好的。']);
     if (rel === 'friend') return fl || pick(['最近怎么样？', '有空出来坐坐。', '哈哈，是嘛。']);
     if (/[？?]|吗|呢/.test(t)) return pick(['怎么了？', '我想想。', '应该吧，你呢？']);
-    return fl || pick(['嗯嗯，我在听。', '然后呢？', '好呀。', '收到。']);
+    return npcSpeakLine(c.name, 'ack', fl ? [fl] : ['嗯嗯，我在听。', '然后呢？', '好呀。', '收到。']);
   }
   function customCharReply(text) {
     const t = String(text || '');
     const r = getRoutine(state.clock);
-    if (typeof charIsAway === 'function' && charIsAway()) return pick(['我在外面，晚点回你。', '现在不太方便看手机，回去说。']);
+    const _nm = (state.char && state.char.name) || '';
+    if (typeof charIsAway === 'function' && charIsAway()) return npcSpeakLine(_nm, 'away', ['我在外面，晚点回你。', '现在不太方便看手机，回去说。']);
     if (state.crisis && state.crisis.active) return pick(['……嗯。', '我想一个人待会儿。', '先这样吧。']);
     const rr = relOf('c_char');
     if (rr.upset >= 55 && !isApology(t)) return pick(['……嗯。', '哦。', '先这样吧。', '回头再说。']);
-    if (r.mode === 'sleep') return '我睡了，明早再说。';
+    if (r.mode === 'sleep') return npcSpeakLine(_nm, 'sleep', ['我睡了，明早再说。']);
     const fl = customPersonaLine(customPersonaKind(customCharacterPersona()));
     if (/在忙|干嘛|做什么|干什么/.test(t)) {
-      if (r.mode === 'busy') return pick(['在忙手头的事，晚点跟你说。', '现在有点事，等我一下。']);
-      return fl || pick(['没干嘛，歇着呢。', '在发呆，你呢？']);
+      if (r.mode === 'busy') return npcSpeakLine(_nm, 'in_busy', ['在忙手头的事，晚点跟你说。', '现在有点事，等我一下。']);
+      const _st = npcStatusOf(_nm).replace(/[。！!]$/,'');
+      return _st + '，你呢？';
     }
-    if (r.mode === 'busy') return pick(['在忙点事，晚点细聊。', '手上还有事，等我一下下。']);
+    if (r.mode === 'busy') return npcSpeakLine(_nm, 'busy_reply', ['在忙点事，晚点细聊。', '手上还有事，等我一下下。']);
     try { const _rlch = rumorLocalLine(state.char.name, t) || aftermathLocalLine(state.char.name, t); if (_rlch) return _rlch; } catch (e) {}
     if (/饿|吃|饭|外卖|面/.test(t)) return pick(['去吃啊，别饿着自己。', '我也正准备吃呢。', '记得吃点热的，别凑合。']);
     if (/累|困|睡|晚安/.test(t)) return pick(['累了就歇会儿。', '困了就早点睡，别硬撑。', '晚安，明天见。']);
     if (/想你|喜欢|爱|抱|亲|贴贴/.test(t)) return state.char.relation >= 60 ? pick(['……突然这么说，我会害羞的。', '我也想你。', '那你可要说话算话。']) : pick(['唔……你这么说我有点不知道怎么接。', '真的吗？那我记住了。', '嘿嘿。']);
-    if (/在吗|你好|嗨|早安|早上好|晚上好/.test(t)) return pick(['在的，今天怎么样？', '我在呀，刚忙完。', '嗨，等你好久了。']);
+    if (/在吗|你好|嗨|早安|早上好|晚上好/.test(t)) return npcSpeakLine(_nm, 'greet', ['在的，今天怎么样？', '我在呀，刚坐下来。', '嗨，等你好久了。']);
     if (/工作|上班|打工|钱|工资/.test(t)) return pick(['辛苦啦，也要顾着身体。', '今天也努力了，早点休息。', '别太拼了。']);
     if (state.stats.hunger < 30) return '你是不是还没吃饭？先吃点东西再聊。';
     if (state.stats.energy < 30) return '你听起来好累，要不要去睡一会儿。';
-    return pick(['嗯嗯，然后呢？', '我在听，你慢慢说。', '哈哈，是这样吗。', '我记着呢。']);
+    return npcSpeakLine(_nm, 'ack', ['嗯嗯，然后呢？', '我在听，你慢慢说。', '哈哈，是这样吗。', '我记着呢。']);
   }
   function customAmbientText(c, hour) {
     const p = String((c && (c.persona || c.note)) || '');
@@ -5078,8 +5334,8 @@
       if (/吃|饭|外卖/.test(t)) return pick(['我都可以，你们定。', '想吃点热乎的。', '别太辣就行。']);
       if (/累|忙|加班/.test(t)) return pick(['辛苦啦，早点歇着。', '别太拼了。', '忙完记得吃饭。']);
       if (/谢谢|麻烦/.test(t)) return pick(['客气啥。', '小事。']);
-      if (fl && /在忙|干嘛|最近|怎么样/.test(t)) return fl;
-      return pick(['哈哈，可以呀。', '我听着呢。', '这个我赞同。', '回头细说？', '嗯嗯，我在。']);
+      if (fl && /在忙|干嘛|最近|怎么样/.test(t)) return npcSpeakLine(nm, 'in_busy', [fl]);
+      return npcSpeakLine(nm, 'group_ack', ['哈哈，可以呀。', '我听着呢。', '这个我赞同。', '回头细说？', '嗯嗯，我在。']);
     };
     chosen.forEach((nm, i) => add(nm, lineFor(nm), delayMs(900, 1600) + i * delayMs(700, 1200)));
   }
@@ -5087,7 +5343,8 @@
     if (state && state.world) return customCharReply(text);
     if (typeof charRomanceOn === 'function' && !charRomanceOn()) return localReplyPlain(text);
     const r = getRoutine(state.clock);
-    if (typeof charIsAway === 'function' && charIsAway()) return pick(['我在外面呢，晚点回去细聊～', '现在有点不方便看手机，等我回去回你。', '在外面办事，回去再慢慢说。']);
+    const _nm = (state.char && state.char.name) || '';
+    if (typeof charIsAway === 'function' && charIsAway()) return npcSpeakLine(_nm, 'away', ['我在外面呢，晚点回去细聊～', '现在有点不方便看手机，等我回去回你。', '在外面办事，回去再慢慢说。']);
     if (state.crisis && state.crisis.active) return pick(['……嗯。', '我想一个人待会儿。', '先这样吧。']);
     const justRecalled = state.charLastRecall && (state.clock - state.charLastRecall) < 60 * 60000;
     if (justRecalled && /撤回|撤了|撤掉|发了什么|发的什么|什么消息/.test(text)) {
@@ -5097,11 +5354,12 @@
       return pick(['……嗯。', '哦。', '我先画画了。', '随便你吧。', '你自己忙吧，不用管我。']);
     }
     if (/在忙|干嘛|在做什么|在干什么/.test(text)) {
-      if (r.mode === 'sleep') return '我已经睡着啦，明早再和你说～';
-      return pick([`我在${r.label}呀，${r.mode === 'busy' ? '手上还有点事，不过可以偷偷回你。' : '现在有空，可以多聊一会儿。'}`, `刚刚在${r.label}，你呢？`]);
+      if (r.mode === 'sleep') return npcSpeakLine(_nm, 'sleep', ['我已经睡着啦，明早再和你说～']);
+      const _st = npcStatusOf(_nm).replace(/[。！!]$/,'');
+      return _st + (r.mode === 'busy' ? '，不过可以偷偷回你两句～' : '，现在有空，可以多聊一会儿。');
     }
     if (r.mode === 'busy') {
-      return pick(['我还在画画呢，先回你两句，晚点细聊～', '手上正赶稿，等我一下下哦。', '唔，现在有点忙，不过看到你的消息还是会回的！']);
+      return npcSpeakLine(_nm, 'busy_reply', ['我还在画画呢，先回你两句，晚点细聊～', '手上正赶稿，等我一下下哦。', '唔，现在有点忙，不过看到你的消息还是会回的！']);
     }
     if (/饿|吃|饭|外卖|面|奶茶/.test(text)) return pick(['那快去吃饭呀，别饿着自己～', '我也饿了……要不我们一起点外卖？', '要记得吃点热的，别又拿零食糊弄。']);
     if (/累|困|睡|晚安/.test(text)) return pick(['累了就早点休息，我陪你说说话再睡。', '快去睡吧，明天醒了记得来找我。', '别熬夜啦，眼睛都要睁不开了吧？']);
@@ -5109,12 +5367,12 @@
       if (state.char.relation >= 60) return pick(['……突然这么说，我会害羞的。', '我也想你，很想。', '那你可要说话算话，多陪陪我。']);
       return pick(['唔……你这么说，我有点不知道该怎么接啦。', '真的吗？那我可记住了。', '嘿嘿，突然这么甜。']);
     }
-    if (/在吗|你好|嗨|早安|早上好|晚上好/.test(text)) return pick(['在的在的，今天过得怎么样？', '我在呀，刚忙完手头的事。', '嗨～等你找我好久了。']);
+    if (/在吗|你好|嗨|早安|早上好|晚上好/.test(text)) return npcSpeakLine(_nm, 'greet', ['在的在的，今天过得怎么样？', '我在呀，刚坐下来。', '嗨～等你找我好久了。']);
     if (/工作|上班|打工|钱|工资/.test(text)) return pick(['辛苦啦，赚钱也要顾着身体。', '今天也努力了，晚上奖励自己吃点好的吧。', '别太拼了，我会心疼的。']);
     if (/画|稿|插画/.test(text)) return pick(['最近在画一张新稿，等画好了第一个给你看。', '画画的时候总想起你，分心了好几次。', '唔，被你这么一问，灵感好像又回来了一点。']);
     if (state.stats.hunger < 30) return '你是不是还没吃饭？先照顾一下自己再聊嘛。';
     if (state.stats.energy < 30) return '你听起来好累，要不要去睡一会儿？';
-    return pick(['嗯嗯，然后呢？', '我在听，你慢慢说。', '哈哈，你这人真有意思。', '是这样呀，那下次带上我一起？', state.char.name + '都有在认真听哦。']);
+    return npcSpeakLine(_nm, 'ack', ['嗯嗯，然后呢？', '我在听，你慢慢说。', '哈哈，你这人真有意思。', '是这样呀，那下次带上我一起？', state.char.name + '都有在认真听哦。']);
   }
   /* ===== 她记住的东西：没接模型时也能把话记住，接了模型再定期整理成长期记忆 ===== */
   const MEMORY_HINT = /(喜欢|讨厌|最爱|怕|不敢|不吃|吃不|过敏|生日|习惯|答应|约好|说好|明天|后天|周末|下周|下个月|打算|准备|辞职|加班|感冒|头疼|发烧|失眠|考试|面试|老家|小时候|我妈|我爸|我妹|我哥|我姐|我养|我的猫|我的狗|房租|稿费|接了个|交稿)/;
@@ -5191,9 +5449,9 @@
   ];
   const CHAR_RECALL_EXCUSE = ['刚才手滑了，别在意。', '……没什么。', '输入法抽风，你当没看到。', '（假装没发生）'];
   function busyExcuse() {
-    if (typeof charRomanceOn === 'function' && !charRomanceOn()) return pick(['刚才在忙，才看到。', '手机没在身边，刚看到。', '在忙别的，刚腾出手。', '刚处理完事情，看到消息了。']);
-    if (state && state.world) return pick(['刚在忙，才看到消息。', '手机扣在桌上没看，刚拿起来。', '刚才在忙别的，没顾上看手机。', '刚下楼取了个快递，回来才看到。']);
-    return pick(BUSY_EXCUSE);
+    const nm = (state.char && state.char.name) || '';
+    const plain = typeof charRomanceOn === 'function' && !charRomanceOn();
+    return npcSpeakLine(nm, plain ? 'plain_busy' : 'busy_excuse', BUSY_EXCUSE);
   }
   let forceNextSend = false, forceNextPersonSend = false;
   function isPhoneOffline() {
@@ -5462,7 +5720,7 @@
     if (/吃|饭|外卖/.test(t)) return pick(['吃饭了没？别饿着。', '少吃点外卖，自己做点。']);
     if (/累|困|睡/.test(t)) return pick(['早点休息，别熬夜。', '睡吧，明天再说。']);
     if (/谢谢|麻烦/.test(t)) return pick(['客气啥。', '小事～']);
-    return pick(['嗯嗯，我知道啦。', '好呀，回头细说。', '收到。', '哈哈，行。']);
+    return npcSpeakLine(c.name, 'ack', ['嗯嗯，我知道啦。', '好呀，回头细说。', '收到。', '哈哈，行。']);
   }
   async function generateContactReply(c, text) {
     try {
@@ -15526,7 +15784,8 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     return Math.floor(h / 24) + ' 天';
   }
   function charMissedLine(act) {
-    return pick(['刚才在忙，没看手机。', '忙完才看到消息。', '那会儿没顾上看手机。']);
+    const nm = (state.char && state.char.name) || '';
+    return npcSpeakLine(nm, 'missed_message', ['刚腾出手才看到消息。', '手机在一边没留意，刚拿起来。', '那会儿没顾上看手机，现在看到了。']);
   }
   function catchUpOffline() {
     if (!state.openingDone || sleeping) return 0;
@@ -18079,10 +18338,10 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
           state.pendingMissedCall = true;
           saveState();
         } else {
-          setTimeout(() => { pushAssistant(reason === '正在通话中' ? '刚在跟人通话没接到，怎么了？' : '刚才没接到你电话，怎么了？'); toast(`${state.char.name} 发来了一条消息`, 2200); }, delayMs(2500, 4500));
+          setTimeout(() => { const _ml = npcSpeakLine(state.char.name, 'missed_call', [reason === '正在通话中' ? '刚在跟人通话没接到，怎么了？' : '刚才没接到你电话，怎么了？']); pushAssistant(_ml); toast(`${state.char.name} 发来了一条消息`, 2200); }, delayMs(2500, 4500));
         }
       } else if (c && answerFollowUp(c)) {
-        notifyContact(c, reason === '正在通话中' ? '刚在通电话，没接到，怎么了？' : '刚才在忙没接到，怎么了？', delayMs(2500, 4500));
+        notifyContact(c, npcSpeakLine(c.name, 'missed_call', [reason === '正在通话中' ? '刚在通电话，没接到，怎么了？' : '刚才没接到，怎么了？']), delayMs(2500, 4500));
       }
     }
   }
@@ -23788,14 +24047,15 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     let ctx = null; try { ctx = buildNpcContext(name); } catch (e) {}
     const now = state.clock;
     const pool = NPC_PHONE_CONTENT[prof.cat] || NPC_PHONE_CONTENT.home;
-    const activity = (ctx && ctx.activity) || (function () { try { return npcActivityOf(name); } catch (e) { return '在忙自己的事'; } })() || '在忙自己的事';
+    const activityFact = (ctx && ctx.activity) || (function () { try { return npcActivityOf(name); } catch (e) { return '做手边的事'; } })() || '做手边的事';
+    const activity = (function () { try { return npcStatusOf(name); } catch (e) { return '刚把手边的事收尾'; } })() || '刚把手边的事收尾';
     const schedule = (ctx && ctx.schedule) || (function () { try { return npcScheduleOf(name); } catch (e) { return '今天没什么特别安排'; } })() || '今天没什么特别安排';
     const mood = (ctx && ctx.mood) || (function () { try { return npcMoodLabel(name); } catch (e) { return '平静'; } })() || '平静';
     const city = (ctx && ctx.city) || worldCity();
     const trait = (function () { try { return npcTraitsOf(name); } catch (e) { return {}; } })() || {};
     const wallet = (function () { try { return npcGiftEnsureWallet(name); } catch (e) { return null; } })() || { balance: 880 };
     const goods = prof.goods || '货';
-    const vars = { name, city, act: activity, sch: schedule, mood, like: trait.likes || '热饮', taboo: trait.taboo || '香菜', goods };
+    const vars = { name, city, act: activityFact, sch: schedule, mood, like: trait.likes || '热饮', taboo: trait.taboo || '香菜', goods };
     const tpl = s => npcPhoneTpl(s, vars);
     const seed = fanHash('npccontent:' + name + ':' + dayKey(now));
     const av = (c.avatar && String(c.avatar).slice(0, 2)) || String(name || '?').slice(0, 1);
@@ -23897,7 +24157,7 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
         name, avatar: av, color: c.color || avatarBg(name),
         gradIdx: themeIdx, themeName: extras.theme.name, accent: extras.theme.accent,
         signature: sigs[Math.abs(seed) % sigs.length],
-        activity, schedule, mood, city, widgetLine: tpl(pool.widgets[Math.abs(seed) % pool.widgets.length])
+        activity, activityFact, schedule, mood, city, widgetLine: (function () { try { return npcWidgetLineLocal(name); } catch (e) { return '先把手边的事做完，再想别的'; } })()
       },
       wechat: { chats, moments },
       gallery, memo, browser, weibo, xhs, douyin,
@@ -23948,7 +24208,7 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     const prof = npcPhoneProfile(name);
     let ctx = null; try { ctx = buildNpcContext(name); } catch (e) {}
     const people = npcPhonePeople(name, prof).map(p => p.name + '（' + p.role + '）').join('、');
-    const act = (ctx && ctx.activity) || '在忙自己的事';
+    const act = (ctx && ctx.activity) || '做手边的事';
     const sch = (ctx && ctx.schedule) || '今天没什么特别安排';
     const mood = (ctx && ctx.mood) || '平静';
     const base = (ctx && ctx.text) ? ctx.text : ('你是「' + name + '」。');
@@ -23960,7 +24220,7 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
       + '4. 文案要具体、生活化，可以写工作/学习/店里的琐事，也可以有很小的情绪，但不要狗血、不要突然表白、不要提「AI」「模拟」「玩家查看」。\n'
       + '5. 不得编造真实明星、现实新闻、真实公司/银行/账号；金额只写小额日常消费；emoji 用 1 个。\n'
       + '6. 返回字段格式（全部必填）：\n'
-      + '{"signature":"微信签名，20字内","widgetLine":"桌面上的一句今日状态，24字内","notifs":[{"app":"微信","from":"昵称","text":"通知内容","time":"14:02"}],"chats":[{"name":"联系人","role":"关系","time":"14:02","unread":1,"messages":[{"from":"them","text":"...","time":"13:58"},{"from":"me","text":"...","time":"13:59"}]}],"moments":[{"text":"...","emoji":"🎨","time":"2小时前","likes":8}],"gallery":[{"emoji":"☕","caption":"...","place":"...","time":"今天"}],"memo":[{"title":"...","text":"...","time":"今天"}],"browser":[{"icon":"🔎","title":"...","site":"搜索/收藏","summary":"...","time":"今天 10:20"}],"weibo":[{"text":"...","emoji":"🌇","time":"3小时前","likes":12,"comments":2}],"xhs":[{"title":"...","text":"...","emoji":"☕","time":"昨天","likes":36,"saves":9}],"douyin":[{"title":"...","caption":"...","emoji":"🎬","author":"@网名","likes":"1.2万","comments":128}],"alipayBills":[{"title":"...","amount":"-16.00","time":"今天 12:10","emoji":"🧋"}],"sms":[{"from":"...","text":"...","time":"10:24","unread":true}]}\n'
+      + '{"signature":"微信签名，20字内","activityLine":"此刻状态一句，14~28字，第一人称，写具体动作或刚发生的小事，不要写「在忙」「忙自己的事」这种空话","widgetLine":"桌面上的一句今日状态，24字内","notifs":[{"app":"微信","from":"昵称","text":"通知内容","time":"14:02"}],"chats":[{"name":"联系人","role":"关系","time":"14:02","unread":1,"messages":[{"from":"them","text":"...","time":"13:58"},{"from":"me","text":"...","time":"13:59"}]}],"moments":[{"text":"...","emoji":"🎨","time":"2小时前","likes":8}],"gallery":[{"emoji":"☕","caption":"...","place":"...","time":"今天"}],"memo":[{"title":"...","text":"...","time":"今天"}],"browser":[{"icon":"🔎","title":"...","site":"搜索/收藏","summary":"...","time":"今天 10:20"}],"weibo":[{"text":"...","emoji":"🌇","time":"3小时前","likes":12,"comments":2}],"xhs":[{"title":"...","text":"...","emoji":"☕","time":"昨天","likes":36,"saves":9}],"douyin":[{"title":"...","caption":"...","emoji":"🎬","author":"@网名","likes":"1.2万","comments":128}],"alipayBills":[{"title":"...","amount":"-16.00","time":"今天 12:10","emoji":"🧋"}],"sms":[{"from":"...","text":"...","time":"10:24","unread":true}]}\n'
       + '数量：notifs 3条，chats 2个（每个4~6句），moments 3条，gallery 5条，memo 2~3条，browser 3条，weibo 2~3条，xhs 2~3条，douyin 2~3条，alipayBills 3~4条，sms 2~3条。';
     const req = llmComplete(sys, '只输出 JSON。为「' + name + '」生成现在这部手机里的内容。', 2300);
     const timeout = new Promise((_, reject) => setTimeout(() => reject(new Error('npcPhone timeout')), 15000));
@@ -23974,6 +24234,10 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     let used = 0;
     const playerName = (state.player && state.player.name) ? String(state.player.name).trim() : '';
     if (typeof raw.signature === 'string' && npcPhoneClean(raw.signature, 30)) { out.owner.signature = npcPhoneClean(raw.signature, 30); used++; }
+    if (typeof raw.activityLine === 'string') {
+      const _al = npcStatusCleanLLM(raw.activityLine);
+      if (_al) { out.owner.activity = _al; out.owner.activityLine = _al; try { npcStatusStore(name, _al, 'llm'); } catch (e) {} used++; }
+    }
     if (typeof raw.widgetLine === 'string' && npcPhoneClean(raw.widgetLine, 40)) { out.owner.widgetLine = npcPhoneClean(raw.widgetLine, 40); used++; }
     if (Array.isArray(raw.chats)) {
       const chats = [];
@@ -24155,7 +24419,8 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     try {
       if (!d.owner) d.owner = {};
       if (!d.stats) d.stats = { energy: 68, mood: 70, hunger: 60 };
-      const act = npcActivityOf(name); if (act) d.owner.activity = act;
+      const _stLine = (function () { try { return npcStatusOf(name); } catch (e) { return ''; } })();
+      if (_stLine) d.owner.activity = _stLine;
       const moodTxt = npcMoodLabel(name); if (moodTxt) d.owner.mood = moodTxt;
       const sch = npcScheduleOf(name); if (sch) d.owner.schedule = sch;
       let mv = d.stats.mood;
@@ -24271,7 +24536,7 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
               <div><div class="w-date npc-home-date">${esc(fmtYMD(new Date(state.clock)))}</div><div class="w-time npc-home-time">${fmtHM(state.clock)}</div></div>
               <div class="w-money"><div class="num">¥${balance.toFixed(2)}</div><div class="lbl">TA 的零钱</div></div>
             </div>
-            <div class="w-char">🟢 ${esc(o.activity)}</div>
+            <div class="w-char">🟢 <span class="npc-live-status">${esc(o.activity)}</span></div>
             ${stats}
             <div class="npc-widget-line">${esc(o.widgetLine)}</div>
             <div class="npc-widget-sub">今天：${esc(o.schedule)}</div>
@@ -24554,7 +24819,7 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     const body = `<div style="padding:12px">
       <div style="background:#fff;border-radius:18px;padding:14px;margin-bottom:10px">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px"><div style="font-size:14px;font-weight:700;color:#111">${esc(o.name)} · ${esc(life.role || '今天的状态')}</div><span style="font-size:11px;color:#e11d48;background:#ffe4e6;padding:3px 8px;border-radius:99px">${esc(o.mood || '')}</span></div>
-        <div style="font-size:12px;color:#6b7280;line-height:1.6;margin-bottom:4px">现在：${esc(o.activity || '')}</div>
+        <div style="font-size:12px;color:#6b7280;line-height:1.6;margin-bottom:4px">现在：<span class="npc-live-status">${esc(o.activity || '')}</span></div>
         ${npcPhoneStatRows(st)}
         <div style="font-size:11.5px;color:#9aa0a6;line-height:1.5;margin-top:8px">今天：${esc(o.schedule || '')}</div>
       </div>
@@ -24796,6 +25061,24 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     if (npcPhoneClockTimer) clearInterval(npcPhoneClockTimer);
     npcPhoneClockTimer = setInterval(npcPhoneUpdateClockDom, 1000);
   }
+  function npcPhoneRefreshStatusDom(name) {
+    try {
+      if (!npcPhoneState || npcPhoneState.name !== name || npcPhoneState.loading) return;
+      const layer = $('#npc-phone-layer'); if (!layer) return;
+      const text = npcStatusOf(name);
+      if (npcPhoneState.viewData && npcPhoneState.viewData.owner) npcPhoneState.viewData.owner.activity = text;
+      if (npcPhoneState.data && npcPhoneState.data.owner) npcPhoneState.data.owner.activity = text;
+      $$('.npc-live-status', layer).forEach(el => { el.textContent = text; });
+    } catch (e) {}
+  }
+  function npcPhoneKickStatus(name) {
+    try {
+      if (!state.settings || !state.settings.useLLM) return;
+      const cur = npcStatusGetValid(name);
+      if (cur && cur.source === 'llm') return;
+      npcStatusEnsure(name).then(() => { npcPhoneRefreshStatusDom(name); }).catch(() => {});
+    } catch (e) {}
+  }
   async function openNpcPhoneFor(c) {
     if (!c || !c.name) return;
     const name = c.name;
@@ -24803,6 +25086,7 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     const cached = npcPhoneCacheGet(name);
     if (cached) {
       npcPhoneActivate({ name, contact: c, unlocked: false, app: null, sub: null, folder: null, wxTab: 'chats', loading: false, data: cached.data, viewData: npcPhoneViewData(name, cached.data) });
+      npcPhoneKickStatus(name);
       return;
     }
     const localData = npcPhoneMakeLocal(name);
@@ -24826,6 +25110,7 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     npcPhoneState.viewData = npcPhoneViewData(name, data);
     delete npcPhoneState.localData;
     npcPhoneRender();
+    npcPhoneKickStatus(name);
   }
   function closeNpcPhone() {
     npcPhoneReq++;
@@ -27868,7 +28153,7 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
   async function charRoutineProactiveLine(act) {
     try {
       if (state.settings && state.settings.useLLM) {
-        const line = await npcThink(state.char.name, `现在${fmtHM(state.clock)}，你${(act && (act.label || act.status)) || '在忙自己的事'}，想主动给玩家发一条微信`, { user: '请以你的身份写一条主动微信（10~25字，口语，贴合你正在做的事、性格、年龄和世界观；不要用「早呀～」这种跟你不搭的软语气，不要套话）。只输出消息文字。', maxTokens: 60 });
+        const line = await npcThink(state.char.name, `现在${fmtHM(state.clock)}，你${(act && (act.label || act.status)) || '做手边的事'}，想主动给玩家发一条微信`, { user: '请以你的身份写一条主动微信（10~25字，口语，贴合你正在做的事、性格、年龄和世界观；不要用「早呀～」这种跟你不搭的软语气，不要套话）。只输出消息文字。', maxTokens: 60 });
         if (line) return line;
       }
     } catch (e) {}
@@ -38767,7 +39052,7 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     getState: () => state,
     saveState, addBill, addMemoryEvent, llmComplete,
     mhaNpcBattleMemory, mhaNpcMemories,
-    openNpcPhoneFor, closeNpcPhone, npcPhoneMakeLocal, npcPhoneViewData, npcEnsure, buildNpcContext, npcThink, npcNote, npcOnPlayerRecall, npcRememberInteraction, npcTrainingMem, sportPushWechat, npcRecall, npcMoodOf, npcMoodBump, npcMoodLabel, npcRelationToPlayer, npcBumpRelation, npcRelOf, npcRelBump, addNpcMemory, npcBusyNow, npcScheduleOf, npcActivityOf, npcAwakeNow, contactAwake, npcEvent, npcTraitClass, npcIntentOf, parseJsonLoose,
+    openNpcPhoneFor, closeNpcPhone, npcPhoneMakeLocal, npcPhoneViewData, npcEnsure, buildNpcContext, npcThink, npcNote, npcOnPlayerRecall, npcRememberInteraction, npcTrainingMem, sportPushWechat, npcRecall, npcMoodOf, npcMoodBump, npcMoodLabel, npcRelationToPlayer, npcBumpRelation, npcRelOf, npcRelBump, addNpcMemory, npcBusyNow, npcScheduleOf, npcActivityOf, npcStatusKey, npcStatusLocal, npcStatusOf, npcStatusEnsure, npcStatusCleanLLM, npcWidgetLineLocal, npcSpeakCandidates, npcSpeakLine, npcPhoneRefreshStatusDom, npcAwakeNow, contactAwake, npcEvent, npcTraitClass, npcIntentOf, parseJsonLoose,
     applyThemeClasses, applyTheme, buyTheme, renderThemeStore, openThemeStore, setThemeStoreTab,
     syncRingDraft, selectRingtone, playRingSnippet, stopRingPreview, setRingtone, startIncomingRingtone, stopIncomingRingtone,
     applyFontScale, setFontScale, renderFontPage,
