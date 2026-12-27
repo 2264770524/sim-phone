@@ -1687,6 +1687,23 @@
     { id: 'secret_ofa', cat: '秘密', title: '绿谷出久的个性来历（秘密）', keys: ['One For All', 'one for all', '继承', '传承', '绿谷的个性'], secret: true, knowers: ['绿谷出久', '欧尔麦特', '根津', '恢复女郎', '格兰特里诺', '塚内直正', '爆豪胜己'], text: '绿谷出久的个性「One For All」是从欧尔麦特手中继承来的力量，可以一代代传下去；这是必须严格保守的秘密，普通同学不知道。早期知情者只有极少数人（欧尔麦特、根津校长、恢复女郎、格兰特里诺、塚内警官等），爆豪胜己在临时执照考试后得知并要求保密。' },
     { id: 'secret_todoroki', cat: '秘密', title: '轰焦冻左脸的伤（私事）', keys: ['烫伤', '左脸', '母亲', '安德瓦', '家庭', '火'], secret: true, knowers: ['轰焦冻', '绿谷出久', '爆豪胜己', '安德瓦'], text: '轰焦冻的左脸（左眼一侧）烫伤是母亲造成的：母亲因长期受安德瓦精神压迫而崩溃，把开水泼在他脸上；轰焦冻因此抗拒使用左半身的火，直到体育祭与绿谷出久一战时才重新使用火焰。这是私人创伤，不会随便对不熟的人说；当时亲口告诉绿谷，爆豪胜己在旁偷听到。' }
   ];
+  /* 雄英 1-A 名单（用于关系图谱里的同班同学兜底） */
+  const MHA_1A_ROSTER = ['青山优雅', '芦户三奈', '饭田天哉', '蛙吹梅雨', '尾白猿夫', '切岛锐儿郎', '上鸣电气', '绿谷出久', '障子目藏', '轰焦冻', '爆豪胜己', '常暗踏阴', '叶隐透', '峰田实', '耳郎响香', '濑吕范太', '砂藤力道', '丽日御茶子', '八百万百', '口田甲司'];
+  /* 原作关系图谱：只放核对过的公开关系；玩家关系私设可以按角色对覆盖同一条 */
+  const MHA_RELATION_GRAPH = [
+    { a: '绿谷出久', b: '爆豪胜己', label: '幼驯染 / 竞争对手', text: '从小一起长大、中学同校，雄英又分到1年A班；绿谷叫爆豪「小胜」，爆豪叫绿谷「废久」。爆豪把绿谷当成必须超越的对手，表面上很敌视他。' },
+    { a: '绿谷出久', b: '轰焦冻', label: '朋友 / 同班同学', text: '雄英1年A班同班同学；体育祭一战之后，两人逐渐成为能互相说话、互相认可的朋友。' },
+    { a: '爆豪胜己', b: '轰焦冻', label: '同班同学 / 竞争对手', text: '雄英1年A班同班同学，彼此都很有实力、互相较劲；爆豪叫轰「半边混蛋」。' },
+    { a: '爆豪胜己', b: '切岛锐儿郎', label: '朋友 / 同班同学', text: '雄英1年A班同班同学；切岛把爆豪当朋友，常叫「爆豪」，是少数能跟爆豪正常搭话的人。' },
+    { a: '绿谷出久', b: '丽日御茶子', label: '同班同学 / 朋友', text: '雄英1年A班同班同学，平时关系不错，会一起聊天和互相帮忙。' },
+    { a: '绿谷出久', b: '饭田天哉', label: '同班同学 / 朋友', text: '雄英1年A班同班同学，饭田是班长；两人是互相信赖的朋友。' },
+    { a: '轰焦冻', b: '饭田天哉', label: '同班同学 / 朋友', text: '雄英1年A班同班同学，也是互相信赖的朋友。' },
+    { a: '饭田天哉', b: '八百万百', label: '班长与副班长', text: '雄英1年A班班长与副班长，常一起处理班级事务。' },
+    { a: '欧尔麦特', b: '绿谷出久', label: '师徒 / 老师与学生', text: '欧尔麦特是雄英英雄科老师，也是绿谷出久的师父；他很看重绿谷，绿谷也非常尊敬他。' },
+    { a: '轰焦冻', b: '安德瓦', label: '父子（关系紧张）', text: '安德瓦是轰焦冻的父亲，也是No.2英雄；他对轰焦冻要求极严，父子关系长期紧张。' },
+    { a: '欧尔麦特', b: '安德瓦', label: 'No.1 与 No.2 英雄 / 竞争对手', text: '欧尔麦特是No.1和平象征，安德瓦是No.2英雄；安德瓦一直执着于超越欧尔麦特。' },
+    { a: '欧尔麦特', b: '死柄木弔', label: '敌对', text: '死柄木弔是敌联合首领，敌视欧尔麦特和英雄社会，曾策划USJ袭击。' }
+  ];
   function loreTypeDetect(content) {
     const c = String(content || '');
     if (/性别|是女|是男|女生|女孩子|女孩|男孩子|男孩|女性|男性|汉子/.test(c)) return 'gender';
@@ -1757,15 +1774,22 @@
       return hits.join('；');
     } catch (e) { return ''; }
   }
+  function loreEntryGender(e) {
+    try {
+      if (!e) return '';
+      const c = String(e.content || '').replace(/不是|并非|不像/g, '');
+      if (/(?:是|为|设定为|设定成|其实是|性别[:：]?)\s*(?:女|女生|女孩子|女孩|女性|妹子)/.test(c) || (e.type === 'gender' && /女/.test(c))) return '女';
+      if (/(?:是|为|设定为|设定成|其实是|性别[:：]?)\s*(?:男|男生|男孩子|男孩|男性|汉子)/.test(c) || (e.type === 'gender' && /男/.test(c))) return '男';
+      return '';
+    } catch (err) { return ''; }
+  }
   function loreGenderOverrideOf(name, observer) {
     try {
       let g = '';
       const nm = String(name || '').trim(); if (!nm) return '';
       userLoreEntries().forEach(e => {
         if (e.target !== nm || !loreEntryVisibleTo(e, observer)) return;
-        const c = String(e.content || '').replace(/不是|并非|不像/g, '');
-        if (/(?:是|为|设定为|设定成|其实是|性别[:：]?)\s*(?:女|女生|女孩子|女孩|女性|妹子)/.test(c) || (e.type === 'gender' && /女/.test(c))) g = '女';
-        else if (/(?:是|为|设定为|设定成|其实是|性别[:：]?)\s*(?:男|男生|男孩子|男孩|男性|汉子)/.test(c) || (e.type === 'gender' && /男/.test(c))) g = '男';
+        const eg = loreEntryGender(e); if (eg) g = eg;
       });
       return g;
     } catch (e) { return ''; }
@@ -1805,6 +1829,298 @@
       if (overridden) parts.push(`再次确认：${nm}的性别是${gender}，这是玩家私设，优先级高于原作；所有人（包括旁白、系统、社交平台、手机资料）都必须把${nm}当成${gender === '女' ? '女生' : '男生'}，用「${gender === '女' ? '她' : '他'}」称呼。`);
       return `【${nm} 的当前设定（玩家私设优先级最高）】` + parts.join(' ');
     } catch (e) { return ''; }
+  }
+  /* ---------- 角色关系图谱与关系型私设 ---------- */
+  let _loreAliasMapCache = null;
+  function lorePairKey(a, b) {
+    const x = String(a || ''), y = String(b || '');
+    return x < y ? (x + '\u0001' + y) : (y + '\u0001' + x);
+  }
+  function loreAliasMap() {
+    if (_loreAliasMapCache) return _loreAliasMapCache;
+    const m = {};
+    Object.keys(MHA_CANON_CHARACTERS).forEach(nm => {
+      m[nm] = nm;
+      (MHA_CANON_CHARACTERS[nm].aliases || []).forEach(a => { if (a) m[a] = nm; });
+    });
+    _loreAliasMapCache = m;
+    return m;
+  }
+  function loreResolveName(raw) {
+    try {
+      const n = String(raw || '').trim().slice(0, 16);
+      if (!n) return '';
+      if (n === '玩家' || n === '我') return '玩家';
+      if (state && state.player && state.player.name && n === state.player.name) return '玩家';
+      const map = loreAliasMap();
+      return map[n] || n;
+    } catch (e) { return String(raw || '').trim(); }
+  }
+  function loreNamesInText(text) {
+    try {
+      let s = String(text || '');
+      if (!s) return [];
+      const cands = [];
+      Object.keys(MHA_CANON_CHARACTERS).forEach(nm => {
+        cands.push({ k: nm, v: nm });
+        (MHA_CANON_CHARACTERS[nm].aliases || []).forEach(a => { if (String(a || '').length >= 2) cands.push({ k: String(a), v: nm }); });
+      });
+      if (state && state.player && state.player.name && String(state.player.name).length >= 2) cands.push({ k: String(state.player.name), v: '玩家' });
+      cands.push({ k: '玩家', v: '玩家' });
+      cands.sort((x, y) => y.k.length - x.k.length);
+      const found = [];
+      cands.forEach(c => {
+        let i = s.indexOf(c.k);
+        while (i >= 0) {
+          found.push({ i, len: c.k.length, name: c.v });
+          s = s.slice(0, i) + ' '.repeat(c.k.length) + s.slice(i + c.k.length);
+          i = s.indexOf(c.k);
+        }
+      });
+      found.sort((a, b) => a.i - b.i);
+      const out = [];
+      found.forEach(f => { if (f.name && out.indexOf(f.name) < 0) out.push(f.name); });
+      return out;
+    } catch (e) { return []; }
+  }
+  function loreContentIsRelation(content) {
+    return /(朋友|恋人|情侣|在交往|交往|喜欢|暗恋|哥哥|姐姐|弟弟|妹妹|家人|父亲|母亲|爸爸|妈妈|父子|母女|兄弟|姐妹|夫妻|结婚|未婚|室友|同桌|搭档|师徒|师父|徒弟|对手|死对头|宿敌|青梅竹马|幼驯染|同班|同学|闺蜜|发小|邻居|亲戚|表哥|表姐|表弟|表妹|堂哥|堂姐|堂弟|堂妹|班长|副班长)/.test(String(content || ''));
+  }
+  function loreEntryRelationPair(e) {
+    try {
+      if (!e) return null;
+      const c = String(e.content || '').trim();
+      if (!c) return null;
+      if (e.type !== 'relationship' && !loreContentIsRelation(c)) return null;
+      const target = String(e.target || '').trim();
+      const tn = (target && !/^(世界|关系|关系网|人物关系)$/.test(target)) ? loreResolveName(target) : '';
+      const names = loreNamesInText(target + ' ' + c);
+      const nmRe = '[\\u4e00-\\u9fa5A-Za-z0-9·]{1,12}';
+      if (tn) {
+        let other = names.find(n => n !== tn);
+        if (!other) {
+          let m = c.match(new RegExp('^(?:和|与|跟|同)\\s*(' + nmRe + '?)(?:是|在|为|成了|变成|恋爱|交往|结婚|在一起)'));
+          if (!m) m = c.match(new RegExp('^是\\s*(' + nmRe + '?)的'));
+          if (!m) m = c.match(new RegExp('^(' + nmRe + '?)(?:是|为)[^，。；]{0,12}的(?:室友|朋友|恋人|情侣|对象|同学|同桌|搭档|哥哥|姐姐|弟弟|妹妹|家人|邻居|师徒|对手)'));
+          if (m && m[1] && m[1] !== tn) other = m[1];
+        }
+        if (other) return { a: tn, b: other, key: lorePairKey(tn, other) };
+      }
+      if (names.length >= 2) return { a: names[0], b: names[1], key: lorePairKey(names[0], names[1]) };
+      /* 非 MHA / 自定义世界：没有原作名单时用通用句式解析，例如「林晓和周屿是室友」 */
+      const mp = c.match(new RegExp('^(' + nmRe + '?)(?:和|与|跟|同)(' + nmRe + '?)(?:是|在|为|成了|变成|恋爱|交往|结婚|在一起)'));
+      if (mp && mp[1] && mp[2] && mp[1] !== mp[2]) return { a: mp[1], b: mp[2], key: lorePairKey(mp[1], mp[2]) };
+      return null;
+    } catch (err) { return null; }
+  }
+  function loreRelationKindOf(content) {
+    const c = String(content || '');
+    if (/在交往|交往|恋人|情侣|男朋友|女朋友|对象|夫妻|结婚|未婚/.test(c)) return '恋人';
+    if (/幼驯染|青梅竹马/.test(c)) return '幼驯染';
+    if (/死对头|宿敌|对手/.test(c)) return '竞争对手';
+    if (/哥哥|姐姐/.test(c)) return '兄姐';
+    if (/弟弟|妹妹/.test(c)) return '弟妹';
+    if (/父亲|母亲|爸爸|妈妈|父子|母女/.test(c)) return '家人';
+    if (/哥哥|姐姐|弟弟|妹妹|表哥|表姐|表弟|表妹|堂哥|堂姐|堂弟|堂妹|亲戚|家人/.test(c)) return '家人';
+    if (/室友/.test(c)) return '室友';
+    if (/同桌/.test(c)) return '同桌';
+    if (/师徒|师父|徒弟/.test(c)) return '师徒';
+    if (/班长/.test(c)) return '班委';
+    if (/朋友|闺蜜|发小/.test(c)) return '朋友';
+    if (/同学|同班/.test(c)) return '同班同学';
+    if (/邻居/.test(c)) return '邻居';
+    if (/喜欢|暗恋/.test(c)) return '在意的人';
+    return '私设关系';
+  }
+  function loreRelationEntries(observer) {
+    try {
+      const out = [];
+      userLoreEntries().forEach((e, idx) => {
+        if (!e || !loreEntryVisibleTo(e, observer)) return;
+        const c = String(e.content || '');
+        if (e.type !== 'relationship' && !loreContentIsRelation(c)) return;
+        const p = loreEntryRelationPair(e);
+        if (!p) return;
+        out.push({ a: p.a, b: p.b, key: p.key, text: c, entry: e, idx, scope: e.scope || 'world' });
+      });
+      return out;
+    } catch (e) { return []; }
+  }
+  function loreRelationOverrides(observer) {
+    const map = {};
+    loreRelationEntries(observer).forEach(r => { map[r.key] = r; });
+    return map;
+  }
+  function mhaCanonRelation(a, b) {
+    try {
+      const k = lorePairKey(loreResolveName(a), loreResolveName(b));
+      const hit = MHA_RELATION_GRAPH.find(r => lorePairKey(r.a, r.b) === k);
+      return hit || null;
+    } catch (e) { return null; }
+  }
+  function loreRelationBetween(a, b, observer) {
+    try {
+      const an = loreResolveName(a), bn = loreResolveName(b);
+      if (!an || !bn || an === bn) return '';
+      const k = lorePairKey(an, bn);
+      const ov = loreRelationOverrides(observer || null)[k];
+      if (ov) return ov.text;
+      const cr = mhaCanonRelation(an, bn);
+      return cr ? cr.text : '';
+    } catch (e) { return ''; }
+  }
+  function loreRelationsForPerson(name, observer) {
+    try {
+      const nm = loreResolveName(name);
+      if (!nm) return [];
+      const obs = observer || nm;
+      const out = [], seen = {};
+      const ov = loreRelationOverrides(obs);
+      /* 玩家关系私设优先排在最前面，并覆盖同一对角色之间的原作关系 */
+      Object.keys(ov).forEach(k => {
+        const r = ov[k];
+        if (r.a !== nm && r.b !== nm) return;
+        const other = r.a === nm ? r.b : r.a;
+        if (seen[other]) return; seen[other] = 1;
+        out.push({ other, role: loreRelationKindOf(r.text) || '私设关系', text: r.text, overridden: true });
+      });
+      if (mhaWorldActive()) {
+        MHA_RELATION_GRAPH.forEach(r => {
+          if (r.a !== nm && r.b !== nm) return;
+          const k = lorePairKey(r.a, r.b);
+          if (ov[k]) return;
+          const other = r.a === nm ? r.b : r.a;
+          if (seen[other]) return; seen[other] = 1;
+          out.push({ other, role: r.label, text: r.text, overridden: false });
+        });
+        if (nm === '相泽消太') {
+          ['绿谷出久', '爆豪胜己', '轰焦冻'].forEach(x => { if (!seen[x]) { seen[x] = 1; out.push({ other: x, role: '学生', text: '相泽消太是雄英1年A班班主任，也是TA的老师。', overridden: false }); } });
+        }
+      }
+      return out;
+    } catch (e) { return []; }
+  }
+  function loreRelationPrompt(observer) {
+    try {
+      const lines = [];
+      const ov = loreRelationOverrides(observer);
+      if (mhaWorldActive()) {
+        MHA_RELATION_GRAPH.forEach(r => {
+          const k = lorePairKey(r.a, r.b);
+          if (ov[k]) return;
+          lines.push(`· ${r.a} ↔ ${r.b}：${r.text}`);
+        });
+        lines.push(`· 雄英1年A班：${MHA_1A_ROSTER.join('、')}是同班同学，班主任相泽消太，班长饭田天哉、副班长八百万百。`);
+      }
+      Object.keys(ov).forEach(k => {
+        const r = ov[k];
+        lines.push(`· ${r.a} ↔ ${r.b}（玩家私设，最高优先级，覆盖原作关系）：${r.text}`);
+      });
+      return lines.length ? '【人物关系（玩家私设优先；按关系自然相处，别把关系说反，也别假装不知道）】\n' + lines.join('\n') : '';
+    } catch (e) { return ''; }
+  }
+  function lorePersonRelationPrompt(name, observer) {
+    try {
+      const nm = loreResolveName(name);
+      if (!nm) return '';
+      const rels = loreRelationsForPerson(nm, observer || nm);
+      if (!rels.length) return '';
+      const lines = rels.slice(0, 10).map(r => `· 你与${r.other}：${r.overridden ? '玩家私设，最高优先级，覆盖原作关系；' : ''}${r.text}`);
+      return `【${nm} 的人际关系（玩家私设优先，说话办事要符合这些关系；设定原文里的人名按第一人称自然转述，不要用第三人称自称）】\n` + lines.join('\n');
+    } catch (e) { return ''; }
+  }
+  function loreOverrideNotices(entry) {
+    const notes = [];
+    try {
+      if (!entry) return notes;
+      const g = loreEntryGender(entry);
+      const canon = MHA_CANON_CHARACTERS[entry.target];
+      if (g && canon && canon.gender && canon.gender !== g) notes.push(`会覆盖原作：${entry.target} 的性别（原作${canon.gender} → 私设${g}）`);
+      const rp = loreEntryRelationPair(entry);
+      if (rp) {
+        const cr = mhaCanonRelation(rp.a, rp.b);
+        if (cr) notes.push(`会覆盖原作关系：${rp.a} ↔ ${rp.b}（${cr.label}）`);
+      }
+    } catch (e) {}
+    return notes;
+  }
+  function loreConflictCheck(entry, excludeId) {
+    const out = [];
+    try {
+      if (!entry) return out;
+      const arr = userLoreEntries().filter(x => x && x.id !== excludeId && x.id !== entry.id);
+      const g = loreEntryGender(entry);
+      if (g && entry.target) {
+        arr.forEach(x => {
+          if (x.target !== entry.target) return;
+          const xg = loreEntryGender(x);
+          if (xg && xg !== g) out.push({ kind: 'gender', id: x.id, title: '性别设定冲突', detail: `「${entry.target}」已有性别私设「${x.content}」，后保存的「${entry.content}」会覆盖它。` });
+        });
+      }
+      const rp = loreEntryRelationPair(entry);
+      if (rp) {
+        arr.forEach(x => {
+          const px = loreEntryRelationPair(x);
+          if (!px || px.key !== rp.key) return;
+          if (String(x.content).trim() === String(entry.content).trim()) return;
+          out.push({ kind: 'relation', id: x.id, title: '关系设定冲突', detail: `${rp.a} ↔ ${rp.b} 已有关系私设「${x.content}」，后保存的「${entry.content}」会覆盖它。` });
+        });
+      }
+    } catch (e) {}
+    return out;
+  }
+  function loreExistingConflictCount() {
+    try {
+      const arr = userLoreEntries(); const seen = {}; let n = 0;
+      arr.forEach(e => loreConflictCheck(e).forEach(c => { const k = c.kind + '|' + c.detail; if (!seen[k]) { seen[k] = 1; n++; } }));
+      return n;
+    } catch (e) { return 0; }
+  }
+  function loreEffectStatus() {
+    try {
+      const arr = userLoreEntries();
+      const world = arr.filter(e => (e.scope || 'world') !== 'secret').length;
+      const secret = arr.length - world;
+      const relEntries = arr.filter(e => (e.type === 'relationship' || loreContentIsRelation(e.content)) && loreEntryRelationPair(e)).length;
+      const genderTargets = [], voiceTargets = [];
+      arr.forEach(e => {
+        if (loreEntryGender(e)) { if (genderTargets.indexOf(e.target) < 0) genderTargets.push(e.target); }
+        const c = String(e.content || '');
+        if (/(说话|语气|口癖|口头禅|撒娇|软萌|温柔|粘人|黏人|波浪|～|~|尾音|语调|声线|称呼|叫玩家)/.test(c)) { if (voiceTargets.indexOf(e.target) < 0) voiceTargets.push(e.target); }
+      });
+      const names = {};
+      try { if (state.char && state.char.name) names[state.char.name] = 1; (state.contacts || []).forEach(c => { if (c && c.name) names[c.name] = 1; }); } catch (e) {}
+      let visibleTargets = 0;
+      Object.keys(names).forEach(nm => { if (arr.some(e => e.target === nm && loreEntryVisibleTo(e, nm))) visibleTargets++; });
+      const llm = !!(state.settings && state.settings.useLLM);
+      const mha = mhaWorldActive();
+      const hasAny = arr.length > 0;
+      const mod = (name, ok, detail) => ({ name, ok: hasAny && !!ok, detail: hasAny ? detail : '还没有私设' });
+      const modules = [
+        mod('主聊天', world > 0, world > 0 ? `已注入 ${world} 条全局设定` : '只有秘密私设，主聊天不会显示'),
+        mod('联系人私聊', world > 0 || visibleTargets > 0, world > 0 ? '世界观与角色设定都会带入' : (visibleTargets ? `${visibleTargets} 个角色可见对应私设` : '当前联系人看不到这些秘密')),
+        mod('群聊', world > 0 || secret > 0, world > 0 ? '已注入群聊提示词' : '秘密只给群内在场且知道的人'),
+        mod('朋友圈/微博/小红书', world > 0, world > 0 ? '世界观与关系会带入生成' : '秘密不对外公开'),
+        mod('NPC 手机', world > 0 || visibleTargets > 0, world > 0 ? '已接入（清缓存后重生成）' : (visibleTargets ? '按可见私设生成' : '暂无可用的可见私设')),
+        mod('口袋柜柜', world > 0 || relEntries > 0 || genderTargets.length > 0, '角色对话与关系会读取私设')
+      ];
+      return { total: arr.length, world, secret, relationEntries: relEntries, genderTargets, voiceTargets, llm, mha, modules, conflicts: loreExistingConflictCount() };
+    } catch (e) { return null; }
+  }
+  function loreClearCachesAndRefresh() {
+    const res = { phones: 0, intents: 0 };
+    try { res.phones = Object.keys(state.npcPhones || {}).length; state.npcPhones = {}; } catch (e) {}
+    try {
+      Object.keys(state.npcs || {}).forEach(nm => {
+        const n = state.npcs[nm]; if (!n) return;
+        if (mhaVoiceOf(nm) || loreGenderOverrideOf(nm, null) || loreRelationEntries(null).some(r => r.a === nm || r.b === nm)) {
+          if (n.intent || n.intentDay || n.intentSrc) { delete n.intent; delete n.intentDay; delete n.intentSrc; delete n.intentUntil; res.intents++; }
+        }
+      });
+    } catch (e) {}
+    try { applyLoreToStoredProfiles(); } catch (e) {}
+    try { saveState(); } catch (e) {}
+    return res;
   }
   function loreGlobalPromptText() {
     try {
@@ -1927,6 +2243,8 @@
       const parts = [];
       const prof = loreProfilesForText(hay, name, { observerName: name, includeCore: false });
       if (prof) parts.push('【人物当前设定（玩家私设优先级最高，不要沿用被覆盖的原作性别/设定）】\n' + prof);
+      const rel = lorePersonRelationPrompt(name, name);
+      if (rel) parts.push(rel);
       const sec = loreSecretPromptText(name);
       if (sec) parts.push(sec);
       const bk = mhaBookPrompt(hay, [name], 5, { skipBase: true });
@@ -1955,6 +2273,8 @@
         });
       }
       if (secs.length) parts.push('【群里的秘密信息（只让知道的人知道，其他人不能表现得全知）】\n' + secs.slice(0, 8).join('\n'));
+      const lr = loreRelationPrompt(null);
+      if (lr) parts.push(lr);
       const bk = mhaBookPrompt(hay, names, 5, { skipBase: true });
       if (bk) parts.push(bk);
       return parts.join('\n');
@@ -1965,6 +2285,8 @@
       let t = String((state && state.world && state.world.worldview) || '').trim();
       const lg = loreGlobalPromptText();
       if (lg) t += (t ? '\n' : '') + lg;
+      const lr = loreRelationPrompt(null);
+      if (lr) t += (t ? '\n' : '') + lr;
       if (mhaWorldActive()) {
         const base = MHA_WORLD_BOOK.filter(e => e.base && !e.secret);
         if (base.length) t += (t ? '\n' : '') + '【雄英 / MHA 世界观基础（公开常识）】\n' + base.map(e => `· 【${e.title}】${e.text}`).join('\n');
@@ -14747,6 +15069,7 @@
 
 /* ================= 世界书 / 我的私设管理 ================= */
   let wbkTab = 'lore';
+  let wbkConflictArmed = '';
   let wbkEditingId = '';
   function applyLoreToStoredProfiles() {
     try {
@@ -14890,25 +15213,99 @@
     box.innerHTML = '<div class="wbk-hint">原作资料为只读参考。若和「我的私设」冲突，一律以我的私设为准；带「秘密」标记的条目只会在该知道的人面前出现，不会让普通 NPC 全知。</div>' +
       Object.keys(groups).map(cat => `<div class="wbk-canon-group"><h5>${esc(cat)}</h5>${groups[cat].map(e => `<div class="wbk-canon-item"><b>${esc(e.title)}${e.secret ? '<em>秘密</em>' : ''}</b><span>${esc(e.text)}${e.secret && e.knowers && e.knowers.length ? '（知道的人：' + esc(e.knowers.join('、')) + '）' : ''}</span></div>`).join('')}</div>`).join('');
   }
+  function renderWorldBookRelations() {
+    const box = $('#wbk-relation-pane'); if (!box) return;
+    const ov = loreRelationOverrides(null);
+    const rows = [];
+    try {
+      if (mhaWorldActive()) {
+        MHA_RELATION_GRAPH.forEach(r => {
+          const k = lorePairKey(r.a, r.b); if (ov[k]) return;
+          rows.push(`<div class="wbk-rel-item"><div class="wbk-rel-head"><b>${esc(r.a)} ↔ ${esc(r.b)}</b><span class="wbk-rel-tag">原作</span></div><p>${esc(r.text)}</p></div>`);
+        });
+      }
+      Object.keys(ov).forEach(k => {
+        const r = ov[k];
+        rows.push(`<div class="wbk-rel-item over"><div class="wbk-rel-head"><b>${esc(r.a)} ↔ ${esc(r.b)}</b><span class="wbk-rel-tag over">玩家私设 · 覆盖</span></div><p>${esc(r.text)}</p></div>`);
+      });
+      if (mhaWorldActive()) rows.push(`<div class="wbk-rel-item"><div class="wbk-rel-head"><b>雄英1年A班</b><span class="wbk-rel-tag">原作</span></div><p>${esc(MHA_1A_ROSTER.join('、'))}是同班同学；班主任相泽消太，班长饭田天哉、副班长八百万百。</p></div>`);
+    } catch (e) {}
+    box.innerHTML = '<div class="wbk-hint">这里是当前生效的人际关系：原作关系打底，玩家关系私设在同一条上直接覆盖。添加方式：切到「我的私设」，对象填一个角色（如「爆豪胜己」），内容写「和绿谷出久在交往」；或对象填「关系」、内容写「轰焦冻是爆豪胜己的哥哥」。关系会同步到聊天、群聊、朋友圈、NPC 手机、小红书和口袋柜柜。</div>' +
+      (rows.length ? rows.join('') : '<div class="wbk-empty">还没有关系设定。</div>');
+  }
+  function wbkDraftEntry() {
+    try {
+      const target = (($('#wbk-target') && $('#wbk-target').value) || '').trim().slice(0, 16) || '世界';
+      const content = (($('#wbk-content') && $('#wbk-content').value) || '').trim().slice(0, 200);
+      if (!content) return null;
+      const type = ($('#wbk-type') && $('#wbk-type').value) || 'auto';
+      const scope = ($('#wbk-scope') && $('#wbk-scope').value) === 'secret' ? 'secret' : 'world';
+      const knowers = scope === 'secret' ? loreSplitKnowers(($('#wbk-knowers') && $('#wbk-knowers').value) || '') : [];
+      return loreNormalizeEntry({ id: wbkEditingId || undefined, target, content, type, scope, knowers, source: 'manual' }, { source: 'manual' });
+    } catch (e) { return null; }
+  }
+  function wbkShowConflict(entry, conflicts, armed) {
+    const box = $('#wbk-conflict'); if (!box) return;
+    const notices = loreOverrideNotices(entry);
+    if (!conflicts.length && !notices.length) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+    let html = '';
+    if (conflicts.length) {
+      html += `<b>⚠ 检测到冲突（后保存的会覆盖前面的）</b>` + conflicts.map(c => `<div>· ${esc(c.detail)}</div>`).join('');
+      if (armed) html += '<div class="info">· 再点一次「确认覆盖」就会保存，旧的那条冲突私设会被新私设替换。</div>';
+    }
+    if (notices.length) html += notices.map(n => `<div class="info">· ${esc(n)}</div>`).join('');
+    box.innerHTML = html;
+    box.classList.remove('hidden');
+  }
+  function wbkRefreshConflictPreview() {
+    try {
+      wbkConflictArmed = '';
+      const bt = $('#wbk-add'); if (bt) bt.textContent = wbkEditingId ? '保存修改' : '保存设定';
+      const entry = wbkDraftEntry();
+      if (!entry) { wbkShowConflict(null, [], false); return; }
+      wbkShowConflict(entry, loreConflictCheck(entry, wbkEditingId || null), false);
+    } catch (e) {}
+  }
+  function renderWbkStatus() {
+    const el = $('#wbk-status'); if (!el) return;
+    const st = loreEffectStatus();
+    if (!st) { el.innerHTML = ''; return; }
+    const chips = st.modules.map(m => `<span class="wbk-mod ${m.ok ? 'ok' : 'off'}" title="${esc(m.detail)}">${m.ok ? '✓' : '—'} ${esc(m.name)}</span>`).join('');
+    const sub = st.total ? `${st.relationEntries ? `关系型 ${st.relationEntries} 条 · ` : ''}${st.genderTargets.length ? `性别覆盖 ${st.genderTargets.length} 人 · ` : ''}${st.voiceTargets.length ? `语气覆盖 ${st.voiceTargets.length} 人 · ` : ''}${st.mha ? 'MHA 世界观已启用' : 'MHA 世界观未启用'}` : '';
+    el.innerHTML = `<div class="wbk-status-card">
+      <div class="wbk-status-head"><b>私设生效检查</b><span>${st.total ? `${st.total} 条（全局 ${st.world} · 秘密 ${st.secret}）` : '还没有私设'}</span></div>
+      ${sub ? `<div class="wbk-status-sub">${esc(sub)}</div>` : ''}
+      <div class="wbk-mod-list">${chips}</div>
+      ${st.conflicts ? `<div class="wbk-warn">⚠ 现有私设里有 ${st.conflicts} 处冲突：后设置的会覆盖先设置的。</div>` : ''}
+      ${st.total && !st.llm ? '<div class="wbk-warn soft">当前未开启 LLM：私设只会影响本地替换文本；开启 LLM 后对话、朋友圈和 NPC 手机才会按私设生成。</div>' : ''}
+      <button type="button" class="wbk-clear-btn" data-wbk-clear="1">🧹 清理缓存并重新生成</button>
+      <div class="wbk-clear-tip">清理 NPC 手机、心事与角色档案缓存，并按当前私设重新生成；已发布动态保留。</div>
+    </div>`;
+  }
   function wbkResetForm() {
     wbkEditingId = '';
+    wbkConflictArmed = '';
     const t = $('#wbk-target'); if (t) t.value = '';
     const c = $('#wbk-content'); if (c) c.value = '';
     const ty = $('#wbk-type'); if (ty) ty.value = 'auto';
     const sc = $('#wbk-scope'); if (sc) sc.value = 'world';
     const kw = $('#wbk-knowers'); if (kw) kw.value = '';
     const kwWrap = $('#wbk-knowers-wrap'); if (kwWrap) kwWrap.classList.add('hidden');
+    const cf = $('#wbk-conflict'); if (cf) { cf.classList.add('hidden'); cf.innerHTML = ''; }
     const ft = $('#wbk-form-title'); if (ft) ft.textContent = '＋ 添加一条私设';
     const bt = $('#wbk-add'); if (bt) bt.textContent = '保存设定';
     const ce = $('#wbk-cancel-edit'); if (ce) ce.classList.add('hidden');
   }
   function renderWorldBookModal(tab) {
     if (tab) wbkTab = tab;
-    const lp = $('#wbk-lore-pane'), cp = $('#wbk-canon-pane');
+    const lp = $('#wbk-lore-pane'), rp = $('#wbk-relation-pane'), cp = $('#wbk-canon-pane');
     if (lp) lp.classList.toggle('hidden', wbkTab !== 'lore');
+    if (rp) rp.classList.toggle('hidden', wbkTab !== 'relation');
     if (cp) cp.classList.toggle('hidden', wbkTab !== 'canon');
     $$('#worldbook-modal [data-wbk-tab]').forEach(b => b.classList.toggle('active', b.dataset.wbkTab === wbkTab));
-    if (wbkTab === 'lore') renderWorldBookLoreList(); else renderWorldBookCanon();
+    if (wbkTab === 'lore') { renderWbkStatus(); renderWorldBookLoreList(); }
+    else if (wbkTab === 'relation') renderWorldBookRelations();
+    else renderWorldBookCanon();
   }
   function openWorldBookModal(tab) {
     const m = $('#worldbook-modal'); if (!m) return;
@@ -14930,6 +15327,22 @@
       if (!entry) return;
       const dup = arr.find(x => x.id !== entry.id && x.target === entry.target && x.content === entry.content && (x.scope || 'world') === entry.scope && (x.knowers || []).join(',') === (entry.knowers || []).join(','));
       if (dup) { toast('这条私设已经存在了', 1500); return; }
+      const conflicts = loreConflictCheck(entry, wbkEditingId || null);
+      let overwrote = 0;
+      if (conflicts.length) {
+        const fp = [entry.target, entry.content, entry.type, entry.scope].join('|');
+        if (wbkConflictArmed !== fp) {
+          wbkConflictArmed = fp;
+          wbkShowConflict(entry, conflicts, true);
+          const bt = $('#wbk-add'); if (bt) bt.textContent = '⚠ 再点一次确认覆盖';
+          const box = $('#wbk-conflict'); if (box && box.scrollIntoView) box.scrollIntoView({ block: 'nearest' });
+          toast('检测到冲突：再点一次保存，将用新私设覆盖旧设定', 2400);
+          return;
+        }
+        const delIds = {};
+        conflicts.forEach(c => { if (c.id) delIds[c.id] = 1; });
+        for (let i = arr.length - 1; i >= 0; i--) { if (delIds[arr[i].id]) { arr.splice(i, 1); overwrote++; } }
+      }
       const wasEdit = !!wbkEditingId;
       if (wasEdit) {
         const i = arr.findIndex(x => x.id === wbkEditingId);
@@ -14940,7 +15353,7 @@
       saveState();
       wbkResetForm();
       renderWorldBookModal('lore'); renderWorldBookCard();
-      toast(wasEdit ? '私设已更新' : '私设已添加，全世界生效', 1600);
+      toast(overwrote ? `已覆盖 ${overwrote} 条冲突私设，新设定生效` : (wasEdit ? '私设已更新' : (loreOverrideNotices(entry).length ? '私设已添加，已覆盖原作设定' : '私设已添加，全世界生效')), 1800);
     } catch (e) { toast('保存失败', 1500); }
   }
   function deleteWorldBookEntry(id) {
@@ -14969,6 +15382,8 @@
       const ft = $('#wbk-form-title'); if (ft) ft.textContent = '✎ 编辑私设';
       const bt = $('#wbk-add'); if (bt) bt.textContent = '保存修改';
       const ce = $('#wbk-cancel-edit'); if (ce) ce.classList.remove('hidden');
+      wbkRefreshConflictPreview();
+      const bt2 = $('#wbk-add'); if (bt2) bt2.textContent = '保存修改';
       const f = document.querySelector('.wbk-form'); if (f && f.scrollIntoView) f.scrollIntoView({ block: 'nearest' });
     } catch (e) {}
   }
@@ -14981,10 +15396,21 @@
         const tab = e.target.closest('[data-wbk-tab]'); if (tab) { renderWorldBookModal(tab.dataset.wbkTab); return; }
         const del = e.target.closest('[data-wbk-del]'); if (del) { deleteWorldBookEntry(del.dataset.wbkDel); return; }
         const ed = e.target.closest('[data-wbk-edit]'); if (ed) { editWorldBookEntry(ed.dataset.wbkEdit); return; }
+        const cl = e.target.closest('[data-wbk-clear]'); if (cl) {
+          const r = loreClearCachesAndRefresh();
+          renderWorldBookModal(wbkTab); renderWorldBookCard();
+          toast(`已清理 ${r.phones} 份 NPC 手机缓存、${r.intents} 条心事缓存；新内容会按当前私设重新生成`, 2600);
+          return;
+        }
       });
     }
     const sc = $('#wbk-scope');
     if (sc) sc.addEventListener('change', () => { const w = $('#wbk-knowers-wrap'); if (w) w.classList.toggle('hidden', sc.value !== 'secret'); });
+    ['#wbk-target', '#wbk-content', '#wbk-type', '#wbk-scope', '#wbk-knowers'].forEach(sel => {
+      const el = $(sel); if (!el) return;
+      el.addEventListener('input', wbkRefreshConflictPreview);
+      el.addEventListener('change', wbkRefreshConflictPreview);
+    });
     const add = $('#wbk-add'); if (add) add.addEventListener('click', saveWorldBookEntryFromForm);
     const ce = $('#wbk-cancel-edit'); if (ce) ce.addEventListener('click', wbkResetForm);
     const la = $('#ob-lore-add'); if (la) la.addEventListener('click', () => obLoreAddRow());
@@ -25353,6 +25779,16 @@ ${_relBriefG ? `\n群友之间的关系与记忆（可自然参考，绝不要�
       if (!nm || nm === name || nm === playerName || nm === '我' || nm === '玩家' || seen[nm]) return;
       seen[nm] = 1; out.push({ name: nm, role: p.role || '朋友' });
     };
+    /* MHA 角色：NPC 手机里的联系人优先用原作/私设关系，不塞「老同学 / 邻居」这类固定世界填充 */
+    try {
+      if (mhaWorldActive() || mhaVoiceOf(name)) {
+        loreRelationsForPerson(name, name).forEach(r => add({ name: r.other, role: r.role || '熟人' }));
+        if (out.length < 3 && MHA_1A_ROSTER.indexOf(name) >= 0) {
+          MHA_1A_ROSTER.filter(x => x !== name).slice(0, 4).forEach(x => add({ name: x, role: '同班同学' }));
+        }
+        if (out.length) return out.slice(0, 3);
+      }
+    } catch (e) {}
     if (prof.isChar) {
       const cs = state.contacts || [];
       const cm = cs.find(x => x.id === 'c_chenmo'), sq = cs.find(x => x.id === 'c_suqing'), ly = cs.find(x => x.id === 'c_luye');
@@ -40618,7 +41054,7 @@ ${_relBriefG ? `\n群友之间的关系与记忆（可自然参考，绝不要�
     weatherNow, seasonOf, weatherTempAt, renderWeather, weatherOutingCheck, weatherJobMod,
     ensureRentLife, rentLifeDaily, rentLifeAction, renderRentLifeCard, rentDaysLeft, rentMovesForState, rentLandlordContact,
     contactRoutine, contactAwake, contactBusyNow, contactReplyDelay, customPersonaKind, customContactRelKind, customStoryLocalDef, customStoryPickTarget, startCustomStory, customStoryFireBeat, customStoryPromptFor, customStoryLLMDef, applyCustomNetLexicon, customAlgoTopic, fanNoteTag,
-    startCustomOpening, _setPendingOnboarding: p => { pendingOnboarding = p; }, _netRandom: () => NET_RANDOM, mhaWorldActive, detectMhaOpening, mhaVoicePrompt, loreVoiceOverrideOf, mhaMotiveOf, ensureMhaIntentAsync, npcIntentOf, worldBook: () => state.worldBook, userLoreEntries, effectiveProfile, loreGenderOverrideOf, loreFixGenderText, extractExplicitLore, loreProfilesForText, npcLoreContext, groupLorePrompt, mhaBookPrompt, openWorldBookModal, closeWorldBookModal, saveWorldBookEntryFromForm, deleteWorldBookEntry, editWorldBookEntry, wbkParseLines, lockEntryLine: wbkEntryLine, obLoreAddRow, obLoreCollectRows, renderWorldBookModal, renderWorldBookCard, applyLoreToStoredProfiles, _setWorldLoreEntries: entries => { state.worldBook = { userEntries: (Array.isArray(entries) ? entries : []).map(e => loreNormalizeEntry(e)).filter(Boolean) }; applyLoreToStoredProfiles(); try { state.npcPhones = {}; } catch (e) {} saveState(); }, storyPromptLine, applyCustomPlaceLexicon, applyCustomCityLexicon, buildCustomCityPack, addRumor, addAftermath, notePlayerShare, rumorLocalLine, aftermathLocalLine, spreadRumorsDaily, circleDailyTick, socialDailyTick, refreshNpcCircles, aftermathStage, rumorPromptFor, aftermathPromptFor, npcInnerPrompt, isExplicitRelayText, scheduleMentionRelay, _rumors: () => state.rumors, _aftermaths: () => state.aftermaths, _npcCircles: () => state.npcCircles, _cityPack: () => state.cityPack,
+    startCustomOpening, _setPendingOnboarding: p => { pendingOnboarding = p; }, _netRandom: () => NET_RANDOM, mhaWorldActive, detectMhaOpening, mhaVoicePrompt, worldViewText, loreVoiceOverrideOf, mhaMotiveOf, ensureMhaIntentAsync, npcIntentOf, worldBook: () => state.worldBook, userLoreEntries, effectiveProfile, loreGenderOverrideOf, loreFixGenderText, extractExplicitLore, loreProfilesForText, npcLoreContext, groupLorePrompt, mhaBookPrompt, openWorldBookModal, closeWorldBookModal, saveWorldBookEntryFromForm, deleteWorldBookEntry, editWorldBookEntry, wbkParseLines, lockEntryLine: wbkEntryLine, obLoreAddRow, obLoreCollectRows, renderWorldBookModal, renderWorldBookCard, applyLoreToStoredProfiles, loreRelationEntries, loreRelationOverrides, loreRelationBetween, loreRelationsForPerson, loreRelationPrompt, lorePersonRelationPrompt, loreConflictCheck, loreOverrideNotices, loreEffectStatus, loreClearCachesAndRefresh, npcPhonePeople, _mhaRelationGraph: () => MHA_RELATION_GRAPH, _setWorldLoreEntries: entries => { state.worldBook = { userEntries: (Array.isArray(entries) ? entries : []).map(e => loreNormalizeEntry(e)).filter(Boolean) }; applyLoreToStoredProfiles(); try { state.npcPhones = {}; } catch (e) {} saveState(); }, storyPromptLine, applyCustomPlaceLexicon, applyCustomCityLexicon, buildCustomCityPack, addRumor, addAftermath, notePlayerShare, rumorLocalLine, aftermathLocalLine, spreadRumorsDaily, circleDailyTick, socialDailyTick, refreshNpcCircles, aftermathStage, rumorPromptFor, aftermathPromptFor, npcInnerPrompt, isExplicitRelayText, scheduleMentionRelay, _rumors: () => state.rumors, _aftermaths: () => state.aftermaths, _npcCircles: () => state.npcCircles, _cityPack: () => state.cityPack,
     scanCodesForState, applyCustomJobLexicon, applyCustomMusicLexicon, renderFavorCard, renderXhsShop, openXhsProduct, xhsSearchNotes, xhsRandomLook, xhsMallRefreshLocal, xhsMallGenerateAi, xhsMallList, xhsWorldBrief, xhsLocalNotesBatch, xhsGenerateNotesViaLLM, openDyLive, updatePaycode, _commissionPool: () => COMMISSION_POOL, _dyLiveHosts: () => DY_LIVE_HOSTS, _xhsProducts: () => xhsMallList().map(xhsProductView), _huajiaPool: () => HUAJIA_POOL, _meetPlaces: () => MEET_PLACES, _cityBuddies: () => CITY_BUDDIES, _cityActivities: () => CITY_ACTIVITIES, _placeDefs: () => PLACE_DEFS, _placeSvcDefs: () => PLACE_SVC_DEFS, _ridePlaces: () => RIDE_PLACES, _regularDefs: () => REGULAR_DEFS, _r2MeetPlaces: () => R2_MEET_PLACES, _cityEventPool: () => cityEventPool(), takeoutList,
     ensureCreditState, creditRunCycle, creditBorrow, creditRepay, creditCardHtml, creditBuyInstall, CREDIT_INSTALL_ITEMS, creditInstallQuote,
     renderGallery, jbEnsureState, jbJobLevel, jbCrew, jbListHtml, openGalleryItem, renderRentLifeCard,

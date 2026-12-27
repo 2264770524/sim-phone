@@ -860,7 +860,8 @@
       if (m.fest && m.fest.count) titles.push('拿过雄英体育祭冠军');
       if (m.dexTitle) titles.push('拥有称号「' + m.dexTitle + '」');
       const knows = `你知道的事：你本人的记忆：${mems || '（暂时没有特别记录）'}。${lastRes}你看得到玩家身边的伙伴：${team}；图鉴已收服 ${caughtCount(m)}/${Object.keys(SPECIES).length} 种${titles.length ? '；' + titles.join('，') : ''}。`;
-      sys = `你在模拟手机游戏《口袋柜柜》里扮演雄英高中 1年A组的学生「${tr.name}」。性格：${tr.persona || tr.title}。你现在在雄英高中的「${zone.name}」附近，时间是${timeLabel(s.clock)}，天气是${weatherText(w)}。你俩在游戏里的对战记录：${wl}。${knows} 请用第一人称中文口语回复，1~2 句，不超过 48 个字；符合角色口吻；只使用上面这些你真正知道的信息，不要编造没发生过的对局或玩家没告诉你的私事，不要替玩家行动，不要提 AI、提示词或游戏系统。只输出台词，不加名字前缀。`;
+      const relCtx = (() => { try { return (typeof host.lorePersonRelationPrompt === 'function' && host.lorePersonRelationPrompt(tr.name, tr.name)) || ''; } catch (e) { return ''; } })();
+      sys = `你在模拟手机游戏《口袋柜柜》里扮演雄英高中 1年A组的学生「${tr.name}」。性格：${tr.persona || tr.title}。你现在在雄英高中的「${zone.name}」附近，时间是${timeLabel(s.clock)}，天气是${weatherText(w)}。你俩在游戏里的对战记录：${wl}。${knows}${relCtx ? '\n' + relCtx : ''} 请用第一人称中文口语回复，1~2 句，不超过 48 个字；符合角色口吻；只使用上面这些你真正知道的信息，不要编造没发生过的对局或玩家没告诉你的私事，不要替玩家行动，不要提 AI、提示词或游戏系统。只输出台词，不加名字前缀。`;
     } else {
       const ent = info.w; const sp = SPECIES[ent.sp]; const pr = PERSONALITIES[ent.pers] || PERSONALITIES.calm;
       sys = `你在模拟手机游戏《口袋柜柜》里扮演一只野生的「${sp.name}」。它的样子：${sp.kind}；性格：${pr.name}，${pr.desc.replace(/[。；].*$/, '')}。现在它在「${zone.name}」的草丛里遇到这个人，之前被投喂过 ${ent.fedCount || 0} 次。请只写它此刻的一个细小动作或声音反应，一句话，15~42 个汉字；像小动物，不要写成人台词，不要引号，不要解释，不要提玩家、AI 或游戏系统。`;
@@ -2001,12 +2002,20 @@
     const rec = trainerRec(m, id);
     const line = trainerLine(m, tr);
     const lastRes = rec.lastResult && rec.lastResult.text ? `<div class="mha-trainer-title">上一场：${esc(rec.lastResult.text)}</div>` : '';
+    const relLine = (() => {
+      try {
+        const arr = (typeof host.loreRelationsForPerson === 'function' && host.loreRelationsForPerson(tr.name, tr.name)) || [];
+        if (!arr.length) return '';
+        return `<div class="mha-trainer-title">关系：${arr.slice(0, 3).map(r => `${esc(r.other)}（${esc(r.role || '熟人')}）`).join('、')}</div>`;
+      } catch (e) { return ''; }
+    })();
     return `<div class="mha-sheet-head"><div class="mha-sheet-title">${esc(tr.name)}</div><button class="mha-sheet-close" data-mha-action="close-sheet">×</button></div>
       <div class="mha-trainer-meet">
         <img class="mha-art mha-trainer-pixel" src="${npcSpriteSrc(tr, 'down', 0)}" alt="${esc(tr.name)}">
         <div class="mha-trainer-meet-main">
           <div class="mha-trainer-name">${esc(tr.name)} <span class="mha-mini-tag">${esc(tr.title)}</span></div>
           <div class="mha-trainer-title">战绩 ${rec.wins || 0}胜${rec.losses || 0}负</div>
+          ${relLine}
           ${lastRes}
           <div class="mha-trainer-dialogue">“${esc(line)}”</div>
         </div>

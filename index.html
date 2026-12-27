@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>小手机 · 模拟人生</title>
-<link rel="stylesheet" href="app.css?v=mha14">
+<link rel="stylesheet" href="app.css?v=mha15">
 <link rel="stylesheet" href="mha.css?v=mha9">
 </head>
 <body>
@@ -2176,10 +2176,12 @@
       <h4><span>世界书 · 我的设定</span><button type="button" data-wbk-close="1">✕</button></h4>
       <div class="wbk-tabs">
         <button type="button" data-wbk-tab="lore" class="active">我的私设</button>
+        <button type="button" data-wbk-tab="relation">关系图谱</button>
         <button type="button" data-wbk-tab="canon">原作资料</button>
       </div>
       <div id="wbk-lore-pane">
-        <div class="wbk-hint">玩家私设 = 世界最高优先级事实，默认全世界生效。冲突时直接替换原作字段（例如把爆豪胜己设为女生，所有人都会用「她」称呼）；只有选「仅指定人知道」时才当秘密。</div>
+        <div class="wbk-hint">玩家私设 = 世界最高优先级事实，默认全世界生效。冲突时直接替换原作字段（例如把爆豪胜己设为女生，所有人都会用「她」称呼）；只有选「仅指定人知道」时才当秘密。关系私设可直接写「对象：爆豪胜己 / 内容：和绿谷出久在交往」。</div>
+        <div id="wbk-status"></div>
         <div id="wbk-lore-list"></div>
         <div class="wbk-form">
           <div class="wbk-form-title" id="wbk-form-title">＋ 添加一条私设</div>
@@ -2189,17 +2191,19 @@
               <option value="auto">自动识别</option><option value="gender">性别</option><option value="identity">身份</option><option value="age">年龄</option><option value="appearance">外貌</option><option value="personality">性格</option><option value="experience">经历</option><option value="like">喜好</option><option value="relationship">关系</option><option value="world">世界规则</option><option value="other">其他</option>
             </select></div>
           </div>
-          <div><label>设定内容</label><textarea id="wbk-content" maxlength="200" placeholder="例如：是女生，性格和胜负欲保持原作"></textarea></div>
+          <div><label>设定内容</label><textarea id="wbk-content" maxlength="200" placeholder="例如：是女生，性格和胜负欲保持原作；关系例：和绿谷出久在交往"></textarea></div>
           <div class="wbk-row2">
             <div><label>可见范围</label><select id="wbk-scope"><option value="world">全世界（默认）</option><option value="secret">只有指定的人知道</option></select></div>
             <div id="wbk-knowers-wrap" class="hidden"><label>谁知道（逗号分隔）</label><input id="wbk-knowers" type="text" maxlength="80" placeholder="绿谷出久,轰焦冻"></div>
           </div>
+          <div id="wbk-conflict" class="wbk-conflict hidden"></div>
           <div style="display:flex;gap:8px;margin-top:8px">
             <button type="button" id="wbk-add" class="wbk-primary">保存设定</button>
             <button type="button" id="wbk-cancel-edit" class="wbk-ghost hidden">取消编辑</button>
           </div>
         </div>
       </div>
+      <div id="wbk-relation-pane" class="hidden"></div>
       <div id="wbk-canon-pane" class="hidden"></div>
     </div>
   </div>
@@ -2330,8 +2334,8 @@
   <div id="toast"></div>
 </div>
 
-<script src="app.js?v=mha26"></script>
+<script src="app.js?v=mha27"></script>
 <script src="mha-data.js?v=mha11"></script>
-<script src="mha.js?v=mha15"></script>
+<script src="mha.js?v=mha16"></script>
 </body>
 </html>
