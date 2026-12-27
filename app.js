@@ -1453,7 +1453,7 @@
   };
   const MHA_SPEAK_POOLS = {
     '爆豪胜己': {
-      busy: ['刚把手套摘了才看到。', '训练刚收尾，腾出手了。', '刚才在练，没看手机。'],
+      busy: ['等会儿。', '手头还差点，晚点说。', '现在没空。'],
       missed_call: ['刚才在训练，没接到。', '手上有事，没听见。', '在忙，怎么了。'],
       away: ['在外面，有事说。', '训练场这边，晚点回。', '有事？回去说。'],
       in_busy: ['还差一点收尾，等会儿。', '停下来了，说。'],
@@ -1468,7 +1468,7 @@
       group_ack: ['随你们。', '没意见。', '行。', '你们定。']
     },
     '绿谷出久': {
-      busy: ['刚才在记笔记，才看到。', '训练刚停，手还发酸。', '那个、刚才没看手机。'],
+      busy: ['稍等一下，手上还有点事。', '等我一下，很快。', '现在不太方便。'],
       missed_call: ['抱歉，刚才在训练没接到。', '手机静音了，没听见。'],
       away: ['我在外面，晚点回你。', '训练场这边，回去再说。'],
       in_busy: ['还有一点收尾，等会儿。', '刚停下来，怎么了？'],
@@ -1483,7 +1483,7 @@
       group_ack: ['我都可以。', '我听着呢。', '这个我赞同。', '回头细说？']
     },
     '轰焦冻': {
-      busy: ['刚把训练记录写完，才看到。', '刚才在收温度，腾不开手。', '嗯，刚看手机。'],
+      busy: ['嗯，等会儿。', '现在不太方便。', '晚点说。'],
       missed_call: ['刚才没听见。', '在训练，没接到。'],
       away: ['在外面，晚点说。', '有事？回去再讲。'],
       in_busy: ['还有一点收尾。', '刚停，有事？'],
@@ -1498,7 +1498,7 @@
       group_ack: ['我都可以。', '没意见。', '可以。']
     },
     '丽日御茶子': {
-      busy: ['刚才在帮忙，才看到。', '抱歉，手机没在手边。'],
+      busy: ['等一下，我这边还有点事。', '稍等，马上。'],
       missed_call: ['刚才没听见，抱歉。', '手机静音了。'],
       away: ['我在外面，晚点回你。', '现在不太方便，回去说。'],
       in_busy: ['还有一点事，等会儿。', '刚停下来。'],
@@ -1508,7 +1508,7 @@
       ack: ['嗯嗯，我在听。', '然后呢？', '好呀。'], plain_ack: ['嗯。', '好。'], group_ack: ['我都可以。', '我听着呢。', '这个我赞同。']
     },
     '饭田天哉': {
-      busy: ['刚才在处理班级事务，才看到。', '抱歉，刚才不方便看手机。'],
+      busy: ['请稍等，我手边还有事。', '现在不太方便，稍后回复你。'],
       missed_call: ['刚才没接到，失礼了。', '在忙班级事务。'],
       away: ['我现在在外面，晚点回复你。'], in_busy: ['手边还有事，稍等。'],
       plain_away: ['晚点回复你。'], plain_busy: ['稍等。'], plain_in_busy: ['有什么事？'],
@@ -1517,7 +1517,7 @@
       ack: ['我明白了。', '请继续。', '记下了。'], plain_ack: ['明白了。', '好的。'], group_ack: ['我没有意见。', '请继续。', '可以。']
     },
     '切岛锐儿郎': {
-      busy: ['刚练完一组，喘口气才看到。', '硬质化刚收回来，手还麻着。'],
+      busy: ['等会儿！手上还有事。', '稍等一下！'],
       missed_call: ['刚才在训练，没接到！', '没听见，抱歉！'],
       away: ['我在外面，晚点回你！'], in_busy: ['还有一组，等会儿！'],
       plain_away: ['晚点说！'], plain_busy: ['等会儿！'], plain_in_busy: ['怎么了？'],
@@ -1526,7 +1526,7 @@
       ack: ['嗯，我在听！', '然后呢？', '好！'], plain_ack: ['嗯！', '好！'], group_ack: ['我都行！', '没意见！']
     },
     '上鸣电气': {
-      busy: ['刚才在打游戏，没看手机。', '手机扔一边了，才看到。'],
+      busy: ['等我一下，手上有点事。', '等会儿，先忙完。'],
       missed_call: ['刚才没听见！', '在忙，没接到。'],
       away: ['我在外面，晚点回。'], in_busy: ['等我这把打完。'],
       plain_away: ['晚点说。'], plain_busy: ['等会儿。'], plain_in_busy: ['咋了？'],
@@ -1535,7 +1535,7 @@
       ack: ['嗯嗯，然后呢？', '好嘞。'], plain_ack: ['嗯。', '好。'], group_ack: ['我都行。', '你们定。']
     },
     '蛙吹梅雨': {
-      busy: ['刚才在忙，才看到。', '嗯，现在有空了。'],
+      busy: ['等一下，有点事。', '现在不太方便。'],
       missed_call: ['刚才没接到。', '手机没在手边。'],
       away: ['我在外面，晚点说。'], in_busy: ['还有一点事。'],
       plain_away: ['晚点说。'], plain_busy: ['等会儿。'], plain_in_busy: ['怎么了？'],
@@ -1544,7 +1544,7 @@
       ack: ['嗯，我在听。呱。', '然后呢？'], plain_ack: ['嗯。', '知道了。'], group_ack: ['我都可以。', '我听着呢。']
     },
     '八百万百': {
-      busy: ['刚才在看书，才看到。', '抱歉，刚才不太方便。'],
+      busy: ['稍等，我手上还有点事。', '现在不太方便，晚点回复。'],
       missed_call: ['刚才没听见，抱歉。', '手机静音了。'],
       away: ['我在外面，晚点回复你。'], in_busy: ['还有一点内容没看完。'],
       plain_away: ['晚点说。'], plain_busy: ['稍等。'], plain_in_busy: ['怎么了？'],
@@ -1554,7 +1554,7 @@
     }
   };
   const MHA_SPEAK_DEFAULT = {
-    busy: ['刚腾出手，才看到。'], missed_call: ['刚才不方便，没接到。'], away: ['现在在外面，晚点说。'],
+    busy: ['现在有点不方便，晚点说。'], missed_call: ['刚才不方便，没接到。'], away: ['现在在外面，晚点说。'],
     in_busy: ['手边还有事，等会儿。'], plain_away: ['晚点说。'], plain_busy: ['等会儿。'], plain_in_busy: ['刚停，怎么了。'],
     sleep: ['睡了，明天说。'], greet: ['有事？', '怎么了？'], ambient: ['在忙自己的事。'],
     ack: ['嗯。', '知道了。', '然后呢？'], plain_ack: ['嗯。', '知道了。'], group_ack: ['都可以。', '没意见。']
@@ -2898,9 +2898,7 @@
     try { reply = await askLLM(true); } catch (e) { console.warn('[chat] wake LLM failed:', e); }
     const lastUser = [...state.chat].reverse().find(m => m.role === 'user');
     if (!reply) {
-      reply = '昨晚睡着了，才看到消息。' + (lastUser ? `你说的「${lastUser.text.slice(0, 12)}${lastUser.text.length > 12 ? '…' : ''}」我看见啦，等会儿慢慢回你。` : '');
-    } else if (!/醒|睡|才看到|昨晚|抱歉|晚回/.test(reply)) {
-      reply = pick(['昨晚睡着了，才看到消息。', '昨晚睡太沉了，才看到。']) + reply;
+      reply = (lastUser ? `你说的「${lastUser.text.slice(0, 12)}${lastUser.text.length > 12 ? '…' : ''}」我看到了，等会儿慢慢回你。` : '刚醒。');
     }
     state.chat = state.chat.filter(m => m.role !== 'system');
     pushAssistant(reply, { relation: 1 });
@@ -4446,6 +4444,12 @@
     elder: ['家里安静下来，电视声音调小了一点', '阳台的花刚浇过，叶子上还挂着水', '等会儿出去走两圈，顺便买点菜', '茶还热着，坐一会儿再说'],
     home: ['房间刚收拾过，空气里清爽了一点', '今天按自己的节奏来', '窗开着一条缝，风不冷不热', '先把手边的事做完，再想别的']
   };
+  const NPC_SPEAK_BUSY_PLAIN = [
+    '现在有点不方便，晚点回你。',
+    '手上还有事，等我一下。',
+    '等我一会儿，忙完就回。',
+    '这边有点事，回头细说。'
+  ];
   const NPC_SPEAK_CAT = {
     art: ['刚把手上那笔颜色收住才看到消息。', '画笔还夹在指间，看到就回了。', '刚才在对稿子，手机扣在一边没留意。', '手边这页刚收尾，总算能抬头看消息了。'],
     work: ['刚从一堆事里抬起头，看到你消息了。', '刚才在赶手上的事，现在能回你两句。', '电脑刚合上，手机这才亮起来。', '手头那段刚弄完，才腾出手看手机。'],
@@ -4598,15 +4602,6 @@
       if (o.extra && Array.isArray(o.extra)) o.extra.forEach(x => out.push(x));
       return out.filter(x => x && !/^(在忙|正在忙|忙|没事|闲着|无聊)/.test(x) && !/在忙自己的事|忙手上的活/.test(x));
     }
-    const mh = npcPhoneMhaHints(name);
-    if (mh) {
-      if (kind === 'busy_excuse' || kind === 'missed_message' || kind === 'busy_reply') {
-        if (name === '绿谷出久') out.push('刚才在记笔记，笔还没收好才看到。', '训练刚停一下，手还在发酸就回你了。');
-        else if (name === '爆豪胜己') out.push('刚把手套摘了才看到。', '训练刚收尾，腾出手了。');
-        else if (name === '轰焦冻') out.push('刚把训练记录写完，才看手机。', '刚才在收温度，腾不开手。');
-        else if (name === '切岛锐儿郎') out.push('刚练完一组，喘口气才看到消息。', '硬质化刚收回来，手还麻着就回了。');
-      }
-    }
     let personaKind = '';
     try {
       const isChar = !!(state.char && state.char.name === name);
@@ -4615,9 +4610,7 @@
     } catch (e) {}
     const addCat = (bank) => { if (bank && bank[cat]) bank[cat].forEach(x => out.push(x)); };
     if (kind === 'busy_excuse' || kind === 'missed_message' || kind === 'busy_reply') {
-      addCat(NPC_SPEAK_CAT);
-      if (personaKind && NPC_SPEAK_PERSONA[personaKind]) NPC_SPEAK_PERSONA[personaKind].forEach(x => out.push(x));
-      if (kind !== 'busy_reply') NPC_SPEAK_TIME[npcTimeCueOf(h)].forEach(x => out.push(x));
+      NPC_SPEAK_BUSY_PLAIN.forEach(x => out.push(x));
     } else if (kind === 'missed_call') {
       addCat(NPC_SPEAK_CAT);
       out.push('刚才手上不方便接，现在回你。', '手机静音了没听见，怎么了？', '刚腾出手就看见未接来电了。');
@@ -4632,10 +4625,10 @@
     } else if (kind === 'plain_away') {
       out.push('我在外面，晚点回你。', '现在不太方便，回去说。', '人在外头，等会儿再聊。');
     } else if (kind === 'plain_busy') {
-      addCat(NPC_SPEAK_CAT);
+      NPC_SPEAK_BUSY_PLAIN.forEach(x => out.push(x));
       out.push('手边还有事，晚点回你。', '等我把这阵忙完。');
     } else if (kind === 'plain_in_busy') {
-      addCat(NPC_SPEAK_CAT);
+      NPC_SPEAK_BUSY_PLAIN.forEach(x => out.push(x));
       out.push('手边有点事，等下说。', '刚停一下，怎么了？');
     } else if (kind === 'sleep') {
       out.push('已经睡下了，明早再回你。', '困得眼睛都睁不开了，明天说。', '睡了睡了，你也早点休息。');
@@ -4655,7 +4648,12 @@
       out.push('我都可以，你们定。', '我听着呢。', '这个我赞同。', '回头细说？', '嗯嗯，我在。');
     }
     if (o.extra && Array.isArray(o.extra)) o.extra.forEach(x => out.push(x));
-    return out.filter(x => x && !/^(在忙|正在忙|忙|没事|闲着|无聊)/.test(x) && !/在忙自己的事|忙手上的活/.test(x));
+    let _out = out.filter(x => x && !/^(在忙|正在忙|忙|没事|闲着|无聊)/.test(x) && !/在忙自己的事|忙手上的活/.test(x));
+    if (kind === 'busy_excuse' || kind === 'missed_message' || kind === 'busy_reply' || kind === 'plain_busy' || kind === 'plain_in_busy') {
+      _out = _out.filter(x => !/刚才在|刚在|才看到|刚看到|刚拿起|刚腾出手|手机.{0,4}没看|手机.{0,4}没在手边/.test(x));
+      if (!_out.length) _out = NPC_SPEAK_BUSY_PLAIN.slice();
+    }
+    return _out;
   }
   function npcSpeakLine(name, kind, fallback, opts) {
     try {
@@ -6026,7 +6024,7 @@
           (function () { try { const wv = worldViewText(); return wv ? '世界观：' + wv : ''; } catch (e) { return ''; } })(),
           (function () { try { return npcInnerPrompt(state.char.name); } catch (e) { return ''; } })(),
           mhaAppKnowledgeText(),
-          '只发微信文字，口语、简短（1~2 句），不要动作括号或心理描写，不要套路台词；只按角色设定和已知信息说话。'
+          '只发微信文字，口语、简短（1~2 句），不要动作括号或心理描写，不要套路台词；只按角色设定和已知信息说话。不要主动报备自己刚才在做什么（如「刚在xxx / 手机没看 / 才看到消息 / 刚腾出手」），玩家没直接问就直接接话。'
         ].join('\n');
       }
     } catch (e) {}
@@ -6054,7 +6052,7 @@
       `玩家家人：${(state.player.family || []).map(f => `${f.relation}${f.name && f.name !== f.relation ? '(' + f.name + ')' : ''}：${f.desc || ''}`).join('；')}`,
       `玩家亲友：${(state.contacts || []).filter(c => !c.isChar && c.name !== state.char.name).slice(0, 8).map(c => `${c.name}(${c.relation || '朋友'})`).join('、')}`,
       `当前游戏时间：${d.getMonth() + 1}月${d.getDate()}日 ${WEEK[d.getDay()]} ${pad(d.getHours())}:${pad(d.getMinutes())}。`,
-      `你此刻的作息状态：${r.label}（${r.status}，${routineHint(r)}）。回复语气要符合这个状态，但不要每条消息都汇报自己在做什么：除非对方问起、或者需要解释为什么回得慢，否则不要主动提「在画画 / 在赶稿」这类话；就算提了，也别连续几次都用同一句；吃饭时简短；自由时间更愿意聊；洗漱后准备睡觉。还有：如果你们正在连续聊天，不要反复说「刚才在忙 / 刚看完手机 / 刚腾出手」这类解释——整段对话里最多提一次，之后就像平时一样聊天。`,
+      `你此刻的作息状态：${r.label}（${r.status}，${routineHint(r)}）。回复语气贴合这个状态即可，绝对不要主动汇报自己刚才或正在做什么，也不要用「刚在画画 / 刚才在忙 / 刚看完手机 / 刚腾出手 / 才看到消息 / 手机没看」这类话解释自己为什么回得慢——玩家没直接问你在干嘛，就直接接他的话题；玩家明确问起时，再自然、简短地回答。吃饭时简短；自由时间更愿意聊；洗漱后准备睡觉。`,
       `他现在的样子（只是给你参考，不要报数字）：看起来${wordOf(state.stats.energy, '精神挺好', '有点累', '很累很困')}，心情${wordOf(state.stats.mood, '不错', '一般', '不太高')}，${wordOf(state.stats.hunger, '应该刚吃过', '可能有点饿', '很可能一直没吃东西')}。`
     ];
     if (memFacts) lines.push(`你知道关于他的事（是长期记忆，别每次都说，合适的时候自然带一句）：\n${memFacts}`);
@@ -6070,7 +6068,7 @@
     const stl = storyPromptLine();
     if (stl) lines.push('补充：' + stl);
     if (state.charLastRecall && (state.clock - state.charLastRecall) < 60 * 60000) lines.push('补充：你刚才发了一条有点露骨/丢人的话，又赶紧撤回了。如果他问起撤回的是什么，你可以嘴硬说手滑了、没什么，或者半推半就地承认一点点（看你们现在的关系深浅）。');
-    if (pendingWake) lines.push('补充（最重要）：你昨晚睡着了，现在是刚醒来才看到玩家昨晚发来的消息。回复第一句必须先自然地提到「昨晚睡着了 / 刚醒 / 才看到」之类的话，然后再回应玩家昨晚说的内容；不要再说晚安或让对方去睡觉。');
+    if (pendingWake) lines.push('补充：玩家昨晚发来消息时你已经睡着了，现在刚醒。直接接着玩家昨晚的话题自然回应，不要硬写一段解释或报备；如果合适，最多简短带一句「刚醒」，不要反复提昨晚睡着了。也不要说晚安或让对方去睡觉。');
     const _npcRelChar = npcRelBrief(state.char && state.char.name);
     if (_npcRelChar) lines.push('你和身边这些人的关系与记忆（你可以知道，但别直接报分数，也别一次全说出来，合适才自然带一句）：\n' + _npcRelChar);
     try { const _cpChar = cityPackPromptForLLM(); if (_cpChar) lines.push(_cpChar); } catch (e) {}
@@ -6496,13 +6494,6 @@
     m.pending = (m.pending || 0) + 1;
     setTimeout(() => { digestMemories(); }, 400);
   }
-  const BUSY_EXCUSE = [
-    '刚在画画，手上都是颜料，等我擦一下。',
-    '刚洗了个手才看到消息。',
-    '手机扣在桌上没看，刚拿起来。',
-    '刚才在忙别的，没顾上看手机。',
-    '刚下楼取了个快递，回来才看到。'
-  ];
   const CHAR_REGRET = [
     '其实我今天一直在想你。',
     '刚刚想跟你说……你要是能在我旁边就好了。',
@@ -6510,11 +6501,6 @@
     '今天画的时候一直在想，要是你在旁边坐着就好了。'
   ];
   const CHAR_RECALL_EXCUSE = ['刚才手滑了，别在意。', '……没什么。', '输入法抽风，你当没看到。', '（假装没发生）'];
-  function busyExcuse() {
-    const nm = (state.char && state.char.name) || '';
-    const plain = typeof charRomanceOn === 'function' && !charRomanceOn();
-    return npcSpeakLine(nm, plain ? 'plain_busy' : 'busy_excuse', BUSY_EXCUSE);
-  }
   let forceNextSend = false, forceNextPersonSend = false;
   function isPhoneOffline() {
     const q = (state.settings && state.settings.quick) || {};
@@ -6645,14 +6631,6 @@
         if (xe || xc) reply = (xe || xc) + reply;
       } catch (e) {}
     }
-    /* 正在忙的时候，先来解释一句，而不是一口气把话说完 */
-    if (r.mode === 'busy' && Math.random() < 0.2 && (!state.char.lastBusyExcuseAt || state.clock - state.char.lastBusyExcuseAt > 90 * 60000)) {
-      state.char.lastBusyExcuseAt = state.clock;
-      await new Promise(res => setTimeout(res, delayMs(300, 700)));
-      state.chat.push({ role: 'assistant', text: busyExcuse(), time: fmtHM(state.clock), ts: state.clock });
-      renderChat(); renderWxList(); saveState();
-      await new Promise(res => setTimeout(res, delayMs(900, 1700)));
-    }
     setTyping(false, '对方正在输入...');
     const sweet = /喜欢|想你|爱你|抱抱|亲亲|贴贴/.test(reply);
     const burst = splitBurst(reply);
@@ -6684,14 +6662,6 @@
       setTimeout(() => { pushAssistant('……我刚刚是有点冲动。以后别让我等这么久就好。'); toast(`${state.char.name} 发来了一条消息`, 2200); }, delayMs(1200, 2200));
       addMemoryFact('你们曾经闹到差点不合适，后来和好了');
       saveState();
-    }
-    /* 她正在外面忙：先简短回一句，过一会儿忙完再补一条 */
-    if (awayNow && state.char.life) {
-      setTimeout(() => {
-        if (state.poweredOff || activitySleeping()) return;
-        pushAssistant(pick(['刚忙完，回来了。', '我这边结束啦，你刚才说到哪了？', '路上没看手机，现在可以好好聊了。']));
-        toast(`${state.char.name} 发来了一条消息`, 2200);
-      }, delayMs(6500, 11000));
     }
     /* 偶尔说漏了一句心里话，然后赶紧撤回 */
     if (ur.upset < 55 && Math.random() < 0.14) {
@@ -7406,7 +7376,7 @@
       if (!c || !q || !q.text) { delete qc[id]; return; }
       if (state.clock >= q.readyAt || contactAwake(c, hh)) {
         delete qc[id];
-        pushContactMsg(c.id, { role: 'assistant', text: '（昨晚睡着了，才看到）' + q.text, time: fmtHM(state.clock), ts: state.clock }, { incoming: true });
+        pushContactMsg(c.id, { role: 'assistant', text: q.text, time: fmtHM(state.clock), ts: state.clock }, { incoming: true });
         const open = currentApp === 'wechat' && currentPersonId === c.id && !$('#wx-person-pane').classList.contains('hidden');
         if (!open && notifEnabled('wechat')) toast(`${c.name} 发来了一条消息`, 2000);
       }
@@ -7418,7 +7388,7 @@
       const left = [];
       ent.pendingMorning.forEach(item => {
         if (hourNow >= 8 || state.clock >= (item.readyAt || 0)) {
-          const text = '（昨晚睡着了，刚看到）' + (item.text || '');
+          const text = (item.text || '');
           ent.msgs.push({ role: 'assistant', text, time: fmtHM(state.clock), ts: state.clock });
           const openNow = $('#net-pane').classList.contains('show') && currentNetId === id;
           if (openNow) renderNetChat(); else ent.unread = (ent.unread || 0) + 1;
@@ -17700,9 +17670,34 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     if (h < 24) return h + ' 小时';
     return Math.floor(h / 24) + ' 天';
   }
+  const MHA_OFFLINE_PINGS = {
+    '爆豪胜己': ['喂。', '在干嘛。', '看到回。', '啧，人呢。'],
+    '绿谷出久': ['那个……你现在有空吗？', '今天过得怎么样？', '突然想跟你说两句话。', '在吗？'],
+    '轰焦冻': ['在吗。', '有空说一声。', '……今天还好吗。'],
+    '丽日御茶子': ['在吗？今天怎么样呀。', '突然想找你聊两句。'],
+    '饭田天哉': ['你现在方便吗？', '有空请回复一下。'],
+    '切岛锐儿郎': ['在吗！最近怎么样？', '有空聊两句吗？'],
+    '上鸣电气': ['在干嘛呢？', '喂，在不在？'],
+    '蛙吹梅雨': ['在吗？呱。', '今天过得怎么样？'],
+    '八百万百': ['打扰一下，你现在有空吗？', '想问问你今天怎么样。'],
+    '欧尔麦特': ['少年，最近还好吗？', '有空聊聊吗？'],
+    '相泽消太': ['在吗。', '有事找你。'],
+    _default: ['在吗？', '看到回一下。']
+  };
   function charMissedLine(act) {
+    /* 离线回来时只发自然的一句，不强制报备“刚才在xxx / 才看到消息” */
     const nm = (state.char && state.char.name) || '';
-    return npcSpeakLine(nm, 'missed_message', ['刚腾出手才看到消息。', '手机在一边没留意，刚拿起来。', '那会儿没顾上看手机，现在看到了。']);
+    const h = new Date(state.clock).getHours();
+    try {
+      if (mhaVoiceOf(nm)) return pick(MHA_OFFLINE_PINGS[nm] || MHA_OFFLINE_PINGS._default);
+    } catch (e) {}
+    if (h < 5) return pick(['这么晚还没睡？', '睡不着，来找你说句话。']);
+    if (h < 9) return pick(['早，醒了吗？', '早。']);
+    if (h < 12) return pick(['在干嘛呢？', '上午好。']);
+    if (h < 14) return pick(['吃饭了吗？', '中午好。']);
+    if (h < 18) return pick(['下午好，忙不忙？', '在干嘛呢？']);
+    if (h < 23) return pick(['今天过得怎么样？', '在干嘛？']);
+    return pick(['还没睡吗？', '在干嘛？']);
   }
   function catchUpOffline() {
     if (!state.openingDone || sleeping) return 0;
