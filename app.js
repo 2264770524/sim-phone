@@ -320,6 +320,9 @@
     ],
     weibo: [],
     xhs: [],
+    xhsMallItems: [],
+    xhsMallSource: '',
+    xhsMallAiDay: '',
     moments: [],
     hot: [],
     wbMessages: [],
@@ -896,6 +899,12 @@
   let xhsQuery = '';
   let currentXhsProfile = '';
   let xhsGeneratingBatch = false;
+  let xhsSearchBusy = false;
+  let xhsRandomBusy = false;
+  let xhsViewMode = 'discover';
+  let xhsRandomTag = '';
+  let xhsMallLoading = false;
+  let xhsMallAutoTriedDay = '';
   let aliBillFilter = 'all';
   let currentBillIndex = -1;
   let memoQuery = '';
@@ -985,6 +994,9 @@
       const _customLoad = isCustomWorld(merged);
       if (!Array.isArray(merged.weibo)) merged.weibo = [];
       if (!Array.isArray(merged.xhs)) merged.xhs = [];
+      if (!Array.isArray(merged.xhsMallItems)) merged.xhsMallItems = [];
+      if (typeof merged.xhsMallSource !== 'string') merged.xhsMallSource = '';
+      if (typeof merged.xhsMallAiDay !== 'string') merged.xhsMallAiDay = '';
       if (!Array.isArray(merged.moments)) merged.moments = [];
       if (!Array.isArray(merged.hot)) merged.hot = [];
       if (!Array.isArray(merged.wbMessages)) merged.wbMessages = [];
@@ -7588,13 +7600,464 @@
     ['linear-gradient(135deg,#d4fc79,#96e6a1)', '🌱'],
     ['linear-gradient(135deg,#ffecd2,#fcb69f)', '🍮']
   ];
+  /* ===== 小红书世界观上下文 / AI 生成笔记 / 搜索 / 随便看看 / AI 商城 ===== */
+  function xhsIsHeroWorld() {
+    try {
+      const w = state && state.world ? state.world : {};
+      let pack = ''; try { pack = JSON.stringify(w.worldPack || '').slice(0, 2200); } catch (e) {}
+      const contacts = (state.contacts || []).map(c => (c && (c.name || '') + ' ' + (c.persona || '') + ' ' + (c.note || '')) || '').join(' ');
+      const txt = [w.worldview || '', w.city || '', (state.player && state.player.identity) || '', (state.char && state.char.name) || '', w.home || '', pack, contacts].join(' ');
+      return /雄英|英雄|个性|职业英雄|我的英雄学院|爆豪|绿谷出久|轰焦冻|切岛|USJ/.test(txt) || isMhaQuery(txt);
+    } catch (e) { return false; }
+  }
+  function xhsWorldCtx() {
+    let w = (state && state.world) || {};
+    let packText = ''; try { packText = JSON.stringify(w.worldPack || '').slice(0, 1800); } catch (e) {}
+    const m = new Date(state.clock || Date.now()).getMonth() + 1;
+    const season = m >= 3 && m <= 5 ? '春' : m >= 6 && m <= 8 ? '夏' : m >= 9 && m <= 11 ? '秋' : '冬';
+    let contactsText = ''; try { contactsText = (state.contacts || []).map(c => (c && ((c.name || '') + (c.relation ? '（' + c.relation + '）' : '') + (c.persona || '') + (c.note || ''))) || '').join('；').slice(0, 600); } catch (e) {}
+    return {
+      city: worldCity() || '杭州',
+      wv: worldViewText() || '',
+      identity: (state.player && state.player.identity) || '',
+      name: (state.player && state.player.name) || '',
+      char: (state.char && state.char.name) || '',
+      home: w.home || '',
+      season, packText, contactsText,
+      hero: false
+    };
+  }
+  function xhsWorldBrief() {
+    const w = xhsWorldCtx();
+    const hero = xhsIsHeroWorld();
+    let t = `世界观：${w.wv || (hero ? '英雄社会与雄英高中校园' : '现代都市日常')}；城市：${w.city}；玩家：${w.name || '玩家'}（${w.identity || '普通人'}）；季节：${w.season}。`;
+    if (w.home) t += ` 住处：${w.home}。`;
+    if (hero) {
+      t += ' 这是《我的英雄学院》雄英高中校园/英雄社会背景：内容要贴合雄英主校舍、1-A宿舍、后山林间、雄英食堂（猪排饭、荞麦面、辣味麻婆豆腐）、雄英体育祭、新秀杯、英雄科训练、个性等，不要出现普通写字楼/普通公司日常等违和内容。';
+      try { t += ' 手机游戏《口袋柜柜》在学生中很流行：' + mhaAppBriefText().slice(0, 520); } catch (e) {}
+    } else if (state && state.world) {
+      t += ' 本世界是玩家自定义世界观，生成内容不要出现杭州/小柚/阿岛等固定世界专有名词，除非玩家设定里本来就有。';
+    }
+    return t;
+  }
+  function xhsWorldPeople() {
+    const out = []; const add = n => { const v = String(n || '').trim(); if (v && v !== (state.player && state.player.name) && out.indexOf(v) < 0) out.push(v); };
+    const hero = xhsIsHeroWorld();
+    if (hero) ['绿谷出久', '爆豪胜己', '轰焦冻', '切岛锐儿郎', '1年A班日志', '柜柜图鉴君', '辣味战士', '雄英观察员'].forEach(add);
+    (state.contacts || []).forEach(c => { if (c && c.name) add(c.name); });
+    if (state.char && state.char.name) add(state.char.name);
+    if (!hero && typeof isCustomWorld === 'function' && isCustomWorld(state)) {
+      ['同城闲逛', '晚风记录', '周末散步的人', '街角小店的常客'].forEach(add);
+    }
+    if (!out.length) {
+      try { (NET_RANDOM && NET_RANDOM.names && NET_RANDOM.names.xhs || []).slice(0, 8).forEach(add); } catch (e) {}
+    }
+    if (!out.length) ['晚风记录', '周末散步的人', '街角小店的常客'].forEach(add);
+    return out.slice(0, 10);
+  }
+  function xhsIsKnownAuthor(name) {
+    const n = String(name || '').trim();
+    if (!n) return false;
+    if (state.char && state.char.name === n) return true;
+    if ((state.contacts || []).some(c => c && c.name === n)) return true;
+    if (xhsIsHeroWorld() && ['绿谷出久', '爆豪胜己', '轰焦冻', '切岛锐儿郎'].indexOf(n) >= 0) return true;
+    return false;
+  }
+  function xhsColorFor(name) {
+    const cs = ['#f97316', '#3b82f6', '#10b981', '#8b5cf6', '#ec4899', '#14b8a6', '#f59e0b'];
+    return cs[Math.abs(fanHash('xhscolor:' + String(name || ''))) % cs.length];
+  }
+  function xhsEmojiGrad(emoji) {
+    const map = [['🍛', '#f59e0b'], ['🌶️', '#ef4444'], ['🍜', '#f97316'], ['📒', '#22c55e'], ['🧤', '#6366f1'], ['🧸', '#fb7185'], ['🐾', '#14b8a6'], ['🏟️', '#0ea5e9'], ['☕', '#a16207'], ['📖', '#8b5cf6'], ['🧣', '#f43f5e'], ['💡', '#eab308'], ['🎨', '#ec4899'], ['🛍️', '#f97316']];
+    const hit = map.find(x => String(emoji || '').includes(x[0]));
+    if (hit) return `linear-gradient(135deg,${hit[1]}33,#fce7f3)`;
+    return XHS_COVERS[Math.abs(fanHash('xhsgrad:' + String(emoji || ''))) % XHS_COVERS.length][0];
+  }
+  function xhsMakeGenNote(x, opts) {
+    const o = opts || {};
+    const rawTitle = String((x && x.title) || '').trim().replace(/\s+/g, ' ');
+    if (!rawTitle) return null;
+    let author = String((x && x.author) || '').trim().slice(0, 16) || '小红书用户';
+    const title = rawTitle.slice(0, 30);
+    const content = String((x && x.content) || title).trim().slice(0, 480) || title;
+    const emoji = String((x && x.emoji) || '📷').trim().slice(0, 3) || '📷';
+    const likeCount = clamp(Math.floor(Number(x && x.likes)) || (Math.floor(Math.random() * 9000) + 120), 1, 999999);
+    const comments = (Array.isArray(x && x.comments) ? x.comments : []).slice(0, 3).map(cm => ({
+      author: String((cm && cm.author) || '网友').slice(0, 12),
+      text: String((cm && (cm.text || cm.content)) || '').slice(0, 60),
+      time: '刚刚', ts: state.clock, likes: Math.floor(Math.random() * 20), liked: false
+    })).filter(cm => cm.text);
+    const g2 = pick(XHS_COVERS);
+    const cover = xhsEmojiGrad(emoji);
+    const note = {
+      cover, emoji, title, author, avatar: author.slice(0, 1), color: xhsColorFor(author),
+      likes: formatCount(likeCount), likeCount, collectCount: Math.round(likeCount * 0.55),
+      liked: false, collected: false, content,
+      gallery: [{ grad: cover, emoji }, { grad: g2[0], emoji: g2[1] }],
+      comments, time: o.time || '刚刚', ts: state.clock,
+      source: o.source || '', aiQuery: o.aiQuery || '', randomTag: o.randomTag || ''
+    };
+    if (!xhsIsKnownAuthor(author)) {
+      if (!state.xhsProfiles || typeof state.xhsProfiles !== 'object') state.xhsProfiles = {};
+      if (!state.xhsProfiles[author]) {
+        state.xhsProfiles[author] = {
+          bio: String((x && x.bio) || '热爱记录生活的人').slice(0, 40),
+          followers: Math.floor(Math.random() * 30000) + 500,
+          color: xhsColorFor(author), known: false
+        };
+      }
+    }
+    return note;
+  }
+  function xhsAddGeneratedNotes(arr, opts) {
+    const o = opts || {};
+    if (!Array.isArray(arr)) return 0;
+    if (!Array.isArray(state.xhs)) state.xhs = [];
+    let added = 0;
+    const seen = new Set(state.xhs.map(n => n && (String(n.author || '') + '|' + String(n.title || ''))));
+    arr.slice(0, 8).forEach(x => {
+      const note = xhsMakeGenNote(x, o);
+      if (!note) return;
+      const key = note.author + '|' + note.title;
+      if (!o.allowDup && seen.has(key)) return;
+      seen.add(key);
+      state.xhs.unshift(note);
+      added++;
+    });
+    if (state.xhs.length > 180) state.xhs.length = 180;
+    return added;
+  }
+  function xhsLocalWorldDetail(q) {
+    const w = xhsWorldCtx();
+    const qq = String(q || '');
+    if (xhsIsHeroWorld()) {
+      if (/爆豪|爆吉|爆炸蛋子|猴chimi|辣|麻婆/.test(qq)) return '爆豪胜己从雄英主校舍出来时手上还戴着护手，顺口说食堂今天的辣味麻婆豆腐够劲；爆吉和猴chimi一闻到辣味就会凑过来，投喂反应特别有戏。';
+      if (/绿谷|麻chimi|猪排饭/.test(qq)) return '绿谷出久在后山林间训练完，把英雄分析本翻到新的一页；食堂的猪排饭刚出锅，麻chimi看见会立刻凑过去，连小绿谷都吃得头也不抬。';
+      if (/轰焦冻|轰chimi|荞麦面|半冷半燃/.test(qq)) return '轰焦冻在体育场边慢慢收着左半边的温度，提到晚饭时只说想吃荞麦面；轰chimi也一样，冷热双拼的碗一端上来就安静了。';
+      if (/口袋柜柜|英雄兽|chimi|柜柜|新秀杯|体育祭|精灵球|雄英/.test(qq)) return '雄英高中最近课间都在聊口袋柜柜：新秀杯五连胜和体育祭三项连战最难，食堂里还能看到有人给爆吉、麻chimi和轰chimi投喂对应爱吃的辣菜、猪排饭和荞麦面。';
+      return '雄英高中今天照常上课，1-A 的训练结束后，食堂的猪排饭和荞麦面窗口都排起了队；主校舍公告栏贴着体育祭倒计时，口袋柜柜的新秀杯攻略也在同学间传来传去。';
+    }
+    return `在${w.city}${w.home ? '·' + w.home : ''}的日常里，${w.season}天的风不冷不热。${w.identity ? '作为' + w.identity + '，' : ''}忙完手边的事，顺路都会留意街角的小店和路边新贴的告示。`;
+  }
+  function xhsLocalAuthorForQuery(q, i) {
+    const qq = String(q || '');
+    const hero = xhsIsHeroWorld();
+    const me = (state.player && state.player.name) || '';
+    const pickOne = arr => { const ok = arr.filter(n => n && n !== me); return ok.length ? ok[i % ok.length] : arr[0]; };
+    if (hero) {
+      if (/爆豪|爆吉|爆炸蛋子|猴chimi|麻婆|辣/.test(qq)) return pickOne(['爆豪胜己', '辣味战士', '柜柜图鉴君']);
+      if (/绿谷|麻chimi|猪排饭/.test(qq)) return pickOne(['绿谷出久', '1年A班日志', '柜柜图鉴君']);
+      if (/轰|荞麦|轰chimi/.test(qq)) return pickOne(['轰焦冻', '冷热记录', '1年A班日志']);
+      if (/柜柜|chimi|英雄兽|新秀杯|体育祭|精灵球/.test(qq)) return pickOne(['柜柜图鉴君', '辣味战士', '1年A班日志']);
+    }
+    const ppl = xhsWorldPeople();
+    const hit = (state.contacts || []).find(c => c && c.name && c.name !== me && qq.includes(c.name));
+    if (hit) return hit.name;
+    return ppl[i % ppl.length];
+  }
+  function xhsLocalNotesBatch(mode, q, tag) {
+    const w = xhsWorldCtx();
+    const hero = xhsIsHeroWorld();
+    const qq = String(q || '').trim().slice(0, 24);
+    const out = [];
+    if (mode === 'search') {
+      if (!qq) return out;
+      const detail = xhsLocalWorldDetail(qq);
+      const places = hero ? ['雄英主校舍', '1-A宿舍', '雄英食堂', '体育场边'] : [w.city + '街角', w.home || (w.city + '的街区'), w.city + '咖啡馆', w.city + '夜市'];
+      const titles = hero ? [
+        `${qq}｜雄英小记`,
+        `关于「${qq}」的一点记录`,
+        `搜「${qq}」看到的事`,
+        `${qq}｜校园里的随手记`
+      ] : [
+        `${qq}｜${w.city}日常`,
+        `关于「${qq}」的一点记录`,
+        `搜「${qq}」看到的事`,
+        `${qq}｜${w.identity || '日常'}随手记`
+      ];
+      const emojis = hero ? ['🏫', '📝', '🔍', '💬'] : ['📷', '📝', '🔍', '💬'];
+      titles.forEach((title, i) => {
+        const author = xhsLocalAuthorForQuery(qq, i);
+        const body = i === 0
+          ? `最近在${places[i]}，总听到有人聊「${qq}」。${detail}`
+          : i === 1
+            ? `把关于「${qq}」的碎片整理一下：${detail} 记完才发现，${w.season}天里这些小事还挺值得留着。`
+            : i === 2
+              ? `本来只是随手搜了一下「${qq}」，结果看到不少人在${places[i]}附近聊这个。${detail}`
+              : `今天在${places[i]}又想起「${qq}」。${detail} 等有空再把后续补上。`;
+        out.push({ author, title, content: body, emoji: emojis[i], likes: Math.floor(Math.random() * 3200) + 80, bio: `${w.city}生活记录`, comments: [{ author: xhsWorldPeople()[(i + 1) % xhsWorldPeople().length] || '路人', text: pick(['收藏了，想去看看', '同感！', '蹲一个后续', '这也太真实了']) }] });
+      });
+      return out;
+    }
+    // 随便看看：按世界观随机主题
+    if (hero) {
+      const themes = [
+        ['雄英食堂今日份｜猪排饭和荞麦面都排上了', '今天中午的雄英食堂人特别多，猪排饭刚出锅就被绿谷系同学围住，荞麦面窗口也排了长队。我最后端了碗热汤，坐在靠窗的位置慢慢吃。', '🍛'],
+        ['训练结束后去后山林间走了两圈', '下午的力量训练比想象中累，结束后去后山林间走了两圈，风一吹整个人都清醒了。回去前还看见草丛里有英雄兽的影子。', '🌿'],
+        ['1-A宿舍的晚上｜笔记、护手和夜宵', '宿舍熄灯前，桌上摊着英雄分析笔记和还没调好的护手，楼下飘来夜宵的味道。今天也把训练计划划掉了两项。', '📓'],
+        ['雄英体育祭倒计时｜应援毛巾准备好了吗', '体育祭的倒计时牌又翻了一页，障碍赛跑和骑马战的路线被贴在公告栏上。我把应援毛巾和雨披都塞进包里了。', '🏟️'],
+        ['口袋柜柜投喂记录｜爆吉吃完还板着脸', '今天去投喂爆吉，辣味食物下去它还是那副不服气的脸；麻chimi 看见猪排饭眼睛都亮了，轰chimi 只认荞麦面。', '🌶️'],
+        ['雄英主校舍走廊今日光影', '下课经过主校舍走廊，夕阳把窗户的影子拉得很长。几个同学在讨论下周的小测，走廊尽头传来训练场的声响。', '🏫'],
+        ['校门口的辣味麻婆豆腐｜爆豪同款', '校门口小店的麻婆豆腐今天辣度很猛，吃到最后额头都是汗。隔壁桌还在聊新秀杯决赛怎么打爆豪胜己。', '🥘'],
+        ['后山林间捡到的一片叶子', '训练间隙在后山林间捡到一片形状很特别的叶子，夹进了英雄分析本里。回去的路上还听见远处体育场的哨声。', '🍃'],
+        ['1-A宿舍夜谈｜今天谁又加练了', '熄灯后大家小声聊起今天的训练，有人说爆豪胜己又在主校舍后面加练，有人说轰焦冻去食堂找荞麦面了。', '🌙'],
+        ['雄英小卖部新到的英雄兽挂件', '小卖部新上了一批口袋柜柜挂件，爆吉、麻chimi、猴chimi 和轰chimi 都有。我犹豫了半天还是带了只爆吉走。', '🧸'],
+        ['体育祭骑马战配合练习', '今天练骑马战，喊口号喊到嗓子哑。虽然摔了好几次，但最后终于把配合走顺了，回去要好好泡个脚。', '🤼'],
+        ['食堂限定热饮和雨天的主校舍', '下雨天的主校舍走廊有点潮，食堂新出的热饮意外好喝。端着杯子看窗外，突然觉得校园生活过得挺快。', '☕']
+      ];
+      const used = new Set((state.xhs || []).map(n => n && String(n.title || '').trim()));
+      let pool = themes.filter(t => !used.has(t[0]));
+      if (pool.length < 4) pool = themes.slice();
+      const bag = pool.slice();
+      for (let k = 0; k < 4 && bag.length; k++) {
+        const t = bag.splice(Math.floor(Math.random() * bag.length), 1)[0];
+        const author = pick(xhsWorldPeople());
+        out.push({ author, title: t[0], content: t[1], emoji: t[2], likes: Math.floor(Math.random() * 16000) + 300, bio: '雄英高中日常记录', comments: [{ author: pick(xhsWorldPeople()), text: pick(['这也太雄英了', '收藏了，明天去看看', '哈哈哈哈真实', '同款日常']) }] });
+      }
+      return out;
+    }
+    const city = w.city, season = w.season, ident = w.identity || '日常';
+    const themes = [
+      [`${city}${season}天散步路线`, `沿着${city}的老街慢慢走，路过一家小店就进去看看，不赶时间。${season}天的风刚好，走累了买杯热饮坐在路边。`, '🍃'],
+      ['周末手账记录｜一点点小确幸', `把这周的小事贴进手账：${city}的晚霞、路边的小猫、还有一顿很普通的晚饭。作为${ident}，能把日子记下来就挺满足。`, '📒'],
+      ['下班后的一碗热汤', `忙完手边的事，绕去${city}的小店点了碗热汤。店里人不多，热气一上来，整个人都松下来了。`, '🍜'],
+      [`${w.home || city + '的小窝'}改造一角`, `把桌子和椅子重新摆了一下，又添了一盏小灯。空间不大，但收拾完坐下来的那一刻特别舒服。`, '🪴'],
+      ['最近爱用的小东西', `最近翻包发现一直在用的几样小东西：保温杯、手账本、还有一支写到快没墨的笔。都是不贵但很顺手的。`, '👜'],
+      ['街角咖啡店坐了一下午', `在${city}街角的咖啡店坐了一下午，窗边的位置光线很好。没做什么大事，就是把脑子里的乱七八糟理顺了一点。`, '☕'],
+      ['手机拍下的傍晚天空', `傍晚出门抬头看了一眼，天边的颜色好看得不像话。赶紧拍下来，怕再晚一点就散了。`, '🌇'],
+      ['周末去逛了旧书店', `旧书店里都是纸张和木头的气味，翻了半天找到一本旧杂志。老板说慢慢看，不买也没关系。`, '📖'],
+      ['换季收纳整理记录', `${season}天换季，把衣柜和桌面一起收拾了一遍。丢掉一些用不上的东西，留下真正顺手的，心情也跟着轻了。`, '🧺'],
+      [`${city}夜宵小摊打卡`, `晚上在${city}的小摊买了份热乎的夜宵，摊主很健谈，等餐的时候还多送了一勺汤。`, '🥟'],
+      ['一个人住的日常｜好好吃饭', `一个人住最容易凑合，今天认真做了顿饭。不复杂，但端上桌的时候觉得值得拍一张。`, '🍳'],
+      ['最近在听的歌单', `循环了好几首老歌，适合安静待着的时候听。走在路上戴着耳机，连${city}的街道都像慢了下来。`, '🎧']
+    ];
+    const used = new Set((state.xhs || []).map(n => n && String(n.title || '').trim()));
+    let pool = themes.filter(t => !used.has(t[0]));
+    if (pool.length < 4) pool = themes.slice();
+    const bag = pool.slice();
+    for (let k = 0; k < 4 && bag.length; k++) {
+      const t = bag.splice(Math.floor(Math.random() * bag.length), 1)[0];
+      const author = pick(xhsWorldPeople());
+      out.push({ author, title: t[0], content: t[1], emoji: t[2], likes: Math.floor(Math.random() * 9000) + 200, bio: `${city}生活记录`, comments: [{ author: pick(xhsWorldPeople()), text: pick(['好看！', '收藏了～', '周末就去', '好治愈']) }] });
+    }
+    return out;
+  }
+  function xhsKnownListText() {
+    const names = xhsWorldPeople();
+    return names.join('、');
+  }
+  async function xhsGenerateNotesViaLLM(mode, q, nodeOpts) {
+    if (!state.settings || !state.settings.useLLM) return 0;
+    const o = nodeOpts || {};
+    const hero = xhsIsHeroWorld();
+    const w = xhsWorldBrief();
+    const isSearch = mode === 'search';
+    const qq = String(q || '').trim().slice(0, 24);
+    const recentTitles = (state.xhs || []).slice(0, 24).map(n => String(n && n.title || '').trim()).filter(Boolean).join('、');
+    const sys = [
+      '你是小红书内容生成器，只在给定世界观里创作真实自然的中文小红书笔记。',
+      w,
+      `认识的角色：${xhsKnownListText()}。`,
+      isSearch ? `玩家在小红书搜索「${qq}」，请生成 4 篇与搜索词直接相关、同时完全贴合上面世界观的笔记。每篇标题或正文必须自然出现「${qq}」或其近义内容；不要套通用模板，要有具体场景、地点、人物反应。` : '玩家点了「随便看看」，没有输入搜索词，请完全按世界观随机生成 4 篇不同主题的笔记，覆盖不同场景，不要重复已有标题。',
+      hero ? '如果内容涉及《口袋柜柜》/英雄兽，请严格按以上设定：8只英雄兽、爱吃的食物、新秀杯、体育祭、雄英校园地图等；若涉及角色，尊重原作称呼和性格（绿谷出久叫爆豪胜己“小胜”，爆豪胜己叫绿谷出久“废久”、叫轰焦冻“半边混蛋”；轰焦冻话少）。' : '不要出现杭州/小柚/阿岛等固定世界词，除非世界观里本来就有。',
+      '只输出一个 JSON 数组，不要 markdown、不要解释、不要写“好的”。每个元素字段：{"author":"作者名，10字内","title":"标题，10~24字","content":"正文，50~110字，口语化有具体细节","emoji":"一个贴合内容的emoji","likes":100到50000的整数,"bio":"陌生博主简介，20字内","comments":[{"author":"评论者名","text":"评论25字内"}]}。4 篇里至少 2 篇作者来自认识的角色列表，其余可以是陌生博主。',
+      recentTitles ? `已有标题（尽量别重复）：${recentTitles}` : ''
+    ].filter(Boolean).join('\n');
+    const user = isSearch ? `搜索词：${qq}\n请按世界观生成 4 篇相关小红书笔记。` : '请按世界观随机生成 4 篇“随便看看”的小红书笔记。';
+    const raw = await llmComplete(sys, user, 1600);
+    const arr = parseLooseArray(raw) || [];
+    if (!Array.isArray(arr) || !arr.length) return 0;
+    return xhsAddGeneratedNotes(arr, { source: isSearch ? 'ai_search' : 'ai_random', aiQuery: isSearch ? qq : '', randomTag: o.randomTag || '', allowDup: !isSearch });
+  }
+  async function xhsSearchNotes(q) {
+    const qq = String(q || '').trim().slice(0, 24);
+    if (!qq) { toast('先输入想搜的内容'); return 0; }
+    if (xhsSearchBusy) return 0;
+    xhsSearchBusy = true;
+    xhsViewMode = 'discover';
+    xhsQuery = qq;
+    const inp = $('#xhs-search'); if (inp && inp.value !== qq) inp.value = qq;
+    renderXhs();
+    let added = 0;
+    try {
+      if (state.settings && state.settings.useLLM) {
+        try { added = await xhsGenerateNotesViaLLM('search', qq); } catch (e) { console.warn('[xhs] AI search failed:', e); }
+      }
+      if (!added) {
+        const local = xhsLocalNotesBatch('search', qq, '');
+        added = xhsAddGeneratedNotes(local, { source: 'local_search', aiQuery: qq });
+      }
+      saveState();
+      xhsSearchBusy = false;
+      renderXhs();
+      toast(added ? `按世界观搜到 ${added} 篇关于「${qq}」的笔记` : `已经搜过「${qq}」了，换个词试试`, 2200);
+      return added;
+    } finally {
+      xhsSearchBusy = false;
+      renderXhs();
+    }
+  }
+  async function xhsRandomLook() {
+    if (xhsRandomBusy) return 0;
+    xhsRandomBusy = true;
+    xhsViewMode = 'random';
+    xhsQuery = '';
+    const inp = $('#xhs-search'); if (inp) inp.value = '';
+    const tag = 'r' + Date.now().toString(36) + '_' + Math.floor(Math.random() * 9999);
+    xhsRandomTag = tag;
+    renderXhs();
+    let added = 0;
+    try {
+      if (state.settings && state.settings.useLLM) {
+        try { added = await xhsGenerateNotesViaLLM('random', '', { randomTag: tag }); } catch (e) { console.warn('[xhs] AI random failed:', e); }
+      }
+      if (!added) {
+        const local = xhsLocalNotesBatch('random', '', tag);
+        added = xhsAddGeneratedNotes(local, { source: 'local_random', randomTag: tag, allowDup: true });
+      }
+      saveState();
+      xhsRandomBusy = false;
+      renderXhs();
+      toast(added ? `随便看看：按世界观刷到 ${added} 篇` : '这次没刷到新内容，再试一次', 1800);
+      return added;
+    } finally {
+      xhsRandomBusy = false;
+      renderXhs();
+    }
+  }
+  /* ===== 小红书商城：世界观选品 + AI 生成 ===== */
+  function xhsMallHeroPool() {
+    return [
+      { name: '雄英食堂猪排饭套餐', price: 32, emoji: '🍛', desc: '现炸猪排配热米饭和味噌汤，绿谷系同学午饭常点。', seller: '雄英高中食堂' },
+      { name: '爆豪同款辣味麻婆豆腐', price: 28, emoji: '🌶️', desc: '麻辣鲜香的食堂限定，爆吉和猴chimi闻到味会凑过来。', seller: '雄英小卖部' },
+      { name: '轰焦冻同款双拼荞麦面', price: 38, emoji: '🍜', desc: '冷热各一碗，荞麦面筋道清爽，轰chimi也只认这口。', seller: '校门口荞麦屋' },
+      { name: '英雄分析笔记本', price: 26, emoji: '📒', desc: '耐写不透页，封面印着 Plus Ultra，适合记招式和训练复盘。', seller: '雄英文具店' },
+      { name: '个性训练护腕', price: 68, emoji: '🧤', desc: '吸汗防滑，做爆破训练时也能护住手腕，主校舍训练场同款。', seller: '英雄装备杂货' },
+      { name: '爆吉毛绒挂件', price: 45, emoji: '🧸', desc: '口袋柜柜人气款，挂在书包上超显眼，脸依然板着。', seller: '口袋柜柜官方周边' },
+      { name: '麻chimi亚克力立牌', price: 39, emoji: '🐾', desc: '小绿谷系麻chimi抱着猪排饭的造型，桌面摆件很合适。', seller: '口袋柜柜官方周边' },
+      { name: '轰chimi小摆件', price: 42, emoji: '🍥', desc: '端着荞麦面的轰chimi迷你摆件，冷热双色细节拉满。', seller: '口袋柜柜官方周边' },
+      { name: '雄英体育祭应援毛巾', price: 35, emoji: '🏟️', desc: '印着 Plus Ultra 和体育祭标志，障碍赛跑、骑马战都能带。', seller: '雄英体育祭周边店' },
+      { name: '1-A宿舍陶瓷马克杯', price: 49, emoji: '☕', desc: '宿舍夜谈和赶作业必备，杯身印着1年A班小徽章。', seller: '雄英生活杂货' },
+      { name: '精灵球收纳盒', price: 58, emoji: '⚪', desc: '把普通球和高级球分开收好，桌面再也不会乱成一团。', seller: '雄英研究所周边' },
+      { name: '英雄科训练鞋垫', price: 44, emoji: '👟', desc: '缓震透气，绕体育场跑圈和后山林间拉练都更舒服。', seller: '雄英运动装备' }
+    ];
+  }
+  function xhsMallGenericPool() {
+    const w = xhsWorldCtx(); const c = w.city; const id = w.identity || '日常'; const se = w.season; const hm = w.home || (c + '的小窝');
+    return [
+      { name: `${c}街角手冲挂耳礼盒`, price: 58, emoji: '☕', desc: `来自${c}街角咖啡馆的拼配豆，${se}天早上冲一杯刚刚好。`, seller: `${c}街角咖啡` },
+      { name: `${c}城市散步手账本`, price: 39, emoji: '📖', desc: `空白内页配${c}地图贴纸，适合${id}把周末路线记下来。`, seller: `${c}文具研究所` },
+      { name: `${hm}雪松香薰蜡烛`, price: 69, emoji: '🕯️', desc: `安静的木质香调，${se}天晚上窝在${hm}里点着很放松。`, seller: '山野杂货铺' },
+      { name: `${id}随行保温杯`, price: 79, emoji: '🥤', desc: `轻量防漏，通勤和出门走动都能喝到温水，配色低调耐看。`, seller: `日常物所 · ${c}` },
+      { name: `${se}限定针织围巾`, price: 89, emoji: '🧣', desc: `柔软不扎脖，${c}${se}天早晚出门刚好用得上。`, seller: '巷口针织物语' },
+      { name: '桌面小夜灯', price: 65, emoji: '💡', desc: '三档暖光可调，晚上在桌边看书、记手账不刺眼。', seller: '晚风家居店' },
+      { name: '复古手账胶带套装', price: 29, emoji: '📒', desc: '十卷不同图案，拼贴票根、便签和日常小事都很搭。', seller: '文具研究所' },
+      { name: '帆布通勤托特包', price: 59, emoji: '👜', desc: `能装下笔记本、水杯和折叠伞，${c}日常出门很省心。`, seller: '布袋子杂货' },
+      { name: `${c}夜晚散步路线明信片`, price: 19, emoji: '🌇', desc: `把${c}傍晚的街角和天边晚霞印成一整套明信片。`, seller: `${c}影像小铺` },
+      { name: '折叠晴雨伞', price: 49, emoji: '☂️', desc: `轻便好收，${se}天天气多变，放包里不占地方。`, seller: '日常物所' },
+      { name: '猫咪陶瓷马克杯', price: 45, emoji: '🐱', desc: '350ml 容量，杯身印着打盹的小猫，喝水心情会变好。', seller: '猫猫杂货铺' },
+      { name: '房间收纳藤编篮', price: 68, emoji: '🧺', desc: `把桌上散落的小物收进去，${hm}立马清爽不少。`, seller: '晚风家居店' }
+    ];
+  }
+  function xhsLocalMallBatch(excludeNames) {
+    const pool = (xhsIsHeroWorld() ? xhsMallHeroPool() : xhsMallGenericPool()).map(p => Object.assign({}, p));
+    const ex = Array.isArray(excludeNames) ? excludeNames : [];
+    let avail = pool.filter(p => ex.indexOf(p.name) < 0);
+    if (avail.length < 6) avail = pool.slice();
+    const out = [];
+    const bag = avail.slice();
+    while (out.length < 6 && bag.length) {
+      const p = bag.splice(Math.floor(Math.random() * bag.length), 1)[0];
+      out.push(Object.assign({}, p, {
+        id: 'xmall_' + Date.now().toString(36) + '_' + Math.floor(Math.random() * 1e6) + '_' + out.length,
+        grad: xhsEmojiGrad(p.emoji), source: 'local', ts: state.clock
+      }));
+    }
+    return out;
+  }
+  function xhsMallList() {
+    try {
+      if (!Array.isArray(state.xhsMallItems) || !state.xhsMallItems.length) {
+        state.xhsMallItems = xhsLocalMallBatch([]);
+        state.xhsMallSource = 'local';
+      }
+      return state.xhsMallItems;
+    } catch (e) { return []; }
+  }
+  function xhsMallRefreshLocal(silent) {
+    const cur = (state.xhsMallItems || []).map(x => x && x.name).filter(Boolean);
+    let items = xhsLocalMallBatch(cur);
+    if (cur.length && items.length && items.every(p => cur.indexOf(p.name) >= 0)) items = xhsLocalMallBatch([]);
+    state.xhsMallItems = items;
+    state.xhsMallSource = 'local';
+    xhsMallAutoTriedDay = dayKey(state.clock);
+    saveState();
+    renderXhsShop();
+    if (!silent) toast('已按世界观换了一批', 1700);
+    return items.length;
+  }
+  async function xhsMallGenerateAi(opts) {
+    const o = opts || {};
+    if (xhsMallLoading) return 0;
+    if (!state.settings || !state.settings.useLLM) {
+      if (o.explicit) {
+        xhsMallRefreshLocal(true);
+        toast('没开启 AI 生成，已先按世界观换了一批', 2200);
+      }
+      return 0;
+    }
+    xhsMallLoading = true;
+    xhsMallAutoTriedDay = dayKey(state.clock);
+    renderXhsShop();
+    try {
+      const hero = xhsIsHeroWorld();
+      const w = xhsWorldBrief();
+      const sys = [
+        '你是小红书商城选品生成器。根据给定的世界观、城市、玩家身份和季节，生成 6 件会在小红书上真实上架、符合世界观的商品。',
+        w,
+        hero ? '商品必须围绕雄英高中校园/英雄社会/《口袋柜柜》周边：食堂（猪排饭、荞麦面、辣味麻婆豆腐）、体育祭、1-A宿舍、英雄科训练、英雄分析笔记、爆吉/麻chimi/猴chimi/轰chimi 周边等。食物或投喂相关要尊重设定（爆豪系爱辣、绿谷系爱猪排饭、轰系爱荞麦面）。不要出现普通写字楼、普通公司等违和商品。' : '商品要贴合这座城市、季节和玩家身份，生活化、有具体使用场景，不要照抄固定模板。',
+        '只输出一个 JSON 数组，不要 markdown、不要解释。每项字段：{"name":"商品名，6~18字","price":5到299的整数,"emoji":"一个贴合商品的emoji","desc":"卖点与使用场景，25~50字","seller":"店铺名，6~14字"}。商品名不要重复。'
+      ].join('\n');
+      const user = `世界设定：${w}\n玩家：${(state.player && state.player.name) || '玩家'}（${(state.player && state.player.identity) || '普通人'}）\n请生成 6 件小红书商城商品。`;
+      const raw = await llmComplete(sys, user, 1200);
+      const arr = parseLooseArray(raw) || [];
+      const items = [];
+      const seen = new Set();
+      arr.slice(0, 8).forEach((x, i) => {
+        if (!x) return;
+        const name = String(x.name || '').trim().slice(0, 22); if (!name || seen.has(name)) return;
+        seen.add(name);
+        const price = clamp(Math.round(Number(x.price)) || 39, 5, 999);
+        const emoji = String(x.emoji || '🛍️').trim().slice(0, 3) || '🛍️';
+        items.push({ id: 'xmall_ai_' + Date.now().toString(36) + '_' + i, name, price, emoji, grad: xhsEmojiGrad(emoji), desc: String(x.desc || '小红书精选好物').trim().slice(0, 80), seller: String(x.seller || '小红书精选').trim().slice(0, 18), source: 'llm', ts: state.clock });
+      });
+      if (items.length < 3) throw new Error('AI 商品数量不足');
+      state.xhsMallItems = items.slice(0, 8);
+      state.xhsMallSource = 'llm';
+      state.xhsMallAiDay = dayKey(state.clock);
+      saveState();
+      if (o.explicit || o.auto) toast(o.auto ? 'AI 已按世界观准备好今日商品' : `AI 已生成 ${state.xhsMallItems.length} 件新商品`, 2000);
+      return state.xhsMallItems.length;
+    } catch (e) {
+      console.warn('[xhs] AI mall failed:', e);
+      if (!Array.isArray(state.xhsMallItems) || !state.xhsMallItems.length) state.xhsMallItems = xhsLocalMallBatch([]);
+      state.xhsMallSource = 'local';
+      saveState();
+      if (o.explicit) toast('AI 生成失败，已按世界观换了一批', 2300);
+      return 0;
+    } finally {
+      xhsMallLoading = false;
+      renderXhsShop();
+    }
+  }
   function xhsFiltered() {
     if (window.__lifeInit && typeof algoEnsure === 'function' && xhsTopTab === 'discover' && !String(xhsQuery || '').trim() && state.algo && state.algo.xhs && state.algo.xhs.enabled !== false) {
       try { algoEnsure('xhs'); } catch (e) {}
     }
-    const all = state.xhs.map((n, i) => ({ n, i }));
-    const q = xhsQuery.trim();
-    if (q) return all.filter(({ n }) => (n.title || '').includes(q) || (n.author || '').includes(q) || (n.content || '').includes(q) || (Array.isArray(n.topics) && n.topics.some(t => String(t).includes(q))));
+    const all = state.xhs.map((n, i) => ({ n, i })).filter(({ n }) => n && typeof n === 'object');
+    const q = String(xhsQuery || '').trim();
+    if (xhsViewMode === 'random') return all.filter(({ n }) => n.randomTag && n.randomTag === xhsRandomTag);
+    if (q) return all.filter(({ n }) => n.aiQuery === q || (n.title || '').includes(q) || (n.author || '').includes(q) || (n.content || '').includes(q) || (Array.isArray(n.topics) && n.topics.some(t => String(t).includes(q))));
     if (xhsTopTab === 'follow') return all.filter(({ n }) => isCharPost(n) || isMinePost(n) || state.following.includes(n.author));
     if (xhsTopTab === 'nearby') return all.filter(({ n }) => n.author === '阿岛' || n.author === '春日散步指南');
     return (window.__lifeInit && typeof algoSortXhs === 'function') ? algoSortXhs(all) : all;
@@ -7629,7 +8092,7 @@
     xhsAiSearching = true;
     try {
       toast(`正在搜「${kw}」…`, 1400);
-      const sys = `你在为一个社交平台模拟器生成小红书用户搜索结果。玩家搜「${kw}」，请生成 2 到 3 个可能搜到的用户，只输出 JSON 数组：[{"name":"用户名","bio":"简介15字内","followers":数字,"noteTitle":"他们发的一条笔记标题","noteContent":"笔记正文40字内","emoji":"一个emoji"}]。名字要和搜索词相关或合理。${/英雄兽|chimi|爆吉|爆炸蛋子|绿谷|爆豪|轰|新秀杯|精灵球/.test(kw) ? ' 玩家搜的内容与手机游戏《口袋柜柜》相关：' + mhaAppBriefText() + ' 生成的用户应是柜柜玩家/图鉴博主/攻略号，笔记内容严格符合这些设定。' : ''}`;
+      const sys = `${xhsWorldBrief()}\n你在为一个社交平台模拟器生成小红书用户搜索结果。玩家搜「${kw}」，请生成 2 到 3 个可能搜到的用户，只输出 JSON 数组：[{"name":"用户名","bio":"简介15字内","followers":数字,"noteTitle":"他们发的一条笔记标题","noteContent":"笔记正文40字内","emoji":"一个emoji"}]。名字和笔记内容要和搜索词相关、并符合上面的世界观，不要出现世界观以外的固定模板人物。`;
       const raw = await llmComplete(sys, `搜索词：${kw}`, 400);
       const arr = parseLooseArray(raw) || [];
       let added = 0;
@@ -7651,15 +8114,28 @@
     xhsAiSearching = false;
   }
   function renderXhs() {
+    const _q = String(xhsQuery || '').trim();
+    const _modeBar = $('#xhs-mode-bar');
+    if (_modeBar) {
+      if (xhsViewMode === 'random') {
+        _modeBar.classList.remove('hidden');
+        _modeBar.innerHTML = `<div class="xhs-mode-banner"><span>🎲 随便看看${xhsRandomBusy ? ' · 正在按世界观随机生成…' : ' · 按世界观随机刷到'}</span><button type="button" data-xhs-random="1" ${xhsRandomBusy ? 'disabled' : ''}>${xhsRandomBusy ? '生成中' : '再换一批'}</button></div>`;
+      } else if (_q) {
+        _modeBar.classList.remove('hidden');
+        _modeBar.innerHTML = `<div class="xhs-mode-banner"><span>${xhsSearchBusy ? `正在按世界观搜索「${esc(_q)}」…` : `搜索「${esc(_q)}」 · 可按世界观生成相关笔记`}</span><button type="button" data-xhs-gen-search="1" ${xhsSearchBusy ? 'disabled' : ''}>${xhsSearchBusy ? '搜索中' : '✨ 生成相关笔记'}</button></div>`;
+      } else {
+        _modeBar.classList.add('hidden'); _modeBar.innerHTML = '';
+      }
+    }
     const grid = $('#xhs-grid');
     if (grid) {
-      const _q = String(xhsQuery || '').trim();
       let _peopleHtml = '';
-      if (_q) {
+      if (_q && xhsViewMode !== 'random') {
         const _ppl = xhsSearchPeople(_q);
-        _peopleHtml = `<div class="xhs-people">${_ppl.map(p => `<button type="button" class="xhs-person" data-xhs-person="${esc(p.name)}"><span class="xp-av" style="background:${p.color || '#8b5cf6'}">${esc(String(p.name).slice(0, 1))}</span><span class="xp-txt"><b>${esc(p.name)}</b><i>${esc(String(p.bio || '').slice(0, 16))} · ${formatCount(p.followers || 0)} 粉丝</i></span></button>`).join('')}<button type="button" class="xhs-person xhs-ai-person" data-xhs-ai-search="1">🔍 AI 全网搜「${esc(_q)}」找人</button></div>`;
+        _peopleHtml = `<div class="xhs-people">${_ppl.map(p => `<button type="button" class="xhs-person" data-xhs-person="${esc(p.name)}"><span class="xp-av" style="background:${p.color || '#8b5cf6'}">${esc(String(p.name).slice(0, 1))}</span><span class="xp-txt"><b>${esc(p.name)}</b><i>${esc(String(p.bio || '').slice(0, 16))} · ${formatCount(p.followers || 0)} 粉丝</i></span></button>`).join('')}<button type="button" class="xhs-person xhs-ai-person" data-xhs-ai-search="1">👤 AI 全网搜「${esc(_q)}」找人</button></div>`;
       }
-      grid.innerHTML = _peopleHtml + (xhsFiltered().map(({ n, i }) => xhsCardHtml(n, i)).join('') || '<div style="grid-column:1/-1;text-align:center;color:#9aa0a6;font-size:13px;padding:20px 0">这里暂时还没有笔记</div>');
+      const _emptyTxt = (xhsSearchBusy || xhsRandomBusy) ? '正在按世界观生成…' : (xhsViewMode === 'random' ? '还没有刷到内容，点“再换一批”试试' : '这里暂时还没有笔记');
+      grid.innerHTML = _peopleHtml + (xhsFiltered().map(({ n, i }) => xhsCardHtml(n, i)).join('') || `<div style="grid-column:1/-1;text-align:center;color:#9aa0a6;font-size:13px;padding:20px 0">${_emptyTxt}</div>`);
     }
     const meGrid = $('#xhs-me-grid');
     if (meGrid) {
@@ -8016,15 +8492,21 @@
     if (o.id === 'p6') o.seller = '文具日常';
     return o;
   }
+  function xhsMallFind(id) {
+    const inMall = xhsMallList().find(x => x && x.id === id);
+    if (inMall) return inMall;
+    return (typeof XHS_PRODUCTS !== 'undefined' ? XHS_PRODUCTS : []).find(x => x && x.id === id) || null;
+  }
   function renderXhsShop() {
+    const items = xhsMallList().map(xhsProductView).filter(Boolean);
     const box = $('#xhs-product-list');
     if (box) {
-      box.innerHTML = XHS_PRODUCTS.map(p0 => xhsProductView(p0)).map(p => `
+      box.innerHTML = items.map(p => `
         <div class="product-row" data-product="${p.id}">
           <div class="pimg" style="background:${p.grad}">${p.emoji}</div>
           <div class="pinfo">
             <div class="pname">${esc(p.name)}</div>
-            <div class="pdesc">${esc(p.seller)} · ${esc(p.desc.slice(0, 18))}…</div>
+            <div class="pdesc">${esc(p.seller)} · ${esc(String(p.desc || '').slice(0, 22))}…</div>
             <div class="pprice">¥${p.price}</div>
           </div>
         </div>`).join('');
@@ -8033,33 +8515,47 @@
     if (orders) {
       orders.innerHTML = (state.orders || []).map(o => `<div class="order-row"><span>${esc(o.name)}</span><span style="color:#9aa0a6">¥${Number(o.price).toFixed(2)}</span><span>${esc(fmtWhen(o.ts, o.time))}</span><span class="ost">${esc(o.status || '待发货')}</span></div>`).join('') || '<div style="padding:10px 0;font-size:12px;color:#9aa0a6">还没有订单</div>';
     }
+    const st = $('#xhs-shop-status');
+    if (st) {
+      if (xhsMallLoading) st.textContent = '正在按世界观生成商品…';
+      else if (state.xhsMallSource === 'llm') st.textContent = `✨ AI 按世界观生成 · 共 ${items.length} 件好物`;
+      else st.textContent = '🎲 按世界观随机推荐 · 点「换一批」或让 AI 生成';
+    }
+    const bAi = $('#xhs-shop-ai'); if (bAi) { bAi.disabled = xhsMallLoading; bAi.textContent = xhsMallLoading ? '生成中…' : '✨ AI 生成'; }
+    const bRe = $('#xhs-shop-refresh'); if (bRe) bRe.disabled = xhsMallLoading;
+    // 开启 AI 时，每天首次打开购物页自动按世界观生成一批（失败则保留本地随机批次）
+    if (state.settings && state.settings.useLLM && !xhsMallLoading && state.xhsMallSource !== 'llm' && state.xhsMallAiDay !== dayKey(state.clock) && xhsMallAutoTriedDay !== dayKey(state.clock)) {
+      xhsMallAutoTriedDay = dayKey(state.clock);
+      setTimeout(() => { try { xhsMallGenerateAi({ auto: true }); } catch (e) {} }, 0);
+    }
   }
   function openXhsProduct(id) {
-    const p = xhsProductView(XHS_PRODUCTS.find(x => x.id === id));
+    const p = xhsProductView(xhsMallFind(id));
     if (!p) return;
     currentProductId = id;
     const body = $('#xhs-product-body');
     if (body) {
       body.innerHTML = `<div class="product-cover" style="background:${p.grad}">${p.emoji}</div><div class="product-body"><div class="product-price">¥${p.price}</div><div class="product-title">${esc(p.name)}</div><div class="product-desc">${esc(p.desc)}<br><br>店铺：${esc(p.seller)}<br>运费：包邮<br>发货：付款后 48 小时内</div></div>`;
     }
-    const bp = $('#xhs-product-bar-price'); if (bp) bp.textContent = '¥' + p.price.toFixed(2);
+    const bp = $('#xhs-product-bar-price'); if (bp) bp.textContent = '¥' + Number(p.price).toFixed(2);
     $('#xhs-product-pane').classList.remove('hidden');
   }
   function closeXhsProduct() { $('#xhs-product-pane').classList.add('hidden'); }
   function buyXhsProduct() {
-    const p = XHS_PRODUCTS.find(x => x.id === currentProductId);
+    const p = xhsMallFind(currentProductId);
     if (!p) return;
     if (state.money < p.price) return toast('余额不足啦');
     state.money -= p.price;
     addBill(`小红书购买 · ${p.name}`, -p.price, '🛍️');
     if (!Array.isArray(state.orders)) state.orders = [];
-    state.orders.unshift({ id: uid('order'), name: p.name, price: p.price, time: fmtHM(state.clock), ts: state.clock, status: '待发货' });
+    state.orders.unshift({ id: uid('order'), productId: p.id, name: p.name, price: p.price, time: fmtHM(state.clock), ts: state.clock, status: '待发货' });
     renderAlipay(); renderXhsShop(); updateStatsUI(); saveState();
     closeXhsProduct();
     toast(`已下单：${p.name} ¥${p.price}，等待发货`, 2400);
   }
   function setXhsTopTab(name) {
     xhsTopTab = name;
+    xhsViewMode = 'discover';
     $$('[data-xhstop]').forEach(b => b.classList.toggle('active', b.dataset.xhstop === name));
     renderXhs();
   }
@@ -16793,6 +17289,7 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     $$('[data-xhstop]').forEach(b => b.addEventListener('click', () => setXhsTopTab(b.dataset.xhstop)));
     $$('[data-xhstab]').forEach(b => b.addEventListener('click', () => {
       if (b.dataset.xhstab === 'home') {
+        xhsViewMode = 'discover';
         $$('#app-xhs [data-xhstab]').forEach(x => x.classList.remove('active'));
         b.classList.add('active');
         $$('#app-xhs [data-xhspage]').forEach(p => p.classList.toggle('hidden', p.dataset.xhspage !== 'home'));
@@ -16801,6 +17298,7 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     }));
     $('#xhs-grid').addEventListener('click', e => {
       const pp = e.target.closest('[data-xhs-person]'); if (pp) { openXhsProfile(pp.dataset.xhsPerson); return; }
+      const gen = e.target.closest('[data-xhs-gen-search]'); if (gen) { xhsSearchNotes((xhsQuery || '').trim()); return; }
       const ai = e.target.closest('[data-xhs-ai-search]'); if (ai) { xhsAiSearch(xhsQuery.trim()); return; }
       const card = e.target.closest('.xhs-card'); if (card) openXhsNote(Number(card.dataset.xhs));
     });
@@ -16834,7 +17332,7 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     });
     $('#xhs-comment-send').addEventListener('click', sendXhsComment);
     $('#xhs-comment-input').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); sendXhsComment(); } });
-    $('#xhs-header-search').addEventListener('click', () => toast('搜索：试试在「发现」里逛逛'));
+    $('#xhs-header-search').addEventListener('click', () => { const inp = $('#xhs-search'); if (inp) { inp.focus(); toast('输入关键词，点「搜一搜」按世界观生成', 1800); } });
     $('#xhs-compose-back').addEventListener('click', closeXhsCompose);
     $('#xhs-compose-publish').addEventListener('click', publishXhs);
     $('#xhs-load-more').addEventListener('click', async () => {
@@ -16848,7 +17346,14 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
       btn.disabled = false;
       toast(`刷到 ${n} 篇新笔记`, 1400);
     });
-    $('#xhs-search').addEventListener('input', e => { xhsQuery = e.target.value; renderXhs(); });
+    $('#xhs-search').addEventListener('input', e => { xhsQuery = e.target.value; xhsViewMode = 'discover'; renderXhs(); });
+    $('#xhs-search').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); xhsSearchNotes((xhsQuery || '').trim()); } });
+    const _xhsSearchGo = $('#xhs-search-go'); if (_xhsSearchGo) _xhsSearchGo.addEventListener('click', () => { xhsSearchNotes((xhsQuery || '').trim()); });
+    const _xhsRandomBtn = $('#xhs-random-btn'); if (_xhsRandomBtn) _xhsRandomBtn.addEventListener('click', () => { xhsRandomLook(); });
+    const _xhsModeBar = $('#xhs-mode-bar'); if (_xhsModeBar) _xhsModeBar.addEventListener('click', e => {
+      if (e.target.closest('[data-xhs-random]')) { xhsRandomLook(); return; }
+      if (e.target.closest('[data-xhs-gen-search]')) { xhsSearchNotes((xhsQuery || '').trim()); return; }
+    });
     $('#xhs-detail-author').addEventListener('click', () => {
       const n = state.xhs[currentNote];
       if (!n) return;
@@ -17468,6 +17973,8 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
       const r = e.target.closest('[data-product]');
       if (r) openXhsProduct(r.dataset.product);
     });
+    const _xhsShopRefresh = $('#xhs-shop-refresh'); if (_xhsShopRefresh) _xhsShopRefresh.addEventListener('click', () => { xhsMallRefreshLocal(); });
+    const _xhsShopAi = $('#xhs-shop-ai'); if (_xhsShopAi) _xhsShopAi.addEventListener('click', () => { xhsMallGenerateAi({ explicit: true }); });
     $('#xhs-product-back').addEventListener('click', closeXhsProduct);
     $('#xhs-product-buy').addEventListener('click', buyXhsProduct);
 
@@ -39069,7 +39576,7 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     ensureRentLife, rentLifeDaily, rentLifeAction, renderRentLifeCard, rentDaysLeft, rentMovesForState, rentLandlordContact,
     contactRoutine, contactAwake, contactBusyNow, contactReplyDelay, customPersonaKind, customContactRelKind, customStoryLocalDef, customStoryPickTarget, startCustomStory, customStoryFireBeat, customStoryPromptFor, customStoryLLMDef, applyCustomNetLexicon, customAlgoTopic, fanNoteTag,
     startCustomOpening, _setPendingOnboarding: p => { pendingOnboarding = p; }, _netRandom: () => NET_RANDOM, storyPromptLine, applyCustomPlaceLexicon, applyCustomCityLexicon, buildCustomCityPack, addRumor, addAftermath, notePlayerShare, rumorLocalLine, aftermathLocalLine, spreadRumorsDaily, circleDailyTick, socialDailyTick, refreshNpcCircles, aftermathStage, rumorPromptFor, aftermathPromptFor, npcInnerPrompt, isExplicitRelayText, scheduleMentionRelay, _rumors: () => state.rumors, _aftermaths: () => state.aftermaths, _npcCircles: () => state.npcCircles, _cityPack: () => state.cityPack,
-    scanCodesForState, applyCustomJobLexicon, applyCustomMusicLexicon, renderFavorCard, renderXhsShop, openXhsProduct, openDyLive, updatePaycode, _commissionPool: () => COMMISSION_POOL, _dyLiveHosts: () => DY_LIVE_HOSTS, _xhsProducts: () => XHS_PRODUCTS.map(xhsProductView), _huajiaPool: () => HUAJIA_POOL, _meetPlaces: () => MEET_PLACES, _cityBuddies: () => CITY_BUDDIES, _cityActivities: () => CITY_ACTIVITIES, _placeDefs: () => PLACE_DEFS, _placeSvcDefs: () => PLACE_SVC_DEFS, _ridePlaces: () => RIDE_PLACES, _regularDefs: () => REGULAR_DEFS, _r2MeetPlaces: () => R2_MEET_PLACES, _cityEventPool: () => cityEventPool(), takeoutList,
+    scanCodesForState, applyCustomJobLexicon, applyCustomMusicLexicon, renderFavorCard, renderXhsShop, openXhsProduct, xhsSearchNotes, xhsRandomLook, xhsMallRefreshLocal, xhsMallGenerateAi, xhsMallList, xhsWorldBrief, xhsLocalNotesBatch, xhsGenerateNotesViaLLM, openDyLive, updatePaycode, _commissionPool: () => COMMISSION_POOL, _dyLiveHosts: () => DY_LIVE_HOSTS, _xhsProducts: () => xhsMallList().map(xhsProductView), _huajiaPool: () => HUAJIA_POOL, _meetPlaces: () => MEET_PLACES, _cityBuddies: () => CITY_BUDDIES, _cityActivities: () => CITY_ACTIVITIES, _placeDefs: () => PLACE_DEFS, _placeSvcDefs: () => PLACE_SVC_DEFS, _ridePlaces: () => RIDE_PLACES, _regularDefs: () => REGULAR_DEFS, _r2MeetPlaces: () => R2_MEET_PLACES, _cityEventPool: () => cityEventPool(), takeoutList,
     ensureCreditState, creditRunCycle, creditBorrow, creditRepay, creditCardHtml, creditBuyInstall, CREDIT_INSTALL_ITEMS, creditInstallQuote,
     renderGallery, jbEnsureState, jbJobLevel, jbCrew, jbListHtml, openGalleryItem, renderRentLifeCard,
     ensureFriendRequests, offerFriendRequest, acceptFriendRequest, declineFriendRequest, maybeIncomingFriendRequest, notifyContactVoice, materializeNetContact, submitWxVerify,

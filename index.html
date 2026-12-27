@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>小手机 · 模拟人生</title>
-<link rel="stylesheet" href="app.css?v=mha12">
+<link rel="stylesheet" href="app.css?v=mha13">
 <link rel="stylesheet" href="mha.css?v=mha9">
 </head>
 <body>
@@ -675,12 +675,18 @@
     <div class="app-body" style="padding:0">
       <!-- 首页 -->
       <div data-xhspage="home">
-        <div class="wb-search-wrap"><input class="wb-search-input" id="xhs-search" type="search" placeholder="🔍 搜索笔记、作者"></div>
+        <div class="wb-search-wrap"><input class="wb-search-input" id="xhs-search" type="search" maxlength="24" placeholder="🔍 搜索笔记、作者，按世界观生成"></div>
+        <div class="xhs-search-actions">
+          <button type="button" class="xhs-action-btn primary" id="xhs-search-go">🔍 搜一搜</button>
+          <button type="button" class="xhs-action-btn" id="xhs-random-btn">🎲 随便看看</button>
+          <span class="xhs-action-tip">按世界观生成</span>
+        </div>
         <div class="top-tabs" style="--tab-active:#ff2442">
           <button data-xhstop="follow">关注</button>
           <button data-xhstop="discover" class="active">发现</button>
           <button data-xhstop="nearby">附近</button>
         </div>
+        <div id="xhs-mode-bar" class="xhs-mode-bar hidden"></div>
         <div id="xhs-algo-bar"></div>
         <div style="padding:10px 10px 16px">
           <div class="xhs-grid" id="xhs-grid"></div>
@@ -689,7 +695,14 @@
       </div>
       <!-- 购物 -->
       <div data-xhspage="shop" class="hidden" style="padding:12px">
-        <div class="section-title">推荐商品</div>
+        <div class="xhs-shop-head">
+          <div class="section-title" style="margin:0">猜你想买</div>
+          <div class="xhs-shop-btns">
+            <button type="button" class="xhs-action-btn" id="xhs-shop-refresh">🎲 换一批</button>
+            <button type="button" class="xhs-action-btn primary" id="xhs-shop-ai">✨ AI 生成</button>
+          </div>
+        </div>
+        <div class="xhs-gen-note" id="xhs-shop-status">按世界观推荐</div>
         <div id="xhs-product-list"></div>
         <div class="section-title" style="margin-top:14px">我的订单</div>
         <div class="list-card" id="xhs-order-list" style="padding:6px 14px"></div>
@@ -2270,7 +2283,7 @@
   <div id="toast"></div>
 </div>
 
-<script src="app.js?v=mha20"></script>
+<script src="app.js?v=mha21"></script>
 <script src="mha-data.js?v=mha11"></script>
 <script src="mha.js?v=mha14"></script>
 </body>
