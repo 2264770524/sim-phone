@@ -7759,7 +7759,17 @@
     try { const _xf = (state.account && Number(state.account.xhsFans)) || 0; if (!force && _xf < 1000) return; } catch (e) {}
     const pending = state.brandOffers.filter(o => o.status === 'pending').length;
     if (!force && pending >= 2) return;
-    const avail = BRAND_POOL.filter(b => !state.brandOffers.some(o => o.brand === b.brand && (o.status === 'pending' || o.status === 'accepted')));
+    const _cw = isCustomWorld();
+    let _p = null; try { _p = currentCityPack(); } catch (e) {}
+    const _pool = _cw ? BRAND_POOL.map(b => {
+      if (b.brand === '栖迟民宿') {
+        const city = worldCity() || '本地';
+        const park = (_p && _p.park && _p.park.name) || (city + '公园');
+        return Object.assign({}, b, { product: park + '边周末一间夜', brief: `需要一条${city}周末出游笔记` });
+      }
+      return b;
+    }) : BRAND_POOL;
+    const avail = _pool.filter(b => !state.brandOffers.some(o => o.brand === b.brand && (o.status === 'pending' || o.status === 'accepted')));
     if (!avail.length) return;
     const b = pick(avail);
     const o = { id: uid('brand'), brand: b.brand, product: b.product, price: b.price, brief: b.brief, status: 'pending', day: dayKey(state.clock) };
@@ -9158,7 +9168,12 @@
     if (xhsViewMode === 'random') return all.filter(({ n }) => n.randomTag && n.randomTag === xhsRandomTag);
     if (q) return all.filter(({ n }) => n.aiQuery === q || (n.title || '').includes(q) || (n.author || '').includes(q) || (n.content || '').includes(q) || (Array.isArray(n.topics) && n.topics.some(t => String(t).includes(q))));
     if (xhsTopTab === 'follow') return all.filter(({ n }) => isCharPost(n) || isMinePost(n) || state.following.includes(n.author));
-    if (xhsTopTab === 'nearby') return all.filter(({ n }) => n.author === '阿岛' || n.author === '春日散步指南');
+    if (xhsTopTab === 'nearby') {
+      if (!isCustomWorld()) return all.filter(({ n }) => n.author === '阿岛' || n.author === '春日散步指南');
+      const city = (state.world && state.world.city) || '';
+      const names = new Set([(state.char && state.char.name) || '', ...((state.contacts || []).map(c => c && c.name))].filter(Boolean));
+      return all.filter(({ n }) => names.has(n.author) || n.nearby === true || (city && (String(n.location || '').includes(city) || String(n.title || '').includes(city) || String(n.content || '').includes(city))));
+    }
     return (window.__lifeInit && typeof algoSortXhs === 'function') ? algoSortXhs(all) : all;
   }
   function xhsCardHtml(n, i) {
@@ -9451,7 +9466,8 @@
     const n = 1 + (h % 3);
     const emo = ['🍜', '🌿', '📷', '🎨', '☕', '🐱', '🛍️'];
     const out = [];
-    for (let i = 0; i < n; i++) out.push({ title: pool[(h + i * 7) % pool.length], emoji: emo[(h + i) % emo.length] });
+    const _fix = t => isCustomWorld() ? String(t).replace(/杭州/g, worldCity() || '本地') : t;
+    for (let i = 0; i < n; i++) out.push({ title: _fix(pool[(h + i * 7) % pool.length]), emoji: emo[(h + i) % emo.length] });
     return out;
   }
   function fanDirectionPosts(f, salt, n) {
@@ -9462,7 +9478,10 @@
     (state.xhs || []).forEach(n => { if (n && arch.match.test(String(n.title || '') + ' ' + String(n.content || '') + ' ' + ((n.topics || []).join(' ')))) pool.push({ id: n.id || '', title: n.title, author: n.author, emoji: n.emoji || '📝' }); });
     const titles = FAN_NOTE_POOL[at.interest] || FAN_NOTE_POOL.life;
     const emo = ['🍜', '🌿', '📷', '🎨', '☕', '🐱', '🛍️'];
-    for (let i = 0; i < 4; i++) pool.push({ id: '', title: titles[(h + i * 3) % titles.length], author: pick(['一只柚子', '阿岛', '小鹿', '南风', '林林']), emoji: emo[(h + i) % emo.length] });
+    const authorPool = isCustomWorld()
+      ? [((state.world && state.world.city) || '本地') + '小记', '同城散步者', '巷口观察员', '周末出门']
+      : ['一只柚子', '阿岛', '小鹿', '南风', '林林'];
+    for (let i = 0; i < 4; i++) pool.push({ id: '', title: isCustomWorld() ? String(titles[(h + i * 3) % titles.length]).replace(/杭州/g, worldCity() || '本地') : titles[(h + i * 3) % titles.length], author: pick(authorPool), emoji: emo[(h + i) % emo.length] });
     const out = []; const seen = new Set();
     for (let i = 0; i < n * 4 && out.length < n && pool.length; i++) {
       const item = pool[(h + i * 5) % pool.length];
@@ -20861,6 +20880,14 @@ ${_relBriefG ? `\n群友之间的关系与记忆（可自然参考，绝不要�
   /* ================= 应用商店 / 计算器 / 播客 ================= */
   /* ===== 邮箱 ===== */
   function seedMail() {
+    if (isCustomWorld()) {
+      const city = worldCity() || '本地';
+      const pn = (state && state.player && state.player.name) || '你';
+      return [
+        { id: 'mail_custom_1', from: 'SimOS 系统团队', subject: '欢迎使用你的新手机', body: `${pn}，你的手机已经激活。\n\n当前城市：${city}\n\n手机里的应用、联系人和日程都会按你所在的世界慢慢展开。`, tag: '系统', time: '09:00', date: '今天', unread: true },
+        { id: 'mail_custom_2', from: '本地生活', subject: `${city}本周生活提醒`, body: `这周${city}天气有变化，出门记得留意温度和降雨。\n\n有空也去街上走走，看看这座城市最近有什么新鲜事。`, tag: '生活', time: '昨天', date: '昨天', unread: false }
+      ];
+    }
     return [
       { id: 'mail_seed_1', from: '小红书蒲公英', subject: '欢迎加入蒲公英合作平台', body: '你好，\n\n你的账号已经满足平台合作的基础条件。品牌方可以通过「消息 → 品牌合作」给你发来合作邀约，接受并在规定时间内发布笔记后，合作费用会自动结算。\n\n注意：频繁发布广告或重复内容可能会被限流。\n\n——小红书蒲公英', tag: '合作', time: '09:20', date: '今天', unread: true },
       { id: 'mail_seed_2', from: '画加', subject: '本周约稿小贴士：如何提高完稿率', body: '亲爱的画师：\n\n本周平台收到的插画约稿需求有所上涨。建议及时回复约稿私信、保持档期更新，并在交稿前确认分辨率与文件格式。\n\n祝接稿顺利！\n——画加小助手', tag: '约稿', time: '昨天', date: '昨天', unread: true },
@@ -21196,7 +21223,96 @@ ${_relBriefG ? `\n群友之间的关系与记忆（可自然参考，绝不要�
       '爆炸蛋子和爆吉会叠蓄爆后放连环轰炸或大爆炸，猴chimi 有辣味火花也能灼烧对手；打新秀杯决赛时，先用耐打的伙伴吃下它们的爆发回合会更稳。'
     ], related: ['爆炸蛋子', '爆吉', '猴chimi', '新秀杯'] }
   };
-  Object.keys(MHA_WIKI_ENTRIES).forEach(k => { BR_WIKI[k] = MHA_WIKI_ENTRIES[k]; });
+  /* ===== 浏览器 SimNet：按世界观过滤固定内容与 MHA 内容 ===== */
+  function mhaBrowserAllowed() {
+    try { return !isCustomWorld() || mhaWorldActive(); } catch (e) { return true; }
+  }
+  function brLocalizeStaticText(text) {
+    if (!isCustomWorld()) return text;
+    let s = String(text == null ? '' : text);
+    let p = null; try { p = currentCityPack(); } catch (e) {}
+    const city = worldCity() || '本地';
+    const street = (p && p.street && p.street.name) || (city + '老街');
+    const park = (p && p.park && p.park.name) || (city + '公园');
+    const cafe = (p && p.cafe && p.cafe.name) || '咖啡馆';
+    const studio = (p && p.studio && p.studio.name) || '工作间';
+    const charName = (state && state.char && state.char.name) || '朋友';
+    s = s.replace(/西湖边捡叶子/g, city + '散步者')
+         .replace(/沈知行|小沈/g, '自由画手')
+         .replace(/小柚/g, charName)
+         .replace(/杭州/g, city)
+         .replace(/西湖/g, park)
+         .replace(/北山街|断桥|河坊街/g, street)
+         .replace(/孤山/g, park)
+         .replace(/野咖啡/g, cafe)
+         .replace(/小满画室|画室/g, studio);
+    return s;
+  }
+  function brLocalizeStaticDeep(obj) {
+    if (!isCustomWorld()) return obj;
+    if (typeof obj === 'string') return brLocalizeStaticText(obj);
+    if (Array.isArray(obj)) return obj.map(brLocalizeStaticDeep);
+    if (obj && typeof obj === 'object') {
+      const out = {};
+      for (const k in obj) {
+        if (k === 'id' || k === 'emoji' || k === 'grad' || k === 'color' || k === 'avatar' || k === 'views' || k === 'duration') out[k] = obj[k];
+        else out[k] = brLocalizeStaticDeep(obj[k]);
+      }
+      if (obj.author && out.author && out.author !== obj.author && out.avatar === obj.avatar) out.avatar = String(out.author).slice(0, 1);
+      return out;
+    }
+    return obj;
+  }
+  function brStaticNews() {
+    const ok = mhaBrowserAllowed();
+    return brLocalizeStaticDeep(BR_NEWS.filter(n => ok || !/^mha_/.test(String(n && n.id))));
+  }
+  function brStaticBbs() {
+    const ok = mhaBrowserAllowed();
+    return brLocalizeStaticDeep(BR_BBS.filter(p => ok || !/^mha_/.test(String(p && p.id))));
+  }
+  function brStaticVideos() {
+    const ok = mhaBrowserAllowed();
+    return brLocalizeStaticDeep(BR_VIDEOS.filter(v => ok || !/^mha_/.test(String(v && v.id))));
+  }
+  function brAiItemAllowed(x) {
+    if (!x || mhaBrowserAllowed()) return true;
+    try { return !mhaSignalText(JSON.stringify(x)); } catch (e) { return true; }
+  }
+  function brCustomCityWiki() {
+    const city = worldCity() || '本地';
+    let p = null; try { p = currentCityPack(); } catch (e) {}
+    const w = (state && state.world) || {};
+    const street = (p && p.street && p.street.name) || (city + '老街');
+    const park = (p && p.park && p.park.name) || (city + '公园');
+    const river = (p && p.river && p.river.name) || street;
+    const cafe = (p && p.cafe && p.cafe.name) || '咖啡馆';
+    const studio = (p && p.studio && p.studio.name) || '工作间';
+    const ws = String(w.worldview || '').replace(/[。；;]+$/, '');
+    return {
+      tag: '城市',
+      paras: [
+        `${city}是这座手机世界所在的城市${ws ? '：' + ws + '。' : '。'}`,
+        `城里常去的地方有${street}、${park}和${river}，${cafe}和${studio}也在附近。`,
+        '关于这座城市的更多介绍，还在由网友补充。'
+      ],
+      related: ['雨', '咖啡', '小手机']
+    };
+  }
+  function brWikiEntry(term) {
+    const t = String(term || '');
+    if (mhaBrowserAllowed() && MHA_WIKI_ENTRIES[t]) return MHA_WIKI_ENTRIES[t];
+    if (isCustomWorld()) {
+      if (t === (worldCity() || '')) return brCustomCityWiki();
+      if (t === '杭州' && BR_WIKI[t]) return brCustomCityWiki();
+      const base = BR_WIKI[t];
+      if (!base) return null;
+      const cp = brLocalizeStaticDeep(JSON.parse(JSON.stringify(base)));
+      if (Array.isArray(cp.related)) cp.related = cp.related.map(r => r === '杭州' ? (worldCity() || '本地') : (r === '西湖' || r === '孤山公园' ? ((currentCityPack() && currentCityPack().park && currentCityPack().park.name) || (worldCity() || '本地') + '公园') : r));
+      return cp;
+    }
+    return BR_WIKI[t] || null;
+  }
   BR_NEWS.unshift(
     { id: 'mha_n1', title: '《口袋柜柜》在年轻人里火起来了：像素地图、投喂和对战', source: '晨星新闻', time: '1 小时前', emoji: '🐾', grad: 'linear-gradient(135deg,#0d9488,#1d4ed8)', abs: '一款叫《口袋柜柜》的像素收集对战游戏最近在手机里刷屏，大家一边在草丛里找伙伴，一边研究怎么喂到它最爱吃的东西。', paras: [
       '最近不少人的手机里多了一款叫《口袋柜柜》的小游戏。打开是一张 2D 像素地图，1-A宿舍、雄英主校舍、后山林间、雄英体育场四个区域连在一起，草丛里会冒出野生英雄兽。',
@@ -21284,7 +21400,7 @@ ${_relBriefG ? `\n群友之间的关系与记忆（可自然参考，绝不要�
     if (url.startsWith('sim://news/')) {
       const id = url.slice('sim://news/'.length);
       if (id.startsWith('hot-')) { const h = (state.hot || [])[Number(id.slice(4))]; return h ? h.title : '热搜'; }
-      const n = BR_NEWS.find(x => x.id === id); return n ? n.title : '晨星新闻';
+      const n = brStaticNews().find(x => x.id === id); return n ? n.title : '晨星新闻';
     }
     if (url.startsWith('sim://search')) return '搜索：' + (brParam(url, 'q') || '');
     if (url.startsWith('sim://art/')) { const a = (ensureBrowser().articles || {})[url.slice('sim://art/'.length)]; return a ? a.title : '网页'; }
@@ -21347,7 +21463,7 @@ ${_relBriefG ? `\n群友之间的关系与记忆（可自然参考，绝不要�
   }
   function brSearchResultsLocal(q) {
     const term = String(q || '').trim() || '小手机';
-    if (isMhaQuery(term)) return brMhaSearchResults(term);
+    if (mhaBrowserAllowed() && isMhaQuery(term)) return brMhaSearchResults(term);
     const res = [
       { title: `${term} - 星知百科`, url: 'sim://wiki/' + encodeURIComponent(term), desc: `「${term}」是什么？星知百科收录了相关介绍、背景和延伸阅读，已有 ${120 + term.length * 37} 人查阅。` },
       { title: `大家都在聊「${term}」 - 星河论坛`, url: 'sim://bbs', desc: '星河论坛 · 128 条回复 · 2 小时前 · 有人分享了自己的经历，也有不同的看法。' },
@@ -21408,8 +21524,7 @@ ${_relBriefG ? `\n群友之间的关系与记忆（可自然参考，绝不要�
       const sys = `你在为生活模拟游戏里的仿真搜索引擎「星河搜索」生成搜索结果。玩家搜索词：「${term}」。
 【世界与公开信息】${world}。
 【本作品自定义设定与专有名词（重要）】${entities || '（无）'}。
-【本地常驻 App 常识（搜索词涉及《口袋柜柜》、爆炸蛋子、爆吉、chimi、绿谷羊、轰猫、切岛狗、新秀杯、投喂、精灵球等时必须严格按此写，不能写错设定）】${mhaAppBriefText()}
-【玩家公开资料（只可按公开身份写，不要提到玩家私下聊天、短信、通话、手机里的私事，除非玩家公开在社交平台发过）】${player}
+${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋柜柜》、爆炸蛋子、爆吉、chimi、绿谷羊、轰猫、切岛狗、新秀杯、投喂、精灵球等时必须严格按此写，不能写错设定）】' + mhaAppBriefText() + '\n' : '【注意】搜索结果不要出现《口袋柜柜》、英雄兽、雄英高中或爆豪胜己等 MHA 角色，除非玩家搜索词或世界观本身明确提到。\n'}【玩家公开资料（只可按公开身份写，不要提到玩家私下聊天、短信、通话、手机里的私事，除非玩家公开在社交平台发过）】${player}
 特别注意：玩家自定义世界里出现的专有名词（人名、团体名、组合名、英文名、地名、作品名等，例如一个女团组合的名字）在这个世界里是真实存在的实体——只要搜索词与它们匹配或相近，就必须把它当作该实体来写（百科介绍、成员名单、出道曲/作品、活动、粉丝讨论、演出视频、营销号安利等），绝对不能回复「这是一个英文单词/普通短语」之类的词典式解释。若搜索词是英文词组但命中自定义实体名，优先按实体理解。可以用到上面的群聊/团体、成员名字、城市和世界观细节。
 请生成 5 条搜索结果：类型尽量分散、随机组合，至少包含 1 条营销号/自媒体标题党、1 条百科词条、1 条网友论坛讨论帖、1 条视频、1 条新闻或本地生活（顺序与数量随机）。全部要贴合上面的世界观、城市、季节天气和公开热点；本地生活类可用这座城市真实的地名、食物、街区；不要提到这是模拟；不要写与世界观矛盾的内容；绝对不能写玩家私下的行为或聊天内容。
 只输出 JSON 数组，每项字段：{"type":"marketing|wiki|forum|video|news|local","title":"标题（20字内，营销号可夸张）","source":"来源名（星知百科/星河论坛/星视频/某营销号名/晨星新闻等）","author":"作者或博主名","desc":"摘要（35字内）","body":"正文（100~150字；forum 是帖子正文，video 是视频简介，wiki 是词条内容）","emoji":"一个贴合内容的 emoji","imgCaption":"配图小字描述（8~14字，如 涩谷街头夜景）"}。只输出 JSON。`;
@@ -21461,9 +21576,9 @@ ${_relBriefG ? `\n群友之间的关系与记忆（可自然参考，绝不要�
   }
   function brSearchResults(q) {
     const term = String(q || '').trim() || '小手机';
-    if (isMhaQuery(term)) return brMhaSearchResults(term);
+    if (mhaBrowserAllowed() && isMhaQuery(term)) return brMhaSearchResults(term);
     const cache = brSearchCache();
-    if (Array.isArray(cache[term]) && cache[term].length) return cache[term];
+    if (Array.isArray(cache[term]) && cache[term].length) return cache[term].filter(r => mhaBrowserAllowed() || !mhaSignalText(JSON.stringify(r)));
     if (state.settings && state.settings.useLLM) {
       const _recentFail = brAiSearchFailAt[term] && (Date.now() - brAiSearchFailAt[term] < 60000);
       if (!_recentFail) {
@@ -21477,13 +21592,13 @@ ${_relBriefG ? `\n群友之间的关系与记忆（可自然参考，绝不要�
   }
   let brAiDailyBusy = false;
   function brBbsAll() {
-    const base = (typeof BR_BBS !== 'undefined' ? BR_BBS : []);
-    const ai = (state.brAiDaily && Array.isArray(state.brAiDaily.bbs)) ? state.brAiDaily.bbs : [];
+    const base = brStaticBbs();
+    const ai = ((state.brAiDaily && Array.isArray(state.brAiDaily.bbs)) ? state.brAiDaily.bbs : []).filter(brAiItemAllowed);
     return ai.concat(base);
   }
   function brVideoAll() {
-    const base = (typeof BR_VIDEOS !== 'undefined' ? BR_VIDEOS : []);
-    const ai = (state.brAiDaily && Array.isArray(state.brAiDaily.videos)) ? state.brAiDaily.videos : [];
+    const base = brStaticVideos();
+    const ai = ((state.brAiDaily && Array.isArray(state.brAiDaily.videos)) ? state.brAiDaily.videos : []).filter(brAiItemAllowed);
     return ai.concat(base);
   }
   async function brAiDailyEnsure(force) {
@@ -21496,7 +21611,7 @@ ${_relBriefG ? `\n群友之间的关系与记忆（可自然参考，绝不要�
       const npcs = [];
       if (state.char && state.char.name) npcs.push(`${state.char.name}（${String(state.char.persona || '').slice(0, 30)}）`);
       (state.contacts || []).filter(c => !c.isChar).forEach(c => npcs.push(`${c.name}（${String(c.relation || '')} ${String(c.persona || c.note || '').slice(0, 24)}）`));
-      const sys = `你在为生活模拟游戏的仿真网络「SimNet」生成今日内容。世界观：${worldViewText() || '现代都市'}；城市：${worldCity()}；玩家：${state.player.name}。本地 NPC：${npcs.slice(0, 10).join('；') || '无'}。请输出 JSON 对象：{"news":[4条 {"title":"标题","source":"媒体名","emoji":"一个emoji","abstract":"摘要50字内","body":"正文150字"}],"bbs":[4条匿名论坛帖 {"title":"标题","tag":"板块","npc":"发帖NPC名字(从上面的NPC里选)","alias":"匿名马甲如 星河过客#4821","body":"正文120字内","replies":[2条 {"npc":"回复的NPC名字","alias":"匿名马甲","text":"回复"}]}],"videos":[4条 {"title":"视频标题","uploader":"UP主","emoji":"一个emoji","desc":"简介60字内","cmts":["评论1","评论2"]}]}。要求：全部贴合世界观和城市，不要出现杭州或固定模板；论坛是匿名的，但发帖/回帖的人必须是列出的 NPC，各用不同马甲；只输出 JSON。补充：这个世界里手机游戏《口袋柜柜》很流行，${mhaAppBriefText()} 今日内容里可以自然地有 1 条新闻/帖子/视频聊到它（比如新秀杯、某只英雄兽的投喂反应），但别全部都是它；论坛匿名贴不要暴露 NPC 真名。`;
+      const sys = `你在为生活模拟游戏的仿真网络「SimNet」生成今日内容。世界观：${worldViewText() || '现代都市'}；城市：${worldCity()}；玩家：${state.player.name}。本地 NPC：${npcs.slice(0, 10).join('；') || '无'}。请输出 JSON 对象：{"news":[4条 {"title":"标题","source":"媒体名","emoji":"一个emoji","abstract":"摘要50字内","body":"正文150字"}],"bbs":[4条匿名论坛帖 {"title":"标题","tag":"板块","npc":"发帖NPC名字(从上面的NPC里选)","alias":"匿名马甲如 星河过客#4821","body":"正文120字内","replies":[2条 {"npc":"回复的NPC名字","alias":"匿名马甲","text":"回复"}]}],"videos":[4条 {"title":"视频标题","uploader":"UP主","emoji":"一个emoji","desc":"简介60字内","cmts":["评论1","评论2"]}]}。要求：全部贴合世界观和城市，不要出现杭州或固定模板；论坛是匿名的，但发帖/回帖的人必须是列出的 NPC，各用不同马甲；只输出 JSON。${mhaBrowserAllowed() ? '补充：这个世界里手机游戏《口袋柜柜》很流行，' + mhaAppBriefText() + ' 今日内容里可以自然地有 1 条新闻/帖子/视频聊到它（比如新秀杯、某只英雄兽的投喂反应），但别全部都是它；' : '不要在内容里提到《口袋柜柜》、英雄兽或 MHA 角色；'}论坛匿名贴不要暴露 NPC 真名。`;
       const raw = await llmComplete(sys, '生成今天的内容', 1600);
       const d = parseJsonLoose(raw) || {};
       const aliasOf = nm => `${pick(['星河过客', '深夜路人', '不想上班', '路过的猫', '海边散步', '夜猫子'])}#${1000 + (fanHash(String(nm) + dk) % 8999)}`;
@@ -21517,7 +21632,7 @@ ${_relBriefG ? `\n群友之间的关系与记忆（可自然参考，绝不要�
     BR_NEWS.forEach(n => { if (!n.ts) n.ts = legacyWhenTs(n.time, state.clock); });
     const hot = (state.hot || []).slice(0, 5).map((h, i) => ({ id: 'hot-' + i, title: h.title, source: '微博热搜 · ' + (h.heat || ''), time: fmtHM(state.clock), ts: state.clock, emoji: ['🔥', '📰', '💬', '🌤️', '📱'][i % 5], grad: ['linear-gradient(135deg,#ef4444,#f97316)', 'linear-gradient(135deg,#3b82f6,#6366f1)', 'linear-gradient(135deg,#8b5cf6,#ec4899)', 'linear-gradient(135deg,#0ea5e9,#06b6d4)', 'linear-gradient(135deg,#f59e0b,#d97706)'][i % 5], abs: `热搜第 ${i + 1} 名，${h.heat || ''}人在看，点进来看看大家在讨论什么。` }));
     const _aiN = (state.brAiDaily && Array.isArray(state.brAiDaily.news)) ? state.brAiDaily.news : [];
-    return hot.concat(_aiN.map(n => ({ ...n })), BR_NEWS.map(n => ({ ...n })));
+    return hot.concat(_aiN.filter(brAiItemAllowed).map(n => ({ ...n })), brStaticNews());
   }
   function brHotArticle(idx) {
     const list = brNewsList(), a = list.find(x => x.id === 'hot-' + idx) || list[0];
@@ -21564,13 +21679,13 @@ ${_relBriefG ? `\n群友之间的关系与记忆（可自然参考，绝不要�
       const id = url.slice('sim://news/'.length);
       if (id.startsWith('hot-')) { const a = brHotArticle(Number(id.slice(4))); return brDetailHtml(a, id); }
       const _aiNews = (state.brAiDaily && Array.isArray(state.brAiDaily.news)) ? state.brAiDaily.news : [];
-      const a = BR_NEWS.find(x => x.id === id) || _aiNews.find(x => x.id === id);
+      const a = brStaticNews().find(x => x.id === id) || _aiNews.filter(brAiItemAllowed).find(x => x.id === id);
       if (!a) return brErrorHtml('这个页面走丢了', '新闻可能已经下线，或者链接不太对。', url);
       return brDetailHtml(a, id);
     }
     if (url.startsWith('sim://wiki/')) {
       const term = brWikiTerm(url);
-      const w = BR_WIKI[term] || { tag: '词条', paras: [`「${term}」是 SimNet 星知百科里的一个词条。`, '目前这个条目还在完善中，只收录了一些基础介绍。你可以回到搜索页看看其他相关结果，或者去星河论坛看看网友怎么聊。', '百科内容由网友共同编辑，仅供参考。'], related: ['小手机', '杭州', '雨'] };
+      const w = brWikiEntry(term) || { tag: '词条', paras: [`「${term}」是 SimNet 星知百科里的一个词条。`, '目前这个条目还在完善中，只收录了一些基础介绍。你可以回到搜索页看看其他相关结果，或者去星河论坛看看网友怎么聊。', '百科内容由网友共同编辑，仅供参考。'], related: isCustomWorld() ? ['小手机', worldCity() || '本地', '雨'] : ['小手机', '杭州', '雨'] };
       return `<div class="br-page"><div class="br-article"><div class="meta">星知百科 · ${esc(w.tag)} · 由网友编辑</div><h2>${esc(term)}</h2>${w.paras.map(p => `<p>${esc(p)}</p>`).join('')}<div style="font-size:12px;color:#9aa0a6;margin-top:8px">相关条目</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${(w.related || []).map(r => `<button class="br-btn ghost" style="padding:7px 11px;font-size:11.5px" data-br-go="sim://wiki/${encodeURIComponent(r)}">${esc(r)}</button>`).join('')}</div></div></div>`;
     }
     if (url === 'sim://bbs') {
@@ -21894,7 +22009,11 @@ ${_relBriefG ? `\n群友之间的关系与记忆（可自然参考，绝不要�
   }
   function brSuggestList(q) {
     const hot = (state.hot || []).map(h => h.title);
-    const pool = Array.from(new Set(hot.concat(['杭州今天天气', '插画接稿平台', '白噪音助眠', '西湖散步路线', '猫为什么喜欢纸箱', '小手机', '咖啡店推荐', '口袋柜柜', '口袋柜柜 新秀杯攻略', '爆吉 投喂反应', '最近有什么电影'], (ensureBrowser().history || []).map(h => h.title))));
+    const cw = isCustomWorld();
+    let p = null; try { p = currentCityPack(); } catch (e) {}
+    const localSugg = cw ? [((worldCity() || '本地') + '今天天气'), (((p && p.park && p.park.name) || '公园') + '散步路线')] : ['杭州今天天气', '西湖散步路线'];
+    const mhaSugg = mhaBrowserAllowed() ? ['口袋柜柜', '口袋柜柜 新秀杯攻略', '爆吉 投喂反应'] : [];
+    const pool = Array.from(new Set(hot.concat(localSugg, ['插画接稿平台', '白噪音助眠', '猫为什么喜欢纸箱', '小手机', '咖啡店推荐', '最近有什么电影'], mhaSugg, (ensureBrowser().history || []).map(h => h.title))));
     const s = String(q || '').trim().toLowerCase();
     return pool.filter(t => !s || String(t).toLowerCase().includes(s)).slice(0, 6);
   }
@@ -21956,7 +22075,7 @@ ${_relBriefG ? `\n群友之间的关系与记忆（可自然参考，绝不要�
     (b.bookmarks || []).concat(b.history || []).forEach(x => { if (!x || seen[x.url]) return; if (String(x.title || '').toLowerCase().includes(q) || String(x.url || '').toLowerCase().includes(q)) { seen[x.url] = 1; if (res.web.length < 5) res.web.push({ url: x.url, title: x.title || x.url, sub: x.url, icon: '🌐' }); } });
     STORE_APPS.forEach(a => { if (!ins.includes(a.id) && a.name.toLowerCase().includes(q)) res.web.push({ store: true, title: '在应用商店搜索「' + a.name + '」', sub: '应用商店', icon: '🧩' }); });
     try {
-      if (isMhaQuery(q)) {
+      if (mhaBrowserAllowed() && isMhaQuery(q)) {
         const mhaApp = HOME_APPS.find(a => a.id === 'mha');
         if (mhaApp && ins.includes('mha') && !res.apps.some(a => a.id === 'mha')) res.apps.unshift({ id: 'mha', name: '口袋柜柜', icon: mhaApp.icon });
         const term = String(gsQuery || '').trim();
@@ -23449,7 +23568,9 @@ ${_relBriefG ? `\n群友之间的关系与记忆（可自然参考，绝不要�
       }
       if (st.tick % 6 === 0) {
         const hostLines = st.mode === 'host'
-          ? ['谢谢进来陪我聊天的朋友。', '最近在画稿，白天画晚上直播。', '你们今天过得怎么样呀？', '第一次直播，有点紧张哈哈。']
+          ? (isCustomWorld()
+          ? ['谢谢进来陪我聊天的朋友。', '最近在忙自己的事，晚上上来聊聊天。', '你们今天过得怎么样呀？', '第一次直播，有点紧张哈哈。']
+          : ['谢谢进来陪我聊天的朋友。', '最近在画稿，白天画晚上直播。', '你们今天过得怎么样呀？', '第一次直播，有点紧张哈哈。'])
           : ['谢谢大家来，今天随便聊聊。', '刚下班的朋友辛苦啦。', '这个点还没睡的，举个手。', '喜欢的话可以点个关注。'];
         addDyLiveMsg(st.host.name, pick(hostLines), 'host');
       }
@@ -23587,14 +23708,20 @@ ${_relBriefG ? `\n群友之间的关系与记忆（可自然参考，绝不要�
     finally { dyLoadingMore = false; }
   }
   function loadMoreDouyinLocal() {
-    const _cw = !!(state && state.world);
+    const _cw = isCustomWorld();
     const _fr = _cw ? (state.contacts || []).filter(c => !c.isChar && c.group === '朋友') : [];
+    const _local = (_cw ? (state.contacts || []).filter(c => !c.isChar) : []).map(c => c && c.name).filter(Boolean);
     const authors = [
       { name: state.char.name, color: '#ff7aa2' },
       { name: contactByRelation('妈妈', '妈妈'), color: '#60a5fa' },
-      { name: _cw ? ((_fr[0] && _fr[0].name) || '朋友') : '陆野', color: '#f59e0b' },
-      { name: '奶茶脑袋', color: '#fb923c' },
-      { name: '阿岛', color: '#3b82f6' },
+      { name: _cw ? ((_fr[0] && _fr[0].name) || (_local[0]) || '朋友') : '陆野', color: '#f59e0b' },
+      ...(_cw ? [
+        { name: (_local[1] || _local[0] || '邻居'), color: '#fb923c' },
+        { name: (_local[2] || _local[0] || '老同学'), color: '#3b82f6' }
+      ] : [
+        { name: '奶茶脑袋', color: '#fb923c' },
+        { name: '阿岛', color: '#3b82f6' }
+      ]),
       { name: _cw ? ((_fr[1] && _fr[1].name) || (_fr[0] && _fr[0].name) || '朋友') : '苏晴', color: '#8b5cf6' },
       ...netPoolBase().filter(u => u.platform === 'douyin').map(u => ({ name: u.name, color: String(u.color || '').startsWith('#') ? u.color : '#8b5cf6' }))
     ];
@@ -27312,7 +27439,7 @@ ${_relBriefG ? `\n群友之间的关系与记忆（可自然参考，绝不要�
       if (!count) out += `<text x="28" y="150" font-size="12.5" fill="#9ca3af" font-family="sans-serif">${xmlEsc(title)}</text>`;
       body = out;
     } else {
-      let g = `<rect x="16" y="86" width="${W - 32}" height="158" rx="24" fill="rgba(255,255,255,.16)" stroke="rgba(255,255,255,.18)"/><text x="36" y="140" font-size="40" font-weight="300" fill="#fff" font-family="sans-serif">${time}</text><text x="36" y="166" font-size="13" fill="rgba(255,255,255,.82)" font-family="sans-serif">${dateTxt} · 杭州 晴 11°C</text><text x="36" y="212" font-size="13" fill="rgba(255,255,255,.9)" font-family="sans-serif">🔋 ${bat}% · 今日也要好好生活</text>`;
+      let g = `<rect x="16" y="86" width="${W - 32}" height="158" rx="24" fill="rgba(255,255,255,.16)" stroke="rgba(255,255,255,.18)"/><text x="36" y="140" font-size="40" font-weight="300" fill="#fff" font-family="sans-serif">${time}</text><text x="36" y="166" font-size="13" fill="rgba(255,255,255,.82)" font-family="sans-serif">${dateTxt} · ${xmlEsc(worldCity() || '本地')} ${xmlEsc(weatherNow().cond)} ${weatherNow().temp}°C</text><text x="36" y="212" font-size="13" fill="rgba(255,255,255,.9)" font-family="sans-serif">🔋 ${bat}% · 今日也要好好生活</text>`;
       const apps = (window.HOME_APPS || []).slice(0, 16);
       const cols = 4, gap = 14, cellW = (W - 44) / cols, top = 292;
       apps.forEach((a, i) => {
@@ -37518,7 +37645,7 @@ ${_relBriefG ? `\n群友之间的关系与记忆（可自然参考，绝不要�
     const info = galleryMemoryInfo();
     if (!info) { box.innerHTML = ''; return; }
     const p = info.photo;
-    box.innerHTML = `<div class="gallery-memory-card"><div class="gmc-cover"><img src="${svgDataUri(p.svg)}" alt=""></div><div class="gmc-main"><div class="gmc-k">${info.emoji} ${info.label}</div><div class="gmc-t">${esc(p.title || '一张照片')}</div><div class="gmc-s">${esc(p.loc || '杭州')} · ${info.note}${p.memoryComments && p.memoryComments.length ? ' · 💬 ' + p.memoryComments.length + ' 条朋友留言' : ''}</div></div><button type="button" class="gmc-btn" data-gallery-memory-open="${esc(p.id)}">翻到这张</button></div>`;
+    box.innerHTML = `<div class="gallery-memory-card"><div class="gmc-cover"><img src="${svgDataUri(p.svg)}" alt=""></div><div class="gmc-main"><div class="gmc-k">${info.emoji} ${info.label}</div><div class="gmc-t">${esc(p.title || '一张照片')}</div><div class="gmc-s">${esc(p.loc || worldCity() || '本地')} · ${info.note}${p.memoryComments && p.memoryComments.length ? ' · 💬 ' + p.memoryComments.length + ' 条朋友留言' : ''}</div></div><button type="button" class="gmc-btn" data-gallery-memory-open="${esc(p.id)}">翻到这张</button></div>`;
   }
   function galleryPhotoRemark() {
     const g = galleryCache[currentGalleryIndex]; if (!g || !g.photoId) return;
@@ -39238,10 +39365,18 @@ ${_relBriefG ? `\n群友之间的关系与记忆（可自然参考，绝不要�
     });
     DY_LIVE_HOSTS.length = 0;
     JSON.parse(JSON.stringify(DY_LIVE_HOSTS_ORIG)).forEach((h, i) => {
+      if (i === 0) { h.name = p ? p.areaName + '夜聊' : '深夜闲聊'; h.tag = '深夜陪你聊聊天，说说今天的小事'; }
+      if (i === 1) { h.name = p ? p.street.name + '驻唱' : '本地驻唱'; h.tag = '街角驻唱 · 点歌聊天'; }
       if (i === 2) { h.name = p ? p.cafe.name + '店长' : '街角咖啡馆店长'; h.tag = '咖啡馆打烊前的手冲时间'; }
       if (i === 3) { h.name = charName || '朋友'; h.tag = '安静陪伴 · 随缘聊天'; }
       DY_LIVE_HOSTS.push(h);
     });
+    try {
+      const ep2 = PODCAST_EPS.find(e => e.id === 'p2');
+      if (ep2) ep2.title = 'Vol.8 ' + (p ? p.city : '本地') + '的雨天适合做什么';
+      const ep3 = PODCAST_EPS.find(e => e.id === 'p3');
+      if (ep3) { ep3.show = '城市生活研究所'; ep3.desc = '接活、赶工和月底的账单'; }
+    } catch (e) {}
   }
   function ensureRound3() {
     if (!state.round3 || typeof state.round3 !== 'object') state.round3 = {};
