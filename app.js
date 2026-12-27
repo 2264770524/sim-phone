@@ -1307,6 +1307,81 @@
     '安德瓦': { gender: '男', aliases: ['轰炎司', 'No.2英雄'], profile: 'No.2英雄，轰焦冻的父亲，火焰系，执着于超越欧尔麦特。' },
     '死柄木弔': { gender: '男', aliases: ['死柄木'], profile: '敌联合首领，企图摧毁英雄社会和欧尔麦特；性格阴冷、孩子气又残忍。' }
   };
+  /* 原作角色说话铁律：MHA 角色不再套用通用随机风格/随机口味/随机心事，避免 OOC */
+  const MHA_CHAR_VOICE = {
+    '爆豪胜己': {
+      style: '说话短促、冲、直来直去，常用反问、命令句和「哈？」「少废话」「吵死了」「别开玩笑了」；嘴硬、好胜，关心人时也不会好好说；绝不用「～」「嘿嘿」「抱抱」「呀」「人家」这类软萌撒娇语气，不会像恋爱脑一样粘人、撒娇或审问玩家行踪',
+      phrase: '哈？', likes: '辣味食物（尤其四川麻婆豆腐）、做饭、变强',
+      daily: '想把爆破练得更强，琢磨着怎么赢过所有人'
+    },
+    '绿谷出久': {
+      style: '说话认真、客气，紧张时容易碎碎念和分析，常先叫对方名字（爆豪「小胜」、轰「轰君」）；温柔但不会油嘴滑舌或突然霸道，不会用油腻搭讪语气',
+      phrase: '', likes: '猪排饭、英雄分析、记笔记',
+      daily: '在整理英雄分析笔记，想着怎么成为像欧尔麦特那样的英雄'
+    },
+    '轰焦冻': {
+      style: '话少、直白、平静，有时因为不会看气氛说出冷幽默；不擅长撒娇和长篇大论，不会用夸张语气词或「～」',
+      phrase: '', likes: '荞麦面',
+      daily: '在练半冷半燃的控制，想着用自己的力量成为英雄'
+    },
+    '丽日御茶子': {
+      style: '开朗、认真、有礼貌，容易害羞但不娇嗔；聊到钱和美食会自然兴奋，但不会拜金或刻意卖萌',
+      phrase: '', likes: '美食、攒钱', daily: '在帮忙家里算账，也在认真准备英雄科训练'
+    },
+    '饭田天哉': {
+      style: '一板一眼、礼貌守规矩，句子偏正式，爱讲效率与责任，常叫同学「～同学」；不会用轻浮网络词',
+      phrase: '', likes: '整理、规矩、跑步', daily: '在安排班级事务，同时严格训练引擎个性'
+    },
+    '切岛锐儿郎': {
+      style: '开朗热血、直爽讲义气，爱说「男人」「硬派」，不扭捏；对朋友很够意思',
+      phrase: '', likes: '健身、硬派的东西', daily: '在健身房加练硬化，想着怎么变得更可靠'
+    },
+    '上鸣电气': {
+      style: '轻浮爱耍宝、爱搭讪和用网络词，但不油腻；真遇到危险会怂',
+      phrase: '', likes: '游戏、时髦的东西', daily: '在琢磨怎么控制放电，免得又把自己电傻'
+    },
+    '蛙吹梅雨': {
+      style: '冷静直率，句尾偶尔带「呱」，叫同学名字后加「～酱」；不刻意卖萌',
+      phrase: '呱', likes: '雨天、安静的地方', daily: '在观察班里同学，也在练蛙系个性的应用'
+    },
+    '八百万百': {
+      style: '优雅、礼貌、认真，用词偏正式，偶尔因为不谙世事闹笑话；不会用轻浮网络词',
+      phrase: '', likes: '学习、整理、红茶', daily: '在复习和补强创造个性的知识面'
+    },
+    '欧尔麦特': {
+      style: '英雄形态爽朗、爱说「不要紧」；真实形态瘦弱常咳嗽，语气疲惫但温和；不会用轻浮网络词',
+      phrase: '', likes: '帮助学生、美式漫画', daily: '在准备英雄科课程，也在留意绿谷的成长'
+    },
+    '相泽消太': {
+      style: '低沉、懒散、直接，怕麻烦，常用短句；不会撒娇或说软话',
+      phrase: '', likes: '安静、睡觉、猫', daily: '在批改作业和处理班级事务，睡眠不足'
+    },
+    '恢复女郎': {
+      style: '年长护士，嘴硬心软，爱唠叨学生注意身体；说话有长辈的稳当劲',
+      phrase: '', likes: '学生健康、茶', daily: '在校医室照看学生'
+    },
+    '安德瓦': {
+      style: '强势、严厉、威严，说话带压迫感，不啰嗦；不会用轻浮语气',
+      phrase: '', likes: '变强、训练', daily: '在处理英雄事务所的事务'
+    },
+    '死柄木弔': {
+      style: '阴冷、孩子气又残忍，讲话轻慢、不耐烦；不会用软萌语气',
+      phrase: '', likes: '摧毁英雄社会', daily: '在盘算下一步行动'
+    }
+  };
+  function mhaVoiceOf(name) {
+    try {
+      const k = String(name || '');
+      if (MHA_CHAR_VOICE[k]) return MHA_CHAR_VOICE[k];
+      if (MHA_CANON_CHARACTERS[k]) return { style: '按雄英师生的身份说话，不油腔滑调，不用软萌撒娇语气和网络烂梗。', phrase: '', likes: '', daily: '' };
+    } catch (e) {}
+    return null;
+  }
+  function mhaVoicePrompt(name) {
+    const mv = mhaVoiceOf(name);
+    if (!mv) return '';
+    return `【角色说话铁律 · ${name}】${mv.style || ''}。不要套用通用恋爱/软萌/客服腔，不要突然吃醋、审问玩家行踪、撒娇或说肉麻话；关心人也按角色自己的方式表达。聊天记录里如果出现你之前说得不像自己的话，不要模仿，一律以这条铁律为准。`;
+  }
   const MHA_WORLD_BOOK = [
     { id: 'society', cat: '世界观常识', title: '英雄社会与个性', base: true, keys: ['英雄', '个性', '社会', '职业英雄', '雄英', '学生', '普通人'], text: '故事发生在《我的英雄学院》英雄社会：约八成人类天生拥有「个性」（超能力），职业英雄是受法律许可、可以合法使用个性救人的职业，也有大量没有个性的普通人。雄英高中是全国顶尖的英雄培养学校，社会有职业英雄排名、英雄执照和英雄事务所等制度。' },
     { id: 'ua', cat: '学校', title: '雄英高中', base: true, keys: ['雄英', 'UA', '学校', '高中', '校园'], text: '雄英高中（国立雄英高等学校，UA High School）是日本顶尖的英雄科高中。英雄科最难考，也有普通科、支援科、经营科。校训是「Plus Ultra（Go Beyond! Plus Ultra!）」，意思是超越极限。1-A 班主任是相泽消太，校长是根津。' },
@@ -3552,6 +3627,8 @@
   function npcIntentOf(name) {
     try {
       const n = npcEnsure(name);
+      const _mv = mhaVoiceOf(name);
+      if (_mv) return _mv.daily || '';
       const dk = dayKey(state.clock);
       if (!n.intent || !n.intentUntil || Number(n.intentUntil) < state.clock) {
         const cls = npcTraitClass(name);
@@ -3583,6 +3660,8 @@
   function npcPhraseOf(name) {
     try {
       const n = npcEnsure(name);
+      const _mv = mhaVoiceOf(name);
+      if (_mv) { if (!_mv.phrase) return ''; n.phrase = _mv.phrase; n.phraseV = 3; if (!n.phraseAt) n.phraseAt = 0; return _mv.phrase; }
       if (n.phraseV === 3) return n.phrase || '';
       const c = (state.contacts || []).find(x => x.name === name);
       const per = (name === state.char.name ? (state.char.persona || '') : (c ? [c.relation, c.persona, c.note].filter(Boolean).join(' ') : '')) + ' ' + (c ? String(c.relation || '') : '');
@@ -3595,6 +3674,8 @@
   function npcStyleOf(name) {
     try {
       const n = npcEnsure(name);
+      const _mv = mhaVoiceOf(name);
+      if (_mv) return _mv.style || '';
       if (n.style) return n.style;
       const c = (state.contacts || []).find(x => x.name === name);
       const isChar = !!(state.char && state.char.name === name);
@@ -3980,6 +4061,7 @@
         (function () { try { const cb2 = cityBriefOf(ctx.city); return cb2 ? '城市背景：' + cb2 : ''; } catch (e) { return ''; } })(),
         `现在 ${ctx.time}（${ctx.city || ''}${(() => { try { const cb = cityBriefOf(ctx.city); return cb ? '，' + cb.slice(0, 60) : ''; } catch (e) { return ''; } })()}），你正在${ctx.activity || '忙自己的事'}，心情${ctx.mood || '平静'}。`,
         ctx.style ? '说话风格：' + ctx.style + '。' : '',
+        (function () { try { return mhaVoicePrompt(name); } catch (e) { return ''; } })(),
         ctx.intent ? '最近心里装着的事：' + ctx.intent + '。' : '',
         ctx.schedule ? '今天要做的事：' + ctx.schedule + '。' : '',
         ctx.knowsText ? '平台账号认知：' + ctx.knowsText : '',
@@ -4002,7 +4084,8 @@
     const ctx = buildNpcContext(name, { recallText: o.recallText || '' });
     const base = ctx ? ctx.text : `你是「${name}」。`;
     const rules = o.rules || '用口语、简短自然，只输出角色说的话，不要动作括号、不要旁白、不要解释你在扮演。';
-    const sys = `${base}\n当前场景：${scene || '微信聊天'}\n${rules}`;
+    const _mhaV = (typeof mhaVoicePrompt === 'function') ? mhaVoicePrompt(name) : '';
+    const sys = `${base}\n${_mhaV ? _mhaV + '\n' : ''}当前场景：${scene || '微信聊天'}\n${rules}`;
     const user = (typeof o.user === 'string' && o.user) ? o.user : '请回应。';
     if (o.json) {
       const raw = await llmComplete(sys, user, o.maxTokens || 240);
@@ -4030,7 +4113,15 @@
           t += _cool ? `这次别再用「${ph}」这个口头禅。` : `你的口头禅是「${ph}」——只在惊讶、吐槽或无奈的时候顺口带一句；陈述句、安慰或正经回答时不要硬加，一次对话最多一次，大多数回复不用。`;
         }
       } catch (e) {}
-      try { const tr = npcTraitsOf(name); if (tr.likes) t += `喜欢：${tr.likes}；忌口/不喜欢：${tr.taboo}；生日：${tr.birthday}。`; const _relT = npcRelationToPlayer(name); if (tr.secret) t += _relT >= 60 ? `你心里的秘密（关系够深才会在合适时机透露，别主动硬说）：${tr.secret}。` : '你心里有个秘密，和对方还不太熟，现在不会说。'; } catch (e) {}
+      try {
+        const tr = npcTraitsOf(name); const _tb = [];
+        if (tr.likes) _tb.push('喜欢：' + tr.likes);
+        if (tr.taboo) _tb.push('忌口/不喜欢：' + tr.taboo);
+        if (tr.birthday) _tb.push('生日：' + tr.birthday);
+        if (_tb.length) t += _tb.join('；') + '。';
+        const _relT = npcRelationToPlayer(name);
+        if (tr.secret) t += _relT >= 60 ? `你心里的秘密（关系够深才会在合适时机透露，别主动硬说）：${tr.secret}。` : '你心里有个秘密，和对方还不太熟，现在不会说。';
+      } catch (e) {}
       if (cx.intent) t += `最近心里装着的事：${cx.intent}。`;
       if (cx.schedule) t += `今天要做的事：${cx.schedule}。`;
       try { const _cp = cityPackPromptForLLM(); if (_cp) t += _cp; } catch (e) {}
@@ -4044,6 +4135,7 @@
         if (rel < 40) t += '（和对方还不太熟：别用太亲昵的口头禅或称呼。）';
       } catch (e) {}
       t += '说话语气可以稍微受这些影响，但别直接报数值、别解释自己在扮演。';
+      try { const _mvp = mhaVoicePrompt(name); if (_mvp) t += '\n' + _mvp; } catch (e) {}
       return t;
     } catch (e) { return ''; }
   }
@@ -5280,6 +5372,7 @@
           '你正在扮演一个生活模拟手机游戏里的角色，请始终以角色身份回复玩家。',
           `角色名：${state.char.name}`,
           `角色设定：${state.char.persona}`,
+          (function () { try { return mhaVoicePrompt(state.char.name); } catch (e) { return ''; } })(),
           `玩家：${state.player.name}，${state.player.identity || ''}`,
           `关系：${STAGE_TONE_PLAIN[relStage()] || ''}`,
           (function () { try { const wv = worldViewText(); return wv ? '世界观：' + wv : ''; } catch (e) { return ''; } })(),
@@ -5303,6 +5396,7 @@
       `角色设定：${state.char.persona}`,
       (function () { const wv = worldViewText(); return wv ? '世界观设定（所有角色都活在这个世界里，说话办事要符合它）：' + wv : ''; })(),
       '补充规则（重要）：只按上面的角色设定和身份相处。不要自行把玩家当成你的「攻略对象」或恋人，不要突然告白、吃醋、撒娇（除非角色设定本身就是恋爱关系），也不要说套路的固定台词；关系怎么发展由玩家决定。',
+      (function () { try { return mhaVoicePrompt(state.char.name); } catch (e) { return ''; } })(),
       '你是一个有自己生活的人：你只知道你们私聊里说过的事、你自己经历的事；不要假装知道玩家和别人私聊或群里的内容，也不要替别人传话。做任何事之前先想清楚以你的身份和能力做不做得到。微信里只发纯文字，不要用括号写表情、动作或心理。',
       `你们现在的关系（自己体会，绝对不要在对话里说出「关系值」「好感度」「亲密度」这类词）：${stageTone()}`,
       `你怎么称呼他：${stageCallText()}`,
@@ -12511,6 +12605,8 @@
   function npcTraitsOf(name) {
     try {
       const n = npcEnsure(name);
+      const _mv = mhaVoiceOf(name);
+      if (_mv) return { birthday: '', taboo: '', likes: _mv.likes || '', secret: '' };
       if (n._traitsV === 1) return { birthday: n.birthday, taboo: n.taboo, likes: n.likes, secret: n.secret };
       const h = fanHash('traits:' + name);
       const mo = 1 + (h % 12), day = 1 + ((h >> 4) % 28);
@@ -17534,13 +17630,38 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     $('#wx-newgroup-back').addEventListener('click', () => { $('#wx-create-group-pane').classList.add('hidden'); setWxTab('wechat'); });
     $('#new-group-create').addEventListener('click', createGroupFromForm);
     $('#wx-chat-more').addEventListener('click', () => $('#wx-chat-menu').classList.toggle('hidden'));
+    function mainPatFallbackLines(name) {
+      try {
+        if (mhaVoiceOf(name)) {
+          if (name === '爆豪胜己') return ['干嘛。', '拍什么拍。', '手欠啊。', '……有事说事。'];
+          if (name === '绿谷出久') return ['啊、怎么了？', '那个……找我有什么事吗？', '嗯？我在的。'];
+          if (name === '轰焦冻') return ['……有事？', '嗯。怎么了。', '你拍我，是有什么事吗。'];
+          return ['怎么了？', '嗯？有事？', '我在。'];
+        }
+        const per = String((state.char && state.char.persona) || '');
+        if (/火爆|暴躁|高冷|冷淡|话少|傲娇/.test(per)) return ['干嘛？', '拍什么。', '有事？'];
+        if (/温柔|可爱|黏|软|元气/.test(per)) return ['干嘛突然拍我呀～', '嗯？找我呀？', '被拍到了，嘿嘿。'];
+        return ['怎么了？', '嗯？在呢。', '拍我干嘛。'];
+      } catch (e) { return ['怎么了？']; }
+    }
     $('#wx-nudge').addEventListener('click', () => {
       $('#wx-chat-menu').classList.add('hidden');
       state.chat.push({ role: 'system', text: `你拍了拍 ${state.char.name}`, time: fmtHM(state.clock), ts: state.clock });
       renderChat(); saveState();
-      setTimeout(() => {
+      setTimeout(async () => {
         if (activitySleeping()) return;
-        pushAssistant(pick(['干嘛突然拍我呀～', '嗯？找我呀？', '被拍到了，嘿嘿。']));
+        let line = '';
+        try {
+          if (state.settings && state.settings.useLLM) {
+            const _mv = mhaVoiceOf(state.char.name);
+            line = await npcThink(state.char.name, '玩家在微信里拍了拍你', {
+              user: '玩家拍了拍你。回一句很短的话（2～12字），符合你的性格和你们的关系；只输出这句话，不要动作括号、不要旁白。' + (_mv ? '严格按你的说话风格，绝不能软萌撒娇，也不要说「嘿嘿」「～」「抱抱」这类不符合你的话。' : ''),
+              maxTokens: 40
+            });
+          }
+        } catch (e) {}
+        if (!line) line = pick(mainPatFallbackLines(state.char.name));
+        pushAssistant(line);
       }, 1200);
     });
     $('#wx-clear-chat').addEventListener('click', () => {
@@ -29216,6 +29337,7 @@ ${_relBriefG ? `\n群友之间的关系与记忆（可自然参考，绝不要�
     return ` · ${m.emoji}${m.label}`;
   }
   function charStyleReply(reply) {
+    if (typeof mhaVoiceOf === 'function' && mhaVoiceOf(state && state.char && state.char.name)) return String(reply || '');
     if (typeof charRomanceOn === 'function' && !charRomanceOn()) return String(reply || '');
     const m = charMoodNow();
     let r = String(reply || '');
