@@ -950,14 +950,14 @@
       revealTitle: '第一页，写好了',
       epilogue: (sp) => `绿谷出久在新的一页写下「${sp.name}」，又在旁边补了一行小字：「第一个搭档」。${sp.name}凑过来盯着本子看，他忍不住笑了。`,
       reactions: {
-        dynamy: '爆炸蛋子……拉环和纹路都像极了胜己的爆炸。绿谷忍不住多看了两眼，在笔记角落飞快写下「胜己」两个字，写完才发觉耳根有点热。',
-        deku_sheep: '绿谷羊啊……毛茸茸的，看起来很好相处。他顺手揉了揉羊毛，不知怎么想起胜己炸毛时翘起来的那几撮。',
-        shoto_cat: '轰猫……一半冷一半热。他认真记着特征，笔尖却停了一下：轰君和胜己站在一起时，好像也是这种感觉。',
-        kirishima_dog: '切岛狗！和切岛君一样可靠。……胜己身边总有切岛君呢。这个念头刚冒出来，他就赶紧低头假装在写笔记。',
-        bakudog: '爆吉和胜己一样爱吃辣，嗓门也一样大。绿谷看着那双橙色眼睛，心里悄悄想：要是能和胜己一起养它就好了。',
-        chimi_deku: '麻chimi 连念招式名的样子都像在模仿谁。绿谷看着看着笑了：要是胜己在，大概会先骂一句「蠢死了」，然后又不挪开眼。',
-        chimi_bakugo: '猴chimi 炸毛的表情和胜己一模一样。绿谷的眼神慢慢软下来——原来胜己从小就是这样吗。',
-        chimi_shoto: '轰chimi 安安静静的白红配色，很像轰君。绿谷托着下巴想：要是哪天，也能和胜己这样并肩站着就好了。'
+        dynamy: '诶……爆炸蛋子，拉环和纹路都跟胜己的个性好像啊。……啊、我、我只是在分析！才没有一直盯着看！',
+        deku_sheep: '绿谷羊……毛软软的，看起来很温和。……不知道为什么，被它这样看着，就有点想起胜己炸毛的时候了。',
+        shoto_cat: '轰猫……一半冷一半热，特征好鲜明啊。……话说回来，轰君和胜己站在一起的时候，好像也是这种感觉……啊、我在说什么啊！',
+        kirishima_dog: '切岛狗！和切岛君一样可靠……啊，不过每次看到切岛君，他旁边好像总有胜己在。……真好啊。',
+        bakudog: '爆吉……它和胜己一样爱吃辣、嗓门也一样大。……那个，如果我把它养好的话，能不能偶尔拿去给胜己看看呢？',
+        chimi_deku: '麻chimi 念招式名的样子好认真……总觉得，要是胜己在这里，一定会先骂一句『蠢死了』，然后又忍不住教它。',
+        chimi_bakugo: '猴chimi……这、这个表情，简直和胜己小时候一模一样。……啊，我不是说我见过！只是、只是觉得一定是这样！',
+        chimi_shoto: '轰chimi 安安静静的，配色也很像轰君。……那个，要是有一天，我也能和胜己这样肩并肩站在一块就好了。'
       },
       memory: (c) => `在雄英高中领取了第一只英雄兽${c.name}，并在英雄分析笔记里写下了它的名字`
     },
@@ -1004,14 +1004,14 @@
       revealTitle: '以后请多指教',
       epilogue: (sp) => `轰焦冻把${sp.name}的名字轻轻念了一遍，点了点头。看台的风还没停，他把围巾往上拉了拉：「以后请多指教。」`,
       reactions: {
-        dynamy: '爆炸蛋子……很像他。脾气看起来也是。轰焦冻伸手碰了碰屏幕，破天荒地多看了两眼。',
-        deku_sheep: '绿谷羊。毛色很软。他想起绿谷出久站在爆豪身边时那副紧张又认真的样子，淡淡应了一声：「嗯。」',
-        shoto_cat: '轰猫。跟我很像。他顿了顿，看着屏幕里映出的自己，轻声说：「不过爆豪大概会觉得我们都很麻烦。」',
-        kirishima_dog: '切岛狗。很结实。他点点头：「爆豪信任他。……我不讨厌这一点。」',
-        bakudog: '是爆豪家的爆吉。轰焦冻拿起来看了很久，语气还是很平静，耳根却有点热：「他看见的话，大概会抢过去吧。」',
-        chimi_deku: '麻chimi 是绿谷的小号。他看了两秒，若有所思：「……爆豪平时就是这样对小不点的吧。」',
-        chimi_bakugo: '猴chimi 像爆豪。他轻轻点了点屏幕上的金色刺头：「这副不服输的样子，我不讨厌。」',
-        chimi_shoto: '轰chimi 跟我很像。他侧头看了一眼旁边空着的位置：「要是爆豪在，大概会说『选它干嘛』。」嘴角却微微弯了一下。'
+        dynamy: '爆炸蛋子。很像他。……脾气大概也一样。',
+        deku_sheep: '绿谷羊。毛色很软。……绿谷站在爆豪旁边的时候，也是这种紧张又认真的样子。',
+        shoto_cat: '轰猫。跟我很像。……不过爆豪大概会觉得我们两个都很麻烦吧。',
+        kirishima_dog: '切岛狗。很结实。……爆豪很信任他。我不讨厌这一点。',
+        bakudog: '是爆豪家的爆吉。……他看见的话，大概会直接抢过去吧。',
+        chimi_deku: '麻chimi。绿谷的缩小版。……爆豪平时也是这样对小不点的吧。',
+        chimi_bakugo: '猴chimi。很像爆豪。……这副不服输的样子，我不讨厌。',
+        chimi_shoto: '轰chimi。跟我很像。……要是爆豪在，大概会说『选它干嘛』吧。'
       },
       memory: (c) => `在雄英体育场看台边选了${c.name}作为第一只英雄兽搭档`
     }
@@ -1090,7 +1090,8 @@
     const c = (m.creatures || []).find((x) => x.id === r.cid) || m.creatures[m.creatures.length - 1];
     const lv = c ? c.lvl : 5; const pr = PERSONALITIES[(c && c.pers) || 'calm'] || PERSONALITIES.calm;
     const stat = statsOf(r.sp, lv, (c && c.pers) || 'calm');
-    const epi = (story.reactions && story.reactions[r.sp]) || story.epilogue(sp, r.sp);
+    const reactionLine = story.reactions && story.reactions[r.sp];
+    const epi = reactionLine || story.epilogue(sp, r.sp);
     const specialBanner = key !== 'default'
       ? `<div class="mha-starter-special"><img src="${esc(story.sprite)}" alt=""><div><b>${esc(story.kicker.replace('SPECIAL STORY · ', ''))}</b><span>专属剧情 · 第一只搭档</span></div></div>`
       : '';
@@ -1104,7 +1105,7 @@
       </div>
       <div class="mha-reveal-name"><b>${esc(c ? c.name : sp.name)}</b>${typeBadge(sp.type)}<span class="mha-mini-tag">Lv.${lv}</span><span class="mha-mini-tag">性格 · ${esc(pr.name)}</span></div>
       <div class="mha-starter-detail">
-        <div>${esc(epi)}</div>
+        <div>${esc(reactionLine ? `「${epi}」` : epi)}</div>
         <div style="margin-top:8px;color:#5eead4;font-weight:700">${esc(sp.abilityName)}</div>
         <div>${esc(sp.abilityDesc)}</div>
         <div style="margin-top:6px;color:#93a8c2">体力 ${stat.hp} · 攻击 ${stat.atk} · 防御 ${stat.def} · 速度 ${stat.spd}</div>
