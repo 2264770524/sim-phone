@@ -23220,15 +23220,22 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
   }
 
   /* ================= 看别人的手机：NPC 手机内容（本地兜底 + 可选 AI） ================= */
-  const NPC_PHONE_VER = 1;
+  const NPC_PHONE_VER = 2;
   const NPC_PHONE_GRADS = [
     'radial-gradient(circle at 80% 12%, rgba(255,120,170,.42), transparent 52%), linear-gradient(165deg,#1c2044,#111427 58%,#2a1637)',
     'radial-gradient(circle at 18% 16%, rgba(56,189,248,.36), transparent 50%), linear-gradient(165deg,#0f2740,#0d1626 58%,#152a3d)',
     'radial-gradient(circle at 80% 18%, rgba(251,191,36,.34), transparent 50%), linear-gradient(165deg,#2a2316,#17130e 58%,#2b1d12)',
     'radial-gradient(circle at 18% 18%, rgba(167,139,250,.4), transparent 52%), linear-gradient(165deg,#231c44,#121126 58%,#2a1634)',
     'radial-gradient(circle at 82% 15%, rgba(52,211,153,.3), transparent 50%), linear-gradient(165deg,#102a29,#0e1a1c 58%,#13272a)',
-    'radial-gradient(circle at 20% 14%, rgba(244,114,182,.36), transparent 52%), linear-gradient(165deg,#31172a,#180f1d 58%,#2d162a)'
+    'radial-gradient(circle at 20% 14%, rgba(244,114,182,.36), transparent 52%), linear-gradient(165deg,#31172a,#180f1d 58%,#2d162a)',
+    'radial-gradient(circle at 78% 14%, rgba(249,115,22,.42), transparent 52%), linear-gradient(165deg,#351a0d,#1a0f0a 58%,#2e150b)',
+    'radial-gradient(circle at 20% 16%, rgba(34,211,238,.34), transparent 50%), linear-gradient(165deg,#0c2730,#0b151a 58%,#102a33)',
+    'radial-gradient(circle at 82% 12%, rgba(148,163,184,.36), transparent 52%), linear-gradient(165deg,#272b33,#13161b 58%,#23262e)',
+    'radial-gradient(circle at 18% 18%, rgba(250,204,21,.35), transparent 50%), linear-gradient(165deg,#2e2410,#171208 58%,#2a1f0d)',
+    'radial-gradient(circle at 80% 16%, rgba(74,222,128,.3), transparent 50%), linear-gradient(165deg,#12291c,#0c1812 58%,#17271b)',
+    'radial-gradient(circle at 20% 14%, rgba(239,68,68,.4), transparent 52%), linear-gradient(165deg,#311416,#190d0e 58%,#2c1214)'
   ];
+  const NPC_PHONE_THEME_NAMES = ['暗夜樱', '深海蓝', '暖灯琥珀', '紫藤夜', '松石雨', '莓果雾', '熔岩橘', '极光青', '月白灰', '黄昏金', '苔原绿', '赤铁红'];
   const NPC_PHONE_HOME_APPS = [
     { id: 'gallery', name: '相册', icon: '#ic-gallery' },
     { id: 'sms', name: '短信', icon: '#ic-sms' },
@@ -23259,7 +23266,24 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     sms: { name: '短信', icon: '#ic-sms', header: '#0d9488', bg: '#f1f7f6' },
     phone: { name: '电话', icon: '#ic-phone', header: 'linear-gradient(135deg,#34d399,#059669)', bg: '#f1f7f4' },
     weather: { name: '天气', icon: '#ic-weather', header: 'linear-gradient(135deg,#42a5f5,#1565c0)', bg: 'linear-gradient(180deg,#1e88e5,#64b5f6 45%,#e3f2fd)' },
-    mha: { name: '口袋柜柜', icon: '#ic-mha', header: 'linear-gradient(135deg,#0f766e,#1d4ed8)', bg: '#0b1220' }
+    mha: { name: '口袋柜柜', icon: '#ic-mha', header: 'linear-gradient(135deg,#0f766e,#1d4ed8)', bg: '#0b1220' },
+    camera: { name: '相机', icon: '#ic-camera', header: '#111827', bg: '#0b0c10' },
+    clock: { name: '时钟', icon: '#ic-clock', header: 'linear-gradient(135deg,#334155,#0f172a)', bg: '#f5f6f8' },
+    life: { name: '生活', icon: '#ic-life', header: 'linear-gradient(135deg,#fb7185,#e11d48)', bg: '#fff7f8' },
+    jobs: { name: '兼职', icon: '#ic-jobs', header: 'linear-gradient(135deg,#f59e0b,#d97706)', bg: '#fffaf0' },
+    bank: { name: '银行卡', icon: '#ic-bank', header: 'linear-gradient(135deg,#dc2626,#991b1b)', bg: '#f7f4f4' },
+    huajia: { name: '画加', icon: '#ic-huajia', header: 'linear-gradient(135deg,#7c3aed,#4f46e5)', bg: '#f6f4ff' },
+    store: { name: '应用商店', icon: '#ic-store', header: '#0ea5e9', bg: '#f4f9fd' },
+    files: { name: '文件', icon: '#ic-files', header: 'linear-gradient(135deg,#f59e0b,#b45309)', bg: '#f8f7f4' },
+    recorder: { name: '录音机', icon: '#ic-recorder', header: 'linear-gradient(135deg,#ef4444,#b91c1c)', bg: '#fff6f6' },
+    calc: { name: '计算器', icon: '#ic-calc', header: '#1f2937', bg: '#111827' },
+    podcast: { name: '播客', icon: '#ic-podcast', header: 'linear-gradient(135deg,#8b5cf6,#6d28d9)', bg: '#f8f5ff' },
+    mail: { name: '邮箱', icon: '#ic-mail', header: 'linear-gradient(135deg,#2563eb,#1e40af)', bg: '#f4f7fd' },
+    read: { name: '夜读', icon: '#ic-read', header: 'linear-gradient(135deg,#0f766e,#115e59)', bg: '#f4f7f5' },
+    noise: { name: '白噪音', icon: '#ic-noise', header: 'linear-gradient(135deg,#38bdf8,#0284c7)', bg: '#f2f9ff' },
+    steps: { name: '计步', icon: '#ic-steps', header: 'linear-gradient(135deg,#22c55e,#15803d)', bg: '#f3fbf5' },
+    themestore: { name: '主题', icon: '#ic-theme', header: 'linear-gradient(135deg,#ec4899,#8b5cf6)', bg: '#fbf5ff' },
+    settings: { name: '设置', icon: '#ic-settings', header: 'linear-gradient(135deg,#64748b,#334155)', bg: '#f2f4f7' }
   };
   const NPC_PHONE_CONTENT = {
     art: {
@@ -23535,9 +23559,11 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
           .forEach(x => add({ name: x.name, role: x.relation || '朋友' }));
       }
     }
-    const base = NPC_PHONE_PEOPLE[prof.cat] || NPC_PHONE_PEOPLE.home;
+    /* 自定义开局不把固定世界的熟人塞进 NPC 手机；只用玩家世界里的联系人和通用称呼 */
+    let _customWorld = false;
+    try { _customWorld = isCustomWorld(state); } catch (e) {}
+    const base = _customWorld ? [] : (NPC_PHONE_PEOPLE[prof.cat] || NPC_PHONE_PEOPLE.home);
     base.forEach(p => add(p));
-    // 如果和本体重名，用通用角色补位
     const fillers = [{ name: '老同学', role: '老同学' }, { name: '邻居', role: '邻居' }, { name: '朋友', role: '朋友' }];
     fillers.forEach(p => { if (out.length < 3) add(p); });
     return out.slice(0, 3);
@@ -23574,6 +23600,187 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     const res = [];
     for (let i = 0; i < Math.min(n, out.length); i++) res.push(out[(start + i) % out.length]);
     return res;
+  }
+  function npcPhoneMhaHints(name) {
+    const nm = String(name || '');
+    const table = {
+      '绿谷出久': {
+        hero: '雄英高中 · 英雄科 1年A班',
+        memo: [
+          ['英雄分析笔记', '今天也把看到的出招习惯记下来：\n1. 先看对方脚下的重心\n2. 再判断下一拍往哪边躲\n3. 自己的动作还是太慢了，得再练。'],
+          ['训练计划', '放学后：力量训练 30 分钟 → 笔记整理 20 分钟 → 拉伸。\n不能一下子练过头，受伤会更麻烦。']
+        ],
+        todo: ['把昨天录的训练视频看完', '给小胜发消息？——想想还是先算了', '整理英雄分析本的新一页'],
+        gallery: [['📓', '写满批注的分析本', '书桌'], ['👟', '训练后磨破的鞋尖', '宿舍门口'], ['💥', '训练场边拍到的一角', '雄英训练场']],
+        alarms: ['06:20 起床', '22:30 复习十分钟']
+      },
+      '爆豪胜己': {
+        hero: '雄英高中 · 英雄科 1年A班',
+        memo: [
+          ['必杀技修正', 'AP Shot 的出手角度再压低一点，别让后坐力把准头带偏。\n明天去训练场再试三组。'],
+          ['别碰', '训练手套在衣柜第二层。\n谁动谁死。']
+        ],
+        todo: ['晨跑 5 公里', '把护手重新调一遍', '别理那个废久'],
+        gallery: [['💥', '深夜训练场的余烟', '雄英训练场'], ['🧤', '放在桌上的护手', '房间'], ['🏃', '晨跑路线的坡道', '校区外']],
+        alarms: ['05:40 起床', '22:00 训练场关闭前收尾']
+      },
+      '轰焦冻': {
+        hero: '雄英高中 · 英雄科 1年A班',
+        memo: [
+          ['冷暖平衡练习', '左半身火焰维持 8 秒，右半身凝冰 8 秒，交替三组。\n别让一侧结霜太厚，影响落脚。'],
+          ['周末', '回去吃荞麦面。\n给姐姐回个电话。']
+        ],
+        todo: ['给姐姐回电话', '整理训练记录', '把围巾洗了'],
+        gallery: [['🍜', '一碗荞麦面', '校外那家店'], ['❄️', '训练场边薄薄一层霜', '雄英训练场'], ['🧣', '搭在椅背上的围巾', '房间']],
+        alarms: ['06:30 起床', '22:40 给姐姐回电话']
+      },
+      '切岛锐儿郎': {
+        hero: '雄英高中 · 英雄科 1年A班',
+        memo: [['男子汉训练清单', '1. 硬质化坚持 10 分钟\n2. 力量训练\n3. 把掉色的头发补一下']],
+        todo: ['晨跑', '买发胶', '问轰推荐那家荞麦面店'],
+        gallery: [['💪', '训练后的手臂', '训练场'], ['💇', '镜头里竖起来的头发', '宿舍镜子前']],
+        alarms: ['06:10 起床']
+      }
+    };
+    if (table[nm]) return table[nm];
+    if (/雄英|英雄科|1年A班|绿谷|爆豪|轰焦冻|切岛|丽日|饭田|蛙吹|上鸣|峰田|八百万|耳郎|濑吕|芦户|障子|尾白|叶隐|青山|口田|砂藤|常暗|通形|天喰|波动|相泽|欧尔麦特|格兰特里诺|恢复女郎|午夜|麦克|灵质/.test(nm)) {
+      return { hero: '雄英高中', memo: [['今日训练记录', '把今天训练里没做好的地方记下来，明天再补上。']], todo: ['整理训练用品', '早点睡'], gallery: [], alarms: ['06:20 起床'] };
+    }
+    return null;
+  }
+  function npcPhoneBuildExtras(name, prof, o) {
+    const seed = o.seed || 0, now = o.now || state.clock, city = o.city || worldCity();
+    const mh = npcPhoneMhaHints(name);
+    const themeIdx = o.themeIdx || 0;
+    const seed2 = Math.abs(seed);
+    const stepsToday = (mh ? 6800 : 3800) + (seed2 % 4200);
+    const sleepH = 6 + (seed2 % 3), water = 4 + (seed2 % 5);
+    const baseRole = mh ? '雄英学生' : ({ art: '自由插画师', work: '上班族', study: '学生', food: '饮品店店主', shop: '小店店主', elder: '已退休', home: '自由职业' }[prof.cat] || '自由职业');
+    const workPlace = mh ? mh.hero : (prof.cat === 'food' || prof.cat === 'shop' ? (city + ' · 自己的小店') : (city + ' · 市区'));
+    const inc = 80 + (seed2 % 160);
+    const memos = (mh && mh.memo) ? mh.memo.slice() : [];
+    const todos = (mh && mh.todo) ? mh.todo.slice() : ['交一下快到期的账单', '出门走一走', '早点睡'];
+    const alarms = (mh && mh.alarms) ? mh.alarms.slice() : [pad(6 + (seed2 % 2)) + ':' + (seed2 % 2 ? '40' : '20') + ' 起床', '23:00 准备睡觉'];
+    const gallery = (o.gallery || []).slice(0, 6).map(g => ({ emoji: g.emoji, caption: g.caption, place: g.place }));
+    if (mh && mh.gallery && mh.gallery.length) gallery.unshift(...mh.gallery.map(g => ({ emoji: g[0], caption: g[1], place: g[2] })));
+    const album = gallery.slice(0, 8);
+    const extraMemos = memos.map((m, i) => ({ title: m[0], text: m[1], time: i === 0 ? '今天' : '昨天' }));
+    const bills = (o.bills || []).slice();
+    const balance = Math.max(0, Number(o.balance) || 0) + 300;
+    const bankTx = bills.map(b => ({ emoji: b.emoji, title: b.title, amount: b.amount, time: b.time }));
+    const fileItems = mh ? [
+      { type: 'doc', name: '英雄分析笔记.docx', size: '86 KB', time: '今天' },
+      { type: 'video', name: '训练回放_03.mp4', size: '42.6 MB', time: '昨天' },
+      { type: 'img', name: '训练场照片.jpg', size: '1.8 MB', time: '昨天' },
+      { type: 'folder', name: '雄英课程资料', size: '12 项', time: '这周' }
+    ] : [
+      { type: 'doc', name: (prof.cat === 'art' ? '约稿需求整理.docx' : '本月清单.docx'), size: '42 KB', time: '今天' },
+      { type: 'img', name: (album[0] ? album[0].caption.replace(/\s+/g, '') : '随手拍') + '.jpg', size: '2.1 MB', time: '昨天' },
+      { type: 'audio', name: '随手录音_01.m4a', size: '3.4 MB', time: '昨天' },
+      { type: 'folder', name: '下载', size: '8 项', time: '这周' }
+    ];
+    const recordings = mh ? [
+      { name: '训练后复盘_自言自语', dur: '01:24', time: '今天 18:42' },
+      { name: '上课录音_英雄法规', dur: '06:10', time: '昨天 10:15' }
+    ] : [
+      { name: (prof.cat === 'art' ? '灵感备忘' : '随手记一下'), dur: '00:48', time: '今天 14:20' },
+      { name: '街边声音', dur: '02:06', time: '昨天 19:10' }
+    ];
+    const calcHistory = mh ? ['120 × 3 = 360', '45 + 28 = 73', '200 - 35 = 165'] : ['128 + 36 = 164', '45 × 2 = 90', '300 - 58 = 242'];
+    const podShows = [
+      { emoji: mh ? '🎙️' : '🎧', title: (mh ? '英雄新闻速递' : '夜晚慢慢讲'), ep: 'Vol. ' + (12 + seed2 % 30), dur: (18 + seed2 % 20) + ' 分钟', desc: (mh ? '今天的职业英雄新闻与校园小事。' : '适合收工后放着听的一期。') },
+      { emoji: '🌙', title: '睡前十分钟', ep: '第 ' + (5 + seed2 % 20) + ' 期', dur: (8 + seed2 % 10) + ' 分钟', desc: '把脑子里的声音调小一点。' },
+      { emoji: '🎵', title: (seed2 % 2 ? '一个人的歌单' : '旧歌重听'), ep: 'Vol. ' + (3 + seed2 % 11), dur: (26 + seed2 % 15) + ' 分钟', desc: '听到熟悉的旋律就会停下来。' }
+    ];
+    const mails = mh ? [
+      { from: '雄英教务', subject: '英雄科课程安排更新', text: '本周模拟训练时间调整，请留意训练场公告。', time: '今天 09:10' },
+      { from: '便利店会员', subject: '本月积分到账', text: '您的会员积分已到账，可在下次消费时抵扣。', time: '昨天' },
+      { from: '雄英图书馆', subject: '借阅到期提醒', text: '您借阅的《职业英雄法规》将于三天后到期。', time: '前天' }
+    ] : [
+      { from: '账单提醒', subject: '本月水电费账单', text: '本期账单已出，可在生活缴费里查看明细。', time: '今天 08:30' },
+      { from: '快递通知', subject: '您的包裹已签收', text: '包裹已放在门口，请及时取回。', time: '昨天' },
+      { from: '老友', subject: '周末有空吗', text: '好久没见了，周末要不要出来吃个饭？', time: '前天' }
+    ];
+    const readArticles = [
+      { title: mh ? '如何把训练计划坚持下来' : '把一天过慢一点', author: '夜读 · 晚间栏目', excerpt: mh ? '不是练得越狠越好，恢复也是训练的一部分。' : '不必每一分钟都填满，留一点空白给自己。' },
+      { title: '一个人吃饭也没关系', author: '夜读 · 生活', excerpt: '认真吃完一顿饭，本身就是对今天的交代。' },
+      { title: '睡前放下手机的十分钟', author: '夜读 · 睡眠', excerpt: '把屏幕亮度调暗一点，让脑子知道今天快结束了。' }
+    ];
+    const noiseCards = [
+      { emoji: '🌧️', name: '窗外小雨', active: (seed2 % 3) === 0, desc: '雨声 + 远处车流' },
+      { emoji: '☕', name: '咖啡馆', active: (seed2 % 3) === 1, desc: '杯碟声 + 低声交谈' },
+      { emoji: '🌊', name: '深夜海浪', active: (seed2 % 3) === 2, desc: '缓慢的潮水声' },
+      { emoji: '🔥', name: '壁炉柴火', active: false, desc: '木柴轻轻爆开' }
+    ];
+    const accentList = ['#ff7aa2', '#38bdf8', '#fbbf24', '#a78bfa', '#34d399', '#f472b6', '#fb923c', '#22d3ee', '#94a3b8', '#facc15', '#4ade80', '#ef4444'];
+    const totalDays = 12 + (seed2 % 12);
+    const hours = Array.from({ length: 7 }).map((_, i) => ({ d: ['一', '二', '三', '四', '五', '六', '日'][i], v: 3200 + ((seed2 + i * 1537) % 6200) }));
+    hours[new Date(now).getDay() === 0 ? 6 : new Date(now).getDay() - 1].v = stepsToday;
+    return {
+      theme: { index: themeIdx, name: NPC_PHONE_THEME_NAMES[themeIdx % NPC_PHONE_THEME_NAMES.length] || '默认主题', accent: accentList[themeIdx % accentList.length] },
+      phone: { model: '小手机 X1', system: 'SimOS 1.1', storage: '128G · 已用 ' + (42 + (seed2 % 36)) + 'G', owner: name, user: name },
+      stats: {
+        energy: Math.max(18, Math.min(98, 46 + (seed2 % 44))),
+        mood: Math.max(20, Math.min(96, 58 + (seed2 % 30))),
+        hunger: Math.max(20, Math.min(95, 38 + (seed2 % 48)))
+      },
+      camera: { shots: album.map((g, i) => ({ emoji: g.emoji, caption: g.caption, time: g.time || (i === 0 ? '今天' : '最近') })) },
+      clock: { alarms, world: [{ city: city, diff: '本地' }, { city: '东京', diff: '+1 小时' }] },
+      life: { role: baseRole, hero: !!mh, stats: { steps: stepsToday, sleep: sleepH + ' 小时', water: water + ' 杯' }, logs: [] },
+      jobs: {
+        role: baseRole, place: workPlace, todo: todos, income: '+' + inc + '.00',
+        shifts: [{ day: '今天', time: '09:00–17:00', note: '按计划进行' }, { day: '明天', time: '09:00–17:00', note: '待确认' }]
+      },
+      bank: { bank: '招商银行', card: '**** ' + (1000 + seed2 % 8999), balance, tx: bankTx, extra: [{ emoji: '💰', title: '余额宝收益', amount: '+0.42', time: '今天' }] },
+      huajia: {
+        artist: name, empty: !prof.flags.art,
+        works: prof.flags.art ? [
+          { emoji: '🎨', title: '窗边的一小块光', price: '¥120 起', likes: 30 + seed2 % 80 },
+          { emoji: '🌇', title: '傍晚练习', price: '¥80 起', likes: 18 + seed2 % 60 },
+          { emoji: '📓', title: '速写页 07', price: '约稿中', likes: 12 + seed2 % 40 }
+        ] : [],
+        orders: prof.flags.art ? [{ title: '半身头像稿', client: '匿名约稿人', status: '绘制中', price: '¥260' }, { title: '场景小插图', client: '老主顾', status: '排队中', price: '¥480' }] : []
+      },
+      store: { items: [] },
+      files: { items: fileItems, usage: 42 + (seed2 % 36) },
+      recorder: { items: recordings },
+      calc: { history: calcHistory },
+      podcast: { shows: podShows },
+      mail: { mails },
+      read: { articles: readArticles },
+      noise: { cards: noiseCards },
+      steps: { today: stepsToday, goal: 8000, week: hours, km: (stepsToday / 1350).toFixed(1) },
+      themestore: { current: themeIdx % NPC_PHONE_THEME_NAMES.length, items: NPC_PHONE_THEME_NAMES.map((n, i) => ({ name: n, idx: i, grad: NPC_PHONE_GRADS[i % NPC_PHONE_GRADS.length] })) },
+      settings: { model: '小手机 X1', system: 'SimOS 1.1', storage: '128G · 已用 ' + (42 + (seed2 % 36)) + 'G', theme: NPC_PHONE_THEME_NAMES[themeIdx % NPC_PHONE_THEME_NAMES.length] || '默认主题', user: name, days: totalDays }
+    };
+  }
+  function npcPhoneEchoes(name) {
+    const out = [];
+    const seen = {};
+    const add = (text, day, source) => {
+      const t = String(text || '').replace(/\s+/g, ' ').trim().slice(0, 86);
+      if (!t || seen[t]) return;
+      seen[t] = 1; out.push({ text: t, day: day || '', source: source || 'note' });
+    };
+    try {
+      const n = npcEnsure(name);
+      const arr = Array.isArray(n.memories) ? n.memories.slice().reverse() : [];
+      arr.slice(0, 10).forEach(x => { if (x && x.text) add(x.text, x.day || '', x.source || 'note'); });
+    } catch (e) {}
+    try {
+      const evs = Array.isArray(state.events) ? state.events.slice(-30).reverse() : [];
+      evs.forEach(ev => {
+        if (!ev || !Array.isArray(ev.witnesses) || ev.witnesses.indexOf(name) < 0) return;
+        const rawTxt = String(ev.text || '').trim();
+        if (!rawTxt) return;
+        const rawType = String(ev.type || '');
+        const selfSide = ['recall', 'voice', 'image', 'gift', 'voice_call', 'video_call', 'pat', 'photo', 'interaction', 'meet', 'life', 'chat', 'contact'].indexOf(rawType) >= 0 || /^(收到|和玩家|被玩家|玩家|撤回|拉)/.test(rawTxt);
+        const actor = String(ev.actor || '').replace(/^你$/, (state.player && state.player.name) || '你');
+        const txt = selfSide ? rawTxt : (actor && rawTxt.indexOf(actor) !== 0 ? actor + rawTxt : rawTxt);
+        add(txt, ev.day || '', ev.type || 'event');
+      });
+    } catch (e) {}
+    return out.slice(0, 8);
   }
   function npcPhoneMakeLocal(name) {
     const prof = npcPhoneProfile(name);
@@ -23642,10 +23849,12 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
       emoji: g[0], caption: tpl(g[1]), place: tpl(g[2]),
       time: i === 0 ? '今天' : i < 3 ? '昨天' : '这周'
     }));
-    const memo = npcPhoneTake(pool.memo, 3, seed, 9).map((m, i) => ({
+    let memo = npcPhoneTake(pool.memo, 3, seed, 9).map((m, i) => ({
       title: tpl(m[0]), text: tpl(m[1]),
       time: i === 0 ? ('今天 ' + fmtHM(now - 47 * 60000)) : i === 1 ? '昨天' : npcPhoneDateLabel(now - 4 * 86400000, now)
     }));
+    const mhLocal = npcPhoneMhaHints(name);
+    if (mhLocal && mhLocal.memo) memo = mhLocal.memo.map((m, i) => ({ title: m[0], text: m[1], time: i === 0 ? '今天' : '昨天' })).concat(memo.slice(0, 1));
     const browser = npcPhoneTake(pool.browser, 3, seed, 11).map((b, i) => ({
       icon: b.i || '🔎', title: tpl(b.t), site: tpl(b.s), summary: tpl(b.b),
       time: b.tm || (i === 0 ? '今天' : i === 1 ? '昨天' : '前天')
@@ -23681,17 +23890,20 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
       songs = npcPhoneTake(baseSongs, 4, seed, 3).map(s => ({ title: s.title, artist: s.artist, emoji: s.emoji, note: s.mood, dur: s.dur, grad: s.grad }));
     } catch (e) { songs = []; }
 
+    const extras = npcPhoneBuildExtras(name, prof, { seed, now, city, themeIdx, gallery, bills, balance: wallet.balance });
     const data = {
       v: NPC_PHONE_VER, day: dayKey(now),
       owner: {
         name, avatar: av, color: c.color || avatarBg(name),
-        gradIdx: themeIdx, signature: sigs[Math.abs(seed) % sigs.length],
+        gradIdx: themeIdx, themeName: extras.theme.name, accent: extras.theme.accent,
+        signature: sigs[Math.abs(seed) % sigs.length],
         activity, schedule, mood, city, widgetLine: tpl(pool.widgets[Math.abs(seed) % pool.widgets.length])
       },
       wechat: { chats, moments },
       gallery, memo, browser, weibo, xhs, douyin,
       alipay: { balance: Math.max(0, Number(wallet.balance) || 0), bills },
-      music: songs, sms, calls, weather, notifs: []
+      music: songs, sms, calls, weather, notifs: [],
+      stats: extras.stats, extras
     };
     data.notifs = npcPhoneNotifsFromData(data);
     return data;
@@ -23711,7 +23923,13 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     '微信': 'wechat', wechat: 'wechat', '短信': 'sms', sms: 'sms', '小红书': 'xhs', xhs: 'xhs',
     '微博': 'weibo', weibo: 'weibo', '支付宝': 'alipay', alipay: 'alipay', '抖音': 'douyin', douyin: 'douyin',
     '电话': 'phone', phone: 'phone', '相册': 'gallery', gallery: 'gallery', '备忘录': 'memo', memo: 'memo',
-    '音乐': 'music', music: 'music', '天气': 'weather', weather: 'weather'
+    '音乐': 'music', music: 'music', '天气': 'weather', weather: 'weather',
+    '相机': 'camera', camera: 'camera', '时钟': 'clock', clock: 'clock', '生活': 'life', life: 'life',
+    '兼职': 'jobs', jobs: 'jobs', '银行卡': 'bank', bank: 'bank', '画加': 'huajia', huajia: 'huajia',
+    '应用商店': 'store', store: 'store', '文件': 'files', files: 'files', '录音机': 'recorder', recorder: 'recorder',
+    '计算器': 'calc', calc: 'calc', '播客': 'podcast', podcast: 'podcast', '邮箱': 'mail', mail: 'mail',
+    '夜读': 'read', read: 'read', '白噪音': 'noise', noise: 'noise', '计步': 'steps', steps: 'steps',
+    '主题': 'themestore', themestore: 'themestore', '设置': 'settings', settings: 'settings'
   };
   function npcPhoneEmoji(v, fb) {
     const s = npcPhoneClean(v, 12);
@@ -23814,7 +24032,17 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
         if (!title && !text) continue;
         arr.push({ title: title || '备忘', text: text || '（没有写正文）', time: npcPhoneClean(m.time, 12) || '最近' });
       }
-      if (arr.length) { out.memo = arr; used++; }
+      if (arr.length) {
+        /* MHA 角色：AI 生成的是今天的随手备忘，角色专属基础记录保留在下面 */
+        const _mhKeep = npcPhoneMhaHints(name);
+        if (_mhKeep) {
+          (local.memo || []).forEach(lm => {
+            if (!lm || !lm.title) return;
+            if (/英雄分析笔记|训练计划|必杀技修正|别碰|冷暖平衡练习|周末|男子汉训练清单/.test(lm.title) && !arr.some(x => x.title === lm.title)) arr.push(clone(lm));
+          });
+        }
+        out.memo = arr; used++;
+      }
     }
     if (Array.isArray(raw.browser)) {
       const arr = [];
@@ -23923,6 +24151,31 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
         d.wechat.chats = [p].concat(chats);
       }
     } catch (e) {}
+    /* 实时状态：TA 手机里的当前活动/心情/精力跟着人走，而不是停在缓存生成那一刻 */
+    try {
+      if (!d.owner) d.owner = {};
+      if (!d.stats) d.stats = { energy: 68, mood: 70, hunger: 60 };
+      const act = npcActivityOf(name); if (act) d.owner.activity = act;
+      const moodTxt = npcMoodLabel(name); if (moodTxt) d.owner.mood = moodTxt;
+      const sch = npcScheduleOf(name); if (sch) d.owner.schedule = sch;
+      let mv = d.stats.mood;
+      try { const mm = npcMoodOf(name); if (mm !== undefined && mm !== null && !isNaN(Number(mm))) mv = clamp(Number(mm), 5, 100); } catch (e2) {}
+      d.stats.mood = Math.round(mv);
+      const hr = new Date(state.clock).getHours();
+      const awake = (function () { try { return npcAwakeNow(name); } catch (e2) { return true; } })();
+      d.stats.energy = Math.round(clamp(awake ? (hr >= 20 || hr < 7 ? 42 : 86) - ((hr * 7 + Math.abs(fanHash('npcpe:' + name))) % 18) : 22, 12, 100));
+      d.stats.hunger = Math.round(clamp(88 - ((hr >= 12 ? (hr - 12) * 4 : hr * 2) + (Math.abs(fanHash('npcph:' + name)) % 16)), 15, 100));
+    } catch (e) {}
+    /* 事件回声：聊天/送礼/撤回/语音/通话/训练里 TA 自己记下的事，只出现在 TA 手机里 */
+    try {
+      d.echoes = npcPhoneEchoes(name);
+      if (d.echoes && d.echoes.length) {
+        const n0 = d.echoes[0];
+        if (!Array.isArray(d.notifs)) d.notifs = [];
+        const dup = d.notifs.some(x => x && x.text === n0.text);
+        if (!dup) d.notifs = [{ app: '备忘录', appKey: 'memo', from: '最近的事', text: n0.text, time: '刚刚' }].concat(d.notifs).slice(0, 3);
+      }
+    } catch (e) {}
     return d;
   }
   const NPC_PHONE_COVER_GRADS = [
@@ -23973,6 +24226,14 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
       <button id="npc-unlock-btn" data-npc-action="unlock">查看手机</button>
     </div>`;
   }
+  function npcPhoneHomeApps() {
+    try {
+      const order = homeOrderNormalized();
+      return order.map(id => HOME_APPS.find(a => a.id === id)).filter(Boolean);
+    } catch (e) {
+      return HOME_APPS.slice();
+    }
+  }
   function npcPhoneHomeHtml(s, data) {
     const o = data.owner;
     const grad = NPC_PHONE_GRADS[(o.gradIdx || 0) % NPC_PHONE_GRADS.length];
@@ -23984,25 +24245,60 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
       const n = id === 'wechat' ? unreadWx : id === 'sms' ? unreadSms : id === 'xhs' ? unreadXhs : 0;
       return n > 0 ? `<span class="badge">${n > 99 ? '99+' : n}</span>` : '';
     };
-    const homeApps = NPC_PHONE_HOME_APPS.map(a => `<button class="app-icon" data-npc-action="openapp" data-app="${a.id}">${badge(a.id)}<span class="ico"><svg><use href="${a.icon}"/></svg></span><span class="name">${esc(a.name)}</span></button>`).join('');
-    const dockApps = NPC_PHONE_DOCK.map(a => `<button class="app-icon" data-npc-action="openapp" data-app="${a.id}">${badge(a.id)}<span class="ico"><svg><use href="${a.icon}"/></svg></span><span class="name">${esc(a.name)}</span></button>`).join('');
+    const iconOf = a => `<span class="ico"><svg><use href="${a.icon}"/></svg></span>`;
+    const appBtn = a => `<button class="app-icon" data-npc-action="openapp" data-app="${a.id}">${badge(a.id)}${iconOf(a)}<span class="name">${esc(a.name)}</span></button>`;
+    const apps = npcPhoneHomeApps();
+    const homeApps = apps.map(appBtn).join('');
+    const dockApps = NPC_PHONE_DOCK.map(appBtn).join('');
+    /* 第二页文件夹与玩家桌面同源，点开只是看里面有哪些 App */
+    let folders = [];
+    try { folders = homeFoldersVisible(); } catch (e) { folders = []; }
+    const foldersHtml = folders.map((f, idx) => {
+      const minis = (f.apps || []).slice(0, 3).map(id => { const a = HOME_APPS.find(x => x.id === id); return a ? `<span class="fmini"><svg viewBox="0 0 64 64"><use href="${a.icon}"/></svg></span>` : ''; }).join('');
+      const more = (f.apps || []).length > 3 ? `<span class="fmore">+${f.apps.length - 3}</span>` : '';
+      return `<button class="app-icon folder-icon" data-npc-action="folder" data-idx="${idx}"><span class="ico folder-ico">${minis}${more}</span><span class="name">${esc(f.name)}</span></button>`;
+    }).join('');
     const balance = Math.max(0, Number(data.alipay && data.alipay.balance) || 0);
+    const st = data.stats || { energy: 68, mood: 70, hunger: 60 };
+    const stats = [
+      ['⚡ 精力', st.energy, '#34d399'], ['😊 心情', st.mood, '#f472b6'], ['🍚 饱腹', st.hunger, '#fbbf24']
+    ].map(x => `<div class="stat-row"><span class="stat-label">${x[0]}</span><div class="bar"><i style="width:${clamp(Math.round(Number(x[1]) || 0), 0, 100)}%;background:${x[2]}"></i></div></div>`).join('');
     return `<div class="npc-home" style="background:${grad}">
-      <div class="npc-home-scroll">
-        <section class="widget npc-widget">
-          <div class="w-top">
-            <div><div class="w-date npc-home-date">${esc(fmtYMD(new Date(state.clock)))}</div><div class="w-time npc-home-time">${fmtHM(state.clock)}</div></div>
-            <div class="w-money"><div class="num">¥${balance.toFixed(2)}</div><div class="lbl">TA 的零钱</div></div>
-          </div>
-          <div class="w-relation">${esc(o.activity)} · ${esc(o.mood)}</div>
-          <div class="npc-widget-line">${esc(o.widgetLine)}</div>
-          <div class="npc-widget-sub">今天：${esc(o.schedule)}</div>
+      <div class="home-pages npc-home-pages">
+        <section class="home-page">
+          <section class="widget">
+            <div class="w-top">
+              <div><div class="w-date npc-home-date">${esc(fmtYMD(new Date(state.clock)))}</div><div class="w-time npc-home-time">${fmtHM(state.clock)}</div></div>
+              <div class="w-money"><div class="num">¥${balance.toFixed(2)}</div><div class="lbl">TA 的零钱</div></div>
+            </div>
+            <div class="w-char">🟢 ${esc(o.activity)}</div>
+            ${stats}
+            <div class="npc-widget-line">${esc(o.widgetLine)}</div>
+            <div class="npc-widget-sub">今天：${esc(o.schedule)}</div>
+          </section>
+          <div class="npc-home-search">🔍 搜索手机</div>
+          <div class="app-grid npc-app-grid">${homeApps}</div>
+          <div class="npc-home-note">这是 ${esc(o.name)} 的手机 · 只能看看，不能替 TA 操作</div>
         </section>
-        <div class="app-grid npc-app-grid">${homeApps}</div>
-        <div class="npc-home-note">这是 ${esc(o.name)} 的手机 · 只能看看，不能替 TA 操作</div>
+        <section class="home-page">
+          ${foldersHtml ? `<div class="app-grid npc-app-grid">${foldersHtml}</div>` : ''}
+        </section>
       </div>
+      <div class="page-dots npc-home-dots"><span class="on" data-npc-action="hpage" data-idx="0"></span><span data-npc-action="hpage" data-idx="1"></span></div>
       <div class="dock">${dockApps}</div>
     </div>`;
+  }
+  function npcPhoneFolderHtml(s, data) {
+    if (s.folder === null || s.folder === undefined) return '';
+    let folders = [];
+    try { folders = homeFoldersVisible(); } catch (e) { folders = []; }
+    const f = folders[s.folder];
+    if (!f) return '';
+    const rows = (f.apps || []).map(id => {
+      const a = HOME_APPS.find(x => x.id === id); if (!a) return '';
+      return `<button class="app-icon" data-npc-action="openapp" data-app="${a.id}" style="transform:none"><span class="ico"><svg><use href="${a.icon}"/></svg></span><span class="name">${esc(a.name)}</span></button>`;
+    }).join('');
+    return npcPhoneShell(s, f.name, `<div class="npc-wx-page" style="background:${NPC_PHONE_GRADS[(data.owner.gradIdx || 0) % NPC_PHONE_GRADS.length]};display:flex;flex-direction:column;justify-content:center"><div class="app-grid" style="gap:22px 8px">${rows}</div></div>`, { meta: 'settings', back: 'folderback', bodyStyle: 'padding:0;' });
   }
   function npcPhoneShell(s, title, body, opts) {
     const o = opts || {};
@@ -24045,11 +24341,30 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
       const wxid = 'wxid_' + Math.abs(fanHash('wxid:' + o.name)).toString(36).slice(0, 8);
       const rows = chats.map(c => `<div class="list-row npc-static-row"><div class="avatar" style="background:${c.color || avatarBg(c.name)}">${esc(c.avatar || c.name.slice(0, 1))}</div><div class="rt">${esc(c.name)}<span style="display:block;font-size:11px;color:#9aa0a6;font-weight:400">${esc(c.role || '')}</span></div></div>`).join('');
       body = `<div class="npc-wx-page"><div class="list-card" style="padding:16px;display:flex;align-items:center;gap:12px"><div class="avatar" style="width:54px;height:54px;font-size:23px;background:${o.color || avatarBg(o.name)}">${esc(o.avatar || o.name.slice(0, 1))}</div><div style="flex:1;min-width:0"><div style="font-size:17px;font-weight:700;color:#111">${esc(o.name)}</div><div style="font-size:12px;color:#9aa0a6;margin-top:3px">微信号：${esc(wxid)}</div><div style="font-size:12px;color:#7a8089;margin-top:4px">${esc(o.signature)}</div></div></div><div class="section-title">常联系的人</div><div class="list-card">${rows}</div></div>`;
+    } else if (tab === 'discover') {
+      body = `<div class="npc-wx-page"><div class="list-card">
+        <div class="list-row npc-wx-row" data-npc-action="wxtab" data-tab="moments"><div class="ri" style="background:#e8f5ee">🌿</div><div class="rt">朋友圈</div><span class="arrow">›</span></div>
+        <div class="list-row npc-static-row"><div class="ri" style="background:#e0f2fe">🎬</div><div class="rt">视频号</div><span class="rs">TA 的浏览</span></div>
+        <div class="list-row npc-static-row"><div class="ri" style="background:#ede9fe">📷</div><div class="rt">扫一扫</div><span class="rs">看看</span></div>
+        <div class="list-row npc-static-row"><div class="ri" style="background:#fef3c7">🔍</div><div class="rt">搜一搜</div><span class="rs">看看</span></div>
+      </div><div class="npc-gallery-tip">这是 ${esc(o.name)} 的微信 · 只能看看</div></div>`;
+    } else if (tab === 'me') {
+      const meSeed = fanHash('npccontent:' + o.name + ':' + data.day);
+      const meWxid = 'wxid_' + Math.abs(fanHash('wxid:' + o.name)).toString(36).slice(0, 8);
+      body = `<div class="npc-wx-page"><div class="list-card" style="padding:18px 16px;display:flex;align-items:center;gap:13px"><div class="avatar" style="width:56px;height:56px;border-radius:14px;font-size:23px;background:${o.color || avatarBg(o.name)}">${esc(o.avatar || o.name.slice(0, 1))}</div><div style="flex:1;min-width:0"><div style="font-size:17px;font-weight:800;color:#111">${esc(o.name)}</div><div style="font-size:12px;color:#9aa0a6;margin-top:3px">微信号：${esc(meWxid)}</div><div style="font-size:12px;color:#7a8089;margin-top:4px">${esc(o.signature)}</div></div></div>
+        <div class="list-card" style="margin-top:10px">
+          <div class="list-row npc-static-row"><div class="ri" style="background:#fef3c7">⭐</div><div class="rt">收藏</div><span class="rs">${2 + (meSeed % 5)} 条</span></div>
+          <div class="list-row npc-wx-row" data-npc-action="wxtab" data-tab="moments"><div class="ri" style="background:#e8f5ee">🌿</div><div class="rt">朋友圈</div><span class="arrow">›</span></div>
+          <div class="list-row npc-static-row"><div class="ri" style="background:#e0f2fe">🎨</div><div class="rt">个性签名</div><span class="rs">${esc(o.signature)}</span></div>
+        </div></div>`;
+    } else if (tab === 'moments') {
+      body = `<div class="npc-wx-page" style="padding:0 0 14px"><div class="npc-moments-cover" style="background:${NPC_PHONE_GRADS[(o.gradIdx || 0) % NPC_PHONE_GRADS.length]}"><div class="npc-moments-me"><div class="avatar" style="width:58px;height:58px;border-radius:12px;font-size:23px;background:${o.color || avatarBg(o.name)}">${esc(o.avatar || o.name.slice(0, 1))}</div><div><div class="npc-mm-name">${esc(o.name)}</div><div class="npc-mm-sig">${esc(o.signature)}</div></div></div></div><div style="background:#fff">${moments.map((m, i) => `<div class="moment npc-moment"><div class="avatar" style="background:${o.color || avatarBg(o.name)}">${esc(o.avatar || o.name.slice(0, 1))}</div><div class="mbody"><div class="mname">${esc(o.name)}</div><div class="mtext">${esc(m.text || '')}</div><div class="mimg" style="background:${npcPhoneCover(o.name, i + 2)}">${esc(m.emoji || '✨')}</div><div class="mfoot"><span>${esc(m.time || '')}</span><span class="mlikes">♡ ${Number(m.likes) || 0}</span></div></div></div>`).join('')}</div></div>`;
     } else {
       body = `<div class="npc-wx-page" style="padding:0 0 14px"><div class="npc-moments-cover" style="background:${NPC_PHONE_GRADS[(o.gradIdx || 0) % NPC_PHONE_GRADS.length]}"><div class="npc-moments-me"><div class="avatar" style="width:58px;height:58px;border-radius:12px;font-size:23px;background:${o.color || avatarBg(o.name)}">${esc(o.avatar || o.name.slice(0, 1))}</div><div><div class="npc-mm-name">${esc(o.name)}</div><div class="npc-mm-sig">${esc(o.signature)}</div></div></div></div><div style="background:#fff">${moments.map((m, i) => `<div class="moment npc-moment"><div class="avatar" style="background:${o.color || avatarBg(o.name)}">${esc(o.avatar || o.name.slice(0, 1))}</div><div class="mbody"><div class="mname">${esc(o.name)}</div><div class="mtext">${esc(m.text || '')}</div><div class="mimg" style="background:${npcPhoneCover(o.name, i + 2)}">${esc(m.emoji || '✨')}</div><div class="mfoot"><span>${esc(m.time || '')}</span><span class="mlikes">♡ ${Number(m.likes) || 0}</span></div></div></div>`).join('')}</div></div>`;
     }
-    const tabs = [['chats', '微信', '#i-msg'], ['contacts', '通讯录', '#i-contacts'], ['moments', '朋友圈', '#i-compass']];
-    const footer = `<div class="tabbar" style="--tab-active:#07c160">${tabs.map(t => `<button class="${tab === t[0] ? 'active' : ''}" data-npc-action="wxtab" data-tab="${t[0]}"><svg class="ticon"><use href="${t[2]}"/></svg><span>${t[1]}</span></button>`).join('')}</div>`;
+    const tabs = [['chats', '微信', '#i-msg'], ['contacts', '通讯录', '#i-contacts'], ['discover', '发现', '#i-compass'], ['me', '我', '#i-user']];
+    const activeWxTab = tab === 'moments' ? 'discover' : tab;
+    const footer = `<div class="tabbar" style="--tab-active:#07c160">${tabs.map(t => `<button class="${activeWxTab === t[0] ? 'active' : ''}" data-npc-action="wxtab" data-tab="${t[0]}"><svg class="ticon"><use href="${t[2]}"/></svg><span>${t[1]}</span></button>`).join('')}</div>`;
     return npcPhoneShell(s, '微信', body, { footer, bodyStyle: 'padding:0;background:#f2f3f5;display:flex;flex-direction:column;overflow:hidden;' });
   }
   function npcPhoneGalleryHtml(s, data) {
@@ -24072,7 +24387,10 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
       return npcPhoneShell(s, m.title, body, { back: 'subback', bodyStyle: 'background:#fffdf5;padding:16px;' });
     }
     const rows = arr.map((m, i) => `<div class="list-row npc-note-row" data-npc-action="memo" data-idx="${i}"><div class="ri" style="background:#fef3c7">📝</div><div class="rt"><div class="npc-note-row-t">${esc(m.title)}</div><div class="npc-note-row-p">${esc(String(m.text || '').replace(/\n/g, ' '))}</div></div><span class="rs">${esc(m.time)}</span></div>`).join('');
-    return npcPhoneShell(s, '备忘录', `<div class="section-title">${esc(o.name)} 的备忘录</div><div class="list-card">${rows || '<div class="npc-empty">还没有记录</div>'}</div>`, { bodyStyle: 'background:#fffdf5;padding:12px;' });
+    const echoes = (data.echoes || []).filter(e => e && e.text).slice(0, 5);
+    const echoRows = echoes.map(e => `<div class="list-row npc-static-row"><div class="ri" style="background:#ede9fe">🕒</div><div class="rt"><div class="npc-note-row-t" style="font-weight:600;line-height:1.5">${esc(e.text)}</div><div class="npc-note-row-p">${esc(e.day || '最近')} · TA 自己记下的</div></div></div>`).join('');
+    const body = `${echoRows ? `<div class="section-title">最近记下的事</div><div class="list-card" style="margin-bottom:12px">${echoRows}</div>` : ''}<div class="section-title">${esc(o.name)} 的备忘录</div><div class="list-card">${rows || '<div class="npc-empty">还没有记录</div>'}</div>`;
+    return npcPhoneShell(s, '备忘录', body, { bodyStyle: 'background:#fffdf5;padding:12px;' });
   }
   function npcPhoneBrowserHtml(s, data) {
     const o = data.owner, arr = data.browser || [];
@@ -24176,14 +24494,238 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     const pickLine = lines[seed % lines.length].replace(/<%=owner%>/g, esc(owner)).replace(/<%=first%>/g, esc(first.name)).replace(/<%=second%>/g, esc(second.name));
     const card = (it, lv) => `<div class="npc-mha-card"><img src="${it.img}" alt=""><div><div class="nm">${esc(it.name)} · Lv.${lv}</div><div class="ds">${esc(it.emoji)} ${esc(it.type)}系 · ${esc(it.line)}</div></div></div>`;
     const mono = !!(state && state.mha && state.mha.artStyle === 'mono');
+    const trainEchoes = (data.echoes || []).filter(e => e && e.text && (e.source === 'training' || e.source === 'mha' || /口袋柜柜|训练|对战|挑战|投喂/.test(e.text))).slice(0, 4);
+    const echoHtml = trainEchoes.length ? `<div class="npc-mha-card" style="display:block"><div class="nm">TA 的近期记录</div>${trainEchoes.map(e => `<div class="ds" style="font-size:11px;margin-top:6px;line-height:1.55">· ${esc(e.text)}</div>`).join('')}</div>` : '';
     const body = `<div class="npc-mha-wrap ${mono ? 'npc-mha-mono' : ''}">
       <div class="npc-mha-head">${esc(owner)} 的口袋柜柜</div>
       ${card(first, lv1)}
       ${card(second, lv2)}
       <div class="npc-mha-card" style="display:block"><div class="nm">最近一条</div><div class="ds" style="font-size:11px;margin-top:5px">${esc(pickLine)}</div></div>
+      ${echoHtml}
       <div class="npc-mha-note">这是 ${esc(owner)} 手机里的口袋柜柜。只能看看，不能替 TA 操作。</div>
     </div>`;
     return npcPhoneShell(s, '口袋柜柜', body, { bodyStyle: 'background:#0b1220;padding:12px;' });
+  }
+  function npcPhoneExtras(data) { return (data && data.extras && typeof data.extras === 'object') ? data.extras : {}; }
+  function npcPhoneEmptyHtml(text) { return `<div class="npc-empty">${esc(text || '这里没有内容')}</div>`; }
+  function npcPhoneStatRows(st) {
+    const v = st || { energy: 60, mood: 70, hunger: 60 };
+    return [['⚡ 精力', v.energy, '#34d399'], ['😊 心情', v.mood, '#f472b6'], ['🍚 饱腹', v.hunger, '#fbbf24']].map(x =>
+      `<div style="display:flex;align-items:center;gap:8px;font-size:12px;margin:7px 0"><span style="width:56px;color:#4b5563;flex-shrink:0">${x[0]}</span><div style="flex:1;height:8px;background:#e5e7eb;border-radius:99px;overflow:hidden"><i style="display:block;height:100%;width:${clamp(Math.round(Number(x[1]) || 0), 0, 100)}%;background:${x[2]};border-radius:99px"></i></div><span style="width:28px;text-align:right;color:#6b7280">${Math.round(Number(x[1]) || 0)}</span></div>`).join('');
+  }
+  function npcPhoneCameraHtml(s, data) {
+    const o = data.owner, x = npcPhoneExtras(data);
+    const shots = (x.camera && Array.isArray(x.camera.shots) && x.camera.shots.length) ? x.camera.shots : ((data.gallery || []).map(g => ({ emoji: g.emoji, caption: g.caption, time: g.time || '' })));
+    const first = shots[0] || { emoji: '📷', caption: '还没有拍下什么', time: '' };
+    const body = `<div style="padding:12px;color:#fff">
+      <div style="height:296px;border-radius:20px;background:linear-gradient(160deg,#1f2937,#0b0c10);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;border:1px solid rgba(255,255,255,.08);position:relative;overflow:hidden">
+        <div style="position:absolute;top:10px;left:12px;font-size:11px;color:#94a3b8">📷 ${esc(o.name)} 的相机</div>
+        <div style="font-size:96px;line-height:1">${esc(first.emoji || '📷')}</div>
+        <div style="font-size:13px;opacity:.9;padding:0 22px;text-align:center">${esc(first.caption || '')}</div>
+        <div style="font-size:11px;opacity:.5">${esc(first.time || '')}</div>
+      </div>
+      <div style="font-size:12px;color:#94a3b8;margin:14px 2px 8px;font-weight:600">最近拍摄 · ${shots.length} 张</div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">${shots.slice(0, 9).map((g, i) => `<div style="aspect-ratio:1;border-radius:11px;background:${npcPhoneCover(o.name, i + 31)};display:flex;align-items:center;justify-content:center;font-size:31px" title="${esc(g.caption || '')}">${esc(g.emoji || '📷')}</div>`).join('')}</div>
+      <div style="margin-top:14px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.06);color:#94a3b8;font-size:11px;text-align:center">只能看看 ${esc(o.name)} 拍下的照片，不能替 TA 按快门</div>
+    </div>`;
+    return npcPhoneShell(s, '相机', body, { bodyStyle: 'background:#0b0c10;padding:0;' });
+  }
+  function npcPhoneClockHtml(s, data) {
+    const o = data.owner, x = npcPhoneExtras(data);
+    const alarms = (x.clock && x.clock.alarms) || [];
+    const world = (x.clock && x.clock.world) || [];
+    const body = `<div style="padding:12px">
+      <div style="background:linear-gradient(155deg,#1e293b,#0f172a);border-radius:20px;padding:24px 18px;text-align:center;color:#fff">
+        <div style="font-size:12px;opacity:.6;letter-spacing:1px">${esc(fmtYMD(new Date(state.clock)))}</div>
+        <div style="font-size:48px;font-weight:800;letter-spacing:2px;margin:6px 0;font-variant-numeric:tabular-nums">${fmtHM(state.clock)}</div>
+        <div style="font-size:12px;opacity:.65">${esc(o.city || '')} · ${esc(o.name)} 的本地时间</div>
+      </div>
+      <div class="section-title">闹钟</div>
+      <div class="list-card">${alarms.map(a => `<div class="list-row npc-static-row"><div class="ri" style="background:#e0f2fe">⏰</div><div class="rt" style="font-weight:600;color:#111">${esc(a)}</div></div>`).join('') || npcPhoneEmptyHtml('没有设闹钟')}</div>
+      <div class="section-title">世界时钟</div>
+      <div class="list-card">${world.map(w => `<div class="list-row npc-static-row"><div class="ri" style="background:#ede9fe">🌍</div><div class="rt"><div style="font-weight:600;color:#111">${esc(w.city || '')}</div><div style="font-size:11px;color:#9aa0a6">${esc(w.diff || '')}</div></div></div>`).join('')}</div>
+    </div>`;
+    return npcPhoneShell(s, '时钟', body, { bodyStyle: 'background:#f5f6f8;padding:0;' });
+  }
+  function npcPhoneLifeHtml(s, data) {
+    const o = data.owner, x = npcPhoneExtras(data), life = x.life || {}, st = data.stats || x.stats || {};
+    const logs = (data.echoes || []).filter(e => e && e.text).slice(0, 5);
+    const statCell = (k, v, d) => `<div style="background:#fff;border-radius:14px;padding:11px 8px;text-align:center"><div style="font-size:17px;font-weight:800;color:#e11d48">${esc(v)}</div><div style="font-size:10.5px;color:#9aa0a6;margin-top:3px">${esc(d || k)}</div></div>`;
+    const body = `<div style="padding:12px">
+      <div style="background:#fff;border-radius:18px;padding:14px;margin-bottom:10px">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px"><div style="font-size:14px;font-weight:700;color:#111">${esc(o.name)} · ${esc(life.role || '今天的状态')}</div><span style="font-size:11px;color:#e11d48;background:#ffe4e6;padding:3px 8px;border-radius:99px">${esc(o.mood || '')}</span></div>
+        <div style="font-size:12px;color:#6b7280;line-height:1.6;margin-bottom:4px">现在：${esc(o.activity || '')}</div>
+        ${npcPhoneStatRows(st)}
+        <div style="font-size:11.5px;color:#9aa0a6;line-height:1.5;margin-top:8px">今天：${esc(o.schedule || '')}</div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px">
+        ${statCell('步数', life.stats && life.stats.steps !== undefined ? life.stats.steps : (x.steps ? x.steps.today : '—'), '今日步数')}
+        ${statCell('睡眠', life.stats ? life.stats.sleep : '—', '昨晚睡眠')}
+        ${statCell('喝水', life.stats ? life.stats.water : '—', '今日饮水')}
+      </div>
+      <div class="section-title">最近的生活记录</div>
+      <div class="list-card">${logs.map(e => `<div class="list-row npc-static-row"><div class="ri" style="background:#ffe4e6">📌</div><div class="rt"><div style="font-size:12.5px;color:#1f2937;line-height:1.5">${esc(e.text)}</div><div style="font-size:10.5px;color:#9aa0a6;margin-top:2px">${esc(e.day || '最近')}</div></div></div>`).join('') || npcPhoneEmptyHtml('最近没什么特别记录')}</div>
+    </div>`;
+    return npcPhoneShell(s, '生活', body, { bodyStyle: 'background:#fff7f8;padding:0;' });
+  }
+  function npcPhoneJobsHtml(s, data) {
+    const o = data.owner, x = npcPhoneExtras(data), j = x.jobs || {}, life = x.life || {};
+    const todos = j.todo || [];
+    const body = `<div style="padding:12px">
+      <div style="background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;border-radius:18px;padding:16px;margin-bottom:12px">
+        <div style="font-size:11px;opacity:.85">${esc(life.hero ? '雄英 · 学生档案' : 'TA 的工作 / 兼职')}</div>
+        <div style="font-size:19px;font-weight:800;margin:5px 0 2px">${esc(life.role || j.role || '')}</div>
+        <div style="font-size:12px;opacity:.9">${esc(j.place || '')}</div>
+      </div>
+      <div class="section-title">今日待办</div>
+      <div class="list-card">${todos.map((t, i) => `<div class="list-row npc-static-row"><div style="width:20px;height:20px;border-radius:50%;border:2px solid ${i === 0 ? '#f59e0b' : '#d1d5db'};display:flex;align-items:center;justify-content:center;font-size:11px;color:#f59e0b;flex-shrink:0">${i === 0 ? '✓' : ''}</div><div class="rt" style="color:#111">${esc(t)}</div></div>`).join('') || npcPhoneEmptyHtml('今天没有待办')}</div>
+      <div class="section-title">排班</div>
+      <div class="list-card">${(j.shifts || []).map(sh => `<div class="list-row npc-static-row"><div class="ri" style="background:#fef3c7">🗓️</div><div class="rt"><div style="font-size:13px;font-weight:600;color:#111">${esc(sh.day)} · ${esc(sh.time)}</div><div style="font-size:11px;color:#9aa0a6">${esc(sh.note || '')}</div></div></div>`).join('')}</div>
+      <div class="section-title">最近收入</div>
+      <div class="list-card" style="padding:13px 14px;display:flex;align-items:center;justify-content:space-between"><span style="font-size:13px;color:#374151">今日结算</span><b style="font-size:17px;color:#16a34a">${esc(j.income || '—')}</b></div>
+    </div>`;
+    return npcPhoneShell(s, life.hero ? '雄英记录' : '兼职', body, { bodyStyle: 'background:#fffaf0;padding:0;' });
+  }
+  function npcPhoneBankHtml(s, data) {
+    const o = data.owner, x = npcPhoneExtras(data), b = x.bank || {};
+    const tx = (b.tx || []).concat(b.extra || []);
+    const body = `<div style="padding:12px">
+      <div style="background:linear-gradient(135deg,#b91c1c,#7f1d1d);color:#fff;border-radius:18px;padding:18px;margin-bottom:12px;box-shadow:0 8px 22px rgba(127,29,29,.25)">
+        <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:12px;opacity:.9">${esc(b.bank || '银行卡')}</span><span style="font-size:16px">💳</span></div>
+        <div style="font-size:25px;font-weight:800;letter-spacing:1px;margin:14px 0 10px;font-variant-numeric:tabular-nums">¥${(Number(b.balance) || 0).toFixed(2)}</div>
+        <div style="display:flex;justify-content:space-between;font-size:11.5px;opacity:.88"><span>${esc(b.card || '****')}</span><span>${esc(o.name)}</span></div>
+      </div>
+      <div class="section-title">最近交易</div>
+      <div class="list-card">${tx.map(t => `<div class="list-row npc-static-row"><div class="ri" style="background:#fee2e2">${esc(t.emoji || '🧾')}</div><div class="rt"><div style="font-size:13px;font-weight:600;color:#111">${esc(t.title)}</div><div style="font-size:10.5px;color:#9aa0a6">${esc(t.time || '')}</div></div><span style="font-size:13px;font-weight:700;color:${String(t.amount || '').startsWith('+') ? '#16a34a' : '#111'}">${esc(t.amount || '')}</span></div>`).join('') || npcPhoneEmptyHtml('没有交易记录')}</div>
+    </div>`;
+    return npcPhoneShell(s, '银行卡', body, { bodyStyle: 'background:#f7f4f4;padding:0;' });
+  }
+  function npcPhoneHuajiaHtml(s, data) {
+    const o = data.owner, x = npcPhoneExtras(data), h = x.huajia || {};
+    const works = h.works || [], orders = h.orders || [];
+    const worksHtml = works.map((w, i) => `<div style="background:#fff;border-radius:13px;overflow:hidden"><div style="height:92px;background:${npcPhoneCover(o.name, i + 41)};display:flex;align-items:center;justify-content:center;font-size:40px">${esc(w.emoji || '🎨')}</div><div style="padding:7px 8px"><div style="font-size:11.5px;font-weight:600;color:#111;line-height:1.35">${esc(w.title)}</div><div style="font-size:10.5px;color:#7c3aed;margin-top:3px">${esc(w.price || '')} · ♡ ${Number(w.likes) || 0}</div></div></div>`).join('');
+    const body = `<div style="padding:12px">
+      <div style="background:#fff;border-radius:16px;padding:13px;display:flex;align-items:center;gap:11px;margin-bottom:10px"><div class="avatar" style="width:46px;height:46px;font-size:19px;background:${o.color || avatarBg(o.name)}">${esc(o.avatar || o.name.slice(0, 1))}</div><div style="flex:1"><div style="font-size:15px;font-weight:700;color:#111">${esc(h.artist || o.name)}</div><div style="font-size:11px;color:#8b5cf6;margin-top:2px">${h.empty ? '没有公开的约稿橱窗' : '画加认证画手 · 接稿中'}</div></div></div>
+      ${h.empty ? '<div class="list-card" style="padding:18px;text-align:center;color:#6b7280;font-size:12.5px;line-height:1.6">TA 的「画加」里没有作品，<br>只关注了几位画手，收藏夹是空的。</div>' : `<div class="section-title">TA 的作品</div><div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:10px">${worksHtml}</div><div class="section-title">约稿中的单子</div><div class="list-card">${orders.map(or => `<div class="list-row npc-static-row"><div class="ri" style="background:#ede9fe">🎨</div><div class="rt"><div style="font-size:13px;font-weight:600;color:#111">${esc(or.title)}</div><div style="font-size:11px;color:#9aa0a6">${esc(or.client || '')} · ${esc(or.status || '')}</div></div><span style="font-size:12px;color:#7c3aed;font-weight:700">${esc(or.price || '')}</span></div>`).join('')}</div>`}
+      <div style="text-align:center;color:#9aa0a6;font-size:11px;padding:12px 0">只能看看，不能替 TA 接稿</div>
+    </div>`;
+    return npcPhoneShell(s, '画加', body, { bodyStyle: 'background:#f6f4ff;padding:0;' });
+  }
+  function npcPhoneStoreHtml(s, data) {
+    const o = data.owner;
+    let ins = [], ordered = [];
+    try { ins = installedApps(); ordered = homeOrderNormalized(); } catch (e) { ins = []; ordered = []; }
+    const items = (typeof HOME_APPS !== 'undefined' ? HOME_APPS : []).map(a => ({ id: a.id, name: a.name, icon: a.icon, on: (ins.includes(a.id) || ordered.includes(a.id)) }));
+    const body = `<div style="padding:12px">
+      <div class="npc-searchbar">🔍 搜索 App</div>
+      <div class="section-title">${esc(o.name)} 手机里的应用 · ${items.filter(i => i.on).length} 个</div>
+      <div class="list-card">${items.map(a => `<div class="list-row npc-static-row"><div class="ri" style="background:#e0f2fe"><svg width="24" height="24" viewBox="0 0 64 64"><use href="${a.icon}"/></svg></div><div class="rt"><div style="font-size:13.5px;font-weight:600;color:#111">${esc(a.name)}</div><div style="font-size:10.5px;color:#9aa0a6">${a.on ? '已安装' : '未安装'}</div></div><span style="font-size:11px;font-weight:700;padding:5px 12px;border-radius:99px;background:${a.on ? '#e0f2fe' : '#e5e7eb'};color:${a.on ? '#0284c7' : '#6b7280'}">${a.on ? '已安装' : '未安装'}</span></div>`).join('')}</div>
+      <div style="text-align:center;color:#9aa0a6;font-size:11px;padding:12px 0">TA 的已安装列表和你的手机保持一致</div>
+    </div>`;
+    return npcPhoneShell(s, '应用商店', body, { bodyStyle: 'background:#f4f9fd;padding:0;' });
+  }
+  function npcPhoneFilesHtml(s, data) {
+    const x = npcPhoneExtras(data), f = x.files || {};
+    const iconOf = t => t === 'doc' ? '📄' : t === 'img' ? '🖼️' : t === 'video' ? '🎬' : t === 'audio' ? '🎧' : '📁';
+    const items = f.items || [];
+    const body = `<div style="padding:12px">
+      <div style="background:#fff;border-radius:16px;padding:14px;margin-bottom:10px">
+        <div style="display:flex;justify-content:space-between;font-size:12.5px;color:#374151"><b>本机存储</b><span>已用 ${Number(f.usage) || 40}G / 128G</span></div>
+        <div style="height:8px;border-radius:99px;background:#e7e5e4;overflow:hidden;margin-top:9px"><i style="display:block;height:100%;width:${clamp(Number(f.usage) || 40, 0, 100)}%;background:linear-gradient(90deg,#f59e0b,#f97316)"></i></div>
+      </div>
+      <div class="section-title">最近文件</div>
+      <div class="list-card">${items.map(it => `<div class="list-row npc-static-row"><div class="ri" style="background:#fef3c7">${iconOf(it.type)}</div><div class="rt"><div style="font-size:13px;font-weight:600;color:#111;word-break:break-all">${esc(it.name)}</div><div style="font-size:10.5px;color:#9aa0a6">${esc(it.size || '')} · ${esc(it.time || '')}</div></div></div>`).join('') || npcPhoneEmptyHtml('没有文件')}</div>
+    </div>`;
+    return npcPhoneShell(s, '文件', body, { bodyStyle: 'background:#f8f7f4;padding:0;' });
+  }
+  function npcPhoneRecorderHtml(s, data) {
+    const x = npcPhoneExtras(data), items = (x.recorder && x.recorder.items) || [];
+    const body = `<div style="padding:12px">
+      <div style="background:#fff;border-radius:18px;padding:18px;text-align:center;margin-bottom:10px"><div style="font-size:42px">🎙️</div><div style="font-size:13px;color:#b91c1c;font-weight:700;margin-top:4px">${items.length} 段录音</div><div style="font-size:11px;color:#9aa0a6;margin-top:3px">这是 ${esc(data.owner.name)} 录音机里留下的内容</div></div>
+      <div class="list-card">${items.map(it => `<div class="list-row npc-static-row"><div class="ri" style="background:#fee2e2">▶</div><div class="rt"><div style="font-size:13px;font-weight:600;color:#111">${esc(it.name)}</div><div style="font-size:10.5px;color:#9aa0a6">${esc(it.dur || '')} · ${esc(it.time || '')}</div><div style="display:flex;align-items:flex-end;gap:2px;height:16px;margin-top:6px">${Array.from({ length: 26 }).map((_, i) => `<i style="display:block;width:3px;border-radius:2px;background:#fca5a5;height:${4 + ((i * 7 + i * i) % 12)}px"></i>`).join('')}</div></div></div>`).join('') || npcPhoneEmptyHtml('还没有录音')}</div>
+    </div>`;
+    return npcPhoneShell(s, '录音机', body, { bodyStyle: 'background:#fff6f6;padding:0;' });
+  }
+  function npcPhoneCalcHtml(s, data) {
+    const x = npcPhoneExtras(data), hist = (x.calc && x.calc.history) || [];
+    const keys = ['AC', '( )', '%', '÷', '7', '8', '9', '×', '4', '5', '6', '−', '1', '2', '3', '+', '0', '.', '⌫', '='];
+    const body = `<div style="padding:12px;color:#fff">
+      <div style="text-align:right;padding:18px 8px 14px"><div style="font-size:12px;color:#94a3b8">${esc(data.owner.name)} 上次算到这里</div><div style="font-size:42px;font-weight:300;letter-spacing:1px;margin-top:4px">0</div></div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">${keys.map(k => `<div style="height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:600;background:${'÷×−+='.includes(k) ? '#f59e0b' : '#27303f'};color:${'÷×−+='.includes(k) ? '#111' : '#fff'}">${esc(k)}</div>`).join('')}</div>
+      <div style="margin-top:12px;background:#1b2331;border-radius:14px;padding:11px 13px"><div style="font-size:11px;color:#94a3b8;margin-bottom:5px">历史记录</div>${hist.map(h => `<div style="font-size:12.5px;color:#cbd5e1;padding:3px 0;text-align:right;font-variant-numeric:tabular-nums">${esc(h)}</div>`).join('')}</div>
+      <div style="text-align:center;color:#64748b;font-size:11px;padding:10px 0">只能查看，不能替 TA 计算</div>
+    </div>`;
+    return npcPhoneShell(s, '计算器', body, { bodyStyle: 'background:#111827;padding:0;' });
+  }
+  function npcPhonePodcastHtml(s, data) {
+    const x = npcPhoneExtras(data), shows = (x.podcast && x.podcast.shows) || [];
+    const body = `<div style="padding:12px">
+      <div style="background:linear-gradient(135deg,#7c3aed,#4c1d95);color:#fff;border-radius:18px;padding:16px;margin-bottom:10px"><div style="font-size:11px;opacity:.8">TA 的播客订阅</div><div style="font-size:17px;font-weight:800;margin-top:4px">${shows.length} 个节目</div></div>
+      <div class="list-card">${shows.map(p => `<div class="list-row npc-static-row"><div class="ri" style="width:48px;height:48px;border-radius:12px;background:#ede9fe;font-size:23px">${esc(p.emoji || '🎧')}</div><div class="rt"><div style="font-size:13.5px;font-weight:700;color:#111">${esc(p.title)}</div><div style="font-size:11px;color:#7c3aed;margin-top:2px">${esc(p.ep || '')} · ${esc(p.dur || '')}</div><div style="font-size:11px;color:#9aa0a6;line-height:1.45;margin-top:2px">${esc(p.desc || '')}</div></div></div>`).join('') || npcPhoneEmptyHtml('还没有订阅节目')}</div>
+    </div>`;
+    return npcPhoneShell(s, '播客', body, { bodyStyle: 'background:#f8f5ff;padding:0;' });
+  }
+  function npcPhoneMailHtml(s, data) {
+    const x = npcPhoneExtras(data), mails = (x.mail && x.mail.mails) || [];
+    const body = `<div style="padding:12px">
+      <div class="npc-searchbar">🔍 搜索邮件</div>
+      <div class="list-card">${mails.map(m => `<div class="list-row npc-static-row"><div class="ri" style="background:#dbeafe">✉️</div><div class="rt"><div style="font-size:13px;font-weight:700;color:#111">${esc(m.subject)}</div><div style="font-size:11px;color:#2563eb;margin-top:2px">${esc(m.from)}</div><div style="font-size:11.5px;color:#6b7280;line-height:1.45;margin-top:3px">${esc(m.text)}</div></div><span class="rs" style="font-size:10.5px;color:#9aa0a6">${esc(m.time || '')}</span></div>`).join('') || npcPhoneEmptyHtml('收件箱是空的')}</div>
+    </div>`;
+    return npcPhoneShell(s, '邮箱', body, { bodyStyle: 'background:#f4f7fd;padding:0;' });
+  }
+  function npcPhoneReadHtml(s, data) {
+    const x = npcPhoneExtras(data), arts = (x.read && x.read.articles) || [];
+    const body = `<div style="padding:12px">
+      <div style="background:linear-gradient(135deg,#0f766e,#134e4a);color:#fff;border-radius:18px;padding:18px;margin-bottom:10px"><div style="font-size:11px;opacity:.8">夜读 · 今日推荐</div><div style="font-size:18px;font-weight:800;margin-top:5px;line-height:1.45">${esc(arts[0] ? arts[0].title : '今晚读点什么')}</div></div>
+      ${arts.map(a => `<div style="background:#fff;border-radius:15px;padding:13px;margin-bottom:9px"><div style="font-size:14px;font-weight:700;color:#111;line-height:1.45">${esc(a.title)}</div><div style="font-size:11px;color:#0f766e;margin-top:3px">${esc(a.author)}</div><div style="font-size:12px;color:#6b7280;line-height:1.6;margin-top:5px">${esc(a.excerpt)}</div></div>`).join('') || npcPhoneEmptyHtml('还没收藏文章')}
+    </div>`;
+    return npcPhoneShell(s, '夜读', body, { bodyStyle: 'background:#f4f7f5;padding:0;' });
+  }
+  function npcPhoneNoiseHtml(s, data) {
+    const x = npcPhoneExtras(data), cards = (x.noise && x.noise.cards) || [];
+    const cur = cards.find(c => c.active) || cards[0] || { emoji: '🌧️', name: '窗外小雨', desc: '雨声' };
+    const body = `<div style="padding:12px;text-align:center">
+      <div style="background:linear-gradient(160deg,#0ea5e9,#0369a1);border-radius:22px;padding:22px 16px;color:#fff;margin-bottom:12px"><div style="font-size:56px">${esc(cur.emoji)}</div><div style="font-size:17px;font-weight:800;margin-top:4px">${esc(cur.name)}</div><div style="font-size:11.5px;opacity:.8;margin-top:2px">${esc(cur.desc || '')} · 正在播放</div><div style="font-size:11px;opacity:.65;margin-top:8px">只能看看 TA 在听什么，不能替 TA 调音量</div></div>
+      <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px">${cards.map(c => `<div style="background:${c.active ? '#e0f2fe' : '#fff'};border-radius:15px;padding:13px 10px;border:1px solid ${c.active ? '#7dd3fc' : '#e5e7eb'}"><div style="font-size:28px">${esc(c.emoji)}</div><div style="font-size:12.5px;font-weight:700;color:#111;margin-top:4px">${esc(c.name)}</div><div style="font-size:10.5px;color:#9aa0a6;margin-top:2px">${esc(c.desc || '')}</div></div>`).join('')}</div>
+    </div>`;
+    return npcPhoneShell(s, '白噪音', body, { bodyStyle: 'background:#f2f9ff;padding:0;' });
+  }
+  function npcPhoneStepsHtml(s, data) {
+    const x = npcPhoneExtras(data), st = x.steps || {}, week = st.week || [];
+    const today = Number(st.today) || 0, goal = Number(st.goal) || 8000, pct = clamp(Math.round(today / goal * 100), 0, 100);
+    const max = Math.max.apply(null, week.map(w => Number(w.v) || 1).concat([1]));
+    const body = `<div style="padding:12px">
+      <div style="background:#fff;border-radius:18px;padding:18px;text-align:center;margin-bottom:10px">
+        <div style="width:132px;height:132px;margin:0 auto;border-radius:50%;background:conic-gradient(#22c55e ${pct * 3.6}deg,#e5e7eb 0);display:flex;align-items:center;justify-content:center"><div style="width:108px;height:108px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center"><b style="font-size:27px;color:#111;font-variant-numeric:tabular-nums">${today}</b><span style="font-size:10.5px;color:#9aa0a6">步 · 目标 ${goal}</span></div></div>
+        <div style="font-size:12px;color:#16a34a;font-weight:700;margin-top:10px">今天走了 ${esc(st.km || (today / 1350).toFixed(1))} 公里</div>
+      </div>
+      <div style="background:#fff;border-radius:16px;padding:14px 12px"><div style="font-size:12px;color:#6b7280;font-weight:600;margin-bottom:10px">最近 7 天</div><div style="display:flex;align-items:flex-end;justify-content:space-between;gap:7px;height:100px">${week.map(w => `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;height:100%"><div style="flex:1;display:flex;align-items:flex-end;width:100%"><i style="display:block;width:100%;border-radius:3px 3px 0 0;background:${Number(w.v) >= goal ? '#22c55e' : '#bbf7d0'};height:${Math.max(6, Math.round(Number(w.v) / max * 64))}px"></i></div><span style="font-size:10px;color:#9aa0a6">${esc(w.d)}</span></div>`).join('')}</div></div>
+    </div>`;
+    return npcPhoneShell(s, '计步', body, { bodyStyle: 'background:#f3fbf5;padding:0;' });
+  }
+  function npcPhoneThemesHtml(s, data) {
+    const x = npcPhoneExtras(data), ts = x.themestore || {}, o = data.owner, cur = Number(ts.current) || 0;
+    const items = ts.items || NPC_PHONE_THEME_NAMES.map((n, i) => ({ name: n, idx: i, grad: NPC_PHONE_GRADS[i % NPC_PHONE_GRADS.length] }));
+    const body = `<div style="padding:12px">
+      <div style="background:#fff;border-radius:16px;padding:13px;display:flex;align-items:center;gap:11px;margin-bottom:10px"><div class="avatar" style="width:44px;height:44px;font-size:18px;background:${o.color || avatarBg(o.name)}">${esc(o.avatar || o.name.slice(0, 1))}</div><div style="flex:1"><div style="font-size:14px;font-weight:700;color:#111">${esc(o.name)} 的手机主题</div><div style="font-size:11px;color:#9aa0a6;margin-top:2px">当前：${esc(ts.items && ts.items[cur] ? ts.items[cur].name : (o.themeName || '默认主题'))}</div></div><span style="font-size:11px;color:#8b5cf6;font-weight:700">已应用</span></div>
+      <div class="section-title">主题商店</div>
+      <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:9px">${items.map(t => `<div style="border-radius:15px;overflow:hidden;background:#fff;border:2px solid ${t.idx === cur ? '#8b5cf6' : 'transparent'}"><div style="height:82px;background:${t.grad};display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:700">${esc(t.name)}</div><div style="padding:8px 9px;font-size:11px;color:${t.idx === cur ? '#7c3aed' : '#6b7280'};font-weight:${t.idx === cur ? '700' : '400'}">${t.idx === cur ? '当前使用' : '免费主题'}</div></div>`).join('')}</div>
+      <div style="text-align:center;color:#9aa0a6;font-size:11px;padding:12px 0">只能看看 TA 选了什么主题</div>
+    </div>`;
+    return npcPhoneShell(s, '主题', body, { bodyStyle: 'background:#fbf5ff;padding:0;' });
+  }
+  function npcPhoneSettingsHtml(s, data) {
+    const o = data.owner, x = npcPhoneExtras(data), ph = x.phone || {}, se = x.settings || {};
+    const row = (icon, title, val) => `<div class="list-row npc-static-row"><div class="ri" style="background:#e2e8f0">${icon}</div><div class="rt"><div style="font-size:13.5px;color:#111">${esc(title)}</div></div><span style="font-size:11.5px;color:#6b7280;max-width:145px;text-align:right">${esc(val)}</span></div>`;
+    const body = `<div style="padding:12px">
+      <div style="background:#fff;border-radius:18px;padding:16px;text-align:center;margin-bottom:12px"><div class="avatar" style="width:56px;height:56px;border-radius:17px;font-size:23px;margin:0 auto 8px;background:${o.color || avatarBg(o.name)}">${esc(o.avatar || o.name.slice(0, 1))}</div><div style="font-size:16px;font-weight:800;color:#111">${esc(o.name)}</div><div style="font-size:11.5px;color:#9aa0a6;margin-top:3px">${esc(ph.system || 'SimOS 1.1')} · 当前用户</div></div>
+      <div class="section-title">关于手机</div>
+      <div class="list-card" style="margin-bottom:12px">${row('📱', '机型', ph.model || '小手机 X1')}${row('🧬', '系统', ph.system || 'SimOS 1.1')}${row('💾', '存储', ph.storage || '128G')}${row('🎨', '当前主题', se.theme || o.themeName || '默认主题')}${row('📅', '已使用', (Number(se.days) || 12) + ' 天')}</div>
+      <div class="section-title">通知与隐私</div>
+      <div class="list-card" style="margin-bottom:12px">${row('🔔', '锁屏通知', '已开启')}${row('📶', '网络', 'Wi-Fi 已连接')}${row('🔒', '密码', '只有 TA 知道')}</div>
+      <div style="background:#fff;border-radius:14px;padding:12px;font-size:11.5px;color:#6b7280;line-height:1.65;text-align:center">这是 ${esc(o.name)} 的手机画面。<br>你只能看，不能替 TA 改设置或发消息。</div>
+    </div>`;
+    return npcPhoneShell(s, '设置', body, { bodyStyle: 'background:#f2f4f7;padding:0;' });
   }
   function npcPhoneAppHtml(s, data) {
     switch (s.app) {
@@ -24200,7 +24742,24 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
       case 'phone': return npcPhonePhoneHtml(s, data);
       case 'weather': return npcPhoneWeatherHtml(s, data);
       case 'mha': return npcPhoneMhaHtml(s, data);
-      default: return '';
+      case 'camera': return npcPhoneCameraHtml(s, data);
+      case 'clock': return npcPhoneClockHtml(s, data);
+      case 'life': return npcPhoneLifeHtml(s, data);
+      case 'jobs': return npcPhoneJobsHtml(s, data);
+      case 'bank': return npcPhoneBankHtml(s, data);
+      case 'huajia': return npcPhoneHuajiaHtml(s, data);
+      case 'store': return npcPhoneStoreHtml(s, data);
+      case 'files': return npcPhoneFilesHtml(s, data);
+      case 'recorder': return npcPhoneRecorderHtml(s, data);
+      case 'calc': return npcPhoneCalcHtml(s, data);
+      case 'podcast': return npcPhonePodcastHtml(s, data);
+      case 'mail': return npcPhoneMailHtml(s, data);
+      case 'read': return npcPhoneReadHtml(s, data);
+      case 'noise': return npcPhoneNoiseHtml(s, data);
+      case 'steps': return npcPhoneStepsHtml(s, data);
+      case 'themestore': return npcPhoneThemesHtml(s, data);
+      case 'settings': return npcPhoneSettingsHtml(s, data);
+      default: return npcPhoneSettingsHtml(s, data);
     }
   }
   function npcPhoneRender() {
@@ -24213,6 +24772,7 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     if (!s.unlocked) html += npcPhoneLockHtml(data);
     else {
       html += npcPhoneHomeHtml(s, data);
+      if (s.folder !== null && s.folder !== undefined) html += npcPhoneFolderHtml(s, data);
       if (s.app) html += npcPhoneAppHtml(s, data);
     }
     layer.innerHTML = html;
@@ -24242,17 +24802,17 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     const req = ++npcPhoneReq;
     const cached = npcPhoneCacheGet(name);
     if (cached) {
-      npcPhoneActivate({ name, contact: c, unlocked: false, app: null, sub: null, wxTab: 'chats', loading: false, data: cached.data, viewData: npcPhoneViewData(name, cached.data) });
+      npcPhoneActivate({ name, contact: c, unlocked: false, app: null, sub: null, folder: null, wxTab: 'chats', loading: false, data: cached.data, viewData: npcPhoneViewData(name, cached.data) });
       return;
     }
     const localData = npcPhoneMakeLocal(name);
     const wantLLM = !!(state.settings && state.settings.useLLM);
     if (!wantLLM) {
       npcPhoneCacheSet(name, localData, 'local');
-      npcPhoneActivate({ name, contact: c, unlocked: false, app: null, sub: null, wxTab: 'chats', loading: false, data: localData, viewData: npcPhoneViewData(name, localData) });
+      npcPhoneActivate({ name, contact: c, unlocked: false, app: null, sub: null, folder: null, wxTab: 'chats', loading: false, data: localData, viewData: npcPhoneViewData(name, localData) });
       return;
     }
-    npcPhoneActivate({ name, contact: c, unlocked: false, app: null, sub: null, wxTab: 'chats', loading: true, data: null, viewData: null, localData });
+    npcPhoneActivate({ name, contact: c, unlocked: false, app: null, sub: null, folder: null, wxTab: 'chats', loading: true, data: null, viewData: null, localData });
     let raw = null, generated = null;
     try { raw = await npcPhoneLLM(name); } catch (e) { console.warn('[npcphone] AI 生成失败，使用本地内容', e); }
     if (req !== npcPhoneReq || !npcPhoneState || npcPhoneState.name !== name) return;
@@ -24279,19 +24839,30 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     if (act === 'exit') { closeNpcPhone(); return; }
     if (s.loading) return;
     if (act === 'unlock') { s.unlocked = true; npcPhoneRender(); return; }
+    if (act === 'hpage') {
+      const idx = parseInt(el.dataset.idx || '0', 10) || 0;
+      const pages = $('.npc-home-pages', $('#npc-phone-layer'));
+      if (pages) pages.scrollTo({ left: idx * pages.clientWidth, behavior: 'smooth' });
+      return;
+    }
     if (act === 'locknotif') {
       s.unlocked = true;
       const app = el.dataset.app || '';
-      if (app && NPC_PHONE_APP_META[app]) { s.app = app; s.sub = null; s.wxTab = 'chats'; }
+      if (app && NPC_PHONE_APP_META[app]) { s.app = app; s.sub = null; s.folder = null; s.wxTab = 'chats'; }
       npcPhoneRender(); return;
     }
     if (act === 'openapp') {
       const app = el.dataset.app || '';
       if (!NPC_PHONE_APP_META[app]) return;
-      s.unlocked = true; s.app = app; s.sub = null; s.wxTab = 'chats';
+      s.unlocked = true; s.app = app; s.sub = null; s.folder = null; s.wxTab = 'chats';
       npcPhoneRender(); return;
     }
-    if (act === 'home') { s.app = null; s.sub = null; npcPhoneRender(); return; }
+    if (act === 'folder') {
+      s.folder = parseInt(el.dataset.idx || '0', 10) || 0; s.app = null; s.sub = null;
+      npcPhoneRender(); return;
+    }
+    if (act === 'folderback') { s.folder = null; npcPhoneRender(); return; }
+    if (act === 'home') { s.app = null; s.sub = null; s.folder = null; npcPhoneRender(); return; }
     if (!s.app) return;
     if (act === 'subback') { s.sub = null; npcPhoneRender(); return; }
     if (act === 'wxtab') { s.wxTab = el.dataset.tab || 'chats'; s.sub = null; npcPhoneRender(); return; }
@@ -38196,7 +38767,7 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     getState: () => state,
     saveState, addBill, addMemoryEvent, llmComplete,
     mhaNpcBattleMemory, mhaNpcMemories,
-    npcEnsure, buildNpcContext, npcThink, npcNote, npcOnPlayerRecall, npcRememberInteraction, npcTrainingMem, sportPushWechat, npcRecall, npcMoodOf, npcMoodBump, npcMoodLabel, npcRelationToPlayer, npcBumpRelation, npcRelOf, npcRelBump, addNpcMemory, npcBusyNow, npcScheduleOf, npcActivityOf, npcAwakeNow, contactAwake, npcEvent, npcTraitClass, npcIntentOf, parseJsonLoose,
+    openNpcPhoneFor, closeNpcPhone, npcPhoneMakeLocal, npcPhoneViewData, npcEnsure, buildNpcContext, npcThink, npcNote, npcOnPlayerRecall, npcRememberInteraction, npcTrainingMem, sportPushWechat, npcRecall, npcMoodOf, npcMoodBump, npcMoodLabel, npcRelationToPlayer, npcBumpRelation, npcRelOf, npcRelBump, addNpcMemory, npcBusyNow, npcScheduleOf, npcActivityOf, npcAwakeNow, contactAwake, npcEvent, npcTraitClass, npcIntentOf, parseJsonLoose,
     applyThemeClasses, applyTheme, buyTheme, renderThemeStore, openThemeStore, setThemeStoreTab,
     syncRingDraft, selectRingtone, playRingSnippet, stopRingPreview, setRingtone, startIncomingRingtone, stopIncomingRingtone,
     applyFontScale, setFontScale, renderFontPage,
