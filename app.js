@@ -1568,6 +1568,54 @@
       return Array.isArray(arr) ? arr.slice() : [];
     } catch (e) { return []; }
   }
+  /* 音视频通话专用短句：固定开局保留原来的小柚语气，自定义世界不再塞固定开局内容 */
+  const MHA_CALL_POOLS = {
+    '爆豪胜己': { open: ['喂。', '干嘛。', '有事快说。'], video_open: ['接通了，说话。', '干嘛。', '有事？'], idle: ['说话啊。', '干嘛呢。', '……发什么呆。'], video_idle: ['说话啊。', '你那边发什么呆。', '怎么不吭声。'], vm: ['有事，回我电话。', '刚才没接到，看到回。'], reply: ['嗯。', '说。', '然后呢。'], followup: ['就这样。', '有事再说。', '挂了。'] },
+    '绿谷出久': { open: ['喂，是找我吗？', '喂？怎么了。'], video_open: ['啊，接通了。', '那个……能看到吗？'], idle: ['那个……还在吗？', '怎么突然不说话了？'], video_idle: ['还在吗？', '你那边怎么不说话了？'], vm: ['你方便的时候回我一下，刚才没接到。'], reply: ['嗯，我在听。', '那个……然后呢？', '原来是这样。'], followup: ['那个，刚才没说完的，回头再聊。', '那就先这样。'] },
+    '轰焦冻': { open: ['喂。', '嗯，是我。'], video_open: ['嗯，接通了。', '能看到。'], idle: ['……在吗。', '怎么不说话。'], video_idle: ['……在吗。', '怎么了。'], vm: ['……有空回我。'], reply: ['嗯。', '然后呢。', '知道了。'], followup: ['嗯，就这样。', '回头再说。'] },
+    '丽日御茶子': { open: ['喂？怎么啦。', '喂，是我。'], video_open: ['接通啦。', '能看见吗？'], idle: ['还在吗？', '怎么不说话了呀？'], video_idle: ['怎么突然安静了？', '还在听吗？'], vm: ['刚才没接到，你看到回我一下。'], reply: ['嗯嗯，听着呢。', '然后呢？', '原来是这样。'], followup: ['那刚才没说完的，回头再聊。', '先这样啦。'] },
+    '饭田天哉': { open: ['喂，我是饭田。', '喂，请讲。'], video_open: ['视频接通了。', '能看清。'], idle: ['喂，你还在吗？', '怎么突然安静了？'], video_idle: ['你还在听吗？', '怎么不说话了？'], vm: ['刚才没有接到，方便时请回电。'], reply: ['好的，我在听。', '请继续。', '明白了。'], followup: ['那就先这样，回头再联系。'] },
+    '切岛锐儿郎': { open: ['喂！怎么了？', '喂，是我！'], video_open: ['接通了！能看见吗？', '喂喂。'], idle: ['喂，还在吧？', '怎么不吭声了？'], video_idle: ['怎么突然不说话了？', '还在吧？'], vm: ['刚才没接到！看到回我啊。'], reply: ['哦哦，听着呢。', '然后呢？', '原来是这样！'], followup: ['那就这样，回头聊！'] },
+    '上鸣电气': { open: ['喂？', '喂喂，怎么了？'], video_open: ['通了通了。', '能看到吗？'], idle: ['喂喂，还在吗？', '怎么没声了？'], video_idle: ['信号不会断了吧？', '喂，还在吗？'], vm: ['刚才没接到，回我一下。'], reply: ['嗯嗯，听着。', '然后呢？', '哦这样。'], followup: ['那先这样，回头说。'] },
+    '蛙吹梅雨': { open: ['喂，怎么了？', '是我。'], video_open: ['接通了。', '能看到。'], idle: ['还在吗？', '怎么不说话了。'], video_idle: ['还在吗。', '怎么安静了。'], vm: ['刚才没接到，有空回我。'], reply: ['嗯，我听着。', '然后呢。', '知道了。'], followup: ['那就这样。'] },
+    '八百万百': { open: ['喂，你好。', '喂，是我。'], video_open: ['视频接通了。', '能看清吗？'], idle: ['那个……还在听吗？', '怎么突然没声音了。'], video_idle: ['还在吗？', '怎么突然不说话了。'], vm: ['刚才没接到，方便时回我一下。'], reply: ['嗯，我在听。', '然后呢？', '我明白了。'], followup: ['那就先这样，回头再说。'] },
+    _default: { open: ['喂？', '喂，怎么了？'], video_open: ['视频接通了。', '能看清吗？'], idle: ['还在吗？', '怎么不说话了。'], video_idle: ['还在吗？', '怎么不说话了。'], vm: ['刚才没接到，看到回我一下。'], reply: ['嗯。', '然后呢？', '知道了。'], followup: ['那就这样，回头再说。'] }
+  };
+  function callLocalLine(name, kind, isChar, mode) {
+    const video = mode === 'video';
+    if (isChar) {
+      try {
+        if (mhaVoiceOf(name)) {
+          const p = MHA_CALL_POOLS[name] || MHA_CALL_POOLS._default;
+          let arr = null;
+          if (kind === 'open') arr = p[video ? 'video_open' : 'open'] || p.open;
+          else if (kind === 'idle') arr = p[video ? 'video_idle' : 'idle'] || p.idle;
+          else arr = p[kind] || p.reply;
+          if (arr && arr.length) return pick(arr);
+        }
+      } catch (e) {}
+      const custom = (function () { try { return isCustomWorld(state); } catch (e) { return false; } })();
+      if (custom) {
+        if (kind === 'open') return video ? pick(['视频接通了。', '能看清。', '怎么了？']) : pick(['喂？', '喂，怎么了？', '喂，是我。']);
+        if (kind === 'idle') return video ? pick(['还在吗？', '怎么不说话了。', '嗯？']) : pick(['喂，还在吗？', '怎么不说话了。', '嗯？有事就说。']);
+        if (kind === 'missed_msg') return pick(['刚才没接到你电话，怎么了？', '刚才不方便接，看到回我。']);
+        if (kind === 'followup') return pick(['那就这样，回头再说。', '刚才没说完的，之后再聊。']);
+        if (kind === 'reply') return pick(['嗯。', '然后呢？', '知道了。', '你说。']);
+        return pick(['刚才没接到你电话，看到回我一下。', '有空回个电话。']);
+      }
+      if (kind === 'reply') return pick(['嗯嗯，我在听。', '真的呀？然后呢。', '你怎么突然想到说这个。', '哈哈，你今天话有点多。', '嗯……回头见面再说。']);
+      if (kind === 'open') return video ? pick([`${name}把镜头摆正了一点，背景是${name}熟悉的房间。`, '「能看清你吗？我这边光线有点暗。」', '「今天过得怎么样呀，想听你说说话。」']) : pick(['喂？怎么突然打电话啦。', '喂，怎么想起给我打电话了？', '喂？你那边怎么这么安静。']);
+      if (kind === 'idle') return video ? pick(['你那边光线好暗，是不是没开灯。', '怎么突然不说话了？', '你今天看起来有点累。', '哎，给我看看你那边窗外。']) : pick(['你那边怎么这么安静呀。', '怎么不说话啦？', '今天累不累呀？', '我听见你那边有动静，在干嘛呢。', '哎，你晚饭吃了没。']);
+      if (kind === 'followup') return video ? pick(['刚挂完，突然想起还没跟你说完。', '刚才看你那边还挺安静的，现在在忙吗？', '下次挑个更舒服的时间再打吧。']) : pick(['刚挂完，突然想起还有句话没说。', '电话里没讲完的，回头再说。', '到了记得跟我说一声。']);
+      return pick(['嗯？', '好啊。', '看到了。']);
+    }
+    if (kind === 'open') return video ? pick([`${name}找了个光线好点的位置，冲镜头笑了笑。`, '「突然打视频，我都没来得及收拾一下。」', '「你那边今天天气怎么样？」']) : pick(['喂，怎么了？', '喂？', '喂，有事吗？']);
+    if (kind === 'idle') return pick(['喂，还在吗？', '怎么不说话了。', '嗯？有事就说。']);
+    if (kind === 'followup') return pick(['刚挂完，突然想起还有句话没说。', '电话里没讲完的，回头再说。', '到了记得跟我说一声。']);
+    if (kind === 'reply') return pick(['嗯，听着呢。', '行，我知道了。', '这么突然？', '哈哈，是吗。']);
+    return pick(['刚才没接到，怎么了？', '刚在忙，没接到，什么事？']);
+  }
+
   /* 随机“动机方向”：先随机抽一个符合人设的方向，再由 LLM 结合人设展开成今天的具体心事；无 LLM 时用固定池兜底 */
   const MHA_MOTIVE_POOLS = {
     '爆豪胜己': ['想变强、想赢过所有人', '不服输的自尊心', '想证明自己比谁都强', '训练或战斗里发现了不足', '和同伴较劲', '做饭和日常琐事'],
@@ -2367,7 +2415,7 @@
     };
     ['chat', 'contactChats', 'customGroups', 'groupChat', 'familyChat', 'moments', 'weibo', 'xhs', 'douyin', 'hot',
       'wbMessages', 'xhsMessages', 'notes', 'sms', 'album', 'callLog', 'todos', 'bills', 'mailbox', 'files',
-      'placeLog', 'placeMemory', 'npcRel', 'npcWallets', 'events', 'mem', 'playerFacts', 'city', 'npcCircles', 'rumors', 'aftermaths', 'creator', 'phoneNotifs', 'orders', 'parcels', 'foodOrders', 'voicemails'].forEach(k => {
+      'placeLog', 'placeMemory', 'npcRel', 'npcWallets', 'events', 'mem', 'playerFacts', 'city', 'npcCircles', 'rumors', 'aftermaths', 'phoneNotifs', 'orders', 'parcels', 'foodOrders', 'voicemails'].forEach(k => {
       if (s[k] != null) s[k] = walk(s[k], 0);
     });
     if (s.npcs && typeof s.npcs === 'object') {
@@ -3280,7 +3328,6 @@
       maybeCharExtras(hourNow);
       maybeNetizenDM(hourNow);
       hourlyLifeNotices(hourNow);
-      try { creatorXhsTick(hourNow); } catch (e) {}
       try { if (typeof round3Hourly === 'function') round3Hourly(hourNow); } catch (e) {}
       try { if (typeof round4Hourly === 'function') round4Hourly(hourNow); } catch (e) {}
       try { if (typeof npcGiftHourTry === 'function') npcGiftHourTry(hourNow); } catch (e) {}
@@ -4889,9 +4936,7 @@
         });
       }
     } catch (e) {}
-    if (!line) line = kind === 'video'
-      ? pick(['刚挂完，突然想起还没跟你说完。', '刚才看你那边还挺安静的，现在在忙吗？', '下次挑个更舒服的时间再打吧。'])
-      : pick(['刚挂完，突然想起还有句话没说。', '电话里没讲完的，回头再说。', '到了记得跟我说一声。']);
+    if (!line) line = callLocalLine(name, 'followup', isChar, kind === 'video' ? 'video' : 'voice');
     line = sanitizeWorldText(line || '');
     if (!line) return;
     if (isChar) {
@@ -6846,6 +6891,14 @@
     videoCall.transcript = [];
     ov.classList.remove('hidden');
     const setSub = () => {
+      if (isCustomWorld(state)) {
+        const desc = isChar
+          ? [`${name}那边的镜头晃了一下。`, `${name}往镜头前靠近了些。`, '画面安静了一小会儿。']
+          : [`${name}把镜头稳住了。`, '画面那头安静了一会儿。'];
+        $('#vc-sub').textContent = '';
+        if (videoCall && videoCall.connected) pushFeedLine('vc-feed', pick(desc), 'sys');
+        return;
+      }
       const lines = isChar
         ? [`${name}把镜头摆正了一点，背景是${name}熟悉的房间。`, '「能看清你吗？我这边光线有点暗。」', '「今天过得怎么样呀，想听你说说话。」']
         : [`${name}找了个光线好点的位置，冲镜头笑了笑。`, '「突然打视频，我都没来得及收拾一下。」', '「你那边今天天气怎么样？」'];
@@ -6866,7 +6919,11 @@
       const vin0 = $('#vc-input'); if (vin0) vin0.value = '';
       const vcr1 = $('#vc-input-row'); if (vcr1) vcr1.style.display = 'flex';
       pushFeedLine('vc-feed', '视频接通了。', 'sys');
-      setSub();
+      if (isCustomWorld(state)) {
+        setTimeout(() => {
+          if (videoCall && videoCall.connected && videoCall.name === name) vcAiReact('[动作] 视频刚刚接通，你先自然地开口说第一句', { kind: 'open' });
+        }, delayMs(700, 1500));
+      } else setSub();
       if (isChar) state.stats.mood = clamp((state.stats.mood || 0) + 2, 0, 100);
       else if (c) { state.stats.mood = clamp((state.stats.mood || 0) + 1, 0, 100); rr.upset = Math.max(0, (rr.upset || 0) - 6); }
       updateStatsUI();
@@ -6880,24 +6937,29 @@
           videoCall.nextAmbientTs = Date.now() + delayMs(25000, 50000);
           if (!videoCall.lastTalkAt || Date.now() - videoCall.lastTalkAt > 10000) {
             videoCall.lastTalkAt = Date.now();
-            pushFeedLine('vc-feed', isChar
-              ? pick(['你那边光线好暗，是不是没开灯。', '怎么突然不说话了？', '你今天看起来有点累。', '哎，给我看看你那边窗外。'])
-              : pick(['喂，还在吗？', '怎么不说话了。']), 'them');
+            if (isCustomWorld(state)) {
+              vcAiReact('[动作] 视频里安静了一会儿，对方看着镜头，自然找句话或问一句', { kind: 'idle' });
+            } else {
+              pushFeedLine('vc-feed', isChar
+                ? pick(['你那边光线好暗，是不是没开灯。', '怎么突然不说话了？', '你今天看起来有点累。', '哎，给我看看你那边窗外。'])
+                : pick(['喂，还在吗？', '怎么不说话了。']), 'them');
+            }
           }
         }
       }, 500);
     }, ring);
     saveState();
   }
-  function vcAiReact(hint) {
+  function vcAiReact(hint, opts) {
     if (!videoCall || !videoCall.connected) return;
     const name = videoCall.name, isChar = videoCall.isChar;
+    const _kind = (opts && opts.kind) || 'reply';
     videoCall.lastTalkAt = Date.now();
     setTimeout(async () => {
       if (!videoCall || !videoCall.connected || videoCall.name !== name) return;
       let reply = '';
-      try { reply = await callLLMReply(isChar, name, hint, { history: videoCall.transcript || [] }); } catch (e) {}
-      if (!reply) reply = pick(['嗯？', '好啊。', '看到了。']);
+      try { reply = await callLLMReply(isChar, name, hint, { history: videoCall.transcript || [], mode: 'video', kind: _kind }); } catch (e) {}
+      if (!reply) reply = callLocalLine(name, _kind, isChar, 'video');
       if (!videoCall || !videoCall.connected || videoCall.name !== name) return;
       pushFeedLine('vc-feed', reply, 'them');
     }, delayMs(700, 1600));
@@ -7621,20 +7683,10 @@
       renderWeibo(); if (typeof currentWb !== 'undefined' && currentWb >= 0) renderWbDetail();
       renderWbMessages(); renderBadges();
     } else if (kind === 'xhs') {
-      let cAuthor = who.name, cFan = 0;
-      try {
-        const isKnown = cAuthor === state.char.name || (state.contacts || []).some(cc => cc.name === cAuthor) || cAuthor === (state.player.name || '我');
-        const fans = creatorEnsureFans().filter(f => f.net);
-        if (!isKnown && fans.length && Math.random() < 0.55) {
-          const f = fans[Math.floor(Math.random() * fans.length)];
-          creatorFanInteract(f, 1);
-          cAuthor = f.name; cFan = f.tier;
-        }
-      } catch (e) {}
-      const cText = cFan >= 2 ? (text + pick(['（老粉报到）', '（上篇我也存着呢）', '（又来看你啦）'])) : text;
-      item.comments.push({ author: cAuthor, text: cText, fan: cFan || undefined, time: fmtHM(state.clock), ts: state.clock, likes: 0 });
+      const cAuthor = who.name;
+      item.comments.push({ author: cAuthor, text, time: fmtHM(state.clock), ts: state.clock, likes: 0 });
       item.likeCount = (item.likeCount || 0) + 1;
-      state.xhsMessages.unshift({ author: cAuthor, avatar: av, color, text: `赞了并评论了你的笔记：${cText.slice(0, 18)}`, postId: ensurePostId(item), time: fmtHM(state.clock), ts: state.clock });
+      state.xhsMessages.unshift({ author: cAuthor, avatar: av, color, text: `赞了并评论了你的笔记：${String(text).slice(0, 18)}`, postId: ensurePostId(item), time: fmtHM(state.clock), ts: state.clock });
       if (isMinePost(item) && (who.name === state.char.name || (state.contacts || []).some(c => c.name === who.name))) pushPhoneNotif('xhs', who.name, `评论了你的笔记：${String(text).slice(0, 22)}`, '小红书', { link: { kind: 'xhs', postId: ensurePostId(item) } });
       state.badges.xhs = (state.badges.xhs || 0) + 1;
       renderXhs(); if (currentNote >= 0) renderXhsDetail(true);
@@ -7694,7 +7746,7 @@
   ];
   function createBrandOffer(force) {
     if (!Array.isArray(state.brandOffers)) state.brandOffers = [];
-    try { const cr = ensureCreatorState(); if (!force && cr.followers < 1000) return; } catch (e) {}
+    try { const _xf = (state.account && Number(state.account.xhsFans)) || 0; if (!force && _xf < 1000) return; } catch (e) {}
     const pending = state.brandOffers.filter(o => o.status === 'pending').length;
     if (!force && pending >= 2) return;
     const avail = BRAND_POOL.filter(b => !state.brandOffers.some(o => o.brand === b.brand && (o.status === 'pending' || o.status === 'accepted')));
@@ -7829,7 +7881,6 @@
           if (fate === 'viral') fg = 15 + Math.floor(Math.random() * 35);
           else if (fate === 'normal') fg = 1 + Math.floor(Math.random() * 5);
           if (fg) {
-            creatorFansAdd(fg, 'fate');
             if (!item.stats) item.stats = { views: 0, likes: item.likeCount || 0, collects: item.collectCount || 0, comments: (item.comments || []).length, fans: 0 };
             item.stats.fans = (item.stats.fans || 0) + fg;
           }
@@ -7840,7 +7891,7 @@
           const vue = netPoolBase().find(u => u.platform === 'xhs') || netPoolBase()[0] || null;
           if (vue) {
             const fg = 40 + Math.floor(Math.random() * 80);
-            creatorFansAdd(fg, 'repost');
+            try { if (!state.account) state.account = { wbFans: 0, xhsFans: 0, dyFans: 0 }; state.account.xhsFans = (state.account.xhsFans || 0) + fg; } catch (e) {}
             state.xhsMessages.unshift({ author: vue.name, avatar: vue.avatar || '网', color: vue.color || '#f97316', text: `转发了你的笔记《${String(item.title || '').slice(0, 12)}》，关注者 +${fg}`, time: fmtHM(state.clock), ts: state.clock });
             state.badges.xhs = (state.badges.xhs || 0) + 1;
             pushPhoneNotif('xhs', vue.name, `转发了你的笔记，关注者 +${fg}`, '小红书');
@@ -9189,14 +9240,12 @@
     const mn = $('#xhs-me-name'); if (mn) mn.textContent = state.player.name;
     const mb = $('#xhs-me-bio'); if (mb) mb.textContent = '小红书号：sim2026 · ' + state.player.identity + (state.account ? ' · 粉丝 ' + formatCount(state.account.xhsFans || 0) : '');
     const ma = $('#xhs-me-avatar'); if (ma) ma.textContent = state.player.name.slice(0, 1);
-    try { ensureCreatorState(); renderCreatorXhsCard(); } catch (e) {}
     try {
-      const _cr = ensureCreatorState();
       const _mine = (state.xhs || []).filter(n => n && isMinePost(n));
       const _lc = _mine.reduce((a, n) => a + (n.likeCount || 0) + (n.collectCount || 0), 0);
       const lcEl = $('#xhs-stat-likecol'); if (lcEl) lcEl.textContent = formatCount(_lc);
       const foEl = $('#xhs-stat-following'); if (foEl) foEl.textContent = formatCount((state.following || []).length);
-      const xf = $('#xhs-stat-fans'); if (xf) xf.textContent = formatCount(_cr.followers);
+      const xf = $('#xhs-stat-fans'); if (xf) xf.textContent = formatCount((state.account && state.account.xhsFans) || 0);
     } catch (e) {}
     if (currentNote >= 0 && !$('#xhs-detail-pane').classList.contains('hidden')) renderXhsDetail(true);
   }
@@ -9322,8 +9371,8 @@
   function getXhsProfileInfo(name) {
     if (name === (state.player.name || '我') || name === '我') {
       try {
-        const cr = ensureCreatorState();
-        return { name, bio: [state.player.identity, state.player.hometown].filter(Boolean).join(' · '), followers: cr.followers, color: '#6366f1' };
+        const _xf = (state.account && Number(state.account.xhsFans)) || 0;
+        return { name, bio: [state.player.identity, state.player.hometown].filter(Boolean).join(' · '), followers: _xf, color: '#6366f1' };
       } catch (e) {}
     }
     const c = contactByName(name);
@@ -9338,152 +9387,15 @@
     if (p) return { name, bio: p.bio || '热爱生活的普通人', followers: p.followers || 3200, color: p.color || '#8b5cf6' };
     return { name, bio: '小红书用户 · 分享日常', followers: 520, color: '#8b5cf6' };
   }
-  let xhsFanTab = 'notes';
-  let xhsFanCur = '';
-  let xhsFansMode = 'fans';
-  const FAN_NOTE_POOL = {
-    art: ['今天的速写练习', '新买的马克笔试色', '临摹了一张喜欢的画', '画室的一角'],
-    food: ['楼下的宝藏小面馆', '便利店新品测评', '周末早午餐记录', '奶茶踩雷实录'],
-    craft: ['这周的手账拼贴', '新入的文具', '桌面收纳改造'],
-    cat: ['我家猫今天又在发脾气', '猫猫的午睡时间', '领养第 100 天'],
-    outdoor: ['周末去了趟植物园', '沿着河边走了两小时', '杭州秋天的第一场散步'],
-    work: ['下班后的十分钟', '实习第 30 天', '打工人午饭图鉴'],
-    life: ['这周的日常碎片', '一个人也要好好吃饭', '记录一下今天']
-  };
-  const FAN_NOTE_TAG = { art: '#插画日常', food: '#杭州探店', craft: '#手工手账', cat: '#猫猫日常', outdoor: '#周末去哪儿', work: '#兼职打工', life: '#记录生活' };
   function fanNoteTag(interest) {
     if (state && state.world) {
       const m = { art: '#画画日常', food: '#同城探店', craft: '#手工手账', cat: '#猫猫日常', outdoor: '#周末出门', work: '#打工日常', life: '#记录生活' };
       return m[interest] || '#记录生活';
     }
-    return FAN_NOTE_TAG[interest] || '#记录生活';
+    const t = { art: '#插画日常', food: '#杭州探店', craft: '#手工手账', cat: '#猫猫日常', outdoor: '#周末去哪儿', work: '#兼职打工', life: '#记录生活' };
+    return t[interest] || '#记录生活';
   }
   function fanHash(str) { let h = 0; const t = String(str || ''); for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) >>> 0; return h; }
-  function fanAttrs(f) {
-    if (f.attrs) return f.attrs;
-    const h = fanHash(f.id || f.name);
-    let gender = (h % 100) < 68 ? 'f' : 'm';
-    let age = 18 + (h % 15);
-    let city = NET_RANDOM.cities[(h >> 3) % NET_RANDOM.cities.length];
-    let job = pick(NET_RANDOM.jobs);
-    let interest = 'life';
-    if (f.npc) {
-      gender = /爸爸|陆野|陈默/.test(f.name) ? 'm' : 'f';
-      age = /妈妈|爸爸|房东/.test(f.name) ? (46 + h % 8) : (22 + h % 6);
-      city = worldCity(); job = '你的熟人'; interest = 'life';
-    } else {
-      try {
-        const u = (state.netCustom || {})[f.id] || ((typeof isCustomWorld === 'function' && isCustomWorld()) ? null : (NET_USERS || []).find(x => x.id === f.id));
-        if (u) {
-          if (u.archetype) interest = u.archetype;
-          const d = (state.netDetails || {})[u.id] || u.detail || null;
-          if (d) { if (d.age) age = d.age; if (d.city) city = d.city; if (d.job) job = d.job; }
-          else if (u.persona) { const m = String(u.persona).match(/(\d{2})岁/); if (m) age = Number(m[1]); }
-        }
-      } catch (e) {}
-    }
-    f.attrs = { gender, age, city, job, interest, pubLiked: ((h >> 5) % 100) < 70, pubFav: ((h >> 7) % 100) < 55 };
-    return f.attrs;
-  }
-  function fanNotes(f) {
-    const h = fanHash(f.id || f.name); const at = fanAttrs(f);
-    if (h % 10 < 3) return [];
-    const pool = FAN_NOTE_POOL[at.interest] || FAN_NOTE_POOL.life;
-    const n = 1 + (h % 3);
-    const emo = ['🍜', '🌿', '📷', '🎨', '☕', '🐱', '🛍️'];
-    const out = [];
-    for (let i = 0; i < n; i++) out.push({ title: pool[(h + i * 7) % pool.length], emoji: emo[(h + i) % emo.length] });
-    return out;
-  }
-  function fanDirectionPosts(f, salt, n) {
-    const at = fanAttrs(f);
-    const arch = XHS_FAN_ARCHETYPES.find(a => a.key === at.interest) || XHS_FAN_ARCHETYPES[XHS_FAN_ARCHETYPES.length - 1];
-    const h = fanHash(String(f.id || f.name) + salt);
-    const pool = [];
-    (state.xhs || []).forEach(n => { if (n && arch.match.test(String(n.title || '') + ' ' + String(n.content || '') + ' ' + ((n.topics || []).join(' ')))) pool.push({ id: n.id || '', title: n.title, author: n.author, emoji: n.emoji || '📝' }); });
-    const titles = FAN_NOTE_POOL[at.interest] || FAN_NOTE_POOL.life;
-    const emo = ['🍜', '🌿', '📷', '🎨', '☕', '🐱', '🛍️'];
-    for (let i = 0; i < 4; i++) pool.push({ id: '', title: titles[(h + i * 3) % titles.length], author: pick(['一只柚子', '阿岛', '小鹿', '南风', '林林']), emoji: emo[(h + i) % emo.length] });
-    const out = []; const seen = new Set();
-    for (let i = 0; i < n * 4 && out.length < n && pool.length; i++) {
-      const item = pool[(h + i * 5) % pool.length];
-      if (!item || seen.has(item.title)) continue;
-      seen.add(item.title); out.push(item);
-    }
-    return out;
-  }
-  function fanLikedPosts(f) { return fanDirectionPosts(f, 'like', fanHash(String(f.id || f.name) + 'like') % 5); }
-  function fanFavPosts(f) { return fanDirectionPosts(f, 'fav', fanHash(String(f.id || f.name) + 'fav') % 4); }
-  function fanBadgeTxt(t) { return t >= 3 ? '铁粉' : (t >= 2 ? '常客' : '新粉'); }
-  function renderXhsFans() {
-    const box = $('#xhs-fans-list'); if (!box) return;
-    const titleEl = $('#xhs-fans-title'); if (titleEl) titleEl.textContent = xhsFansMode === 'following' ? '我的关注' : '我的粉丝';
-    if (xhsFansMode === 'following') {
-      const names = state.following || [];
-      box.innerHTML = names.length ? '<div class="list-card">' + names.map(nm => {
-        const isFan = creatorEnsureFans().some(f => f.name === nm);
-        return `<div class="list-row"><div class="avatar" style="background:#60a5fa">${esc(nm.slice(0, 1))}</div><div class="rt">${esc(nm)}<span style="display:block;font-size:11px;color:#9aa0a6;font-weight:400">${isFan ? '你的粉丝' : '关注中'}</span></div><button type="button" class="xhs-follow-btn" data-unfollow="${esc(nm)}" style="margin-left:auto">取关</button></div>`;
-      }).join('') + '</div>' : '<div style="text-align:center;color:#9aa0a6;font-size:13px;padding:28px 0">还没有关注任何人</div>';
-      return;
-    }
-    const fans = creatorEnsureFans().slice().sort((a, b) => (b.tier || 1) - (a.tier || 1) || (b.score || 0) - (a.score || 0));
-    box.innerHTML = '<div class="list-card">' + fans.map(f => {
-      const at = fanAttrs(f);
-      return `<div class="list-row" data-fan-open="${esc(f.id)}" style="cursor:pointer">
-        <div class="avatar" style="background:${f.net ? '#f472b6' : '#60a5fa'}">${esc((f.name || '?').slice(0, 1))}</div>
-        <div class="rt">${esc(f.name)}<span style="display:block;font-size:11px;color:#9aa0a6;font-weight:400">${at.gender === 'f' ? '女' : '男'} · ${at.age}岁 · ${esc(at.city)} · ${esc(at.job)}</span></div>
-        <span class="rs">${fanBadgeTxt(f.tier || 1)}</span>
-      </div>`;
-    }).join('') + '</div>';
-  }
-  function openXhsFans(mode) { xhsFansMode = mode === 'following' ? 'following' : 'fans'; renderXhsFans(); $('#xhs-fans-pane').classList.remove('hidden'); }
-  function toggleFanFollow(f) {
-    const i = state.following.indexOf(f.name);
-    if (i >= 0) { state.following.splice(i, 1); toast('已取消关注'); }
-    else {
-      state.following.push(f.name);
-      creatorFanInteract(f, 1);
-      if (Math.random() < 0.5) { creatorFanInteract(f, 2); toast(`${f.name} 回关了你`, 2200); }
-      else toast(`已关注 ${f.name}`);
-    }
-    saveState(); renderXhsFan();
-    try { renderXhs(); } catch (e) {}
-  }
-  function renderXhsFan() {
-    const f = creatorEnsureFans().find(x => x.id === xhsFanCur);
-    if (!f) return;
-    const at = fanAttrs(f);
-    const following = state.following.includes(f.name);
-    const head = $('#xhs-fan-head');
-    if (head) head.innerHTML = `<div style="display:flex;gap:14px;align-items:center;padding:16px 16px 10px">
-      <div class="avatar round" style="width:62px;height:62px;font-size:26px;background:${f.net ? 'linear-gradient(135deg,#fb7185,#ec4899)' : 'linear-gradient(135deg,#60a5fa,#2563eb)'}">${esc((f.name || '?').slice(0, 1))}</div>
-      <div style="flex:1;min-width:0"><div style="font-size:18px;font-weight:800">${esc(f.name)}</div>
-      <div style="font-size:12px;color:#9aa0a6;margin-top:4px">${at.gender === 'f' ? '女' : '男'} · ${at.age}岁 · ${esc(at.city)} · ${esc(at.job)}</div>
-      <div style="font-size:12px;color:#9aa0a6;margin-top:2px">${esc(fanNoteTag(at.interest))} · ${fanBadgeTxt(f.tier || 1)}</div></div>
-      <button id="xhs-fan-follow" class="xhs-follow-btn ${following ? 'following' : ''}">${following ? '已关注' : '关注'}</button></div>`;
-    const tabs = $('#xhs-fan-tabs');
-    if (tabs) tabs.innerHTML = [['notes', '笔记', ''], ['liked', '喜欢', at.pubLiked ? '' : ' 🔒'], ['fav', '收藏', at.pubFav ? '' : ' 🔒']].map(([k, n, lk]) => `<button type="button" class="${xhsFanTab === k ? 'sel' : ''}" data-fan-tab="${k}">${n}${lk}</button>`).join('');
-    const body = $('#xhs-fan-body');
-    if (body) {
-      const emptyTxt = { notes: '这个粉丝还没有发布过笔记', liked: '还没有点过喜欢', fav: '还没有收藏' }[xhsFanTab];
-      if (xhsFanTab === 'notes') {
-        const notes = fanNotes(f);
-        body.innerHTML = notes.length ? `<div class="xhs-grid">${notes.map(n => `<div class="xhs-card"><div class="xhs-cover" style="background:linear-gradient(135deg,#fbc2eb,#a6c1ee)">${n.emoji}</div><div class="xhs-body"><div class="xhs-title">${esc(n.title)}</div></div></div>`).join('')}</div>` : `<div style="text-align:center;color:#9aa0a6;font-size:13px;padding:28px 0">${emptyTxt}</div>`;
-      } else {
-        const isPub = xhsFanTab === 'liked' ? at.pubLiked : at.pubFav;
-        const loaded = f.loaded && f.loaded[xhsFanTab];
-        if (!isPub) {
-          body.innerHTML = `<div style="text-align:center;color:#9aa0a6;font-size:13px;padding:28px 0">TA 没有公开${xhsFanTab === 'liked' ? '喜欢' : '收藏'}的内容 🔒</div>`;
-        } else if (!loaded) {
-          body.innerHTML = `<div style="text-align:center;padding:24px 0"><div style="font-size:12px;color:#9aa0a6;margin-bottom:10px">公开的${xhsFanTab === 'liked' ? '喜欢' : '收藏'}（方向：${esc(fanNoteTag(at.interest))}）</div><button type="button" class="primary-btn" data-fan-load="${xhsFanTab}" style="background:#ff2442;padding:8px 18px">加载 TA 的${xhsFanTab === 'liked' ? '喜欢' : '收藏'}</button></div>`;
-        } else {
-          const list = xhsFanTab === 'liked' ? fanLikedPosts(f) : fanFavPosts(f);
-          body.innerHTML = list.length ? `<div class="list-card">${list.map(n => `<div class="list-row" style="cursor:pointer" data-fan-note="${esc(n.id || '')}"><div class="avatar" style="background:#f3f4f6">${esc(n.emoji || '📝')}</div><div class="rt">${esc(String(n.title || '').slice(0, 18))}<span style="display:block;font-size:11px;color:#9aa0a6;font-weight:400">@${esc(n.author || '')}</span></div></div>`).join('')}</div>` : `<div style="text-align:center;color:#9aa0a6;font-size:13px;padding:28px 0">${emptyTxt}</div>`;
-        }
-      }
-    }
-  }
-  function openXhsFan(id) { xhsFanCur = id; xhsFanTab = 'notes'; renderXhsFan(); $('#xhs-fan-pane').classList.remove('hidden'); }
   function openXhsProfile(name) {
     if (!name) return;
     currentXhsProfile = name;
@@ -9663,7 +9575,6 @@
     closeXhsCompose();
     renderXhs(); updateStatsUI(); saveState();
     toast('笔记已发布');
-    try { creatorAfterXhsPublish(note); } catch (e) {}
     afterPlayerPost('xhs', note);
     if (typeof moderateNewPost === 'function') moderateNewPost('xhs', note);
   }
@@ -9713,7 +9624,7 @@
     $('#xhs-detail-comments-title').textContent = `共 ${total} 条评论`;
     const canManage = !!(n.mine || n.author === state.player.name || n.author === '我');
     $('#xhs-detail-comments').innerHTML = cs.map((c, ci) => `
-      <div class="xhs-comment"><div class="cav">${esc(c.author.slice(0, 1))}</div><div style="flex:1;min-width:0"><b>${esc(c.author)}</b>${fanBadgeHtml(c)}${esc(c.text)}<div style="font-size:11px;color:#b0b4ba;margin-top:3px">${esc(fmtWhen(c.ts, c.time || '刚刚'))} · <span class="xhs-cmt-like" data-xhs-clike="${ci}">${c.liked ? '❤️' : '🤍'} ${c.likes || 0}</span> · <button type="button" class="clike" data-xhs-reply="${ci}">回复</button></div>
+      <div class="xhs-comment"><div class="cav">${esc(c.author.slice(0, 1))}</div><div style="flex:1;min-width:0"><b>${esc(c.author)}</b>${esc(c.text)}<div style="font-size:11px;color:#b0b4ba;margin-top:3px">${esc(fmtWhen(c.ts, c.time || '刚刚'))} · <span class="xhs-cmt-like" data-xhs-clike="${ci}">${c.liked ? '❤️' : '🤍'} ${c.likes || 0}</span> · <button type="button" class="clike" data-xhs-reply="${ci}">回复</button></div>
         ${(c.replies && c.replies.length) ? `<div class="c-replies">${c.replies.map((r, ri) => `
           <div class="c-reply"><span class="cname">${esc(r.author)}</span>${r.toAuthor ? `<span class="rto"> 回复 @${esc(r.toAuthor)}</span>` : ''}：${esc(r.text)}
             <div class="rmeta">${esc(fmtWhen(r.ts, r.time || '刚刚'))} · <button type="button" class="clike" data-xhs-reply="${ci}:${ri}">回复</button> · <button class="clike ${r.liked ? 'liked' : ''}" data-xhs-clike="${ci}:${ri}">${r.liked ? '❤️' : '🤍'} ${r.likes || 0}</button></div>
@@ -14599,7 +14510,7 @@
     else toast(`交稿成功，稿费 ¥${pay} 到账`);
     state.money += pay;
     addBill('稿费 · ' + cm.title, pay, '💼');
-    try { creatorPortfolioAdd({ name: cm.title, emoji: '📝', source: 'commission', client: cm.from, price: pay, rating: 5, skillExp: 10 }); } catch (e) {}
+    try { recordCompletedWork({ name: cm.title, emoji: '📝', source: 'commission', client: cm.from, price: pay, rating: 5, skillExp: 10 }); } catch (e) {}
     state.stats.mood = clamp(state.stats.mood + 5, 0, 100);
     addMemoryEvent(`接了约稿「${cm.title}」，收到稿费 ¥${pay}`);
     try { addAftermath({ kind: 'commission', text: `你交了约稿「${cm.title}」${late ? '，晚了几天' : ''}`, detail: cm.title, tone: late ? 'tense' : 'warm', withName: cm.from, actors: [cm.from], weight: 3, tags: ['稿子', '约稿', '交稿', cm.title].concat(rumorTagsFromText(cm.title, '')), sourceKey: 'commission:' + cm.title + ':' + dayKey(state.clock) }); } catch (e) {}
@@ -14729,7 +14640,6 @@
     });
     const hjH = state.huajia;
     let repHtml = `<div class="hj-rep-line"><span>🎨 画师口碑 <b>${huaRepLabel(hjH.rep)}</b></span><div class="hj-rep-bar"><i style="width:${clamp(hjH.rep, 0, 100)}%"></i></div><span>已完稿 ${hjH.completed} 单</span></div>`;
-    try { repHtml += creatorHuajiaHtml(); } catch (e) {}
     if (!list.length) {
       box.innerHTML = repHtml + '<div style="text-align:center;color:#9aa0a6;font-size:12.5px;padding:26px 0">暂时没有相关约稿，过一会儿再来看看。</div>';
       return;
@@ -14873,7 +14783,7 @@
       t.rating = rating; t.paid = pay;
       state.money += pay;
       addBill('画加稿费 · ' + t.topic, pay, '🎨');
-      try { creatorPortfolioAdd({ name: t.topic, emoji: '🖼️', source: t.returning ? 'return' : 'huajia', client: t.buyer, price: pay, rating, skillExp: rating === 5 ? 14 : 10 }); } catch (e) {}
+      try { recordCompletedWork({ name: t.topic, emoji: '🖼️', source: t.returning ? 'return' : 'huajia', client: t.buyer, price: pay, rating, skillExp: rating === 5 ? 14 : 10 }); } catch (e) {}
       h.completed = (h.completed || 0) + 1;
       const beforeRep = h.rep;
       h.rep = clamp(h.rep + (rating === 5 ? 5 : rating === 4 ? 2 : -7), 0, 100);
@@ -15908,7 +15818,6 @@
     }
     ent.lastUserTs = state.clock;
     ent.msgs.push({ role: 'user', text, time: fmtHM(state.clock), ts: state.clock });
-    try { if (typeof creatorFanBumpByNetId === 'function') creatorFanBumpByNetId(u.id, 1); } catch (e) {}
     if (beforeCount === 0) addMemoryEvent(`在网上认识了网友「${u.name}」（${NET_PLATFORM_LABEL[u.platform] || '社交平台'}）`);
     const started = Date.now();
     const minWait = netReplyDelay();
@@ -18863,23 +18772,6 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
       if (row) openXhsMessage(Number(row.dataset.xhsmsg));
     });
     $('#xhs-profile-back').addEventListener('click', closeXhsProfile);
-    const xfb = $('#xhs-fans-back'); if (xfb) xfb.addEventListener('click', () => $('#xhs-fans-pane').classList.add('hidden'));
-    const xfback = $('#xhs-fan-back'); if (xfback) xfback.addEventListener('click', () => $('#xhs-fan-pane').classList.add('hidden'));
-    const xflist = $('#xhs-fans-list'); if (xflist) xflist.addEventListener('click', e => {
-      const ub = e.target.closest('[data-unfollow]');
-      if (ub) { const i = state.following.indexOf(ub.dataset.unfollow); if (i >= 0) state.following.splice(i, 1); saveState(); renderXhsFans(); renderXhs(); toast('已取关'); return; }
-      const r = e.target.closest('[data-fan-open]'); if (r) openXhsFan(r.dataset.fanOpen);
-    });
-    const ofans = $('#xhs-open-fans'); if (ofans) ofans.addEventListener('click', () => openXhsFans('fans'));
-    const ofol = $('#xhs-open-following'); if (ofol) ofol.addEventListener('click', () => openXhsFans('following'));
-    const xftabs = $('#xhs-fan-tabs'); if (xftabs) xftabs.addEventListener('click', e => { const b = e.target.closest('[data-fan-tab]'); if (b) { xhsFanTab = b.dataset.fanTab; renderXhsFan(); } });
-    const xfhead = $('#xhs-fan-head'); if (xfhead) xfhead.addEventListener('click', e => { const b = e.target.closest('#xhs-fan-follow'); if (!b) return; const f = creatorEnsureFans().find(x => x.id === xhsFanCur); if (f) toggleFanFollow(f); });
-    const xfbody = $('#xhs-fan-body'); if (xfbody) xfbody.addEventListener('click', e => {
-      const lb = e.target.closest('[data-fan-load]');
-      if (lb) { const f = creatorEnsureFans().find(x => x.id === xhsFanCur); if (f) { f.loaded = f.loaded || {}; f.loaded[lb.dataset.fanLoad] = true; saveState(); renderXhsFan(); } return; }
-      const r = e.target.closest('[data-fan-note]');
-      if (r && r.dataset.fanNote) { const idx = (state.xhs || []).findIndex(n => n && n.id === r.dataset.fanNote); if (idx >= 0) { $('#xhs-fan-pane').classList.add('hidden'); openXhsNote(idx); } }
-    });
     $('#xhs-profile-grid').addEventListener('click', e => {
       const card = e.target.closest('.xhs-card');
       if (!card) return;
@@ -19546,7 +19438,6 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
       let act = '';
       if (m.brandId) act = `<div class="xhs-msg-act"><button data-brand-accept="${esc(m.brandId)}">接受合作</button><button class="ghost" data-brand-decline="${esc(m.brandId)}">婉拒</button></div>`;
       else if (m.appeal) act = `<div class="xhs-msg-act"><button data-xhs-appeal="${i}">我要申诉</button></div>`;
-      else if (m.creatorId) act = creatorMsgActHtml(m.creatorId);
       return `<div class="list-row" data-xhsmsg="${i}">
         <div class="avatar" style="background:${m.color || '#ff7aa2'}">${esc(m.avatar || m.author.slice(0, 1))}</div>
         <div class="rt">${esc(m.author)}<span style="display:block;font-size:12px;color:${m.appeal ? '#c2410c' : '#9aa0a6'};font-weight:400">${esc(m.text)}</span>${act}</div>
@@ -20133,9 +20024,10 @@ ${_relBriefG ? `\n群友之间的关系与记忆（可自然参考，绝不要�
         sys = `你正在模拟一通电话里的来电方「${name}」${cx.role ? '（' + cx.role + '）' : ''}。人设：${cx.persona || '普通人'}。你打这通电话的意图：${cx.intent || '找人'}。你的目的：${cx.goal || '把事情说清楚'}。请始终记得自己的身份和目的，用口语、简短（10~25字）回应对方，不要动作括号或旁白，只输出你会说的话；如果对方拒绝、不耐烦或要挂断，按你的身份自然收场，不要死缠烂打；不知道的事不要编。${hist ? '\n通话记录：\n' + hist : ''}`;
       } else {
         const _pcx = buildNpcContext(name, { recallText: text || '' });
-        sys = `${_pcx ? _pcx.text : ('你是' + name + '。')}\n你正在和${state.player.name}通电话，请用口语、简短（10到25字）地回应，只输出你说的话，不要动作、神态或括号描写。${hist ? '\n通话记录：\n' + hist : ''}`;
+        const _mod = cx.mode === 'video' ? '打视频电话' : '通电话';
+        sys = `${_pcx ? _pcx.text : ('你是' + name + '。')}\n你正在和${state.player.name}${_mod}，请用口语、简短（10到25字）地回应，只输出你说的话，不要动作、神态或括号描写。${hist ? '\n通话记录：\n' + hist : ''}`;
       }
-      const t = await llmComplete(sys, text ? `电话里对方说：${text}` : '请先开口说第一句。', 120);
+      const t = await llmComplete(sys, !text ? '请先开口说第一句。' : (/^\[动作\]/.test(text) ? text : `${cx.mode === 'video' ? '视频里' : '电话里'}对方说：${text}`), 120);
       if (t) return sanitizeWorldText(npcTrimPhrase(name, stripActions(t)));
     } catch (e) {}
     if (cx.role) {
@@ -20144,10 +20036,7 @@ ${_relBriefG ? `\n群友之间的关系与记忆（可自然参考，绝不要�
       if (/打错/.test(cx.intent)) return pick(['啊，不好意思，打错了。', '抱歉抱歉，我拨错号了。']);
       return pick(['好的，知道了。', '嗯，我这边确认一下。', '行，谢谢您。']);
     }
-    const fb = isChar
-      ? ['嗯嗯，我在听。', '真的呀？然后呢。', '你怎么突然想到说这个。', '哈哈，你今天话有点多。', '嗯……回头见面再说。']
-      : ['嗯，听着呢。', '行，我知道了。', '这么突然？', '哈哈，是吗。'];
-    return pick(fb);
+    return callLocalLine(name, cx.kind || 'reply', isChar, cx.mode);
   }
   function sendCallText() {
     const inp = $('#call-input'); if (!inp) return;
@@ -20160,7 +20049,7 @@ ${_relBriefG ? `\n群友之间的关系与记忆（可自然参考，绝不要�
     const name = callState.name, isChar = callState.isChar;
     setTimeout(async () => {
       if (!callState || callState.ended || callState.name !== name) return;
-      const reply = await callLLMReply(isChar, name, text, { history: callState.transcript || [] });
+      const reply = await callLLMReply(isChar, name, text, { history: callState.transcript || [], mode: 'voice' });
       if (!callState || callState.ended || callState.name !== name) return;
       pushFeedLine('call-feed', reply, 'them');
     }, delayMs(700, 1800));
@@ -20175,7 +20064,7 @@ ${_relBriefG ? `\n群友之间的关系与记忆（可自然参考，绝不要�
     const name = videoCall.name, isChar = videoCall.isChar;
     setTimeout(async () => {
       if (!videoCall || !videoCall.connected || videoCall.name !== name) return;
-      const reply = await callLLMReply(isChar, name, text, { history: videoCall.transcript || [] });
+      const reply = await callLLMReply(isChar, name, text, { history: videoCall.transcript || [], mode: 'video' });
       if (!videoCall || !videoCall.connected || videoCall.name !== name) return;
       pushFeedLine('vc-feed', reply, 'them');
     }, delayMs(700, 1800));
@@ -20222,15 +20111,17 @@ ${_relBriefG ? `\n群友之间的关系与记忆（可自然参考，绝不要�
       }
       callState.answered = true;
       callState.answeredTs = Date.now();
-      $('#call-status').textContent = (isChar && r.mode === 'busy') ? '通话中 · 她好像在忙' : '通话中';
+      $('#call-status').textContent = (isChar && r.mode === 'busy') ? '通话中 · 对方好像有点忙' : '通话中';
       const crec = $('#call-record'); if (crec) crec.classList.remove('hidden');
       const cir1 = $('#call-input-row'); if (cir1) cir1.style.display = 'flex';
-      pushFeedLine('call-feed', isChar ? '电话接通了，那边传来轻轻的一声「喂」。' : '电话接通了。', 'sys');
-      setTimeout(() => {
+      pushFeedLine('call-feed', '电话接通了。', 'sys');
+      setTimeout(async () => {
         if (!callState || !callState.answered || callState.ended) return;
-        pushFeedLine('call-feed', isChar
-          ? pick(['喂？怎么突然打电话啦。', '喂，怎么想起给我打电话了？', '喂？你那边怎么这么安静。'])
-          : pick(['喂，怎么了？', '喂？', '喂，有事吗？']), 'them');
+        const _nm = callState.name, _ic = callState.isChar;
+        let _open = '';
+        if (isCustomWorld(state)) { try { _open = await callLLMReply(_ic, _nm, '', { mode: 'voice', kind: 'open' }); } catch (e) {} }
+        if (!callState || !callState.answered || callState.ended || callState.name !== _nm) return;
+        pushFeedLine('call-feed', _open || callLocalLine(_nm, 'open', _ic, 'voice'), 'them');
       }, delayMs(500, 1200));
     }, ringMs);
     callTimer = setInterval(() => {
@@ -20244,9 +20135,17 @@ ${_relBriefG ? `\n群友之间的关系与记忆（可自然参考，绝不要�
         callState.nextAmbientTs = Date.now() + delayMs(25000, 50000);
         if (!callState.lastTalkAt || Date.now() - callState.lastTalkAt > 10000) {
           callState.lastTalkAt = Date.now();
-          pushFeedLine('call-feed', isChar
-            ? pick(['你那边怎么这么安静呀。', '怎么不说话啦？', '今天累不累呀？', '我听见你那边有动静，在干嘛呢。', '哎，你晚饭吃了没。'])
-            : pick(['喂，还在吗？', '怎么不说话了。', '嗯？有事就说。']), 'them');
+          if (isCustomWorld(state)) {
+            const _nm = callState.name, _ic = callState.isChar;
+            callLLMReply(_ic, _nm, '[动作] 电话里安静了一会儿，对方自然找句话或问一句', { history: callState.transcript || [], mode: 'voice', kind: 'idle' }).then(reply => {
+              if (!callState || callState.ended || !callState.answered || callState.name !== _nm) return;
+              pushFeedLine('call-feed', reply || callLocalLine(_nm, 'idle', _ic, 'voice'), 'them');
+            }).catch(() => {});
+          } else {
+            pushFeedLine('call-feed', isChar
+              ? pick(['你那边怎么这么安静呀。', '怎么不说话啦？', '今天累不累呀？', '我听见你那边有动静，在干嘛呢。', '哎，你晚饭吃了没。'])
+              : pick(['喂，还在吗？', '怎么不说话了。', '嗯？有事就说。']), 'them');
+          }
         }
       }
     }, 400);
@@ -24275,7 +24174,7 @@ ${_relBriefG ? `\n群友之间的关系与记忆（可自然参考，绝不要�
       fresh.passes = { transitMonth: '', bikeMonth: '' };
       fresh.yeb = { amount: 0, history: [], total: 0, lastDay: '' };
       fresh.charLastRecall = 0; fresh.rentLife = null; fresh.socialUnread = 0; fresh.hotLastReversalDay = dayKey(fresh.clock);
-      fresh.creator = null; fresh.storyStarting = false;
+      fresh.storyStarting = false;
       fresh.installedApps = Array.isArray(fresh.installedApps) ? fresh.installedApps : ['calc', 'mha'];
       fresh.settings = Object.assign({}, fresh.settings, { quick: Object.assign({}, fresh.settings.quick || {}), notif: Object.assign({}, fresh.settings.notif || {}) });
       backfillWhenData(fresh);
@@ -25297,7 +25196,6 @@ ${_relBriefG ? `\n群友之间的关系与记忆（可自然参考，绝不要�
     fresh.socialUnread = 0;
     fresh.hotLastReversalDay = dayKey(fresh.clock);
     fresh.account = { wbFans: 0, xhsFans: 0, dyFans: 0, blocked: [] };
-    fresh.creator = null;
     fresh.openingMode = 'custom';
     fresh.world = { custom: true, city: g.city || '北京', home: g.home || '', worldview: String(g.worldview || ''), groupNames: { family: g.familyGroupName || '', friends: g.friendsGroupName || '' }, mhaMode: detectMhaOpening(g) };
     fresh.worldBook = { userEntries: loreDedupe((g.loreEntries || []).map(e => loreNormalizeEntry(e, { source: 'opening' })).filter(Boolean)) };
@@ -27921,14 +27819,15 @@ ${_relBriefG ? `\n群友之间的关系与记忆（可自然参考，绝不要�
     const _iin = $('#ic-input'); if (_iin) _iin.value = '';
     const _iname = String((icState.data && icState.data.name) || '');
     const _iisChar = _iname === state.char.name;
-    pushFeedLine('ic-feed', _iisChar ? '电话接通了，那边传来轻轻的一声「喂」。' : '电话接通了。', 'sys');
+    pushFeedLine('ic-feed', '电话接通了。', 'sys');
     setTimeout(() => {
       if (!icState || !icState.answered || icState.ended) return;
       const _d = icState.data || {};
       const _say = Array.isArray(_d.say) ? pick(_d.say) : _d.say;
-      pushFeedLine('ic-feed', _say || (_iisChar
-        ? pick(['喂？怎么突然打电话啦。', '喂，你怎么接这么快。', '喂？你那边怎么这么安静。'])
-        : pick(['喂，是我。', '喂，听得到吗？', '喂？'])), 'them');
+      const _fallback = _iisChar
+        ? (isCustomWorld(state) ? callLocalLine(_iname, 'open', true, 'voice') : pick(['喂？怎么突然打电话啦。', '喂，你怎么接这么快。', '喂？你那边怎么这么安静。']))
+        : pick(['喂，是我。', '喂，听得到吗？', '喂？']);
+      pushFeedLine('ic-feed', _say || _fallback, 'them');
     }, delayMs(500, 1200));
     icState.timer = setInterval(() => {
       if (!icState || icState.ended || !icState.answered) return;
@@ -28080,7 +27979,7 @@ ${_relBriefG ? `\n群友之间的关系与记忆（可自然参考，绝不要�
       const c = (state.contacts || []).filter(x => !x.isChar && contactAwake(x, h));
       if (!c.length) return;
       const who = pick(c);
-      showIncomingCall({ name: who.name, tag: '通讯录联系人 · ' + (who.relation || '朋友'), avatar: who.avatar || who.name.slice(0, 1), color: who.color || 'linear-gradient(135deg,#34d399,#059669)', sub: (who.phone || '138****0000') + ' · ' + (who.relation || '联系人'), contactId: who.id, social: true, missedFollowup: true, vmText: pick(R3_VM_TEXTS[who.id] || [defaultVmFor(who)]), vmDuration: 10 + Math.floor(Math.random() * 12), role: who.relation || '朋友', intent: '想你了/想问问近况', persona: who.persona || who.note || '', say: pick(['喂，你现在方便说话吗？没什么大事，就是想问问你最近怎么样。', '刚路过你那边，想起好久没联系了，打个电话问问。']) });
+      showIncomingCall({ name: who.name, tag: '通讯录联系人 · ' + (who.relation || '朋友'), avatar: who.avatar || who.name.slice(0, 1), color: who.color || 'linear-gradient(135deg,#34d399,#059669)', sub: (who.phone || '138****0000') + ' · ' + (who.relation || '联系人'), contactId: who.id, social: true, missedFollowup: true, vmText: (isCustomWorld(state) ? defaultVmFor(who) : pick(R3_VM_TEXTS[who.id] || [defaultVmFor(who)])), vmDuration: 10 + Math.floor(Math.random() * 12), role: who.relation || '朋友', intent: '想你了/想问问近况', persona: who.persona || who.note || '', say: pick(['喂，你现在方便说话吗？没什么大事，就是想问问你最近怎么样。', '刚路过你那边，想起好久没联系了，打个电话问问。']) });
     }
   }
 
@@ -30304,10 +30203,6 @@ ${_relBriefG ? `\n群友之间的关系与记忆（可自然参考，绝不要�
       if (sa) { e.preventDefault(); try { skillAction(sa.dataset.skillAct); } catch (err) {} return; }
       const cma = t.closest('[data-comm-act]');
       if (cma) { e.preventDefault(); try { communityAction(cma.dataset.commAct); } catch (err) {} return; }
-      const prb = t.closest('[data-xhs-promote]');
-      if (prb) { e.preventDefault(); try { promoteNote(prb.dataset.xhsPromote); } catch (err) {} return; }
-      const cra = t.closest('[data-creator-act]');
-      if (cra) { e.preventDefault(); try { creatorAction(cra.dataset.creatorAct); } catch (err) {} return; }
       const nca = t.closest('[data-night-act]');
       if (nca) { e.preventDefault(); try { nightCityAction(nca.dataset.nightAct); } catch (err) {} return; }
       const pa = t.closest('[data-place-appt]');
@@ -38145,430 +38040,12 @@ ${_relBriefG ? `\n群友之间的关系与记忆（可自然参考，绝不要�
     saveState();
   }
 
-  /* ---------------- 4. 创作者长期线 ---------------- */
-  function ensureCreatorState() {
-    if (!state.account) state.account = { wbFans: 0, xhsFans: 0, dyFans: 0 };
-    const _accFans = (typeof state.account.xhsFans === 'number') ? state.account.xhsFans : 560;
-    if (!state.creator || typeof state.creator !== 'object') state.creator = { followers: _accFans, posts: 0, portfolio: [], events: [], milestones: [], fanMsg: null };
-    const c = state.creator;
-    if (typeof c.followers !== 'number') c.followers = _accFans;
-    if (!c.posts) c.posts = 0;
-    ['portfolio', 'events', 'milestones'].forEach(k => { if (!Array.isArray(c[k])) c[k] = []; });
-    if (!Array.isArray(c.dailyFans)) c.dailyFans = [];
-    if (!c.audience || typeof c.audience !== 'object') { const _isC = typeof isCustomWorld === 'function' && isCustomWorld(); c.audience = { female: 76, cities: _isC ? [worldCity()] : ['杭州', '上海', '苏州'], age: '18~24 占 58%' }; }
-    if (typeof isCustomWorld === 'function' && isCustomWorld() && c.audience && Array.isArray(c.audience.cities)) c.audience.cities = c.audience.cities.map(x => sanitizeWorldText(String(x || '')));
-    state.account.xhsFans = c.followers;
-    return c;
-  }
-  function creatorFansAdd(n, why) {
-    const c = ensureCreatorState(); const before = c.followers;
-    c.followers = Math.max(0, Math.round((c.followers || 0) + n)); state.account.xhsFans = c.followers;
-    if (n) {
-      const dk = dayKey(state.clock);
-      let row = c.dailyFans.find(x => x.day === dk);
-      if (!row) { c.dailyFans.push({ day: dk, gain: 0 }); if (c.dailyFans.length > 14) c.dailyFans.shift(); row = c.dailyFans[c.dailyFans.length - 1]; }
-      row.gain += Math.round(n);
-      try {
-        if (n > 0) {
-          if (Math.random() < Math.min(1, n / 6)) {
-            const mineNote = (state.xhs || []).find(x => x && (x.mine || x.author === (state.player.name || '我')));
-            creatorFanAdd(Math.max(1, Math.min(n, Math.ceil(n / 4))), xhsNoteArchetypes(mineNote));
-          }
-        } else creatorFanRemove(Math.min(4, Math.abs(n)));
-      } catch (e) {}
-    }
-    const marks = [1000, 3000, 5000, 10000, 20000];
-    marks.forEach(m => {
-      if (before < m && c.followers >= m && !c.milestones.includes(m)) {
-        c.milestones.push(m);
-        pushPhoneNotif('xhs', '粉丝里程碑', `你的小红书粉丝破 ${m} 了。开始有固定读者在评论区等更新。`, '小红书');
-        toast(`🎉 小红书粉丝破 ${m}！`, 2600);
-        addMemoryEvent(`小红书粉丝突破 ${m}`);
-      }
-    });
-    return c.followers - before;
-  }
-  function creatorPortfolioAdd(o) {
-    const c = ensureCreatorState();
+  /* 完成作品后只记录生活技能/手作，不再维护创作者作品集 */
+  function recordCompletedWork(o) {
     const item = Object.assign({ id: r2id('wk'), ts: state.clock, emoji: '🎨', source: 'commission', rating: 0 }, o || {});
-    c.portfolio.unshift(item); if (c.portfolio.length > 14) c.portfolio = c.portfolio.slice(0, 14);
     if (item.skillExp && typeof lifeSkillAdd === 'function') { try { lifeSkillAdd('draw', item.skillExp); } catch (e) {} }
     if (typeof addLifeWork === 'function' && !item.noLifeWork) { try { addLifeWork({ name: item.name, emoji: item.emoji, skill: 'draw', from: item.client || '' }); } catch (e) {} }
     saveState(); return item;
-  }
-  function creatorHuajiaHtml() {
-    const c = ensureCreatorState();
-    const p = c.portfolio.slice(0, 5);
-    const rated = p.filter(x => x.rating > 0); const avg = rated.length ? (rated.reduce((s, x) => s + x.rating, 0) / rated.length).toFixed(1) : '—';
-    const returners = p.filter(x => x.source === 'return').length;
-    let badge = '刚起步，慢慢画'; let prog = Math.min(1, c.portfolio.length / 6);
-    if (c.portfolio.length >= 6) { badge = '画加常驻画师'; prog = 1; } else if (c.portfolio.length >= 2) { badge = '有小口碑的画手'; prog = c.portfolio.length / 6; }
-    const nextTxt = c.portfolio.length < 6 ? `再完成 ${6 - c.portfolio.length} 单就能被更多约稿人看到` : '已经有回头客开始记住你的画风';
-    const items = p.length ? p.map(x => `<div class="crt-item"><span class="crt-emoji">${esc(x.emoji || '🎨')}</span><span class="crt-name">${esc(String(x.name || '未命名作品').slice(0, 16))}</span><span class="crt-meta">${x.rating ? '★'.repeat(x.rating) : (x.source === 'return' ? '回头客' : '待评')}</span></div>`).join('') : '<div class="home-note">完成约稿或交稿后，这里会留下你的作品集、评分和回头客。</div>';
-    return `<div class="crt-hj-card"><div class="crt-hj-head"><b>🎨 画加作品集</b><span>${c.portfolio.length} 件 · 平均 ${avg}★</span></div>
-      ${items}
-      <div class="crt-hj-badge">${prog >= 1 ? '🏅' : '🌱'} ${badge} · ${nextTxt}</div>
-      ${returners ? `<div class="home-note">🔁 回头客 ${returners} 位，他们会指定要你画。</div>` : ''}
-    </div>`;
-  }
-  function noteSourceSplit(note) {
-    if (!note) return { rec: 60, search: 20, follow: 20 };
-    const f = note.fate || 'normal';
-    let rec = f === 'viral' ? 86 : f === 'flop' ? 18 : f === 'limited' ? 5 : 60;
-    let search = (Array.isArray(note.topics) ? note.topics.length : 0) * 8 + (f === 'normal' ? 16 : 10);
-    search = Math.min(search, 40);
-    let follow = Math.max(5, 100 - rec - search);
-    const t = rec + search + follow;
-    const r = Math.round(rec / t * 100), se = Math.round(search / t * 100);
-    return { rec: r, search: se, follow: Math.max(0, 100 - r - se) };
-  }
-  function creatorAudience() {
-    const c = ensureCreatorState();
-    const mine = (state.xhs || []).filter(n => n && (n.mine || n.author === (state.player.name || '我')));
-    const all = mine.map(n => ((n.topics || []).join(' ') + ' ' + (n.title || '') + ' ' + (n.content || ''))).join(' ');
-    let female = 72;
-    let age = '18~24 占 58%';
-    const cities = ['杭州', '上海', '苏州'];
-    if (/手绘|插画|画|稿/.test(all)) { female += 4; age = '18~24 占 62%'; }
-    if (/猫|狗|宠物/.test(all)) { female += 8; age = '18~30 占 66%'; }
-    if (/探店|美食|吃|咖啡|奶茶/.test(all)) { female += 2; cities.unshift('杭州'); }
-    if (/兼职|打工|实习|上班/.test(all)) { age = '20~28 占 64%'; female -= 6; }
-    if (/手账|文具|收纳/.test(all)) { female += 5; }
-    const au = { female: clamp(Math.round(female), 35, 88), cities: Array.from(new Set(cities)).slice(0, 3), age };
-    c.audience = au;
-    return au;
-  }
-  function creatorLevel() {
-    const c = ensureCreatorState();
-    const mine = (state.xhs || []).filter(n => n && (n.mine || n.author === (state.player.name || '我')));
-    const likes = mine.reduce((a, n) => a + (n.likeCount || 0), 0);
-    const score = (c.posts || 0) * 20 + Math.round((c.followers || 0) / 5) + Math.round(likes / 10);
-    const tiers = [
-      { lv: 1, name: '新手画手', need: 0 },
-      { lv: 2, name: '持续创作', need: 150 },
-      { lv: 3, name: '优质创作者', need: 400 },
-      { lv: 4, name: '签约创作者', need: 900 }
-    ];
-    let cur = tiers[0];
-    for (const t of tiers) if (score >= t.need) cur = t;
-    const nextLv = tiers.find(t => t.need > score) || null;
-    return { lv: cur.lv, name: cur.name, score, next: nextLv, prog: nextLv ? Math.min(98, Math.round((score - cur.need) / (nextLv.need - cur.need) * 100)) : 100 };
-  }
-  const XHS_FAN_ARCHETYPES = [
-    { key: 'art', match: /插画|手绘|画|稿|配色|线稿/, bios: ['画画是生活的一部分', '接稿中，随缘更新', '正在练线条的第 N 天'], jobs: ['美术生', '自由插画师', '游戏原画师', '设计专业学生'], tones: ['说话温温柔柔，爱夸人', '话不多但会认真点评', '活泼话密，爱用感叹号'] },
-    { key: 'food', match: /探店|美食|吃|咖啡|奶茶|面|做饭|外卖/, bios: ['本地吃货，专挑小店', '一日三餐都要认真吃', '奶茶三分糖去冰'], jobs: ['本地吃货', '咖啡店店员', '甜品店学徒', '美食记录者'], tones: ['热情自来熟，爱安利', '说话带点馋'] },
-    { key: 'craft', match: /手账|文具|手工|收纳|贴纸/, bios: ['手账三年生', '文具控，钱包杀手', '喜欢把生活贴进本子里'], jobs: ['文具店店员', '在读研究生', '平面设计师'], tones: ['说话细声细气，爱讲细节'] },
-    { key: 'cat', match: /猫|狗|宠物|铲屎/, bios: ['两个人（一人一猫）', '猫猫头号粉丝', '分享我家猫的日常'], jobs: ['广告文案', '宠物店兼职', '自由职业'], tones: ['爱用猫猫表情，说话软软的'] },
-    { key: 'outdoor', match: /周末|散步|出门|旅行|公园|爬山|去哪儿|西湖/, bios: ['周末不出门会死星人', '杭州周末去哪儿', '喜欢一个人走走'], jobs: ['户外领队', '摄影师助理', '公司职员'], tones: ['爽朗大方，爱约人'] },
-    { key: 'work', match: /兼职|打工|上班|实习|通勤|加班/, bios: ['打工人，互相取暖', '实习中，求顺利', '下班后才活过来'], jobs: ['实习生', '新媒体运营', '程序员', '咖啡店兼职'], tones: ['有点丧又好笑，爱自嘲'] },
-    { key: 'life', match: /生活|记录|日常|心情|碎片/, bios: ['记录日常碎片', '生活嘛，开心最重要', '慢慢生活，慢慢记录'], jobs: ['公司文员', '自由摄影师', '小学老师'], tones: ['说话温柔，爱用「呀」「～」'] }
-  ];
-  function xhsNoteArchetypes(note) {
-    const txt = [note && note.title, note && note.content, (note && note.topics) || []].flat().join(' ');
-    let list = XHS_FAN_ARCHETYPES.filter(a => a.match.test(txt));
-    if (!list.length) list = [pick(XHS_FAN_ARCHETYPES)];
-    return list;
-  }
-  function creatorEnsureFans() {
-    const c = ensureCreatorState();
-    if (!Array.isArray(c.fans)) {
-      c.fans = [];
-      /* 通讯录里玩小红书的熟人 NPC */
-      (state.contacts || []).filter(x => !x.isChar).slice(0, 3).forEach(x => {
-        c.fans.push({ id: 'contact:' + x.id, name: x.name, tier: 1, score: 0, joinedTs: state.clock - 30 * 86400000, lastTs: state.clock, npc: true });
-      });
-      /* 已经认识的网友 + 自带的网友（自定义世界不自动塞固定网友） */
-      const netList = [];
-      Object.keys(state.netChats || {}).forEach(id => { const u = (typeof netUserById === 'function') ? netUserById(id) : null; if (u) netList.push(u); });
-      if (!(typeof isCustomWorld === 'function' && isCustomWorld())) (typeof NET_USERS !== 'undefined' ? NET_USERS : []).forEach(u => { if (!netList.some(x => x.id === u.id)) netList.push(u); });
-      netList.slice(0, 4).forEach(u => {
-        if (!c.fans.some(f => f.name === u.name)) c.fans.push({ id: u.id, name: u.name, tier: 1, score: 0, joinedTs: state.clock - 20 * 86400000, lastTs: state.clock, net: true });
-      });
-    }
-    return c.fans;
-  }
-  /* 按笔记的「类型」吸引网友成为粉丝：优先从已认识的网友里挑，不够就现生成一个 */
-  function xhsAttractNetFan(archetypes) {
-    const fans = creatorEnsureFans();
-    const used = new Set(fans.map(f => f.name));
-    const arch = (Array.isArray(archetypes) && archetypes.length) ? pick(archetypes) : pick(XHS_FAN_ARCHETYPES);
-    const _cust = typeof isCustomWorld === 'function' && isCustomWorld();
-    const pool = (_cust ? [] : (NET_USERS || [])).concat(Object.values(state.netCustom || {})).filter(u => u && !used.has(u.name));
-    let u = null;
-    let generated = false;
-    if (pool.length && Math.random() < 0.5) {
-      const cands = pool.filter(x => arch.match.test(String(x.persona || '') + ' ' + String(x.bio || '')));
-      u = cands.length ? pick(cands) : pick(pool);
-    } else {
-      try { u = genRandomNetUser('xhs'); generated = true; } catch (e) { u = null; }
-    }
-    if (!u) return null;
-    if (generated && arch) {
-      u.bio = pick(arch.bios) || u.bio;
-      u.persona = `${pick(['19', '20', '21', '22', '23', '24', '25', '26'])}岁，在${worldCity()}，${pick(arch.jobs)}。${pick(arch.tones)}。`;
-      u.archetype = arch.key;
-    }
-    if (typeof isCustomWorld === 'function' && isCustomWorld()) { try { u.bio = sanitizeWorldText(String(u.bio || '')); u.persona = sanitizeWorldText(String(u.persona || '')); } catch (e) {} }
-    if (state.netCustom && !state.netCustom[u.id] && generated) state.netCustom[u.id] = u;
-    try { netChatOf(u.id); } catch (e) {}
-    return { id: u.id, name: u.name, tier: 1, score: 0, joinedTs: state.clock, lastTs: state.clock, net: true };
-  }
-  function creatorFanAdd(count, archetypes) {
-    const fans = creatorEnsureFans();
-    let added = 0;
-    for (let i = 0; i < count && fans.length < 60; i++) {
-      const fan = xhsAttractNetFan(archetypes);
-      if (!fan) break;
-      fans.push(fan); added++;
-    }
-    return added;
-  }
-  function creatorFanRemove(count) {
-    const fans = creatorEnsureFans();
-    let removed = 0;
-    for (let i = 0; i < count && fans.length > 2; i++) {
-      let idx = fans.findIndex(f => f.tier === 1);
-      if (idx < 0) idx = Math.floor(Math.random() * fans.length);
-      fans.splice(idx, 1);
-      removed++;
-    }
-    return removed;
-  }
-  function creatorFanInteract(fan, gain) {
-    if (!fan) return;
-    fan.lastTs = state.clock;
-    fan.score = (fan.score || 0) + (gain || 1);
-    if (fan.score >= 6) fan.tier = 3;
-    else if (fan.score >= 2) fan.tier = 2;
-  }
-  function creatorFanBumpByNetId(netId, gain) {
-    try {
-      const u = netUserById(netId);
-      const f = creatorEnsureFans().find(x => x.id === netId || (u && x.name === u.name));
-      if (f) creatorFanInteract(f, gain || 1);
-    } catch (e) {}
-  }
-  function pickCreatorFan() {
-    const fans = creatorEnsureFans();
-    if (!fans.length) return { name: '路过的读者', tier: 1, score: 0 };
-    const strong = fans.filter(f => f.tier >= 2);
-    const pool = strong.length ? strong : fans;
-    return pool[Math.floor(Math.random() * pool.length)];
-  }
-  function isXhsFan(name) {
-    try { const f = creatorEnsureFans().find(x => x.name === name); return f ? f.tier : 0; } catch (e) { return 0; }
-  }
-  function fanBadgeHtml(c) {
-    const t = Number(c && (c.fan || isXhsFan(c.author))) || 0;
-    return t >= 2 ? `<span class="fan-badge">${t >= 3 ? '铁粉' : '常客'}</span>` : '';
-  }
-  function promoteNote(noteId) {
-    const n = (state.xhs || []).find(x => x && x.id === noteId);
-    if (!n) return;
-    if ((state.money || 0) < 20) return toast('余额不够，薯条推广要 ¥20', 1800);
-    state.money -= 20;
-    addBill('薯条推广', -20, '🔥');
-    if (!n.stats) n.stats = { views: 0, likes: n.likeCount || 0, collects: n.collectCount || 0, comments: (n.comments || []).length, fans: 0 };
-    const gain = 800 + Math.floor(Math.random() * 1200);
-    n.stats.views += gain;
-    const dl = Math.round(gain * 0.045);
-    n.stats.likes += dl; n.likeCount = (n.likeCount || 0) + dl;
-    const df = Math.round(gain * 0.006);
-    n.stats.fans += df; creatorFansAdd(df, 'promote');
-    toast(`薯条推广生效：曝光 +${gain}，涨粉 +${df}`, 2200);
-    updateStatsUI(); renderCreatorXhsCard();
-    try { if (typeof renderXhs === 'function') renderXhs(); } catch (e) {}
-    try { if (currentNote >= 0) renderXhsDetail(true); } catch (e) {}
-    saveState();
-  }
-  function creatorXhsCardHtml() {
-    const c = ensureCreatorState();
-    const lv = creatorLevel();
-    const marks = [1000, 3000, 5000, 10000, 20000]; const next = marks.find(m => m > c.followers);
-    const openEv = c.events.find(e => e.status === 'open');
-    const mine = (state.xhs || []).filter(n => n && (n.mine || n.author === (state.player.name || '我')));
-    const totalLike = mine.reduce((a, n) => a + (n.likeCount || 0), 0);
-    const totalCollect = mine.reduce((a, n) => a + (n.collectCount || 0), 0);
-    const days = []; const nowD = new Date(state.clock);
-    for (let i = 6; i >= 0; i--) {
-      const d = new Date(nowD.getFullYear(), nowD.getMonth(), nowD.getDate() - i);
-      const row = (c.dailyFans || []).find(x => x.day === dayKey(d.getTime()));
-      days.push(row ? row.gain : 0);
-    }
-    const weekGain = days.reduce((a, b) => a + b, 0);
-    const maxDay = Math.max(1, ...days.map(x => Math.abs(x)));
-    const bars = days.map(v => `<i style="height:${Math.max(6, Math.round(Math.abs(v) / maxDay * 100))}%" class="${v < 0 ? 'neg' : ''}" title="${v >= 0 ? '+' : ''}${v}"></i>`).join('');
-    const au = creatorAudience();
-    const fans = creatorEnsureFans();
-    const rows = mine.slice(0, 3).map(n => {
-      const st = n.stats || { views: 0, fans: 0 };
-      const src = noteSourceSplit(n);
-      return `<div class="crt-note-row">
-        <span class="crt-note-t">${esc(String(n.title || '').slice(0, 15))}</span>
-        <span class="crt-note-d">👁 ${formatCount(st.views || 0)} · 赞 ${formatCount(n.likeCount || 0)} · 藏 ${formatCount(n.collectCount || 0)} · 涨粉 ${st.fans || 0}</span>
-        <span class="crt-note-d">来源：推荐 ${src.rec}% · 搜索 ${src.search}% · 关注 ${src.follow}%</span>
-        <button type="button" class="crt-promote" data-xhs-promote="${esc(n.id || '')}">🔥 薯条推广 ¥20</button>
-      </div>`;
-    }).join('');
-    return `<div class="crt-xhs-card">
-      <div class="crt-xhs-head"><b>🎨 创作者中心<span class="crt-lv">Lv.${lv.lv} ${lv.name}</span></b><span>${c.posts} 篇笔记</span></div>
-      <div class="crt-stats"><div><b>${formatCount(c.followers)}</b><span>粉丝</span></div><div><b>${formatCount(totalLike)}</b><span>获赞</span></div><div><b>${formatCount(totalCollect)}</b><span>收藏</span></div><div><b>${weekGain >= 0 ? '+' : ''}${weekGain}</b><span>近7日涨粉</span></div></div>
-      <div class="crt-trend"><span>近 7 日</span><div class="crt-bars">${bars}</div></div>
-      <div class="crt-audience">👥 粉丝画像：女性 ${au.female}% · ${esc((au.cities || []).join(' / '))}${au.age ? ' · ' + esc(au.age) : ''}</div>
-      <div class="crt-audience">💬 常驻读者 ${fans.length} 人 · 铁粉 ${fans.filter(f => f.tier >= 3).length} 人 · 常客 ${fans.filter(f => f.tier === 2).length} 人</div>
-      <div class="crt-next"><span>${lv.next ? `升级进度 ${lv.score} / ${lv.next.need}` : '已到最高等级'}${next ? ' ｜ 粉丝目标 ' + next : ''}</span><i><em style="width:${lv.prog}%"></em></i></div>
-      ${openEv ? `<div class="crt-alert">🚨 有笔记被搬运：《${esc(String(openEv.noteTitle || '').slice(0, 16))}》，去消息里处理。</div>` : ''}
-      ${c.followers < 1000 ? '<div class="home-note">📈 粉丝满 1000 后，会有品牌来谈合作。</div>' : '<div class="home-note">💼 已开通蒲公英商单，品牌合作会发到「消息」。</div>'}
-      ${rows ? `<div class="crt-note-list"><div class="crt-note-head">笔记数据</div>${rows}</div>` : ''}
-      ${c.fanMsg ? `<div class="crt-fan-msg"><b>${esc(c.fanMsg.from || '读者')}</b>：${esc(c.fanMsg.text || '')}</div>` : '<div class="home-note">发几篇笔记后，会慢慢有固定读者在评论区等你更新。</div>'}
-      <div class="home-actions"><button type="button" data-creator-act="fan">💬 和读者聊几句</button></div>
-    </div>`;
-  }
-  function renderCreatorXhsCard() {
-    const box = document.getElementById('xhs-creator-card'); if (!box) return;
-    try { box.innerHTML = creatorXhsCardHtml(); } catch (e) {}
-  }
-  function creatorAfterXhsPublish(note) {
-    const c = ensureCreatorState(); c.posts++;
-    if (note) {
-      if (!note.stats) note.stats = { views: 60 + Math.floor(Math.random() * 140), likes: 0, collects: 0, comments: (note.comments || []).length, fans: 0 };
-      note.stats.fans = (note.stats.fans || 0) + 1;
-    }
-    const add = 1 + Math.floor(Math.random() * 3); creatorFansAdd(add);
-    if (note) {
-      try {
-        creatorFanAdd(1 + (Math.random() < 0.5 ? 1 : 0), xhsNoteArchetypes(note));
-        const fs = creatorEnsureFans();
-        const nf = fs[fs.length - 1];
-        if (nf && nf.net) {
-          setTimeout(() => {
-            try {
-              const ent = netChatOf(nf.id);
-              if (!ent) return;
-              ent.msgs.push({ role: 'assistant', text: `刷到你那篇《${String(note.title || '').slice(0, 10)}》了，写得真好～`, time: fmtHM(state.clock), ts: state.clock });
-              toast(`${nf.name} 给你发来一条私信`, 2200);
-              saveState();
-            } catch (e) {}
-          }, delayMs(25000, 70000));
-        }
-      } catch (e) {}
-    }
-    if (Math.random() < 0.65) {
-      c.fanMsg = { from: pickCreatorFan().name, text: r2pick(['这篇好适合当壁纸！', '终于等到你更新了，蹲一个系列。', '你的配色真的好舒服，求教程。', '看你的笔记会想认真生活。']), time: fmtHM(state.clock), ts: state.clock };
-    }
-    saveState(); renderCreatorXhsCard();
-    try { if (currentApp === 'xhs') renderXhs(); } catch (e) {}
-  }
-  function creatorMsgActHtml(evId) {
-    const c = ensureCreatorState(); const ev = c.events.find(e => e.id === evId);
-    if (!ev || ev.status !== 'open') return '';
-    return `<div class="xhs-msg-acts"><button type="button" data-creator-act="defend:${esc(ev.id)}">发声明维权</button><button type="button" data-creator-act="ignore:${esc(ev.id)}">先不管</button></div>`;
-  }
-  function creatorAction(act) {
-    const [cmd, arg] = String(act || '').split(':');
-    const c = ensureCreatorState();
-    if (cmd === 'fans') { openXhsFans(); return; }
-    if (cmd === 'fan') {
-      const add = 1 + Math.floor(Math.random() * 5); creatorFansAdd(add);
-      const _fan = pickCreatorFan(); creatorFanInteract(_fan, 2); c.fanMsg = { from: _fan.name, text: r2pick((state && state.world) ? ['被你回复了！开心！', '你发的东西我真的好喜欢。', '会一直看你更新的。', '今天也来打卡了。'] : ['被你回复了！开心！', '你的画风我真的好喜欢。', '会一直看你更新的。', '今天也来打卡了。']), time: fmtHM(state.clock), ts: state.clock };
-      state.stats.mood = clamp((state.stats.mood || 0) + 3, 0, 100);
-      addMemoryEvent('在小红书和读者聊了几句');
-      toast(`💬 和读者聊了几句，关注者 +${add}`, 2200);
-      updateStatsUI(); renderCreatorXhsCard(); saveState(); try { if (currentApp === 'xhs') renderXhs(); } catch (e) {} return;
-    }
-    const ev = c.events.find(e => e.id === arg); if (!ev || ev.status !== 'open') return;
-    if (cmd === 'defend') {
-      ev.status = 'resolved'; ev.doneTs = state.clock;
-      if ((state.stats.energy || 0) < 8) return toast('太累了，没精力写维权声明', 1800);
-      state.stats.energy = clamp((state.stats.energy || 0) - 8, 0, 100);
-      advanceMinutes(45);
-      if (Math.random() < 0.7) {
-        const add = 35 + Math.floor(Math.random() * 60); creatorFansAdd(add);
-        c.events.unshift({ id: r2id('ce'), type: 'victory', text: `平台核实搬运成立，对方笔记已下架，给你补了曝光。关注者 +${add}`, time: fmtHM(state.clock), ts: state.clock });
-        state.xhsMessages.unshift({ author: '原创保护', avatar: '🛡️', color: '#10b981', text: `平台已下架搬运笔记，并给你补了曝光。关注者 +${add}。`, time: fmtHM(state.clock), ts: state.clock });
-        addMemoryEvent(`为被搬运的笔记《${ev.noteTitle}》发了维权声明，赢了`);
-        toast(`🛡️ 维权成功，对方下架了，关注者 +${add}`, 2800);
-        const lc = r2contact('c_luye'); if (lc && !lc.isChar) notifyContact(lc, '看到你的维权声明了，写得有理有据，牛。', 900);
-      } else {
-        const add = 8 + Math.floor(Math.random() * 20); creatorFansAdd(add);
-        c.events.unshift({ id: r2id('ce'), type: 'partial', text: `平台要求你补充创作过程证明，只做了限流处理，但很多读者跑来支持你。关注者 +${add}`, time: fmtHM(state.clock), ts: state.clock });
-        state.xhsMessages.unshift({ author: '原创保护', avatar: '📎', color: '#f59e0b', text: `需要补充创作过程证明，目前只做了限流。不过很多读者来声援你，关注者 +${add}。`, time: fmtHM(state.clock), ts: state.clock });
-        addMemoryEvent(`为被搬运的笔记《${ev.noteTitle}》发了维权声明，还在补充证据`);
-        toast(`📎 平台还要补充证据，不过读者都站你这边，关注者 +${add}`, 3000);
-      }
-      if (state.xhsMessages.length > 50) state.xhsMessages.length = 50;
-      saveState(); try { renderXhsMessages(); renderXhs(); } catch (e) {}
-    } else if (cmd === 'ignore') {
-      ev.status = 'ignored'; ev.doneTs = state.clock;
-      const lose = 4 + Math.floor(Math.random() * 6); creatorFansAdd(-lose);
-      state.xhsMessages.unshift({ author: '睡前碎碎念', avatar: '🌙', color: '#8b5cf6', text: `你决定不追究搬运的事，但心里还是有点堵。有 ${lose} 个关注者以为那是别人的原创。`, time: fmtHM(state.clock), ts: state.clock });
-      addMemoryEvent(`没有追究笔记《${ev.noteTitle}》被搬运`);
-      toast(`😔 你没追究，但心里不太舒服，关注者 -${lose}`, 2600);
-      saveState(); try { renderXhsMessages(); renderXhs(); } catch (e) {}
-    }
-  }
-  /* 笔记数据的自然增长：新笔记先吃一波曝光，之后靠长尾；爆款持续涨，限流几乎不动 */
-  function creatorXhsTick(hourNow) {
-    const c = ensureCreatorState();
-    const mine = (state.xhs || []).filter(n => n && (n.mine || n.author === (state.player.name || '我')) && typeof n.ts === 'number');
-    if (!mine.length) return;
-    let fansGain = 0;
-    const now = state.clock;
-    mine.slice(0, 12).forEach(n => {
-      if (!n.stats) n.stats = { views: 80, likes: n.likeCount || 0, collects: n.collectCount || 0, comments: (n.comments || []).length, fans: 0 };
-      const ageH = Math.max(0, (now - n.ts) / 3600000);
-      if (ageH > 24 * 21) return;
-      const fate = n.fate || 'normal';
-      const fateMul = fate === 'viral' ? 4 : fate === 'flop' ? 0.25 : fate === 'limited' ? 0.05 : 1;
-      const ageMul = ageH < 12 ? 1.5 : ageH < 48 ? 0.8 : ageH < 24 * 7 ? 0.3 : 0.12;
-      const dv = Math.round((6 + Math.random() * 26) * fateMul * ageMul);
-      if (dv <= 0) return;
-      const dl = Math.round(dv * (0.04 + Math.random() * 0.05));
-      const dc = Math.round(dv * (0.015 + Math.random() * 0.03));
-      n.stats.views += dv; n.stats.likes += dl; n.stats.collects += dc;
-      n.likeCount = (n.likeCount || 0) + dl;
-      n.collectCount = (n.collectCount || 0) + dc;
-      const df = Math.random() < 0.55 ? Math.round(dv * (0.004 + Math.random() * 0.008)) : 0;
-      if (df) { n.stats.fans += df; fansGain += df; }
-    });
-    if (fansGain > 0) { creatorFansAdd(fansGain, 'note'); renderCreatorXhsCard(); saveState(); }
-  }
-  function creatorDaily() {
-    const c = ensureCreatorState(); const dk = dayKey(state.clock);
-    if (c.lastGrowDay === dk) return;
-    c.lastGrowDay = dk;
-    if (c.followers > 0) creatorFansAdd(Math.floor(Math.random() * 4));
-    const mine = (state.xhs || []).filter(p => p && (p.mine || p.author === '我' || p.author === state.player.name));
-    const lastPost = mine.reduce((a, p) => Math.max(a, Number(p.ts) || 0), 0);
-    if (lastPost && (state.clock - lastPost) > 12 * 86400000 && c.followers > 50) {
-      const lose = Math.min(c.followers - 50, 1 + Math.floor(Math.random() * 3));
-      if (lose > 0) creatorFansAdd(-lose, 'unfollow');
-    }
-    const hasOpen = c.events.some(e => e.status === 'open');
-    if (!hasOpen && mine.length > 0 && c.followers >= 480 && Math.random() < 0.34) {
-      const note = mine[Math.floor(Math.random() * mine.length)];
-      const title = String(note.title || (note.content || '我的笔记')).slice(0, 24);
-      const ev = { id: r2id('ce'), type: 'plagiarism', noteTitle: title, noteId: note.id || '', status: 'open', day: dk, ts: state.clock };
-      c.events.unshift(ev); if (c.events.length > 12) c.events = c.events.slice(0, 12);
-      if (!Array.isArray(state.xhsMessages)) state.xhsMessages = [];
-      state.xhsMessages.unshift({ author: '原创保护', avatar: '🚨', color: '#ef4444', text: `有博主把你的笔记《${title}》搬走了，评论区还有人说原作者是TA。要处理吗？`, time: fmtHM(state.clock), ts: state.clock, creatorId: ev.id });
-      if (state.xhsMessages.length > 50) state.xhsMessages.length = 50;
-      state.xhsUnread = (state.xhsUnread || 0) + 1;
-      pushPhoneNotif('xhs', '原创保护', `你的笔记《${title}》被搬运了，去小红书消息里看看。`, '小红书');
-      toast(`🚨 你的笔记《${title}》被搬运了`, 3000);
-      saveState();
-      try { recalcXhsBadge(); } catch (e) {} try { renderXhsMessages(); } catch (e) {}
-    }
-    try {
-      const mine2 = (state.xhs || []).filter(p => p && (p.mine || p.author === '我' || p.author === state.player.name));
-      if (mine2.length) {
-        const dg = (c.dailyFans || []).slice(-1)[0];
-        const sumViews = mine2.reduce((a, n) => a + ((n.stats && n.stats.views) || 0), 0);
-        const best = mine2.slice().sort((a, b) => ((b.stats && b.stats.views) || 0) - ((a.stats && a.stats.views) || 0))[0];
-        state.xhsMessages.unshift({ author: '创作日报', avatar: '📊', color: '#f97316', text: `昨日小结：新增粉丝 ${dg ? dg.gain : 0}，累计曝光 ${formatCount(sumViews)}${best ? `，浏览最多《${String(best.title || '').slice(0, 12)}》` : ''}`, time: fmtHM(state.clock), ts: state.clock });
-      }
-    } catch (e) {}
-    saveState();
   }
 
   /* ---------------- 5. 夜晚城市 ---------------- */
@@ -38812,7 +38289,7 @@ ${_relBriefG ? `\n群友之间的关系与记忆（可自然参考，绝不要�
     } else if (cmd === 'sell') {
       const price = w.skill === 'draw' ? 55 : 30;
       w.soldFor = price; state.money += price; addBill('卖掉手作 · ' + w.name, price, '🧰');
-      creatorPortfolioAdd({ name: w.name, emoji: w.emoji, source: 'sell', noLifeWork: true, skillExp: 4 });
+      recordCompletedWork({ name: w.name, emoji: w.emoji, source: 'sell', noLifeWork: true, skillExp: 4 });
       addMemoryEvent(`把${w.name}卖了 ¥${price}`);
       toast(`💰 有人买下了${w.name}，进账 ¥${price}`, 2300);
     } else if (cmd === 'show') {
@@ -38911,7 +38388,6 @@ ${_relBriefG ? `\n群友之间的关系与记忆（可自然参考，绝不要�
   function round2Daily() {
     try { appointmentTick(); } catch (e) {}
     try { favorDaily(); } catch (e) {}
-    try { creatorDaily(); } catch (e) {}
     try { communityDaily(); } catch (e) {}
   }
 
@@ -39649,8 +39125,9 @@ ${_relBriefG ? `\n群友之间的关系与记忆（可自然参考，绝不要�
   }
   function defaultVmFor(c) {
     if (!c) return '刚才给你打了电话，没接。看到回我一下。';
-    if (c.id === 'c_char') return pick(R3_CHAR_VM);
-    if (R3_VM_TEXTS[c.id]) return pick(R3_VM_TEXTS[c.id]);
+    const _custom = (function () { try { return isCustomWorld(state); } catch (e) { return false; } })();
+    if (c.id === 'c_char') return _custom ? callLocalLine((state.char && state.char.name) || '对方', 'vm', true, 'voice') : pick(R3_CHAR_VM);
+    if (!_custom && R3_VM_TEXTS[c.id]) return pick(R3_VM_TEXTS[c.id]);
     const rel = String(c.relation || '');
     if (/妈妈|母亲/.test(rel)) return '是我，没什么事，就是想问问你最近吃饭规律没有。';
     if (/爸爸|父亲/.test(rel)) return '是我。家里都挺好的，别挂念，有空回个电话。';
@@ -39693,11 +39170,17 @@ ${_relBriefG ? `\n群友之间的关系与记忆（可自然参考，绝不要�
       if (cid === 'c_char') {
         setTimeout(() => {
           if (typeof activitySleeping === 'function' && activitySleeping()) return;
-          pushAssistant(pick([
+          const _custom = (function () { try { return isCustomWorld(state); } catch (e) { return false; } })();
+          let _fl = '';
+          if (_custom) {
+            try { if (mhaVoiceOf(state.char.name)) _fl = npcSpeakLine(state.char.name, 'missed_call', ['刚才没接到你电话，看到回我。']); } catch (e) {}
+            if (!_fl) _fl = callLocalLine(state.char.name || '对方', 'missed_msg', true, 'voice');
+          } else _fl = pick([
             '刚才给你打电话没接，我留了条语音在你语音信箱里。忙完回我一下。',
             '刚刚想听听你的声音，你没接，我就在语音信箱里说了两句。',
             '电话没接也没事，记得听一下我的留言就好。'
-          ]));
+          ]);
+          pushAssistant(_fl);
         }, delayMs(2500, 4500));
       } else if (c) {
         notifyContact(c, pick(['刚才给你打电话没接，我在语音信箱留了言，你忙完回我。', '刚打你电话没人接，没什么急事，记得听一下留言。']), delayMs(2500, 4500));
@@ -39759,11 +39242,14 @@ ${_relBriefG ? `\n群友之间的关系与记忆（可自然参考，绝不要�
     if (!cid) return null;
     if (cid === 'c_char' || cid === 'char' || cid === (state.char && state.char.name)) {
       const cc = (state.contacts || []).find(c => c.id === 'c_char');
+      const _custom = (function () { try { return isCustomWorld(state); } catch (e) { return false; } })();
+      const _cn = state.char.name || (_custom ? '对方' : '小柚');
       return {
-        name: state.char.name || '小柚', contactId: 'c_char', avatar: '柚', color: 'linear-gradient(135deg,#ff9ab5,#ff5c8a)',
-        tag: '微信语音通话 · 好友', sub: ((cc && cc.phone) || '186****7788') + ' · 打给你',
-        role: '角色', intent: '想听听你的声音，或者有事想当面说', persona: state.char.persona || '',
-        vmText: pick(R3_CHAR_VM), vmDuration: 12 + Math.floor(Math.random() * 9),
+        name: _cn, contactId: 'c_char', avatar: _custom ? ((cc && cc.avatar) || _cn.slice(0, 1)) : '柚', color: (cc && cc.color) || 'linear-gradient(135deg,#ff9ab5,#ff5c8a)',
+        tag: _custom ? ('语音来电 · ' + ((cc && cc.relation) || '联系人')) : '微信语音通话 · 好友',
+        sub: _custom ? (((cc && cc.phone) || '本机联系人') + ' · 打给你') : (((cc && cc.phone) || '186****7788') + ' · 打给你'),
+        role: (cc && cc.relation) || '角色', intent: _custom ? '有事想联系你，或者想听听你的近况' : '想听听你的声音，或者有事想当面说', persona: state.char.persona || '',
+        vmText: _custom ? callLocalLine(_cn, 'vm', true, 'voice') : pick(R3_CHAR_VM), vmDuration: 12 + Math.floor(Math.random() * 9),
         social: true, missedFollowup: true
       };
     }
@@ -39772,7 +39258,7 @@ ${_relBriefG ? `\n群友之间的关系与记忆（可自然参考，绝不要�
     return {
       name: c.name, contactId: c.id, avatar: c.avatar || c.name.slice(0, 1), color: c.color || 'linear-gradient(135deg,#34d399,#059669)',
       tag: (c.relation || '朋友') + ' · 来电', tagCls: '', sub: (c.phone || '138****0000') + ' · ' + (c.relation || '联系人'), role: c.relation || '朋友', intent: '想问问你的近况', persona: c.persona || c.note || '',
-      vmText: pick(R3_VM_TEXTS[c.id] || [defaultVmFor(c)]), vmDuration: 10 + Math.floor(Math.random() * 12),
+      vmText: (isCustomWorld(state) ? defaultVmFor(c) : pick(R3_VM_TEXTS[c.id] || [defaultVmFor(c)])), vmDuration: 10 + Math.floor(Math.random() * 12),
       social: true, missedFollowup: true
     };
   }
@@ -41090,7 +40576,7 @@ ${_relBriefG ? `\n群友之间的关系与记忆（可自然参考，绝不要�
     photoTsOf, makeMomentSvg, archivePhoto, galleryMemoryInfo, renderGalleryMemoryCard, galleryPhotoRemark, albumMemoryDaily, renderLockMemory, galleryMemoryOpenById,
     ensureCareerState, jbCareerTrack, jbCareerAfterShift, jbCareerCardHtml, jbCareerAction,
     networkAfterGroupMsg, networkConflictEcho, cityTrafficNow, ensureCityDynamic, cityDynamicHtml, cityDynamicStatus, attendDynamicEvent, galleryMemoryInfo,
-    dayKey, meetPlaceByText, meetParseDue, meetFromChat, planMeetWith, appointmentTick, appointmentOnArrive, placeAppointmentHtml, appointmentAction, wxMessageSearchHtml, contactOldMemoryEcho, billsHtml, ensureFavors, addFavor, renderFavorCard, favorAction, favorDaily, ensureCreatorState, creatorFansAdd, creatorPortfolioAdd, creatorHuajiaHtml, creatorXhsCardHtml, renderCreatorXhsCard, creatorAfterXhsPublish, creatorMsgActHtml, creatorAction, creatorDaily, nightCityNow, nightCityHtml, nightCityAction, boundaryOf, isMuted, isContactBlocked, boundaryQuietOne, boundaryLabel, boundaryAction, boundaryCardHtml, renderBoundaryCard, ensureLifeSkills, lifeSkillAdd, addLifeWork, renderSkillCard, skillAction, ensureCommunity, communityDaily, communityAction, renderCommunityCard, renderLifeRound2Cards, round2Daily,
+    dayKey, meetPlaceByText, meetParseDue, meetFromChat, planMeetWith, appointmentTick, appointmentOnArrive, placeAppointmentHtml, appointmentAction, wxMessageSearchHtml, contactOldMemoryEcho, billsHtml, ensureFavors, addFavor, renderFavorCard, favorAction, favorDaily, nightCityNow, nightCityHtml, nightCityAction, boundaryOf, isMuted, isContactBlocked, boundaryQuietOne, boundaryLabel, boundaryAction, boundaryCardHtml, renderBoundaryCard, ensureLifeSkills, lifeSkillAdd, addLifeWork, renderSkillCard, skillAction, ensureCommunity, communityDaily, communityAction, renderCommunityCard, renderLifeRound2Cards, round2Daily,
     ensureRound3, ensureRoomState, roomCareAction, renderRoomCareCard, roomMessInfo, roomDaily, round3Daily, round3Hourly,
     ensureVoicemail, voicemailAdd, onMissedIncomingCall, renderPhoneVoicemail, vmPlay, forceSocialCall, buildSocialCallData, maybeSocialIncomingCall, afterSocialCallAnswered, renderPhone, openCallDetail,
     ensurePlaceMemory, regularOnArrive, placeRegularHtml, placeRegularAction, cityRegularLine, REGULAR_DEFS,
