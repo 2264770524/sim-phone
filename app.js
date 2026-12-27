@@ -208,7 +208,12 @@
       n_wanfeng: { msgs: [{ role: 'assistant', text: '刷到你画的那张西湖晚霞了，配色好喜欢！', time: '09:12', ts: base }], unread: 1, added: false, wxId: '', askedWx: false, greetedAt: base }
     };
   }
-  function findNetBase(id) { return NET_USERS.find(u => u.id === id); }
+  function netPoolBase() {
+    const customs = Object.values(state.netCustom || {}).filter(u => u && u.id);
+    let cust = false; try { cust = typeof isCustomWorld === 'function' && isCustomWorld(); } catch (e) {}
+    return cust ? customs : (NET_USERS || []).concat(customs);
+  }
+  function findNetBase(id) { return netUserById(id); }
   /* ===== 本地随机网友素材池（离线兜底；接 API 时由模型生成） ===== */
   const NET_RANDOM = {
     names: {
@@ -281,8 +286,9 @@
     const pf = ['xhs', 'weibo', 'douyin'].includes(platform) ? platform : pick(['xhs', 'weibo', 'douyin']);
     if (!state.netCustom || typeof state.netCustom !== 'object') state.netCustom = {};
     const name = netUniqueName(pf);
-    const age = pick(NET_RANDOM.ages), city = pick(NET_RANDOM.cities), job = pick(NET_RANDOM.jobs), habit = pick(NET_RANDOM.habits), tone = pick(NET_RANDOM.tones);
-    const bio = pick(NET_RANDOM.bios[pf]);
+    const _cust = typeof isCustomWorld === 'function' && isCustomWorld();
+    const age = pick(NET_RANDOM.ages), city = _cust ? worldCity() : pick(NET_RANDOM.cities), job = pick(NET_RANDOM.jobs), habit = pick(NET_RANDOM.habits), tone = pick(NET_RANDOM.tones);
+    const bio = _cust ? pick(['记录日常碎片 | 偶尔下厨', '分享一些好看的小东西', '不专业但很热爱', '慢慢生活，慢慢记录']) : pick(NET_RANDOM.bios[pf]);
     const id = 'gen_' + Date.now().toString(36) + Math.floor(Math.random() * 46656).toString(36);
     const greet = [];
     const gp = NET_RANDOM.greets.slice();
@@ -624,7 +630,7 @@
       }),
       () => ({
         kind: 'express', unread: true,
-        messages: [{ text: '【菜鸟驿站】您的快递已到西湖路 32 号驿站，取件码 ' + (100000 + Math.floor(Math.random() * 899999)) + '，请尽快取件。', time: fmtHM(state.clock), ts: state.clock }]
+        messages: [{ text: '【菜鸟驿站】您的快递已到' + worldCity() + '附近驿站，取件码 ' + (100000 + Math.floor(Math.random() * 899999)) + '，请尽快取件。', time: fmtHM(state.clock), ts: state.clock }]
       }),
       () => ({
         kind: 'bank', unread: true,
@@ -662,12 +668,12 @@
 
   /* ================= 礼物 ================= */
   const GIFT_LIST = [
-    { id: 'g1', name: '一小束洋桔梗', emoji: '💐', price: 68, desc: '她桌上那束干了还没舍得扔', line: '你怎么知道我喜欢洋桔梗……我今天一直看着它。' },
-    { id: 'g2', name: '陶瓷马克杯', emoji: '☕', price: 46, desc: '画室里那只缺口该换了', line: '以后我在画室喝水都有杯子用了，谢谢你。' },
-    { id: 'g3', name: '一套新画笔', emoji: '🖌️', price: 158, desc: '她说笔尖已经开叉了', line: '这个笔……我试了一下，出线好顺。你挑得比我准。' },
-    { id: 'g4', name: '灰色羊毛围巾', emoji: '🧣', price: 129, desc: '杭州的冬天风很硬', line: '今晚出门试了一下，暖得不太想摘。你冷不冷？' },
-    { id: 'g5', name: '一盒热可可粉', emoji: '🍫', price: 39, desc: '她最近每天都要喝一杯', line: '刚冲了一杯，很浓。你也来一杯吗——虽然隔着手机。' },
-    { id: 'g6', name: '小蛋糕', emoji: '🍰', price: 58, desc: '就说理由随便挑的', line: '我不太会切蛋糕，切得歪歪扭扭的，但很好吃。' }
+    { id: 'g1', name: '一小束洋桔梗', emoji: '💐', price: 68, desc: '挑了一束开得正好的花', line: '这束花很好看……谢谢你，我把它插起来了。' },
+    { id: 'g2', name: '陶瓷马克杯', emoji: '☕', price: 46, desc: '日常喝水刚好用得上', line: '这个杯子很好看，以后喝水就用它了，谢谢你。' },
+    { id: 'g3', name: '一套新画笔', emoji: '🖌️', price: 158, desc: '挑了一套顺手的画笔', line: '我试了一下，出线很顺。你挑得比我准。' },
+    { id: 'g4', name: '灰色羊毛围巾', emoji: '🧣', price: 129, desc: '天冷了，出门能挡挡风', line: '今晚出门试了一下，暖得不太想摘。你冷不冷？' },
+    { id: 'g5', name: '一盒热可可粉', emoji: '🍫', price: 39, desc: '天气冷的时候冲一杯正好', line: '刚冲了一杯，很浓。你也来一杯吗——虽然隔着手机。' },
+    { id: 'g6', name: '小蛋糕', emoji: '🍰', price: 58, desc: '路过看到就顺手买了', line: '切得不太齐，但很好吃，谢谢你。' }
   ];
   function giftById(id) { return GIFT_LIST.find(g => g.id === id) || null; }
 
@@ -1064,22 +1070,22 @@
       if (typeof merged.lastGroupDmDay !== 'string') merged.lastGroupDmDay = '';
       if (!Array.isArray(merged.brandOffers)) merged.brandOffers = [];
       if (typeof merged.lastBrandDay !== 'string') merged.lastBrandDay = '';
-      if (!Array.isArray(merged.mailbox) || merged.mailbox.length === 0) merged.mailbox = seedMail();
+      if (!Array.isArray(merged.mailbox) || (!_customLoad && merged.mailbox.length === 0)) merged.mailbox = _customLoad ? [] : seedMail();
       if (typeof merged.mailUnread !== 'number') merged.mailUnread = 0;
       if (!merged.noise || typeof merged.noise !== 'object') merged.noise = { on: false, id: 'rain', endTs: 0, minutes: 15 };
       if (!merged.steps || typeof merged.steps !== 'object') merged.steps = { day: '', today: 0, total: 0, goal: 6000, history: [] };
       if (!Array.isArray(merged.steps.history)) merged.steps.history = [];
       if (!Array.isArray(merged.readFavs)) merged.readFavs = [];
-      if (!Array.isArray(merged.alarms) || merged.alarms.length === 0) merged.alarms = seedAlarms();
-      if (!Array.isArray(merged.events) || merged.events.length === 0) merged.events = seedEvents();
-      if (!Array.isArray(merged.orders) || merged.orders.length === 0) merged.orders = seedOrders();
+      if (!Array.isArray(merged.alarms) || (!_customLoad && merged.alarms.length === 0)) merged.alarms = _customLoad ? [] : seedAlarms();
+      if (!Array.isArray(merged.events) || (!_customLoad && merged.events.length === 0)) merged.events = _customLoad ? [] : seedEvents();
+      if (!Array.isArray(merged.orders) || (!_customLoad && merged.orders.length === 0)) merged.orders = _customLoad ? [] : seedOrders();
       if (!merged.lastContactProactive || typeof merged.lastContactProactive !== 'object') merged.lastContactProactive = {};
       if (!merged.lastContactPost || typeof merged.lastContactPost !== 'object') merged.lastContactPost = {};
-      if (!Array.isArray(merged.album) || merged.album.length === 0) merged.album = seedAlbum();
-      if (!Array.isArray(merged.notes) || merged.notes.length === 0) merged.notes = seedNotes();
+      if (!Array.isArray(merged.album) || (!_customLoad && merged.album.length === 0)) merged.album = _customLoad ? [] : seedAlbum();
+      if (!Array.isArray(merged.notes) || (!_customLoad && merged.notes.length === 0)) merged.notes = _customLoad ? [] : seedNotes();
       else merged.notes = merged.notes.map(n => typeof n === 'string' ? { id: uid('note'), text: n } : n);
-      if (!Array.isArray(merged.callLog) || merged.callLog.length === 0) merged.callLog = seedCallLog();
-      if (!Array.isArray(merged.todos) || merged.todos.length === 0) merged.todos = seedTodos();
+      if (!Array.isArray(merged.callLog) || (!_customLoad && merged.callLog.length === 0)) merged.callLog = _customLoad ? [] : seedCallLog();
+      if (!Array.isArray(merged.todos) || (!_customLoad && merged.todos.length === 0)) merged.todos = _customLoad ? [] : seedTodos();
       if (!merged.mem || typeof merged.mem !== 'object') merged.mem = { facts: [], events: [], promises: [], pending: 0, lastAt: 0 };
       if (!merged.rel || typeof merged.rel !== 'object') merged.rel = {};
       if (!Array.isArray(merged.storyUsed)) merged.storyUsed = [];
@@ -1095,13 +1101,14 @@
       if (!Array.isArray(merged.commissionOffers)) merged.commissionOffers = [];
       if (!merged.rent || typeof merged.rent !== 'object') merged.rent = { lastMonth: '', remindMonth: '', debt: 0 };
       if (!merged.huajia || typeof merged.huajia !== 'object') merged.huajia = { threads: [], lastNew: '' };
-      if (!Array.isArray(merged.huajia.threads) || merged.huajia.threads.length === 0) merged.huajia.threads = seedHuajiaThreads();
+      if (!Array.isArray(merged.huajia.threads)) merged.huajia.threads = [];
+      if (!_customLoad && merged.huajia.threads.length === 0) merged.huajia.threads = seedHuajiaThreads();
       if (typeof merged.battery !== 'number') merged.battery = 78;
       if (typeof merged.charging !== 'boolean') merged.charging = false;
       if (typeof merged.poweredOff !== 'boolean') merged.poweredOff = false;
       if (typeof merged.powerOffTs !== 'number') merged.powerOffTs = 0;
       if (typeof merged.bootCount !== 'number') merged.bootCount = 0;
-      if (!merged.netChats || typeof merged.netChats !== 'object') merged.netChats = seedNetChats();
+      if (!merged.netChats || typeof merged.netChats !== 'object') merged.netChats = _customLoad ? {} : seedNetChats();
       if (!merged.netCustom || typeof merged.netCustom !== 'object') merged.netCustom = {};
       if (!Array.isArray(merged.dyFollowing)) merged.dyFollowing = [];
       if (!merged.netAsked || typeof merged.netAsked !== 'object') merged.netAsked = {};
@@ -1116,7 +1123,7 @@
       if (typeof merged.lastLateNoticeDay !== 'string') merged.lastLateNoticeDay = '';
       if (merged.pendingLoan === undefined) merged.pendingLoan = null;
       if (!Array.isArray(merged.alarms)) merged.alarms = [];
-      if (!merged.account || typeof merged.account !== 'object') merged.account = { wbFans: 1280, xhsFans: 560, dyFans: 46, blocked: [] };
+      if (!merged.account || typeof merged.account !== 'object') merged.account = _customLoad ? { wbFans: 0, xhsFans: 0, dyFans: 0, blocked: [] } : { wbFans: 1280, xhsFans: 560, dyFans: 46, blocked: [] };
       if (!Array.isArray(merged.account.blocked)) merged.account.blocked = [];
       ['wbFans', 'xhsFans', 'dyFans'].forEach(k => { if (typeof merged.account[k] !== 'number') merged.account[k] = k === 'wbFans' ? 1280 : k === 'xhsFans' ? 560 : 46; });
       if (!Array.isArray(merged.foodOrders)) merged.foodOrders = [];
@@ -1137,11 +1144,11 @@
       if (!merged.browser || typeof merged.browser !== 'object') merged.browser = clone(DEFAULT_STATE.browser);
       if (!Array.isArray(merged.browser.tabs) || !merged.browser.tabs.length) merged.browser.tabs = clone(DEFAULT_STATE.browser.tabs);
       if (!Array.isArray(merged.browser.history)) merged.browser.history = [];
-      if (!Array.isArray(merged.browser.bookmarks)) merged.browser.bookmarks = clone(DEFAULT_STATE.browser.bookmarks);
+      if (!Array.isArray(merged.browser.bookmarks)) merged.browser.bookmarks = _customLoad ? [] : clone(DEFAULT_STATE.browser.bookmarks);
       if (!Array.isArray(merged.browser.downloads)) merged.browser.downloads = [];
       if (!merged.browser.bbsExtra || typeof merged.browser.bbsExtra !== 'object') merged.browser.bbsExtra = {};
       if (!merged.browser.video || typeof merged.browser.video !== 'object') merged.browser.video = { id: '', playing: false, pos: 0 };
-      if (!Array.isArray(merged.files)) merged.files = seedFiles();
+      if (!Array.isArray(merged.files)) merged.files = _customLoad ? [] : seedFiles();
       if (!merged.permissions || typeof merged.permissions !== 'object') merged.permissions = {};
       if (!merged.notifMuted || typeof merged.notifMuted !== 'object') merged.notifMuted = {};
       if (!Array.isArray(merged.notifDismissed)) merged.notifDismissed = [];
@@ -1182,12 +1189,17 @@
       if (!merged.npcApple.dayCounts || typeof merged.npcApple.dayCounts !== 'object') merged.npcApple.dayCounts = {};
       if (!Array.isArray(merged.npcApple.notes)) merged.npcApple.notes = [];
       if (!Array.isArray(merged.npcGift.recentGifts)) merged.npcGift.recentGifts = [];
-      if (!Array.isArray(merged.sms) || merged.sms.length === 0) merged.sms = seedSms();
+      if (!Array.isArray(merged.sms)) merged.sms = [];
+      if (!_customLoad && merged.sms.length === 0) merged.sms = seedSms();
       if (!merged.music || typeof merged.music !== 'object') merged.music = { cur: null, playing: false, shared: [], charSong: '', lastDaily: '', pos: 0 };
       if (!Array.isArray(merged.music.shared)) merged.music.shared = [];
       if (typeof merged.music.pos !== 'number') merged.music.pos = 0;
       merged.weibo = normalizeWeibo(merged.weibo);
       merged.xhs = normalizeXhs(merged.xhs);
+      if (_customLoad && !(merged.world && merged.world._sanitizedV2)) {
+        try { merged.placeMemory = {}; } catch (e) {}
+        try { sanitizeCustomStateStrings(merged); } catch (e) {}
+      }
       backfillWhenData(merged);
       return merged;
     } catch (e) {
@@ -1268,6 +1280,81 @@
     for (const c of cities) { if (t.includes(c)) return c; }
     return '';
   }
+  function worldSourceText(s0) {
+    try {
+      const s = s0 || state; if (!s) return '';
+      const w = s.world || {}; const cp = s.cityPack || {};
+      const arr = [w.city, w.worldview, w.home, w.groupNames && w.groupNames.family, w.groupNames && w.groupNames.friends,
+        s.player && s.player.name, s.player && s.player.identity, s.player && s.player.job, s.player && s.player.hometown, s.player && s.player.background,
+        s.char && s.char.name, s.char && s.char.persona,
+        cp.cafe && cp.cafe.name, cp.studio && cp.studio.name, cp.street && cp.street.name, cp.river && cp.river.name, cp.park && cp.park.name,
+        cp.owners && cp.owners.cafe, cp.owners && cp.owners.studio, cp.owners && cp.owners.street];
+      (s.contacts || []).forEach(c => { if (c) arr.push(c.name, c.realName, c.relation, c.note, c.persona); });
+      (s.customGroups || []).forEach(g0 => { if (g0) { arr.push(g0.name); (g0.messages || []).forEach(m => { if (m) arr.push(m.text, m.author); }); } });
+      (s.player && Array.isArray(s.player.family) ? s.player.family : []).forEach(f => { if (f) arr.push(f.name, f.relation, f.desc); });
+      return arr.filter(Boolean).map(String).join('\n');
+    } catch (e) { return ''; }
+  }
+  function sanitizeWorldText(text, st) {
+    try {
+      if (typeof text !== 'string' || !text) return text;
+      const s = st || state;
+      if (!s || !isCustomWorld(s)) return text;
+      const source = worldSourceText(s);
+      if (!source) return text;
+      const keep = term => source.indexOf(term) >= 0;
+      const w = s.world || {}; const cp = s.cityPack || {};
+      const city = String(w.city || '').trim() || '本地';
+      const nm = (s.char && s.char.name) || '对方';
+      const pn = (s.player && s.player.name) || '你';
+      const place = (cp.street && cp.street.name) || (cp.river && cp.river.name) || city;
+      const cafe = (cp.cafe && cp.cafe.name) || '咖啡馆';
+      const studio = (cp.studio && cp.studio.name) || '工作间';
+      const park = (cp.park && cp.park.name) || '公园';
+      let t = String(text);
+      const rep = (re, val, guards) => { if (guards.some(g => keep(g))) return; t = t.replace(re, val); };
+      rep(/小柚/g, nm, ['小柚']);
+      rep(/沈知行|小沈/g, pn, ['沈知行', '小沈']);
+      rep(/杭州/g, city, ['杭州']);
+      rep(/西湖|断桥|河坊街/g, place, ['西湖', '断桥', '河坊街']);
+      rep(/野咖啡/g, cafe, ['野咖啡']);
+      rep(/房东王阿姨/g, '房东', ['房东王阿姨']);
+      rep(/陆野/g, '朋友', ['陆野']);
+      rep(/苏晴/g, '朋友', ['苏晴']);
+      rep(/陈默/g, '朋友', ['陈默']);
+      rep(/沈知夏/g, '家人', ['沈知夏']);
+      rep(/小满画室|画室/g, studio, ['小满画室', '画室']);
+      rep(/孤山公园/g, park, ['孤山']);
+      return t;
+    } catch (e) { return text; }
+  }
+  function sanitizeCustomStateStrings(s) {
+    if (!s || !isCustomWorld(s)) return;
+    try { if (s.world) s.world._sanitizedV2 = true; } catch (e) {}
+    const clean = v => sanitizeWorldText(v, s);
+    const walk = (obj, depth) => {
+      if (depth > 3 || obj == null) return obj;
+      if (typeof obj === 'string') return clean(obj);
+      if (Array.isArray(obj)) { for (let i = 0; i < obj.length; i++) obj[i] = walk(obj[i], depth + 1); return obj; }
+      if (typeof obj === 'object') {
+        const skip = { settings: 1, world: 1, cityPack: 1, player: 1 };
+        for (const k in obj) {
+          if (skip[k]) continue;
+          if (typeof obj[k] === 'string' || (obj[k] && typeof obj[k] === 'object' && depth < 3)) obj[k] = walk(obj[k], depth + 1);
+        }
+      }
+      return obj;
+    };
+    ['chat', 'contactChats', 'customGroups', 'groupChat', 'familyChat', 'moments', 'weibo', 'xhs', 'douyin', 'hot',
+      'wbMessages', 'xhsMessages', 'notes', 'sms', 'album', 'callLog', 'todos', 'bills', 'mailbox', 'files',
+      'placeLog', 'placeMemory', 'npcRel', 'npcWallets', 'events', 'mem', 'playerFacts', 'city', 'npcCircles', 'rumors', 'aftermaths', 'creator', 'phoneNotifs', 'orders', 'parcels', 'foodOrders', 'voicemails'].forEach(k => {
+      if (s[k] != null) s[k] = walk(s[k], 0);
+    });
+    if (s.npcs && typeof s.npcs === 'object') {
+      Object.keys(s.npcs).forEach(nm => { const n = s.npcs[nm]; if (!n) return; ['memories', 'heard'].forEach(k => { if (Array.isArray(n[k])) n[k].forEach(m => { if (m && typeof m.text === 'string') m.text = clean(m.text); }); }); });
+    }
+    if (s.char && Array.isArray(s.char.memories)) s.char.memories.forEach(m => { if (m && typeof m.text === 'string') m.text = clean(m.text); });
+  }
   function fixNames(s) {
     if (typeof s !== 'string' || !s) return s;
     try {
@@ -1279,7 +1366,7 @@
       if (cn && cn !== '小柚') t = t.split('小柚').join(cn);
       const city = (state && state.world && state.world.city) || '';
       if (city && city !== '杭州') t = t.split('杭州').join(city);
-      return t;
+      return sanitizeWorldText(t);
     } catch (e) { return s; }
   }
   function toast(msg, ms = 2200) {
@@ -1539,7 +1626,7 @@
   }
   function pushAssistant(text, opts) {
     const o = opts || {};
-    text = fixNames(text);
+    text = sanitizeWorldText(fixNames(text));
     try { text = npcTrimPhrase(state.char.name, text); } catch (e) {}
     state.chat.push({ role: 'assistant', text, time: fmtHM(state.clock), ts: state.clock });
     if (state.chat.length > 150) state.chat = state.chat.slice(-150);
@@ -2524,7 +2611,7 @@
         p = Math.max(0.05, Math.min(0.95, p));
         if (Math.random() < p) {
           saw.push(nm);
-          try { npcNote(nm, `看到${me}撤回了一条消息${recalledText ? '（撤回前像在说：「' + recalledText.slice(0, 18) + '」）' : ''}`); } catch (e) {}
+          try { npcRememberInteraction(nm, 'recall', `看到${me}撤回了一条消息${recalledText ? '（撤回前像在说：「' + recalledText.slice(0, 18) + '」）' : ''}`); } catch (e) {}
         }
       });
       if (!saw.length) return;
@@ -3356,6 +3443,7 @@
     if (typeof t !== 'string' || !t.trim()) return '';
     let out = stripActions(t);
     try { out = npcTrimPhrase(name, out); } catch (e) {}
+    out = sanitizeWorldText(out);
     return out;
   }
   function npcInnerPrompt(name, playerText) {
@@ -3452,6 +3540,59 @@
       npcMemTrim(n);
     }
     saveState();
+  }
+  /* ===== 统一 NPC 感知/记忆通道：撤回、语音、送礼、通话、视频等行为都写成同一个 NPC 私有记忆结构 ===== */
+  function npcDigestTranscript(transcript, otherName, maxLen) {
+    const list = (Array.isArray(transcript) ? transcript : []).filter(x => x && x.who !== 'sys' && String(x.text || '').trim());
+    const picks = list.slice(-6).map(x => {
+      const who = (x.who === 'me' || x.who === 'user') ? '玩家' : (otherName || '对方');
+      const tx = String(x.text || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+      return `${who}说「${tx}」`;
+    });
+    const out = picks.join('；');
+    const lim = maxLen || 96;
+    return out.length > lim ? out.slice(0, Math.max(10, lim - 1)) + '…' : out;
+  }
+  function npcRememberInteraction(name, kind, summary, opts) {
+    try {
+      const nm = String(name || '').trim(); if (!nm) return;
+      const o = opts || {};
+      const text0 = sanitizeWorldText(String(summary || '').trim()).slice(0, 78);
+      if (!text0) return;
+      npcNote(nm, text0, o.heardFrom);
+      const label = { recall: '撤回消息', voice: '语音', image: '图片', gift: '礼物', voice_call: '语音通话', video_call: '视频通话', pat: '拍一拍', photo: '截图' }[kind] || '互动';
+      npcEvent({ type: kind || 'interaction', where: o.where || label, actor: state.player.name || '玩家', text: text0.slice(0, 76), witnesses: [nm] });
+      try { saveState(); } catch (e2) {}
+    } catch (e) {}
+  }
+  function npcRememberCall(name, kind, transcript, durText) {
+    const dig = npcDigestTranscript(transcript, name, 62);
+    const head = kind === 'video' ? '和玩家视频通话' : '和玩家语音通话';
+    npcRememberInteraction(name, kind === 'video' ? 'video_call' : 'voice_call', head + (durText ? `（${durText}）` : '') + (dig ? '：' + dig : '，没说什么特别的'));
+  }
+  async function npcCallFollowup(name, isChar, id, kind, transcript, durText) {
+    const dig = npcDigestTranscript(transcript, name, 130);
+    let line = '';
+    try {
+      if (state.settings && state.settings.useLLM) {
+        line = await npcThink(name, `你们刚结束${kind === 'video' ? '视频通话' : '语音通话'}（${durText || ''}）。通话里说到：${dig || '没什么具体内容'}。`, {
+          user: '挂断后，以你的口吻补发一条微信，15~35字；可以自然提到刚才通话里的具体内容，不要复述整段，不要旁白。只输出消息文字。', maxTokens: 60
+        });
+      }
+    } catch (e) {}
+    if (!line) line = kind === 'video'
+      ? pick(['刚挂完，突然想起还没跟你说完。', '刚才看你那边还挺安静的，现在在忙吗？', '下次挑个更舒服的时间再打吧。'])
+      : pick(['刚挂完，突然想起还有句话没说。', '电话里没讲完的，回头再说。', '到了记得跟我说一声。']);
+    line = sanitizeWorldText(line || '');
+    if (!line) return;
+    if (isChar) {
+      if (activitySleeping()) return;
+      pushAssistant(line, { relation: 1 });
+      try { toast(`${state.char.name} 发来了一条消息`, 1800); } catch (e) {}
+    } else {
+      const c = id ? contactById(id) : (state.contacts || []).find(x => x && x.name === name);
+      if (c) notifyContact(c, line, 1200);
+    }
   }
   /* 雄英训练等 App 写入的训练记忆：带来源/权重/去重 id，便于在训练档案里单独展示 */
   function npcTrainingMem(name, text, opts) {
@@ -5409,8 +5550,10 @@
     videoCall.transcript = [];
     ov.classList.remove('hidden');
     const setSub = () => {
-      const lines = isChar ? ['小柚把镜头摆正了一点，背景是她熟悉的房间。', '「能看清你吗？我这边光线有点暗。」', '「今天过得怎么样呀，想听你说说话。」'] : ['对方找了个光线好点的位置，冲镜头笑了笑。', '「突然打视频，我都没来得及收拾一下。」', '「你那边今天天气怎么样？」'];
-      const _vt = pick(lines); $('#vc-sub').textContent = ''; if (videoCall && videoCall.connected) pushFeedLine('vc-feed', _vt, 'them');
+      const lines = isChar
+        ? [`${name}把镜头摆正了一点，背景是${name}熟悉的房间。`, '「能看清你吗？我这边光线有点暗。」', '「今天过得怎么样呀，想听你说说话。」']
+        : [`${name}找了个光线好点的位置，冲镜头笑了笑。`, '「突然打视频，我都没来得及收拾一下。」', '「你那边今天天气怎么样？」'];
+      const _vt = sanitizeWorldText(pick(lines)); $('#vc-sub').textContent = ''; if (videoCall && videoCall.connected) pushFeedLine('vc-feed', _vt, 'them');
     };
     const ring = delayMs(1200, 2200);
     setTimeout(() => {
@@ -5502,7 +5645,7 @@
     const fl = $('#screenshot-flash'); if (fl) { fl.classList.add('on'); setTimeout(() => fl.classList.remove('on'), 260); }
     pushFeedLine('vc-feed', '你截了一张图。', 'sys');
     toast('📸 已截图，保存到相册', 1600);
-    try { addMemoryEvent(`和${videoCall.name}视频时截了图`); } catch (e) {}
+    try { npcRememberInteraction(videoCall.name, 'photo', '视频通话时，玩家截了一张图'); } catch (e) {}
     vcAiReact('[动作] 对方刚刚截了一张图');
     saveState();
   }
@@ -5532,7 +5675,7 @@
     const b = $('#vc-rec');
     if (b) { b.classList.toggle('off', videoCall.recording); b.textContent = videoCall.recording ? '⏹ 停止录屏' : '⏺ 录屏'; }
     pushFeedLine('vc-feed', videoCall.recording ? '你开始录屏。' : '你停止了录屏。', 'sys');
-    if (!videoCall.recording) { try { addMemoryEvent(`和${videoCall.name}的视频通话录了屏`); } catch (e) {} toast('录屏已保存', 1500); }
+    if (!videoCall.recording) { try { npcRememberInteraction(videoCall.name, 'photo', '视频通话时，玩家录了屏'); } catch (e) {} toast('录屏已保存', 1500); }
   }
   function vcToAudio() {
     if (!videoCall) return;
@@ -5556,22 +5699,23 @@
     if (!v.connected) return;
     const dur = String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0');
     const msg = { role: 'system', text: `视频通话结束 · 通话时长 ${dur}`, time: fmtHM(state.clock), ts: state.clock };
+    let _vtr = [];
     try {
-      const _vtr = Array.isArray(v.transcript) ? v.transcript.filter(x => x.who !== 'sys').slice(-40) : [];
+      _vtr = Array.isArray(v.transcript) ? v.transcript.filter(x => x.who !== 'sys').slice(-40) : [];
       state.callLog.unshift({ name: v.name, time: fmtHM(state.clock), ts: state.clock, status: '视频通话', duration: dur, missed: false, video: true, transcript: _vtr });
       if (state.callLog.length > 20) state.callLog = state.callLog.slice(-20);
     } catch (e) {}
+    try { npcRememberCall(v.name, 'video', _vtr, dur); } catch (e) {}
     if (v.isChar) {
       state.chat.push(msg);
       if (state.chat.length > 150) state.chat = state.chat.slice(-150);
       renderChat(); renderWxList(); updateLockNotif();
-      if (!silent && Math.random() < 0.7) setTimeout(() => { if (!activitySleeping()) { pushAssistant(pick(['刚才看到你那边背景了，好像灯有点暗。', '挂啦？那你忙吧，晚上再聊。', '视频里看你气色还不错，我就放心了。'])); toast(`${state.char.name} 发来了一条消息`, 1800); } }, delayMs(1800, 3200));
+      if (!silent && Math.random() < 0.7) setTimeout(() => { try { npcCallFollowup(v.name, true, '', 'video', _vtr, dur); } catch (e) {} }, delayMs(1800, 3200));
     } else if (v.id && contactById(v.id)) {
       pushContactMsg(v.id, msg);
-      if (!silent && Math.random() < 0.65) setTimeout(() => { const c = contactById(v.id); if (c) notifyContact(c, pick(['刚挂完没说，今天看到你挺开心的。', '下次挑个灯亮一点的地方再打视频吧。', '行了，去忙吧，记得吃饭。']), 300); }, delayMs(1600, 3000));
+      if (!silent && Math.random() < 0.65) setTimeout(() => { try { npcCallFollowup(v.name, false, v.id, 'video', _vtr, dur); } catch (e) {} }, delayMs(1600, 3000));
     }
     state.stats.mood = clamp((state.stats.mood || 0) + 1, 0, 100);
-    addMemoryEvent(`和${v.name}打了一次视频通话`);
     updateStatsUI(); saveState();
   }
   function patPerson(c) {
@@ -5603,7 +5747,7 @@
   let meetCtx = null;
   function netMeetUser() {
     const ent = state.netChats && currentNetId ? state.netChats[currentNetId] : null;
-    return ent ? (NET_USERS.find(u => u.id === currentNetId) || (ent.user || null)) : null;
+    return ent ? (netUserById(currentNetId) || ent.user || null) : null;
   }
   function updateNetMeetBtn() {
     const btn = $('#net-meet');
@@ -5730,6 +5874,7 @@
     if (!(state.contacts || []).some(x => x && x.id === id)) return;
     if (typeof msg.text === 'string') msg.text = fixNames(msg.text);
     try { if (msg.role === 'assistant' && typeof msg.text === 'string') { const _cc = contactById(id); if (_cc) msg.text = npcTrimPhrase(_cc.name, msg.text); } } catch (e) {}
+    try { if (typeof msg.text === 'string' && msg.role !== 'user') msg.text = sanitizeWorldText(msg.text); } catch (e) {}
     if (!state.contactChats) state.contactChats = {};
     if (!state.contactChats[id]) state.contactChats[id] = [];
     const arr = state.contactChats[id];
@@ -6396,7 +6541,7 @@
       } catch (e) {}
       try {
         if (kind === 'xhs' && isMinePost(item) && fate !== 'flop' && fate !== 'limited' && Math.random() < 0.08) {
-          const vue = (NET_USERS || []).find(u => u.platform === 'xhs') || (NET_USERS || [])[0];
+          const vue = netPoolBase().find(u => u.platform === 'xhs') || netPoolBase()[0] || null;
           if (vue) {
             const fg = 40 + Math.floor(Math.random() * 80);
             creatorFansAdd(fg, 'repost');
@@ -6534,7 +6679,7 @@
   function scheduleNetizenReaction(kind, item) {
     if (!item || Math.random() > 0.72) return;
     const customs = Object.values(state.netCustom || {});
-    let pool = NET_USERS.concat(customs).filter(u => kind === 'moments' ? true : u.platform === kind);
+    let pool = netPoolBase().filter(u => kind === 'moments' ? true : u.platform === kind);
     if (!pool.length) return;
     const u = pick(pool);
     setTimeout(() => {
@@ -7456,7 +7601,7 @@
       city = worldCity(); job = '你的熟人'; interest = 'life';
     } else {
       try {
-        const u = (state.netCustom || {})[f.id] || (NET_USERS || []).find(x => x.id === f.id);
+        const u = (state.netCustom || {})[f.id] || ((typeof isCustomWorld === 'function' && isCustomWorld()) ? null : (NET_USERS || []).find(x => x.id === f.id));
         if (u) {
           if (u.archetype) interest = u.archetype;
           const d = (state.netDetails || {})[u.id] || u.detail || null;
@@ -8683,7 +8828,7 @@
       }
     } catch (e) {}
     const cu = Number(state.charUnread) || 0;
-    if (cu > 0) return { ico: '💬', sub: '还没看', text: (state.char && state.char.name || '小柚') + '发来 ' + cu + ' 条消息', app: 'wechat', chat: true };
+    if (cu > 0) return { ico: '💬', sub: '还没看', text: (state.char && state.char.name || '对方') + '发来 ' + cu + ' 条消息', app: 'wechat', chat: true };
     const rl = (state.rentLife && typeof state.rentLife === 'object') ? state.rentLife : null;
     if (rl) {
       if (rl.offer) return { ico: '🏠', sub: '租房', text: rl.offer.mode === 'sell' ? '房东说合同到期得搬走' : `房东提出续租，月租涨 ¥${rl.offer.raise}`, app: 'life', focus: '#rent-life-card' };
@@ -13328,7 +13473,7 @@
   /* ================= 网友：私信 / 加微信 / 主动打招呼 ================= */
   function netStore() {
     if (!state.netChats || typeof state.netChats !== 'object') state.netChats = {};
-    NET_USERS.forEach(u => {
+    (typeof isCustomWorld === 'function' && isCustomWorld() ? Object.values(state.netCustom || {}).filter(u => u && u.id) : NET_USERS).forEach(u => {
       if (!state.netChats[u.id]) state.netChats[u.id] = { msgs: [], unread: 0, added: false, wxId: '', askedWx: false, greetedAt: 0 };
       if (!Array.isArray(state.netChats[u.id].msgs)) state.netChats[u.id].msgs = [];
       if (typeof state.netChats[u.id].added !== 'boolean') state.netChats[u.id].added = false;
@@ -13378,16 +13523,19 @@
   }
   function netUserById(id) {
     if (!id) return null;
-    const base = NET_USERS.find(u => u.id === id);
-    if (base) return base;
-    return (state.netCustom || {})[id] || null;
+    const c = (state.netCustom || {})[id];
+    if (c) return c;
+    let cust = false; try { cust = typeof isCustomWorld === 'function' && isCustomWorld(); } catch (e) {}
+    if (cust) return null;
+    return NET_USERS.find(u => u.id === id) || null;
   }
   function netUserByName(name) {
-    const b = NET_USERS.find(u => u.name === name);
-    if (b) return b;
     const custom = state.netCustom || {};
     const id = Object.keys(custom).find(k => custom[k].name === name);
-    return id ? custom[id] : null;
+    if (id) return custom[id];
+    let cust = false; try { cust = typeof isCustomWorld === 'function' && isCustomWorld(); } catch (e) {}
+    if (cust) return null;
+    return NET_USERS.find(u => u.name === name) || null;
   }
   function netChatOf(id) {
     const store = netStore();
@@ -13657,7 +13805,7 @@
     const reqs = ensureFriendRequests();
     if (reqs.some(r => r.dir === 'in' && r.status === 'pending')) return null;
     if (Math.random() > 0.34) return null;
-    const pool = NET_USERS.filter(u => !netChatOf(u.id).added && !reqs.some(r => r.netId === u.id && r.status === 'pending'));
+    const pool = netPoolBase().filter(u => !netChatOf(u.id).added && !reqs.some(r => r.netId === u.id && r.status === 'pending'));
     if (!pool.length) return null;
     const u = pick(pool);
     return offerFriendRequest({ netId: u.id, name: u.name, avatar: u.avatar || u.name.slice(0, 1), color: u.color || '#64748b', note: pick(['刷到你好几次了，感觉挺投缘的，加个微信认识一下呀～', '同城的！看你发的日常好有意思，想交个朋友。', '在社区看到你说话好真实，能加个微信聊聊吗？']), relation: '网上刷到的同城网友' });
@@ -13741,7 +13889,7 @@
     netDMInFlight = true;
     try {
       const store = netStore();
-      const pool = NET_USERS.filter(u => {
+      const pool = netPoolBase().filter(u => {
         const e = store[u.id];
         if (!e || e.added) return false;
         const last = e.msgs[e.msgs.length - 1];
@@ -13931,17 +14079,12 @@
       return;
     }
     if (act === 'recall') {
+      const _raw = m.type === 'voice' ? (m.transcript || '[语音]') : (m.text || '');
       m.recalled = true;
       if (ctx.kind === 'char') renderChat(); else renderPersonChat();
       renderWxList(); saveState();
       toast('你撤回了一条消息', 1400);
-      if (ctx.kind === 'char' && Math.random() < 0.6) {
-        setTimeout(() => {
-          if (activitySleeping()) return;
-          pushAssistant(pick(['撤回了什么呀？我好像看到了哦。', '嗯？怎么撤回了，我还没看清呢。', '有什么话不能直说呀。']));
-          toast(`${state.char.name} 发来了一条消息`, 1800);
-        }, delayMs(1400, 2600));
-      }
+      try { npcOnPlayerRecall(ctx.kind === 'char' ? 'char' : 'person', _raw); } catch (e) {}
       return;
     }
     if (act === 'del') {
@@ -14377,11 +14520,26 @@
   }
 
   /* ================= 礼物 ================= */
+  let giftTarget = 'char';
+  function giftTargetInfo() {
+    if (giftTarget && giftTarget !== 'char') {
+      const c = contactById(giftTarget);
+      if (c) return { isChar: false, id: c.id, name: c.name, c };
+    }
+    return { isChar: true, id: 'char', name: state.char.name || '对方', c: null };
+  }
+  function openGiftPane(target) {
+    giftTarget = (target && target !== 'char' && contactById(target)) ? target : 'char';
+    renderGiftGrid();
+    const p = $('#wx-gift-pane'); if (p) p.classList.remove('hidden');
+  }
   function renderGiftGrid() {
     const grid = $('#wx-gift-grid');
     if (!grid) return;
+    const t = giftTargetInfo();
     const hint = $('#wx-gift-hint');
-    if (hint) hint.textContent = `余额 ¥${state.money.toFixed(2)} · 不用太贵，她用得上就好`;
+    if (hint) hint.textContent = `余额 ¥${state.money.toFixed(2)} · 送给${t.name}，挑一份合适的吧`;
+    const title = $('#wx-gift-title'); if (title) title.textContent = `送给${t.name}的礼物`;
     grid.innerHTML = GIFT_LIST.map(g => `
       <div class="gift-card" data-gift="${g.id}">
         <div class="g-ico">${g.emoji}</div>
@@ -14390,24 +14548,65 @@
         <div class="g-price">¥${g.price}</div>
       </div>`).join('');
   }
-  function giveGift(id) {
+  async function giveGift(id) {
     const g = giftById(id);
     if (!g) return;
-    if (state.money < g.price) return toast('余额不够了，先接个稿吧');
+    const t = giftTargetInfo();
+    if (state.money < g.price) return toast('余额不够了');
     state.money -= g.price;
     addBill(`礼物 · ${g.name}`, -g.price, g.emoji);
     if (!Array.isArray(state.gifts)) state.gifts = [];
-    state.gifts.push({ id: g.id, name: g.name, emoji: g.emoji, day: dayKey(state.clock) });
-    state.char.relation = clamp((state.char.relation || 0) + 3, 0, 100);
-    addMemoryFact(`你送过她${g.name}`);
-    addMemoryEvent(`你把${g.name}送给了她`);
+    state.gifts.push({ id: g.id, name: g.name, emoji: g.emoji, day: dayKey(state.clock), to: t.name });
+    if (t.isChar) {
+      state.char.relation = clamp((state.char.relation || 0) + 3, 0, 100);
+    } else if (t.c) {
+      const rr = relOf(t.c.id);
+      rr.score = clamp((rr.score || 0) + 3, 0, 100);
+      rr.upset = Math.max(0, (rr.upset || 0) - 4);
+      rr.lastUserTs = state.clock;
+    }
+    if (t.isChar) {
+      try { addMemoryFact(`你送过${t.name}${g.name}`); } catch (e) {}
+      try { addMemoryEvent(`送${t.name}一份${g.name}`); } catch (e) {}
+    }
+    try { npcRememberInteraction(t.name, 'gift', `玩家送了你一份礼物：${g.emoji}${g.name}，你收下了`); } catch (e) {}
     renderAlipay(); updateStatsUI();
     $('#wx-gift-pane').classList.add('hidden');
-    state.chat.push({ role: 'system', text: `你送出了一份礼物：${g.emoji} ${g.name}`, time: fmtHM(state.clock), ts: state.clock });
-    renderChat();
-    setTimeout(() => { if (!activitySleeping()) pushAssistant(g.line); }, 1800);
-    saveState();
-    toast(`${state.char.name} 收到了你的礼物`, 2000);
+    const sysMsg = { role: 'system', text: `你送给了${t.name}一份礼物：${g.emoji} ${g.name}`, time: fmtHM(state.clock), ts: state.clock };
+    if (t.isChar) {
+      state.chat.push(sysMsg);
+      if (state.chat.length > 150) state.chat = state.chat.slice(-150);
+      renderChat();
+    } else if (t.c) {
+      pushContactMsg(t.c.id, sysMsg);
+    }
+    renderWxList(); saveState();
+    toast(`${t.name} 收到了你的礼物`, 1800);
+    const targetId = t.id, targetName = t.name, isChar = t.isChar;
+    setTimeout(async () => {
+      let line = '';
+      try {
+        if (state.settings && state.settings.useLLM) {
+          line = await npcThink(targetName, `玩家送了你一份礼物：${g.emoji}${g.name}（${g.desc}）。`, {
+            user: '请以你的身份自然回应收到礼物，10~35字，口语化；可以表达喜欢或不好意思，符合你们的关系与你的性格；不要旁白。只输出消息文字。',
+            maxTokens: 60
+          });
+        }
+      } catch (e) {}
+      line = sanitizeWorldText(line || g.line);
+      if (isChar) {
+        if (activitySleeping()) return;
+        pushAssistant(line, { relation: 1 });
+        try { toast(`${state.char.name} 发来了一条消息`, 1800); } catch (e) {}
+      } else {
+        const c = contactById(targetId);
+        if (c) {
+          pushContactMsg(c.id, { role: 'assistant', text: line, time: fmtHM(state.clock), ts: state.clock }, { incoming: true });
+          const open = currentApp === 'wechat' && currentPersonId === c.id && !$('#wx-person-pane').classList.contains('hidden');
+          if (!open) toast(`${c.name} 发来了一条消息`, 1600);
+        }
+      }
+    }, delayMs(900, 1600));
   }
 
   /* ================= 纪念日 / 生日 ================= */
@@ -15959,10 +16158,10 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     const wxCardMeetBtn = $('#wx-card-meet'); if (wxCardMeetBtn) wxCardMeetBtn.addEventListener('click', () => { try { const id = currentContactId || currentPersonId; planMeetWith(id); } catch (e) {} });
     $('#wx-menu-gift').addEventListener('click', () => {
       $('#wx-chat-menu').classList.add('hidden');
-      renderGiftGrid();
-      $('#wx-gift-pane').classList.remove('hidden');
+      openGiftPane('char');
     });
-    $('#wx-gift-back').addEventListener('click', () => $('#wx-gift-pane').classList.add('hidden'));
+    $('#wx-gift-back').addEventListener('click', () => { $('#wx-gift-pane').classList.add('hidden'); giftTarget = 'char'; });
+    const pgBtn = $('#wx-person-gift'); if (pgBtn) pgBtn.addEventListener('click', () => { if (currentPersonId) openGiftPane(currentPersonId); });
     $('#wx-gift-grid').addEventListener('click', e => {
       const card = e.target.closest('[data-gift]');
       if (card) giveGift(card.dataset.gift);
@@ -17698,6 +17897,7 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
   function pushFeedLine(boxId, text, who) {
     const box = document.getElementById(boxId);
     if (!box) return;
+    try { text = sanitizeWorldText(String(text || '')); } catch (e) {}
     const d = document.createElement('div');
     d.className = 'cf-line ' + (who === 'me' ? 'cf-me' : who === 'sys' ? 'cf-sys' : 'cf-them');
     d.textContent = text;
@@ -17721,7 +17921,7 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
         sys = `${_pcx ? _pcx.text : ('你是' + name + '。')}\n你正在和${state.player.name}通电话，请用口语、简短（10到25字）地回应，只输出你说的话，不要动作、神态或括号描写。${hist ? '\n通话记录：\n' + hist : ''}`;
       }
       const t = await llmComplete(sys, text ? `电话里对方说：${text}` : '请先开口说第一句。', 120);
-      if (t) return npcTrimPhrase(name, stripActions(t));
+      if (t) return sanitizeWorldText(npcTrimPhrase(name, stripActions(t)));
     } catch (e) {}
     if (cx.role) {
       if (/快递|外卖/.test(cx.role + cx.intent)) return pick(['好的，那我放门口/驿站了，您记得拿。', '行，那我一会儿再送一趟。', '好的，知道了，谢谢您。']);
@@ -17850,6 +18050,7 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     const _transcript = Array.isArray(callState.transcript) ? callState.transcript.filter(x => x.who !== 'sys').slice(-40) : [];
     state.callLog.unshift({ name: nm, time: fmtHM(state.clock), ts: state.clock, status: answered ? '已接通' : (reason || '未接听'), duration: answered ? fmtCallDur(durSec) : '', missed: !answered, transcript: _transcript });
     if (state.callLog.length > 20) state.callLog = state.callLog.slice(-20);
+    try { if (isChar || c) { if (answered) npcRememberCall(nm, 'voice', _transcript, fmtCallDur(durSec)); else npcRememberInteraction(nm, 'voice_call', '玩家给你打了语音通话，但你没有接到'); } } catch (e) {}
     if (answered && isChar) {
       state.chat.push({ role: 'system', text: `语音通话结束 · 通话时长 ${fmtCallDur(durSec)}`, time: fmtHM(state.clock), ts: state.clock });
       if (state.chat.length > 150) state.chat = state.chat.slice(-150);
@@ -17860,13 +18061,17 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     if (answered) {
       if (isChar) state.char.relation = clamp(state.char.relation + 1, 0, 100);
       else if (c) { bumpRel(c.id, 1); const rr = relOf(c.id); rr.upset = Math.max(0, rr.upset - 4); rr.lastUserTs = state.clock; }
+      const _callDigest = _transcript;
+      const _cb = c ? c.id : '';
       if (durSec < 12) {
         if (isChar) {
-          if (Math.random() < 0.75) setTimeout(() => { if (!activitySleeping()) { pushAssistant(pick(['怎么突然挂了？……是不是不方便说话。', '喂，就这么挂啦？我还想再讲两句呢。', '刚挂就有点后悔，其实还没听够你的声音。'])); toast(`${state.char.name} 发来了一条消息`, 2200); } }, delayMs(2200, 4200));
-        } else if (c) notifyContact(c, pick(['怎么突然挂了？是不是不太方便。', '喂，挂这么快，我话还没说完呢。']), delayMs(1500, 3000));
+          if (Math.random() < 0.75) setTimeout(() => { try { npcCallFollowup(nm, true, '', 'voice', _callDigest, fmtCallDur(durSec)); } catch (e) {} }, delayMs(2200, 4200));
+        } else if (c) {
+          setTimeout(() => { try { npcCallFollowup(nm, false, _cb, 'voice', _callDigest, fmtCallDur(durSec)); } catch (e) {} }, delayMs(1500, 3000));
+        }
       } else if (Math.random() < 0.45) {
-        if (isChar) setTimeout(() => { if (!activitySleeping()) { pushAssistant(pick(['挂了电话，屋里一下安静下来了。', '刚才忘了说——今天能听见你声音，挺开心的。', '电话里说了一半的话，我还是想再说一遍。'])); toast(`${state.char.name} 发来了一条消息`, 2200); } }, delayMs(2500, 5000));
-        else if (c) notifyContact(c, pick(['刚才电话里忘了说，到家/到哪儿了记得跟我说一声。', '挂了才发现还有句话没说。']), delayMs(1800, 3200));
+        if (isChar) setTimeout(() => { try { npcCallFollowup(nm, true, '', 'voice', _callDigest, fmtCallDur(durSec)); } catch (e) {} }, delayMs(2500, 5000));
+        else if (c) setTimeout(() => { try { npcCallFollowup(nm, false, _cb, 'voice', _callDigest, fmtCallDur(durSec)); } catch (e) {} }, delayMs(1800, 3200));
       }
     } else {
       if (isChar) {
@@ -20823,16 +21028,22 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
       ? { role: 'user', type: 'image', grad: payload.grad, emoji: payload.emoji, svg: payload.svg, prompt: payload.prompt, text: '[图片]', time: fmtHM(state.clock), ts: state.clock }
       : { role: 'user', type: 'voice', duration: payload.duration, transcript: payload.transcript, text: '[语音]', time: fmtHM(state.clock), ts: state.clock };
     state.chat.push(msg);
+    try {
+      if (kind === 'voice') npcRememberInteraction(state.char.name, 'voice', `玩家发来一条 ${payload.duration} 秒语音：${payload.transcript || '想你了'}`);
+      else npcRememberInteraction(state.char.name, 'image', `玩家发来一张图片：${payload.prompt || payload.emoji}`);
+    } catch (e) {}
     renderChat(); renderWxList(); saveState();
     chatBusy = true;
     setTyping(true, '对方正在输入...');
     await new Promise(res => setTimeout(res, delayMs(900, 1600)));
     let reply = '';
     try {
-      if (kind === 'image') reply = await llmComplete(`你是${state.char.name}，${state.char.persona}。玩家给你发了一张图片，画面大概是：${payload.prompt || payload.emoji}。请用角色口吻简短回应，15到35字，只输出回复。`, '请回复。', 200);
-      else reply = await llmComplete(`你是${state.char.name}，${state.char.persona}。玩家给你发了一条 ${payload.duration} 秒的语音，说了句“${payload.transcript || '想你了'}”。请用角色口吻简短回应，15到35字，只输出回复。`, '请回复。', 200);
+      if (state.settings && state.settings.useLLM) {
+        const scene = kind === 'image' ? `玩家给你发来一张图片，画面大概是：${payload.prompt || payload.emoji}。` : `玩家给你发来一条 ${payload.duration} 秒的语音，说了句“${payload.transcript || '想你了'}”。`;
+        reply = await npcThink(state.char.name, scene, { user: '请用你的口吻简短回应，15到35字，贴合你们的关系和刚才的内容，只输出回复。', maxTokens: 70 });
+      }
     } catch (e) {}
-    if (!reply) reply = kind === 'image' ? pick(['这张图好好看！是你拍的吗？', '哇，我喜欢这个画面～', '收到图片啦，存下来当壁纸。']) : pick(['听到你的声音啦，嘿嘿。', '语音收到～今天也要开心呀。', '嗯嗯，我听着呢。']);
+    reply = sanitizeWorldText(reply || (kind === 'image' ? pick(['这张图好好看！是你拍的吗？', '哇，我喜欢这个画面～', '收到图片啦，存下来当壁纸。']) : pick(['听到你的声音啦，嘿嘿。', '语音收到～今天也要开心呀。', '嗯嗯，我听着呢。'])));
     setTyping(false);
     state.chat.push({ role: 'assistant', text: reply, time: fmtHM(state.clock), ts: state.clock });
     state.char.relation = clamp(state.char.relation + 1, 0, 100);
@@ -20847,6 +21058,10 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
       ? { role: 'user', type: 'image', grad: payload.grad, emoji: payload.emoji, svg: payload.svg, prompt: payload.prompt, text: '[图片]', time: fmtHM(state.clock), ts: state.clock }
       : { role: 'user', type: 'voice', duration: payload.duration, transcript: payload.transcript, text: '[语音]', time: fmtHM(state.clock), ts: state.clock };
     pushContactMsg(c.id, msg);
+    try {
+      if (kind === 'voice') npcRememberInteraction(c.name, 'voice', `玩家发来一条 ${payload.duration} 秒语音：${payload.transcript || '想你了'}`);
+      else npcRememberInteraction(c.name, 'image', `玩家发来一张图片：${payload.prompt || payload.emoji}`);
+    } catch (e) {}
     const typing = $('#wx-person-typing'); if (typing) typing.classList.remove('hidden');
     const hint = kind === 'image' ? `玩家发来一张图片，内容大概是：${payload.prompt || payload.emoji}` : `玩家发来一条 ${payload.duration} 秒的语音：${payload.transcript || '想你了'}`;
     const reply = await generateContactReply(c, hint);
@@ -21032,7 +21247,7 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     }
     const ml = $('#dy-msg-list');
     if (ml) {
-      const netIds = NET_USERS.filter(u => u.platform === 'douyin').map(u => u.id).concat(Object.keys(state.netCustom || {}).filter(k => (state.netCustom[k].platform === 'douyin')));
+      const netIds = netPoolBase().filter(u => u.platform === 'douyin').map(u => u.id);
       const netHtml = netIds.map(id => {
         const u = netUserById(id); if (!u) return '';
         const ent = netChatOf(id);
@@ -21073,7 +21288,7 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     if (!(state.settings && state.settings.useLLM)) { loadMoreDouyinLocal(); return; }
     dyLoadingMore = true;
     try {
-      const authors = [state.char.name, ...(state.contacts || []).filter(c => !c.isChar).map(c => c.name), ...NET_USERS.filter(u => u.platform === 'douyin').map(u => u.name), '柜柜图鉴君'].filter(Boolean);
+      const authors = [state.char.name, ...(state.contacts || []).filter(c => !c.isChar).map(c => c.name), ...netPoolBase().filter(u => u.platform === 'douyin').map(u => u.name), '柜柜图鉴君'].filter(Boolean);
       const sys = `你在为生活模拟游戏里的抖音生成 3 条推荐短视频。世界观：${worldViewText() || '现代都市'}；城市：${worldCity()}；可用作者（只能从中选）：${authors.slice(0, 11).join('、')}；玩家：${state.player.name}。这个世界流行手机游戏《口袋柜柜》：${mhaAppBriefText().slice(0, 220)}…… 3 条里最多 1 条可以是柜柜相关（投喂反应、新秀杯、收服实况）。只输出 JSON 数组：[{"author":"作者名","text":"视频字幕/文案，20字内","emoji":"一个emoji","music":"BGM/原声名","likes":数字,"comments":[{"author":"评论者名字","text":"评论10字内"},{"author":"评论者名字","text":"评论"}]}]。内容要贴合世界观和城市，别套固定模板。`;
       const raw = await llmComplete(sys, '生成抖音推荐视频', 900);
       const arr = parseLooseArray(raw) || [];
@@ -21101,7 +21316,7 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
       { name: '奶茶脑袋', color: '#fb923c' },
       { name: '阿岛', color: '#3b82f6' },
       { name: _cw ? ((_fr[1] && _fr[1].name) || (_fr[0] && _fr[0].name) || '朋友') : '苏晴', color: '#8b5cf6' },
-      ...NET_USERS.filter(u => u.platform === 'douyin').map(u => ({ name: u.name, color: String(u.color || '').startsWith('#') ? u.color : '#8b5cf6' }))
+      ...netPoolBase().filter(u => u.platform === 'douyin').map(u => ({ name: u.name, color: String(u.color || '').startsWith('#') ? u.color : '#8b5cf6' }))
     ];
     const templates = [
       ['今天也在认真生活呀～', '🌤️', 'linear-gradient(160deg,#60a5fa,#1d4ed8)', '日常碎片 · 轻音乐'],
@@ -21781,11 +21996,76 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     const tod = d.getHours() * 3600000 + d.getMinutes() * 60000;
     return realMidnight(Date.now()) + Math.min(Math.max(tod, 8 * 3600000), 21 * 3600000);
   }
-  function freshState() {
+  function freshState(opts) {
+    const custom = !!(opts && opts.custom);
     const fresh = clone(DEFAULT_STATE);
     fresh.clock = freshClockTs();
     fresh.timeV2 = true;
     fresh.pendingFestivalMakeup = [];
+    if (custom) {
+      /* 自定义开局：不调用任何固定世界 seeder，先造一份干净的空白手机框架，内容全部由世界包写入 */
+      fresh.chat = [];
+      fresh.weibo = []; fresh.xhs = []; fresh.moments = []; fresh.hot = [];
+      fresh.wbMessages = []; fresh.xhsMessages = []; fresh.groupChat = []; fresh.familyChat = [];
+      fresh.contacts = []; fresh.contactChats = {}; fresh.contactUnread = {}; fresh.charUnread = 0;
+      fresh.xhsProfiles = {}; fresh.wbProfiles = {}; fresh.hotDiscussions = {}; fresh.customGroups = [];
+      fresh.douyin = []; fresh.mhaSocialSeeded = true;
+      fresh.photos = []; fresh.netChats = {}; fresh.netCustom = {}; fresh.dyFollowing = []; fresh.netAsked = {};
+      fresh.alarms = []; fresh.events = []; fresh.orders = []; fresh.lastContactProactive = {}; fresh.lastContactPost = {};
+      fresh.album = []; fresh.notes = []; fresh.callLog = []; fresh.todos = []; fresh.sms = [];
+      fresh.mailbox = []; fresh.mailUnread = 0; fresh.files = []; fresh.fileSeq = 1;
+      fresh.bills = [];
+      fresh.browser = { tabs: [{ id: 'tab_1', title: '新标签页', url: 'sim://home', hist: ['sim://home'], hi: 0 }], active: 'tab_1', seq: 2, history: [], bookmarks: [], downloads: [], incognito: false, cart: 0, bbsExtra: {}, video: { id: '', playing: false, pos: 0 } };
+      fresh.char = {
+        name: '', relation: 35, memories: [],
+        life: { lastShareAt: 0, lastAwayAt: 0, awayUntil: 0, awayReason: '', sharesDay: '', sharesToday: 0, moodDay: '' },
+        persona: ''
+      };
+      fresh.mem = { facts: [], events: [], promises: [], pending: 0, lastAt: 0 };
+      fresh.rel = {}; fresh.lastSeen = 0;
+      fresh.meta = { meetTs: Date.now(), lastAnniv: '', birthdayWish: '' };
+      fresh.story = null; fresh.storyLastStart = 0; fresh.storyCooldownUntil = 0; fresh.storyUsed = []; fresh.storyEnded = null;
+      fresh.customStory = null; fresh.customStoryLastStart = 0; fresh.customStoryCooldownUntil = 0; fresh.customStoryUsed = []; fresh.customStoryEnded = null; fresh.customStoryStarting = false;
+      fresh.groupAmbientDay = {}; fresh.charLastRecall = 0; fresh.pendingMissedCall = false;
+      fresh.commission = null; fresh.commissionOffers = [];
+      const _rd = new Date();
+      fresh.rent = { lastMonth: _rd.getFullYear() + '-' + (_rd.getMonth() + 1), remindMonth: '', debt: 0 };
+      fresh.huajia = { threads: [], lastNew: '' };
+      fresh.battery = 78; fresh.battWarnDay = ''; fresh.askedFacts = {}; fresh.crisis = null; fresh.rainDay = ''; fresh.charSulkDay = ''; fresh.charIncome = null;
+      fresh.gifts = []; fresh.receivedGifts = []; fresh.npcWallets = {};
+      fresh.npcGift = { lastDay: '', lastGiftTs: 0, recentGifts: [] };
+      fresh.npcApple = { season: '', sent: {}, dayCounts: {}, lastTryHourKey: '', notes: [], usedIntros: [], stickers: [], usedCombos: [], lastTs: 0 };
+      fresh.music = { cur: null, playing: false, shared: [], charSong: '', lastDaily: '', pos: 0 };
+      fresh.following = []; fresh.pendingReply = false; fresh.openingDone = false;
+      fresh.badges = { wechat: 0, weibo: 0, xhs: 0, moments: 0 };
+      fresh.rumors = []; fresh.aftermaths = []; fresh.npcCircles = []; fresh.npcRel = {};
+      fresh.recentDeleted = []; fresh.photosOriginal = {}; fresh.galleryEdits = {}; fresh.clipboard = []; fresh.searchHistory = [];
+      fresh.placeId = 'home'; fresh.placeVisits = {}; fresh.placeNpcTalks = {}; fresh.placeMeet = null; fresh.placeDialogue = null; fresh.placeLog = []; fresh.placeLastDay = '';
+      fresh.subs = []; fresh.unpaidSubs = []; fresh.rateAppeals = []; fresh.brandOffers = []; fresh.lastBrandDay = '';
+      fresh.steps = { day: '', today: 0, total: 0, goal: 6000, history: [] }; fresh.readFavs = [];
+      fresh.folders = []; fresh.desktopHidden = []; fresh.cache = { wechatKB: 1280000, appKB: 1840000 }; fresh.groupTools = {};
+      fresh.jobs = { skills: {}, history: [], totalShifts: 0, totalEarned: 0 }; fresh.permissions = {}; fresh.notifMuted = {}; fresh.notifDismissed = [];
+      fresh.recorder = { recording: false, startTs: 0 };
+      fresh.city = { joined: [], buddies: {}, chats: {}, perks: {}, activityDay: '' };
+      fresh.drafts = { char: '' }; fresh.queuedContactReplies = {}; fresh.queuedNetReplies = {};
+      fresh.lifeEvents = []; fresh.lifeFlags = {}; fresh.lastLifeDay = ''; fresh.lastMoodNoticeDay = ''; fresh.lateNightDay = ''; fresh.lastLateNoticeDay = '';
+      fresh.pendingLoan = null; fresh.otherChat = { day: '', n: 0, jealousAt: 0 }; fresh.lastCareDay = ''; fresh.lastSocialDay = ''; fresh.invited = {};
+      fresh.playerFacts = []; fresh.cityPack = null; fresh.rumorDmDay = ''; fresh.circleDay = ''; fresh.npcRelTickDay = ''; fresh.rumorHeardClean = false;
+      fresh.account = { wbFans: 0, xhsFans: 0, dyFans: 0, blocked: [] };
+      fresh.meetups = []; fresh.conflict = null; fresh.phoneNotifs = []; fresh.parcels = []; fresh.foodOrders = []; fresh.trips = [];
+      fresh.placeSvc = { wifi: {}, orders: [], sharedTo: '', sharedPlace: '', session: null };
+      fresh.worldBrief = null; fresh.bank = { savings: 0, goal: 3000, autoSave: false, interestMonth: '', interestTotal: 0 };
+      fresh.home = { fridge: { egg: 0, veg: 0, meat: 0, noodle: 0 }, lunchbox: false, lunchboxDay: '', roommateNote: '', landlordNote: '', lastHomeNoteDay: '' };
+      fresh.body = { sleepDebt: 0, cold: 0, eyeDrops: 1, solution: 1, coldMeds: 1, lastSleepDay: '', lateNightCount: 0 };
+      fresh.passes = { transitMonth: '', bikeMonth: '' };
+      fresh.yeb = { amount: 0, history: [], total: 0, lastDay: '' };
+      fresh.charLastRecall = 0; fresh.rentLife = null; fresh.socialUnread = 0; fresh.hotLastReversalDay = dayKey(fresh.clock);
+      fresh.creator = null; fresh.storyStarting = false;
+      fresh.installedApps = Array.isArray(fresh.installedApps) ? fresh.installedApps : ['calc', 'mha'];
+      fresh.settings = Object.assign({}, fresh.settings, { quick: Object.assign({}, fresh.settings.quick || {}), notif: Object.assign({}, fresh.settings.notif || {}) });
+      backfillWhenData(fresh);
+      return fresh;
+    }
     fresh.weibo = normalizeWeibo(seedWeibo());
     fresh.xhs = normalizeXhs(seedXhs());
     fresh.moments = seedMoments();
@@ -22353,6 +22633,13 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
       openingMessage: String(data.openingMessage || '你好呀～').slice(0, 120),
       charPost: String(data.charPost || '今天心情不错。').slice(0, 120)
     };
+    pendingOnboarding.worldPack = normalizeWorldPack({}, pendingOnboarding);
+    try {
+      const _ld = $('#ob-loading');
+      if (_ld) { _ld.classList.remove('hidden'); _ld.style.color = ''; _ld.textContent = 'AI 正在生成手机初始内容（朋友圈、热搜、短信等）…'; }
+      await new Promise(r => setTimeout(r, 30));
+      pendingOnboarding.worldPack = await generateWorldPackData(pendingOnboarding);
+    } catch (e) {}
     $('#ob-loading').classList.add('hidden');
     $('#ob-loading').style.color = '';
     btn.disabled = false;
@@ -22362,6 +22649,16 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     const p = pendingOnboarding;
     if (!p) return;
     const relTxt = r => r < 30 ? '刚认识，还客气' : r < 50 ? '已经聊过几次，慢慢熟了' : r < 70 ? '朋友以上，有点默契' : '已经很亲近了';
+    const wp = (p.worldPack && typeof p.worldPack === 'object') ? normalizeWorldPack(p.worldPack, p) : normalizeWorldPack({}, p);
+    p.worldPack = wp;
+    const wpItems = [];
+    Object.keys(WP_LABELS).forEach(cat => {
+      (wp[cat] || []).forEach((item, idx) => {
+        wpItems.push(`<div style="display:flex;gap:6px;align-items:flex-start;padding:2px 0"><span style="flex:none;opacity:.6;min-width:36px">${WP_LABELS[cat]}</span><span style="flex:1;min-width:0;word-break:break-word">${esc(wpItemText(cat, item))}</span><button type="button" data-wp-del="${cat}:${idx}" style="flex:none;border:none;background:transparent;color:#fca5a5;font-size:12px;cursor:pointer;padding:0 2px">✕</button></div>`);
+      });
+    });
+    const wpListHtml = wpItems.join('') || '<div style="opacity:.6">暂无内容，点下面重新生成</div>';
+    const wpSummary = Object.keys(WP_LABELS).map(cat => `${WP_LABELS[cat]} ${(wp[cat] || []).length}`).join(' · ');
     $('#ob-preview').innerHTML = `
       <div style="font-size:12px;color:#9aa0a6;margin-bottom:6px">AI 已生成开局，下面可以自己微调，改完点「用这个开局开始」。</div>
       <div class="ob-field"><label>你的名字</label><input id="ob-edit-name" value="${esc(p.playerName)}" maxlength="12"></div>
@@ -22385,11 +22682,27 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
       <div class="ob-field"><label>成长背景</label><textarea id="ob-edit-background" rows="4">${esc(p.playerBackground || '')}</textarea></div>
       <div><b>成长时间线：</b>${(p.timeline || []).length} 个阶段</div>
       <div class="ob-field"><label>家人群名（留空则不显示默认家人群）</label><input id="ob-edit-famg" value="${esc(p.familyGroupName || '')}" maxlength="16"></div>
-      <div class="ob-field"><label>好友群名（留空则不显示默认好友群）</label><input id="ob-edit-frig" value="${esc(p.friendsGroupName || '')}" maxlength="16"></div>`;
+      <div class="ob-field"><label>好友群名（留空则不显示默认好友群）</label><input id="ob-edit-frig" value="${esc(p.friendsGroupName || '')}" maxlength="16"></div>
+      <div class="ob-field"><label>手机初始内容（可点 ✕ 删除，不满意可重新生成）</label>
+        <div style="font-size:11.5px;opacity:.78;margin-bottom:5px">${esc(wpSummary)}</div>
+        <div id="ob-wp-list" style="max-height:230px;overflow:auto;border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:6px 8px;font-size:12px;line-height:1.5">${wpListHtml}</div>
+        <button type="button" class="ob-btn ghost" id="ob-wp-regen" style="margin-top:7px">🔄 重新生成手机内容</button>
+      </div>`;
     $('#ob-preview').classList.remove('hidden');
     $('#ob-custom-start-row').classList.remove('hidden');
     const rel = $('#ob-edit-relation');
     if (rel) rel.addEventListener('input', () => { const l = $('#ob-rel-label'); if (l) l.textContent = relTxt(Number(rel.value)); });
+    const _wpBox = $('#ob-preview');
+    _wpBox.querySelectorAll('[data-wp-del]').forEach(btn => btn.addEventListener('click', () => {
+      try {
+        collectCustomEdits();
+        const parts = String(btn.dataset.wpDel || '').split(':');
+        const arr = p.worldPack && p.worldPack[parts[0]];
+        if (Array.isArray(arr)) arr.splice(Number(parts[1]), 1);
+        renderCustomPreview();
+      } catch (e) {}
+    }));
+    const _wpRg = $('#ob-wp-regen'); if (_wpRg) _wpRg.addEventListener('click', () => { try { regenPendingWorldPack(); } catch (e) {} });
   }
   function collectCustomEdits() {
     const p = pendingOnboarding; if (!p) return;
@@ -22437,6 +22750,173 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
       return rep(obj);
     };
     ['weibo', 'xhs', 'moments', 'groupChat', 'wbMessages', 'xhsMessages'].forEach(k => { s[k] = walk(s[k]); });
+  }
+  /* ===== 自定义世界包：开局一次生成、预览可删/重生成、启动时直接写入，不再进手机后偷偷覆盖 ===== */
+  const WP_LABELS = { moments: '朋友圈', weibo: '微博', xhs: '小红书', douyin: '抖音', hot: '热搜', notes: '便签', sms: '短信', bookmarks: '书签', music: '音乐', todos: '待办' };
+  function wpCleanText(t, g) {
+    let x = String(t == null ? '' : t).replace(/\s+/g, ' ').trim();
+    if (!x) return '';
+    const gg = g || {};
+    const ctx = [gg.city, gg.worldview, gg.charName, gg.charPersona, gg.playerName, gg.playerIdentity, gg.playerJob, gg.playerBackground,
+      ...((gg.family || []).flatMap(f => [f.name, f.relation, f.desc])),
+      ...((gg.friends || []).flatMap(f => [f.name, f.relation, f.desc])),
+      ...((gg.groups || []).flatMap(gr => [gr.name, ...(gr.members || []), ...((gr.messages || []).map(m => m && m.text))]))].filter(Boolean).join(' ');
+    const keep = term => ctx.indexOf(term) >= 0;
+    const city = gg.city || '本地', nm = gg.charName || '角色';
+    const rep = (re, val, guards) => { if (guards.some(q => keep(q))) return; x = x.replace(re, val); };
+    rep(/小柚/g, nm, ['小柚']); rep(/沈知行|小沈/g, gg.playerName || '你', ['沈知行', '小沈']);
+    rep(/杭州/g, city, ['杭州']); rep(/陆野/g, '朋友', ['陆野']); rep(/苏晴/g, '朋友', ['苏晴']); rep(/陈默/g, '朋友', ['陈默']);
+    rep(/房东王阿姨/g, '房东', ['房东王阿姨']); rep(/野咖啡/g, '咖啡馆', ['野咖啡']); rep(/小满画室|画室/g, '工作间', ['画室']);
+    rep(/西湖|断桥|河坊街/g, '本地', ['西湖', '断桥', '河坊街']);
+    return x;
+  }
+  function normalizeWorldPack(d, g) {
+    const gg = g || {}; const dd = (d && typeof d === 'object') ? d : {};
+    const city = String(gg.city || '本地').slice(0, 8);
+    const arr = x => Array.isArray(x) ? x : [];
+    const em = (v, fb) => { const e = String(v || '').trim(); return (e && e.length <= 4) ? e : fb; };
+    const nmz = (v, fb) => wpCleanText(v || fb || '', gg).slice(0, 20);
+    const txt = (v, n) => wpCleanText(v, gg).slice(0, n || 80);
+    let moments = arr(dd.moments).slice(0, 4).map((x, i) => ({
+      author: nmz(x && x.author, gg.charName || '我'), text: txt(x && x.text, 70), emoji: em(x && x.emoji, '📷')
+    })).filter(x => x.text);
+    if (!moments.length) {
+      const fam0 = (gg.family || [])[0];
+      moments = [{ author: gg.charName || '角色', text: txt(gg.charPost || '今天天气不错。', 60), emoji: '🌤️' }];
+      if (fam0) moments.push({ author: fam0.relation || fam0.name, text: '今天把家里收拾了一下，等你有空回来吃饭。', emoji: '🏠' });
+    }
+    let weibo = arr(dd.weibo).slice(0, 4).map((x, i) => ({
+      author: nmz(x && x.author, city + '身边事'), text: txt(x && x.text, 90), emoji: em(x && x.emoji, '📰')
+    })).filter(x => x.text);
+    if (!weibo.length) weibo = [
+      { author: city + '身边事', text: city + '本周早晚温差大，出门记得带件外套。', emoji: '🌤️' },
+      { author: '本地生活号', text: city + '周末有几处小众去处，适合慢慢逛一圈。', emoji: '📍' }
+    ];
+    let xhs = arr(dd.xhs).slice(0, 4).map((x, i) => ({
+      author: nmz(x && x.author, '本地生活笔记'), title: txt(x && x.title, 30), content: txt(x && x.content, 120), emoji: em(x && x.emoji, '📝')
+    })).filter(x => x.title || x.content);
+    if (!xhs.length) xhs = [
+      { author: '本地生活笔记', title: city + '周末散步路线', content: '从住处附近慢慢走一圈，累了就找家小店坐一会儿，不用赶路。', emoji: '🌿' },
+      { author: '一人食日常', title: '简单但认真的一顿晚饭', content: '热乎乎的一碗，配一点喜欢的下饭菜，今天也好好吃饭。', emoji: '🍳' }
+    ];
+    let douyin = arr(dd.douyin).slice(0, 4).map((x, i) => ({
+      author: nmz(x && x.author, '抖音用户'), text: txt(x && x.text, 70), emoji: em(x && x.emoji, '🎬'), music: nmz(x && x.music, '原声').slice(0, 16)
+    })).filter(x => x.text);
+    if (!douyin.length) douyin = [
+      { author: gg.charName || '角色', text: '把今天的小片段记下来，感觉还不错。', emoji: '🎬', music: '原声' },
+      { author: '街角观察员', text: city + '街头的风一吹，就知道季节真的换了。', emoji: '🌬️', music: '原声' }
+    ];
+    let hot = arr(dd.hot).map(x => txt(x, 40)).filter(Boolean).slice(0, 6);
+    if (!hot.length) hot = [
+      city + '周末出行这些路段容易拥堵', city + '本周天气转凉记得添衣', '最近大家都在讨论的新去处',
+      city + '夜间公交延时运营', '周末本地活动合集', '换季收纳小技巧'
+    ];
+    let notes = arr(dd.notes).map(x => txt(x, 120)).filter(Boolean).slice(0, 4);
+    if (!notes.length) notes = [((gg.playerIdentity || gg.playerJob || '今天') + '：先把今天要做的事列出来'), '记得买点吃的放冰箱。'];
+    let sms = arr(dd.sms).slice(0, 4).map(x => ({ from: nmz(x && x.from, '通知'), text: txt(x && x.text, 80) })).filter(x => x.text);
+    if (!sms.length) sms = [{ from: '快递通知', text: '您的包裹已放到附近驿站，取件码 3721，请及时领取。' }];
+    let bookmarks = arr(dd.bookmarks).slice(0, 5).map(x => {
+      const title = txt(x && x.title, 30) || city + '百科';
+      let url = String((x && x.url) || '').trim().slice(0, 160);
+      if (!/^(https?:|sim:)/.test(url)) url = 'sim://wiki/' + encodeURIComponent(title);
+      return { title, url };
+    });
+    if (!bookmarks.length) bookmarks = [{ title: city + '天气', url: 'sim://wiki/' + encodeURIComponent(city + '天气') }, { title: '本地新闻', url: 'sim://news' }];
+    let music = arr(dd.music).slice(0, 6).map(x => ({ title: txt(x && x.title, 24), artist: txt(x && x.artist, 20) || '原声' })).filter(x => x.title);
+    if (!music.length) music = [{ title: '晚风慢行', artist: '本地电台' }, { title: '窗边的一盏灯', artist: '小岛乐队' }, { title: '慢慢回家', artist: '青柠汽水' }];
+    let todos = arr(dd.todos).map(x => txt(x, 40)).filter(Boolean).slice(0, 5);
+    if (!todos.length) todos = ['收拾一下房间', '看看有没有未读消息'];
+    return { moments, weibo, xhs, douyin, hot, notes, sms, bookmarks, music, todos };
+  }
+  function wpItemText(cat, item) {
+    if (!item) return '';
+    if (typeof item === 'string') return item;
+    if (cat === 'moments' || cat === 'weibo') return (item.author ? item.author + '：' : '') + (item.text || '') + (item.emoji ? ' ' + item.emoji : '');
+    if (cat === 'xhs') return (item.author ? item.author + '：' : '') + (item.title || '') + (item.content ? ' — ' + item.content : '') + (item.emoji ? ' ' + item.emoji : '');
+    if (cat === 'douyin') return (item.author ? item.author + '：' : '') + (item.text || '') + (item.music ? ' ♪ ' + item.music : '') + (item.emoji ? ' ' + item.emoji : '');
+    if (cat === 'sms') return (item.from ? '【' + item.from + '】' : '') + (item.text || '');
+    if (cat === 'bookmarks') return (item.title || '') + (item.url ? ' · ' + item.url : '');
+    if (cat === 'music') return (item.title || '') + (item.artist ? ' - ' + item.artist : '');
+    return String(item.text || item.title || '');
+  }
+  async function generateWorldPackData(g) {
+    let d = null;
+    try {
+      if (state.settings && state.settings.useLLM) {
+        const people = [...((g.family || []).map(x => `${x.name}(${x.relation})`)), ...((g.friends || []).map(x => `${x.name}(${x.relation})`))].join('、');
+        const groups = (g.groups || []).map(x => x.name).join('、');
+        const sys = `你是生活模拟手机游戏《小手机》的世界包生成器。请严格按玩家开局设定，为手机生成刚开局时本来就存在的内容。只输出一个 JSON 对象，不要 markdown 代码块，不要解释。
+【设定】城市：${g.city}；世界观：${g.worldview}；玩家：${g.playerName}，${g.playerAge || ''}岁，${g.playerJob || ''}，${g.playerIdentity}；角色：${g.charName}（${g.charPersona}）；家人朋友：${people || '无'}；群聊：${groups || '无'}。
+硬性要求：所有内容必须贴合这个世界观、城市、人物和玩家身份；禁止出现设定之外的名字/地点：小柚、沈知行、小沈、杭州、西湖、断桥、河坊街、野咖啡、陆野、苏晴、陈默、沈知夏、房东王阿姨、小满画室；人物姓名必须来自设定；朋友圈至少 1 条是角色${g.charName}发的，可以用这句：${g.charPost}。
+输出 JSON 字段：{"moments":[{"author":"角色或联系人名","text":"30字内","emoji":"一个emoji"}],"weibo":[{"author":"账号名或人物名","text":"35字内","emoji":"一个emoji"}],"xhs":[{"author":"博主名","title":"标题18字内","content":"正文45字内","emoji":"一个emoji"}],"douyin":[{"author":"账号名","text":"视频文案30字内","emoji":"一个emoji","music":"背景音乐名"}],"hot":["热搜1","热搜2","热搜3","热搜4","热搜5"],"notes":["便签一条25字内","便签二"],"sms":[{"from":"发送方名称","text":"短信内容40字内"}],"bookmarks":[{"title":"书签标题12字内","url":"sim://wiki/词条"}],"music":[{"title":"歌名","artist":"歌手或乐队"}],"todos":["待办一条15字内","待办二"]}
+数组数量：moments 2~3、weibo 2~3、xhs 2~3、douyin 2~3、hot 5、notes 2、sms 1~2、bookmarks 2~3、music 3、todos 2。只输出严格 JSON。`;
+        const raw = await llmComplete(sys, '请生成这个世界手机里的初始内容 JSON。', 1800);
+        d = parseJsonLoose(raw) || null;
+      }
+    } catch (e) {}
+    return normalizeWorldPack(d || {}, g);
+  }
+  let _wpRegenBusy = false;
+  async function regenPendingWorldPack() {
+    if (_wpRegenBusy || !pendingOnboarding) return;
+    _wpRegenBusy = true;
+    try { collectCustomEdits(); } catch (e) {}
+    const btn = $('#ob-wp-regen'); if (btn) { btn.disabled = true; btn.textContent = '🔄 生成中…'; }
+    try { pendingOnboarding.worldPack = await generateWorldPackData(pendingOnboarding); } catch (e) {}
+    _wpRegenBusy = false;
+    renderCustomPreview();
+    try { toast('已重新生成手机初始内容', 1600); } catch (e) {}
+  }
+  function applyWorldPackToState(st, wp, g, colorsIn) {
+    const colors = colorsIn || ['#60a5fa', '#2563eb', '#f472b6', '#f59e0b', '#10b981', '#8b5cf6'];
+    const grads = ['linear-gradient(135deg,#fbc2eb,#a6c1ee)', 'linear-gradient(135deg,#fde68a,#f59e0b)', 'linear-gradient(135deg,#a8edea,#fed6e3)', 'linear-gradient(135deg,#84fab0,#8fd3f4)', 'linear-gradient(135deg,#c2e9fb,#a1c4fd)'];
+    const mkTime = i => i === 0 ? '1小时前' : i === 1 ? '2小时前' : '3小时前';
+    const w = wp || normalizeWorldPack({}, g);
+    st.moments = (w.moments || []).map((x, i) => ({
+      author: x.author || g.charName, avatar: (x.author || g.charName || '我').slice(0, 1), color: colors[i % colors.length],
+      text: x.text || '', time: mkTime(i), ts: st.clock - (i + 1) * 3600000,
+      image: { grad: grads[i % grads.length], emoji: x.emoji || '📷' }, likes: Math.floor(Math.random() * 20) + 3, liked: false, comments: []
+    })).filter(x => x.text);
+    if (!st.moments.some(x => x.author === g.charName)) st.moments.unshift({
+      author: g.charName, avatar: g.charName.slice(0, 1), color: '#ff7aa2', text: g.charPost || '今天心情不错。',
+      time: fmtHM(st.clock), ts: st.clock, image: { grad: grads[0], emoji: '🌤️' }, likes: 0, liked: false, comments: []
+    });
+    st.weibo = (w.weibo || []).map((x, i) => ({
+      author: x.author || (g.city + '身边事'), avatar: (x.author || '城').slice(0, 1), color: colors[(i + 1) % colors.length],
+      text: x.text || '', time: fmtHM(st.clock - 3600000 * (i + 1)), ts: st.clock - (i + 1) * 3600000,
+      likes: Math.floor(Math.random() * 80) + 6, liked: false, reposts: Math.floor(Math.random() * 8), image: { grad: grads[(i + 2) % grads.length], emoji: x.emoji || '📰' }, comments: []
+    })).filter(x => x.text);
+    st.xhs = (w.xhs || []).map((x, i) => ({
+      cover: grads[(i + 1) % grads.length], emoji: x.emoji || '📝', title: x.title || '', author: x.author || '本地生活笔记',
+      likes: String(Math.floor(Math.random() * 900) + 120), likeCount: Math.floor(Math.random() * 900) + 120, collectCount: Math.floor(Math.random() * 200) + 20, liked: false, collected: false,
+      content: x.content || '', time: mkTime(i), ts: st.clock - (i + 1) * 3600000, comments: []
+    })).filter(x => x.title || x.content);
+    st.douyin = (w.douyin || []).map((x, i) => ({
+      author: x.author || '抖音用户', avatar: (x.author || '抖').slice(0, 1), color: colors[(i + 2) % colors.length], text: x.text || '',
+      emoji: x.emoji || '🎬', grad: grads[(i + 3) % grads.length], music: x.music || '原声', likes: Math.floor(Math.random() * 5000) + 500, liked: false, comments: [], shares: Math.floor(Math.random() * 100) + 10
+    })).filter(x => x.text);
+    st.hot = (w.hot || []).slice(0, 6).map((title, i) => ({ rank: i + 1, title, heat: (Math.floor(Math.random() * 900) + 100) + '万', tag: i === 0 ? '沸' : (i < 3 ? '热' : '') }));
+    st.notes = (w.notes || []).map(text => ({ id: uid('note'), text }));
+    st.sms = (w.sms || []).map((s, i) => ({
+      id: uid('sms'), kind: 'promo', senderName: s.from || '通知', unread: i === 0, time: '今天', ts: st.clock - (i + 1) * 1200000,
+      messages: [{ text: s.text || '', time: '今天' }]
+    })).filter(s => s.messages[0].text);
+    st.browser = { tabs: [{ id: 'tab_1', title: '新标签页', url: 'sim://home', hist: ['sim://home'], hi: 0 }], active: 'tab_1', seq: 2, history: [], bookmarks: (w.bookmarks || []).slice(0, 5).map(b => ({ title: b.title || '书签', url: b.url || 'sim://home' })), downloads: [], incognito: false, cart: 0, bbsExtra: {}, video: { id: '', playing: false, pos: 0 } };
+    st.todos = (w.todos || []).map(text => ({ id: uid('todo'), text, done: false }));
+    if (Array.isArray(w.music) && w.music.length) {
+      try {
+        MUSIC_SONGS.length = 0;
+        w.music.slice(0, 6).forEach((m, i) => MUSIC_SONGS.push({
+          id: 'wpm' + i, title: m.title || '未命名', artist: m.artist || '原声', dur: '3:' + String(20 + i * 7),
+          grad: grads[i % grads.length], emoji: ['🎵', '🎧', '🌙', '☕', '✨', '🌤️'][i % 6], mood: '来自你的歌单'
+        }));
+      } catch (e) {}
+    }
+    st.album = [
+      { grad: 'linear-gradient(135deg,#fde68a,#f59e0b)', emoji: '🏠', title: '新搬来的地方', sub: g.playerIdentity },
+      { grad: 'linear-gradient(135deg,#fbc2eb,#a6c1ee)', emoji: '🌤️', title: String(g.charPost || '').slice(0, 16), sub: '来自 朋友圈 · ' + g.charName }
+    ];
+    return st;
   }
   let _customFillBusy = false;
   async function fillCustomWorldApps() {
@@ -22493,9 +22973,9 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     if (!pendingOnboarding) return;
     collectCustomEdits();
     const g = pendingOnboarding;
-    const fresh = freshState();
+    const fresh = freshState({ custom: true });
     obApplyApiTo(fresh);
-    /* 自定义开局：把「固定开局」留下的内容全部清掉，避免串戏 */
+    /* 自定义开局：空白底档已不含固定世界内容，这里继续兜底清理旧字段 */
     fresh.weibo = [];
     fresh.xhs = [];
     fresh.moments = [];
@@ -22683,33 +23163,14 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
         fresh.customGroups.push({ id: uid('group') + '_' + gi, name: String(gr.name || '群聊').slice(0, 16), members: ids, color: pick(['linear-gradient(135deg,#60a5fa,#8b5cf6)', 'linear-gradient(135deg,#34d399,#059669)', 'linear-gradient(135deg,#fbbf24,#f97316)']), messages: msgs, unread: 0 });
       });
     } catch (e) {}
-    fresh.notes = [];
-    fresh.hot = [];
-    try {
-      if (fresh.cityPack && Array.isArray(fresh.cityPack.news) && fresh.cityPack.news.length) {
-        fresh.hot = fresh.cityPack.news.slice(0, 6).map((title, i) => ({ rank: i + 1, title, heat: (Math.floor(40 + Math.random() * 900) + 80) + '万', tag: i === 0 ? '沸' : (i < 3 ? '热' : '') }));
-      }
-    } catch (e) {}
     fresh.contactChats = {};
-    fresh.music = { cur: null, playing: false, shared: [], charSong: '', lastDaily: '' };
-    try { fresh.browser = { tabs: [{ id: 'tab_1', title: '新标签页', url: 'sim://home', hist: ['sim://home'], hi: 0 }], active: 'tab_1', seq: 2, history: [], bookmarks: [], incognito: false, searchCache: {}, searchHistory: [], articles: {}, video: null, bbsExtra: {} }; } catch (e) {}
     fresh.contactUnread = {};
     fresh.charUnread = 0;
     contacts.filter(c => !c.isChar).forEach(c => { fresh.contactChats[c.id] = []; });
     fresh.familyChat = [];
-    fresh.album = [
-      { grad: 'linear-gradient(135deg,#fde68a,#f59e0b)', emoji: '🏠', title: '新搬来的地方', sub: g.playerIdentity },
-      { grad: 'linear-gradient(135deg,#fbc2eb,#a6c1ee)', emoji: '🌤️', title: g.charPost.slice(0, 16), sub: '来自 朋友圈 · ' + g.charName }
-    ];
-    fresh.moments.unshift({
-      author: g.charName, avatar: g.charName.slice(0, 1), color: '#ff7aa2', text: g.charPost,
-      time: fmtHM(fresh.clock), ts: fresh.clock, image: { grad: 'linear-gradient(135deg,#fbc2eb,#a6c1ee)', emoji: '🌤️' },
-      likes: 0, liked: false, comments: []
-    });
-    g.family.slice(0, 2).forEach((f, i) => fresh.moments.unshift({
-      author: f.relation || f.name, avatar: (f.name || f.relation).slice(0, 1), color: colors[i % colors.length],
-      text: (() => { const rel = String(f.relation || '') + String(f.name || ''); if (/妈|母/.test(rel)) return pick(['今天买了好多菜，等你们回来吃。', '阳台的花开了，随手拍一张。']); if (/爸|父/.test(rel)) return pick(['今天天气不错，出去走了走。', '整理旧书，翻出不少老照片。']); if (/妹|姐|弟|兄/.test(rel)) return pick(['这周好忙，周末想吃顿好的。', '终于把手头的事忙完了，解放！']); return pick(['今天过得还行。', '随手记一笔。']); })(), time: (i + 1) + '小时前', ts: fresh.clock - (i + 1) * 3600000, image: null, likes: 0, liked: false, comments: []
-    }));
+    const _wp0 = (g.worldPack && typeof g.worldPack === 'object') ? normalizeWorldPack(g.worldPack, g) : normalizeWorldPack({}, g);
+    try { fresh.world.worldPack = _wp0; } catch (e) {}
+    try { applyWorldPackToState(fresh, _wp0, g, colors); } catch (e) {}
     state = fresh;
     seedNpcsFromState();
     try { if (typeof g !== 'undefined' && g && g.charStyle) { const _ncs = npcEnsure(g.charName); _ncs.style = g.charStyle; } } catch (e) {}
@@ -22719,7 +23180,6 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     refreshAll();
     hideOnboard();
     toast('自定义开局已生成，点击解锁开始生活～');
-    setTimeout(() => { try { fillCustomWorldApps(); } catch (e) {} }, 600);
   }
   function bindOnboard() {
     $('#ob-fixed').addEventListener('click', () => {
@@ -24140,7 +24600,7 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     w.classList.remove('hidden');
     if (pipMode.type === 'call') {
       w.classList.add('vc-pip');
-      const nm = (videoCall && videoCall.name) || state.char.name || '小柚';
+      const nm = (videoCall && videoCall.name) || state.char.name || '对方';
       $('#pip-visual').style.background = 'linear-gradient(160deg,#334155,#0f172a)';
       $('#pip-visual').innerHTML = `<div class="vc-pip-av">${esc(nm.slice(0, 1))}</div>`;
       $('#pip-title').textContent = nm + ' · 视频通话';
@@ -25238,7 +25698,7 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     const svg = fallbackSvg(state.currentPlace || '街景');
     if (!Array.isArray(state.photos)) state.photos = [];
     const now = new Date(state.clock);
-    const ph = { id: uid('photo'), svg, title: state.currentPlace + '随手拍', prompt: state.currentPlace, time: fmtHM(state.clock), ts: state.clock, date: `${now.getMonth() + 1}月${now.getDate()}日`, loc: '杭州 · ' + state.currentPlace };
+    const ph = { id: uid('photo'), svg, title: state.currentPlace + '随手拍', prompt: state.currentPlace, time: fmtHM(state.clock), ts: state.clock, date: `${now.getMonth() + 1}月${now.getDate()}日`, loc: worldCity() + ' · ' + state.currentPlace };
     state.photos.unshift(ph);
     if (state.photos.length > 80) state.photos = state.photos.slice(0, 80);
     state.stats.mood = clamp((state.stats.mood || 0) + 1, 0, 100);
@@ -33089,7 +33549,7 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
       careerEvent = jbCareerAfterShift(job, s, pay, beforeExp, expGain);
       if (trainerBonus) jbCareerTrack(job.id).mentored += 1;
     } catch (e) {}
-    try { if (typeof archivePhoto === 'function' && !trial && !early) archivePhoto({ svg: makeMomentSvg(job.place + ' · 下班', job.emoji, job.accent || '#fdba74', job.accent2 || '#fb923c', job.name + ' · 第 ' + crew.shifts + ' 班'), title: job.place + '下班打卡', prompt: '打工留念', loc: '杭州 · ' + job.place, source: '兼职' }); } catch (e) {}
+    try { if (typeof archivePhoto === 'function' && !trial && !early) archivePhoto({ svg: makeMomentSvg(job.place + ' · 下班', job.emoji, job.accent || '#fdba74', job.accent2 || '#fb923c', job.name + ' · 第 ' + crew.shifts + ' 班'), title: job.place + '下班打卡', prompt: '打工留念', loc: worldCity() + ' · ' + job.place, source: '兼职' }); } catch (e) {}
     if (!jobs.weekStats || typeof jobs.weekStats !== 'object') jobs.weekStats = { shifts: 0, late: 0, early: 0, heavy: 0 };
     jobs.weekStats.shifts = (jobs.weekStats.shifts || 0) + 1;
     if (s.late) jobs.weekStats.late = (jobs.weekStats.late || 0) + 1;
@@ -34589,7 +35049,7 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     const lateLine = late > 15 ? r2pick([`你足足晚了 ${late} 分钟，我都打算走了。算了，见到就好。`, `等得我手机都快没电了……下次别这样了。`])
       : (late < -5 ? r2pick(['你还来早了，站在风里等，有点可爱。', '来这么早？我又不好意思迟到了。'])
         : r2pick([`今天见到你真好，比在手机里聊天真实多了。`, '嗯……一抬头就看到你了。', '走吧，一起待会儿再回去。']));
-    try { archivePhoto({ svg: makeMomentSvg(`和${withName}见面`, c && c.isChar ? '💕' : '🤝', '#fbc2eb', '#a6c1ee', p.placeName), title: `和${withName}在${p.placeName}见面`, caption: `在${p.placeName}见到了${withName}`, loc: '杭州 · ' + p.placeName, source: '见面' }); } catch (e) {}
+    try { archivePhoto({ svg: makeMomentSvg(`和${withName}见面`, c && c.isChar ? '💕' : '🤝', '#fbc2eb', '#a6c1ee', p.placeName), title: `和${withName}在${p.placeName}见面`, caption: `在${p.placeName}见到了${withName}`, loc: worldCity() + ' · ' + p.placeName, source: '见面' }); } catch (e) {}
     state.stats.mood = clamp((state.stats.mood || 0) + 9, 0, 100);
     apptSay(c, lateLine, 500);
     pushPhoneNotif('life', '见面完成', `你在${p.placeName}见到了${withName}${late > 15 ? '（你迟到了）' : ''}，合照已收进相册。`, '生活');
@@ -34858,7 +35318,8 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     if (!c.posts) c.posts = 0;
     ['portfolio', 'events', 'milestones'].forEach(k => { if (!Array.isArray(c[k])) c[k] = []; });
     if (!Array.isArray(c.dailyFans)) c.dailyFans = [];
-    if (!c.audience || typeof c.audience !== 'object') c.audience = { female: 76, cities: ['杭州', '上海', '苏州'], age: '18~24 占 58%' };
+    if (!c.audience || typeof c.audience !== 'object') { const _isC = typeof isCustomWorld === 'function' && isCustomWorld(); c.audience = { female: 76, cities: _isC ? [worldCity()] : ['杭州', '上海', '苏州'], age: '18~24 占 58%' }; }
+    if (typeof isCustomWorld === 'function' && isCustomWorld() && c.audience && Array.isArray(c.audience.cities)) c.audience.cities = c.audience.cities.map(x => sanitizeWorldText(String(x || '')));
     state.account.xhsFans = c.followers;
     return c;
   }
@@ -34979,10 +35440,10 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
       (state.contacts || []).filter(x => !x.isChar).slice(0, 3).forEach(x => {
         c.fans.push({ id: 'contact:' + x.id, name: x.name, tier: 1, score: 0, joinedTs: state.clock - 30 * 86400000, lastTs: state.clock, npc: true });
       });
-      /* 已经认识的网友 + 自带的网友 */
+      /* 已经认识的网友 + 自带的网友（自定义世界不自动塞固定网友） */
       const netList = [];
       Object.keys(state.netChats || {}).forEach(id => { const u = (typeof netUserById === 'function') ? netUserById(id) : null; if (u) netList.push(u); });
-      (typeof NET_USERS !== 'undefined' ? NET_USERS : []).forEach(u => { if (!netList.some(x => x.id === u.id)) netList.push(u); });
+      if (!(typeof isCustomWorld === 'function' && isCustomWorld())) (typeof NET_USERS !== 'undefined' ? NET_USERS : []).forEach(u => { if (!netList.some(x => x.id === u.id)) netList.push(u); });
       netList.slice(0, 4).forEach(u => {
         if (!c.fans.some(f => f.name === u.name)) c.fans.push({ id: u.id, name: u.name, tier: 1, score: 0, joinedTs: state.clock - 20 * 86400000, lastTs: state.clock, net: true });
       });
@@ -34994,7 +35455,8 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     const fans = creatorEnsureFans();
     const used = new Set(fans.map(f => f.name));
     const arch = (Array.isArray(archetypes) && archetypes.length) ? pick(archetypes) : pick(XHS_FAN_ARCHETYPES);
-    const pool = (NET_USERS || []).concat(Object.values(state.netCustom || {})).filter(u => u && !used.has(u.name));
+    const _cust = typeof isCustomWorld === 'function' && isCustomWorld();
+    const pool = (_cust ? [] : (NET_USERS || [])).concat(Object.values(state.netCustom || {})).filter(u => u && !used.has(u.name));
     let u = null;
     let generated = false;
     if (pool.length && Math.random() < 0.5) {
@@ -35006,9 +35468,10 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     if (!u) return null;
     if (generated && arch) {
       u.bio = pick(arch.bios) || u.bio;
-      u.persona = `${pick(['19', '20', '21', '22', '23', '24', '25', '26'])}岁，在${pick(NET_RANDOM.cities)}，${pick(arch.jobs)}。${pick(arch.tones)}。`;
+      u.persona = `${pick(['19', '20', '21', '22', '23', '24', '25', '26'])}岁，在${worldCity()}，${pick(arch.jobs)}。${pick(arch.tones)}。`;
       u.archetype = arch.key;
     }
+    if (typeof isCustomWorld === 'function' && isCustomWorld()) { try { u.bio = sanitizeWorldText(String(u.bio || '')); u.persona = sanitizeWorldText(String(u.persona || '')); } catch (e) {} }
     if (state.netCustom && !state.netCustom[u.id] && generated) state.netCustom[u.id] = u;
     try { netChatOf(u.id); } catch (e) {}
     return { id: u.id, name: u.name, tier: 1, score: 0, joinedTs: state.clock, lastTs: state.clock, net: true };
@@ -36045,6 +36508,21 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
       );
     }
   }
+  function reapplyCustomWorldLexicons(st) {
+    if (!st || !isCustomWorld(st)) return;
+    const city = (st.world && st.world.city) || '北京';
+    const home = (st.world && st.world.home) || '';
+    const pack = st.cityPack || (typeof buildCustomCityPack === 'function' ? buildCustomCityPack({ city, home, worldview: (st.world && st.world.worldview) || '', identity: st.player && st.player.identity, job: st.player && st.player.job, name: st.player && st.player.name }) : null);
+    if (pack) st.cityPack = pack;
+    try { applyCustomNetLexicon(city); } catch (e) {}
+    try { applyCustomPlaceLexicon(city, home, pack); } catch (e) {}
+    try { applyCustomCityLexicon(city, pack); } catch (e) {}
+    try { applyCustomMusicLexicon(st.char && st.char.name, pack); } catch (e) {}
+    try { applyCustomJobLexicon(pack); } catch (e) {}
+    try { applyCustomCommissionLexicon(pack); } catch (e) {}
+    try { applyCustomHuajiaLexicon(pack); } catch (e) {}
+  }
+
   function applyCustomCityLexicon(city, packIn) {
     const c = String(city || '北京').trim() || '北京';
     const p = packIn || currentCityPack(c) || buildCustomCityPack({ city: c, worldview: (state && state.world && state.world.worldview) || '', identity: state && state.player ? state.player.identity : '', job: state && state.player ? state.player.job : '' });
@@ -36814,6 +37292,7 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
       if (vmBtn) { vmPlay(vmBtn.dataset.vmPlay); return; }
     });
   }
+  try { if (isCustomWorld(state)) reapplyCustomWorldLexicons(state); } catch (e) {}
   try { ensureRound3(); ensureRoomState(); ensureVoicemail(); ensurePlaceMemory(); } catch (e) {}
 
   /* ================= round4：专注通知 / 群聊传话 / 常去的店会变 ================= */
@@ -37717,7 +38196,7 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     getState: () => state,
     saveState, addBill, addMemoryEvent, llmComplete,
     mhaNpcBattleMemory, mhaNpcMemories,
-    npcEnsure, buildNpcContext, npcThink, npcNote, npcTrainingMem, sportPushWechat, npcRecall, npcMoodOf, npcMoodBump, npcMoodLabel, npcRelationToPlayer, npcBumpRelation, npcRelOf, npcRelBump, addNpcMemory, npcBusyNow, npcScheduleOf, npcActivityOf, npcAwakeNow, contactAwake, npcEvent, npcTraitClass, npcIntentOf, parseJsonLoose,
+    npcEnsure, buildNpcContext, npcThink, npcNote, npcOnPlayerRecall, npcRememberInteraction, npcTrainingMem, sportPushWechat, npcRecall, npcMoodOf, npcMoodBump, npcMoodLabel, npcRelationToPlayer, npcBumpRelation, npcRelOf, npcRelBump, addNpcMemory, npcBusyNow, npcScheduleOf, npcActivityOf, npcAwakeNow, contactAwake, npcEvent, npcTraitClass, npcIntentOf, parseJsonLoose,
     applyThemeClasses, applyTheme, buyTheme, renderThemeStore, openThemeStore, setThemeStoreTab,
     syncRingDraft, selectRingtone, playRingSnippet, stopRingPreview, setRingtone, startIncomingRingtone, stopIncomingRingtone,
     applyFontScale, setFontScale, renderFontPage,
