@@ -940,7 +940,7 @@
       sprite: 'mha/pixel/trainer_deku_down_0.svg',
       beats: [
         { loc: '雄英高中 · 1-A宿舍', text: '绿谷出久把桌上的「英雄分析笔记」翻到空白的一页。兜里的口袋柜柜突然震了一下——今天是新生领取第一只英雄兽的日子。' },
-        { loc: '1-A宿舍 · 书桌', text: '屏幕里挤着八只小家伙。他下意识地开始记：「爆炸蛋子，蓄爆；绿谷羊，继承……啊，先别急着下结论。」' },
+        { loc: '1-A宿舍 · 书桌', text: '屏幕里挤着八只小家伙。他下意识地开始记：「爆炸蛋子，蓄爆；绿谷羊，继承……」写到爆炸蛋子时，他莫名想起胜己炸毛的脸，笔尖在页边停了半拍。' },
         { loc: '英雄分析笔记 · 新的一页', text: '他想起欧尔麦特说过的话：不是每个人一开始就最强，重要的是肯不肯伸出手，再一步步练下去。\n绿谷深吸一口气，把笔夹在本子上，看向屏幕。' }
       ],
       cta: '翻开新的一页，选出伙伴',
@@ -949,6 +949,16 @@
       pickBtn: (sp) => `就选${sp.name}，写进笔记`,
       revealTitle: '第一页，写好了',
       epilogue: (sp) => `绿谷出久在新的一页写下「${sp.name}」，又在旁边补了一行小字：「第一个搭档」。${sp.name}凑过来盯着本子看，他忍不住笑了。`,
+      reactions: {
+        dynamy: '爆炸蛋子……拉环和纹路都像极了胜己的爆炸。绿谷忍不住多看了两眼，在笔记角落飞快写下「胜己」两个字，写完才发觉耳根有点热。',
+        deku_sheep: '绿谷羊啊……毛茸茸的，看起来很好相处。他顺手揉了揉羊毛，不知怎么想起胜己炸毛时翘起来的那几撮。',
+        shoto_cat: '轰猫……一半冷一半热。他认真记着特征，笔尖却停了一下：轰君和胜己站在一起时，好像也是这种感觉。',
+        kirishima_dog: '切岛狗！和切岛君一样可靠。……胜己身边总有切岛君呢。这个念头刚冒出来，他就赶紧低头假装在写笔记。',
+        bakudog: '爆吉和胜己一样爱吃辣，嗓门也一样大。绿谷看着那双橙色眼睛，心里悄悄想：要是能和胜己一起养它就好了。',
+        chimi_deku: '麻chimi 连念招式名的样子都像在模仿谁。绿谷看着看着笑了：要是胜己在，大概会先骂一句「蠢死了」，然后又不挪开眼。',
+        chimi_bakugo: '猴chimi 炸毛的表情和胜己一模一样。绿谷的眼神慢慢软下来——原来胜己从小就是这样吗。',
+        chimi_shoto: '轰chimi 安安静静的白红配色，很像轰君。绿谷托着下巴想：要是哪天，也能和胜己这样并肩站着就好了。'
+      },
       memory: (c) => `在雄英高中领取了第一只英雄兽${c.name}，并在英雄分析笔记里写下了它的名字`
     },
     bakugo: {
@@ -957,7 +967,7 @@
       sprite: 'mha/pixel/trainer_bakugo_down_0.svg',
       beats: [
         { loc: '雄英高中 · 主校舍走廊', text: '爆豪胜己单手插兜，另一只手把口袋柜柜往桌上一拍。\n「领个搭档还搞得跟入学考试一样，麻烦死了。」' },
-        { loc: '主校舍走廊 · 终端', text: '屏幕里八只英雄兽被他这一下吓得缩了缩，只有几只还瞪了回来。爆豪眯起眼：「行啊，有点胆子。」' },
+        { loc: '主校舍走廊 · 终端', text: '屏幕里八只英雄兽被他这一下吓得缩了缩，只有几只还瞪了回来。那只绿油油的羊和半边白红的猫偏偏没躲，看着他像在等什么。「行啊，有点胆子。」' },
         { loc: '雄英高中 · 主校舍', text: '「听好了，选了你，就别拖老子后腿。」\n他把终端转过来，嘴角往上一挑，「新秀杯、体育祭——全都得赢。」' }
       ],
       cta: '少废话，挑一只',
@@ -966,6 +976,16 @@
       pickBtn: (sp) => `就你了，${sp.name}`,
       revealTitle: '行，就你了',
       epilogue: (sp) => `爆豪胜己扫了一眼${sp.name}，哼了一声：「别让我失望。」${sp.name}毫不示弱地瞪了回去，他反倒勾起了嘴角。`,
+      reactions: {
+        dynamy: '切，这只看起来倒是不赖。',
+        deku_sheep: '什么啊…长得真蠢…简直和那家伙一模一样。',
+        shoto_cat: '…根本就是半边混蛋吧。',
+        kirishima_dog: '啧，跟切岛一个德行，傻乎乎的……行，至少不弱。',
+        bakudog: '哼，眼光倒是不错。跟老子一样，看着就顺眼。',
+        chimi_deku: '……连小不点都跟废久一个样。别用那种眼神看我。',
+        chimi_bakugo: '……怎么连这种东西都长得像老子。算了，挺顺眼的。',
+        chimi_shoto: '……半边混蛋的缩小版？冷着一张脸。……也行吧。'
+      },
       memory: (c) => `挑了${c.name}作为第一只英雄兽搭档，放话要拿下新秀杯和体育祭`
     },
     todoroki: {
@@ -974,7 +994,7 @@
       sprite: 'mha/pixel/trainer_shoto_down_0.svg',
       beats: [
         { loc: '雄英高中 · 体育场看台', text: '轰焦冻在看台边停下脚步。左手有点凉，右手微微发热。口袋里的终端震了一下。' },
-        { loc: '体育场看台 · 风里', text: '屏幕亮起，八只英雄兽安安静静地看着他，没有吵闹，也没有催促。' },
+        { loc: '体育场看台 · 风里', text: '屏幕亮起，八只英雄兽安安静静地看着他，没有吵闹，也没有催促。看到爆炸蛋子时，他想起爆豪在训练场上炸开的那片烟尘——有点吵，但让人移不开眼。' },
         { loc: '体育场看台', text: '「……先看看谁愿意跟我走。」\n他把终端转了半圈，让屏幕背对风，声音很轻，「慢慢选就好。」' }
       ],
       cta: '抬起头，选一位搭档',
@@ -983,6 +1003,16 @@
       pickBtn: (sp) => `和${sp.name}一起出发`,
       revealTitle: '以后请多指教',
       epilogue: (sp) => `轰焦冻把${sp.name}的名字轻轻念了一遍，点了点头。看台的风还没停，他把围巾往上拉了拉：「以后请多指教。」`,
+      reactions: {
+        dynamy: '爆炸蛋子……很像他。脾气看起来也是。轰焦冻伸手碰了碰屏幕，破天荒地多看了两眼。',
+        deku_sheep: '绿谷羊。毛色很软。他想起绿谷出久站在爆豪身边时那副紧张又认真的样子，淡淡应了一声：「嗯。」',
+        shoto_cat: '轰猫。跟我很像。他顿了顿，看着屏幕里映出的自己，轻声说：「不过爆豪大概会觉得我们都很麻烦。」',
+        kirishima_dog: '切岛狗。很结实。他点点头：「爆豪信任他。……我不讨厌这一点。」',
+        bakudog: '是爆豪家的爆吉。轰焦冻拿起来看了很久，语气还是很平静，耳根却有点热：「他看见的话，大概会抢过去吧。」',
+        chimi_deku: '麻chimi 是绿谷的小号。他看了两秒，若有所思：「……爆豪平时就是这样对小不点的吧。」',
+        chimi_bakugo: '猴chimi 像爆豪。他轻轻点了点屏幕上的金色刺头：「这副不服输的样子，我不讨厌。」',
+        chimi_shoto: '轰chimi 跟我很像。他侧头看了一眼旁边空着的位置：「要是爆豪在，大概会说『选它干嘛』。」嘴角却微微弯了一下。'
+      },
       memory: (c) => `在雄英体育场看台边选了${c.name}作为第一只英雄兽搭档`
     }
   };
@@ -1060,6 +1090,7 @@
     const c = (m.creatures || []).find((x) => x.id === r.cid) || m.creatures[m.creatures.length - 1];
     const lv = c ? c.lvl : 5; const pr = PERSONALITIES[(c && c.pers) || 'calm'] || PERSONALITIES.calm;
     const stat = statsOf(r.sp, lv, (c && c.pers) || 'calm');
+    const epi = (story.reactions && story.reactions[r.sp]) || story.epilogue(sp, r.sp);
     const specialBanner = key !== 'default'
       ? `<div class="mha-starter-special"><img src="${esc(story.sprite)}" alt=""><div><b>${esc(story.kicker.replace('SPECIAL STORY · ', ''))}</b><span>专属剧情 · 第一只搭档</span></div></div>`
       : '';
@@ -1073,7 +1104,7 @@
       </div>
       <div class="mha-reveal-name"><b>${esc(c ? c.name : sp.name)}</b>${typeBadge(sp.type)}<span class="mha-mini-tag">Lv.${lv}</span><span class="mha-mini-tag">性格 · ${esc(pr.name)}</span></div>
       <div class="mha-starter-detail">
-        <div>${esc(story.epilogue(sp))}</div>
+        <div>${esc(epi)}</div>
         <div style="margin-top:8px;color:#5eead4;font-weight:700">${esc(sp.abilityName)}</div>
         <div>${esc(sp.abilityDesc)}</div>
         <div style="margin-top:6px;color:#93a8c2">体力 ${stat.hp} · 攻击 ${stat.atk} · 防御 ${stat.def} · 速度 ${stat.spd}</div>
