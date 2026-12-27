@@ -2630,12 +2630,164 @@
       if (t.hasAttribute('data-xmas-ddrink')) { _xmasAct.drink = t.getAttribute('data-xmas-ddrink'); xmasDinnerStartGame(); return; }
     } catch (err) {}
   });
+  function auSetStatus(t) { try { const st = document.getElementById('update-status'); if (st) st.textContent = t; } catch (e) {} }
+  function autoUpdateEnabled() { try { return localStorage.getItem('sim-auto-update') !== '0'; } catch (e) { return true; } }
+  function setAutoUpdateEnabled(on) { try { localStorage.setItem('sim-auto-update', on ? '1' : '0'); } catch (e) {} }
+  let autoUpdateRunning = false;
+  let skipAutoUpdateBootOnce = false;
+  function auEnsureBar() {
+    let bar = document.getElementById('auto-update-bar');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'auto-update-bar';
+      bar.className = 'hidden';
+      bar.innerHTML = '<span class="au-spin" id="au-spin"></span><span id="au-text"></span><button id="au-retry" type="button" style="display:none">重试</button><button id="au-close" type="button" style="display:none">✕</button>';
+      document.body.appendChild(bar);
+      bar.addEventListener('click', e => {
+        const t = e.target;
+        if (t && t.id === 'au-retry') { e.preventDefault(); autoUpdateBoot(true); }
+        else if (t && t.id === 'au-close') { e.preventDefault(); auHideBar(); }
+      });
+    }
+    return bar;
+  }
+  function auShowBar(text, opts) {
+    const bar = auEnsureBar();
+    const txt = document.getElementById('au-text');
+    const spin = document.getElementById('au-spin');
+    const retry = document.getElementById('au-retry');
+    const close = document.getElementById('au-close');
+    if (txt) txt.textContent = text;
+    bar.dataset.mode = (opts && opts.mode) || 'loading';
+    if (spin) spin.style.display = (opts && opts.mode === 'loading') ? 'inline-block' : 'none';
+    if (retry) retry.style.display = (opts && opts.retry) ? 'inline-block' : 'none';
+    if (close) close.style.display = (opts && opts.closable) ? 'inline-block' : 'none';
+    bar.classList.remove('hidden');
+    bar.style.display = 'flex';
+  }
+  function auHideBar() {
+    const bar = document.getElementById('auto-update-bar');
+    if (bar) { bar.style.display = 'none'; bar.classList.add('hidden'); }
+  }
+  function initAutoUpdateUI() {
+    const tg = document.getElementById('auto-update-toggle');
+    if (tg) tg.checked = autoUpdateEnabled();
+    try {
+      const raw = sessionStorage.getItem('sim-auto-update-done');
+      if (raw) {
+        sessionStorage.removeItem('sim-auto-update-done');
+        skipAutoUpdateBootOnce = true;
+        const d = JSON.parse(raw);
+        if (d && d.v && Date.now() - (d.at || 0) < 5 * 60 * 1000) {
+          auSetStatus(`已自动更新到最新版本（${d.v}）`);
+          setTimeout(() => { try { toast(`已自动更新到最新版本（${d.v}）`, 2800); } catch (e) {} }, 2400);
+        }
+      }
+    } catch (e) {}
+  }
+  document.addEventListener('change', e => {
+    try {
+      const t = e.target;
+      if (t && t.id === 'auto-update-toggle') {
+        setAutoUpdateEnabled(!!t.checked);
+        auSetStatus(t.checked ? '已开启自动更新：打开页面时会自动检查并更新。' : '自动更新已关闭，可手动点「检查更新」。');
+        if (!t.checked) auHideBar();
+      }
+    } catch (err) {}
+  });
+  async function autoUpdateBoot(force) {
+    if (autoUpdateRunning) return;
+    if (!force && skipAutoUpdateBootOnce) { skipAutoUpdateBootOnce = false; return; }
+    if (!force && !autoUpdateEnabled()) { auSetStatus('自动更新已关闭，可手动点「检查更新」。'); return; }
+    if (location.protocol === 'file:') return;
+    autoUpdateRunning = true;
+    auHideBar();
+    let ctrl = null, timer = null;
+    try {
+      ctrl = new AbortController();
+      timer = setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, 20000);
+      let localJson = null;
+      try {
+        const r = await fetch('/api/update/check', { cache: 'no-store', signal: ctrl.signal });
+        const ct = String(r.headers.get('content-type') || '');
+        if (ct.includes('application/json')) { try { localJson = await r.json(); } catch (e) {} }
+      } catch (e) {}
+      if (timer) { clearTimeout(timer); timer = null; }
+      if (localJson && typeof localJson === 'object') {
+        if (!localJson.ok) {
+          const msg = String(localJson.message || 'git 或网络出错').slice(0, 120);
+          auSetStatus('自动检查失败：' + msg);
+          if (force) auShowBar('自动更新失败：' + msg, { mode: 'error', retry: true, closable: true });
+          return;
+        }
+        if (!localJson.behind) {
+          auSetStatus(`自动检查：当前已是最新版本（${localJson.current}）`);
+          return;
+        }
+        auShowBar(`发现新版本 ${localJson.latest}，正在自动更新…`, { mode: 'loading' });
+        auSetStatus(`发现新版本：${localJson.current} → ${localJson.latest}，正在自动更新…`);
+        let ap = null;
+        try {
+          const r2 = await fetch('/api/update/apply', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+          const ct2 = String(r2.headers.get('content-type') || '');
+          if (ct2.includes('application/json')) ap = await r2.json();
+        } catch (e) {}
+        if (ap && ap.ok) {
+          if (ap.updated) {
+            auShowBar(`已更新到 ${ap.current}，正在重新载入…`, { mode: 'loading' });
+            auSetStatus(`已自动更新：${ap.previous} → ${ap.current}${ap.stashed ? '（本地改动已自动备份）' : ''}${ap.recovered ? '（分叉已自动恢复，旧提交保存在备份分支）' : ''}，正在刷新…`);
+            try { sessionStorage.setItem('sim-auto-update-done', JSON.stringify({ v: ap.current, at: Date.now() })); } catch (e) {}
+            setTimeout(() => { try { location.reload(); } catch (e) {} }, 650);
+            return;
+          }
+          auHideBar();
+          auSetStatus(`自动检查：已是最新版本（${ap.current || localJson.current}）`);
+          if (force) { try { toast('已是最新版本', 1600); } catch (e) {} }
+          return;
+        }
+        const msg = ap ? String(ap.message || '更新失败').slice(0, 140) : '本机服务没有响应';
+        auShowBar('自动更新失败：' + msg, { mode: 'error', retry: true, closable: true });
+        auSetStatus('自动更新失败：' + msg);
+        return;
+      }
+      // 非本机服务（如 GitHub Pages）：对比线上 index.html 引用的版本，有新版本就自动刷新
+      try {
+        const r = await fetch(`./index.html?auto=${Date.now()}`, { cache: 'no-store' });
+        if (!r.ok) return;
+        const html = await r.text();
+        const remoteV = /app\.js\?v=([^"'&<>\s]+)/.exec(html);
+        const curScript = document.querySelector('script[src*="app.js"]');
+        const curSrc = curScript ? (curScript.getAttribute('src') || '') : '';
+        if (remoteV && curSrc && !curSrc.includes('app.js?v=' + remoteV[1])) {
+          let last = 0;
+          try { last = Number(sessionStorage.getItem('sim-pages-auto-reload-at') || 0); } catch (e) {}
+          if (Date.now() - last < 60000) { auSetStatus('自动检查：发现线上有新版本，请稍后手动刷新页面。'); return; }
+          try { sessionStorage.setItem('sim-pages-auto-reload-at', String(Date.now())); } catch (e) {}
+          auShowBar('发现新版本，正在自动刷新…', { mode: 'loading' });
+          auSetStatus('发现线上新版本，正在自动刷新…');
+          setTimeout(() => {
+            try {
+              const u = new URL(location.href);
+              u.searchParams.set('_u', remoteV[1]);
+              location.replace(u.toString());
+            } catch (e) { try { location.reload(); } catch (e2) {} }
+          }, 500);
+          return;
+        }
+        auSetStatus('自动检查：当前已是最新版本');
+      } catch (e) {}
+    } finally {
+      if (timer) clearTimeout(timer);
+      autoUpdateRunning = false;
+    }
+  }
   async function appUpdateCheck() {
-    const st = document.getElementById('update-status');
-    const set = t => { if (st) st.textContent = t; };
+    const set = auSetStatus;
     set('正在检查更新（git fetch）…');
     try {
-      const r = await fetch('/api/update/check');
+      const r = await fetch('/api/update/check', { cache: 'no-store' });
+      const ct = String(r.headers.get('content-type') || '');
+      if (!ct.includes('application/json')) throw new Error('非本机服务');
       const d = await r.json();
       if (!d || !d.ok) { set('检查失败：' + String((d && d.message) || '网络或 git 出错').slice(0, 120)); return null; }
       if (d.behind) {
@@ -2644,20 +2796,20 @@
         try { toast(`发现新版本 ${d.latest}`, 2000); } catch (e) {}
       } else set(`当前已是最新版本（${d.current}）`);
       return d;
-    } catch (e) { set('检查失败：连不上本机服务'); return null; }
+    } catch (e) { set('检查失败：连不上本机服务（线上版刷新页面会自动更新）'); return null; }
   }
   async function appUpdateApply() {
-    const st = document.getElementById('update-status');
     const btn = document.getElementById('update-apply-btn'), btn2 = document.getElementById('update-check-btn');
-    const set = t => { if (st) st.textContent = t; };
+    const set = auSetStatus;
     set('正在更新（拉取 GitHub 并合并，请稍等）…');
     if (btn) btn.disabled = true; if (btn2) btn2.disabled = true;
     try {
-      const r = await fetch('/api/update/apply', { method: 'POST' });
-      const d = await r.json();
+      const r = await fetch('/api/update/apply', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+      const ct = String(r.headers.get('content-type') || '');
+      const d = ct.includes('application/json') ? await r.json() : null;
       if (d && d.ok) {
         if (d.updated) {
-          set(`已更新：${d.previous} → ${d.current}${d.stashed ? '（原本地改动已自动备份）' : ''}，即将刷新页面…`);
+          set(`已更新：${d.previous} → ${d.current}${d.stashed ? '（原本地改动已自动备份）' : ''}${d.recovered ? '（分叉已自动恢复，旧提交保存在备份分支）' : ''}，即将刷新页面…`);
           try { toast(`更新完成（${d.current}），正在刷新`, 2400); } catch (e) {}
           setTimeout(() => { try { location.reload(); } catch (e) {} }, 900);
         } else {
@@ -23724,6 +23876,8 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
   calSelectedDate = dateKey(new Date(state.clock));
   bindEvents();
   bindNewFeatures();
+  try { initAutoUpdateUI(); } catch (e) {}
+  setTimeout(() => { try { autoUpdateBoot(); } catch (e) {} }, 1600);
   try { bindTimeV2(); } catch (e) { console.warn('[timev2] bind failed', e); }
   bindOnboard();
   if (state.openingDone) catchUpOffline();
@@ -37559,6 +37713,7 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     } catch (e) { return ''; }
   }
   window.__simPhone = {
+    autoUpdateBoot: (force) => autoUpdateBoot(force), autoUpdateEnabled: () => autoUpdateEnabled(),
     getState: () => state,
     saveState, addBill, addMemoryEvent, llmComplete,
     mhaNpcBattleMemory, mhaNpcMemories,

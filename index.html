@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>小手机 · 模拟人生</title>
-<link rel="stylesheet" href="app.css?v=c37fc3c0">
+<link rel="stylesheet" href="app.css?v=mha10">
 <link rel="stylesheet" href="mha.css?v=mha9">
 </head>
 <body>
@@ -1758,12 +1758,16 @@
       </div>
       <div class="set-card">
         <h4>应用更新</h4>
-        <div class="set-note">从 GitHub 仓库拉取最新代码（手机需能连上 GitHub）。</div>
+        <div class="set-note">从 GitHub 仓库拉取最新代码（手机需能连上 GitHub）。打开页面会自动检查并更新，也可以手动操作。</div>
+        <label style="display:flex;align-items:center;gap:8px;margin-top:8px;font-size:12.5px;color:#374151;cursor:pointer">
+          <input id="auto-update-toggle" type="checkbox" checked style="width:16px;height:16px;accent-color:#10b981">
+          <span>打开页面时自动检查并更新</span>
+        </label>
         <div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap">
           <button id="update-check-btn" type="button" style="border:1px solid #e5e7eb;background:#fff;border-radius:10px;padding:8px 12px;font-size:12px;font-family:inherit;cursor:pointer">🔄 检查更新</button>
           <button id="update-apply-btn" type="button" style="border:1px solid #e5e7eb;background:#fff;border-radius:10px;padding:8px 12px;font-size:12px;font-family:inherit;cursor:pointer">⬇️ 立即更新到最新</button>
         </div>
-        <div id="update-status" class="set-note" style="margin-top:6px">点「检查更新」看看有没有新版本。</div>
+        <div id="update-status" class="set-note" style="margin-top:6px">打开页面会自动检查更新；也可以手动检查。</div>
       </div>
       <div class="set-card">
         <h4>关于手机</h4>
@@ -2266,7 +2270,7 @@
   <div id="toast"></div>
 </div>
 
-<script src="app.js?v=mha16"></script>
+<script src="app.js?v=mha17"></script>
 <script src="mha-data.js?v=mha11"></script>
 <script src="mha.js?v=mha14"></script>
 </body>

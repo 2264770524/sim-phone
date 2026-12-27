@@ -66,6 +66,7 @@ function normalizeBase(base) {
 }
 
 const gzCache = new Map();
+let updateBusy = false;
 
 function runGit(args, timeoutMs = 45000) {
   return new Promise(resolve => {
@@ -170,6 +171,8 @@ const server = http.createServer(async (req, res) => {
     } catch (e) { sendJson(res, 500, { ok: false, message: String((e && e.message) || e) }); return; }
   }
   if (url.pathname === '/api/update/apply' && req.method === 'POST') {
+    if (updateBusy) { sendJson(res, 429, { ok: false, busy: true, message: '正在更新中，请稍候' }); return; }
+    updateBusy = true;
     try {
       const cur0 = await runGit(['rev-parse', '--short', 'HEAD']);
       // 更新前把仓库里已跟踪文件的本地改动自动收进 git stash 备份（不会碰未跟踪的 .llm_key）
@@ -187,7 +190,19 @@ const server = http.createServer(async (req, res) => {
         sendJson(res, 502, { ok: false, message: 'git fetch 失败：' + (f.stderr || f.error).slice(0, 200) });
         return;
       }
-      const m = await runGit(['merge', '--ff-only', 'origin/main'], 30000);
+      let m = await runGit(['merge', '--ff-only', 'origin/main'], 30000);
+      let recovered = false;
+      let backupBranch = '';
+      if (!m.ok) {
+        // 本地提交与线上分叉时：先把当前 HEAD 备份到一个分支，再硬切到 origin/main，避免自动更新卡死
+        const bstamp = new Date().toISOString().replace(/[:.]/g, '-');
+        backupBranch = 'backup/auto-update-' + bstamp;
+        const b = await runGit(['branch', backupBranch], 10000);
+        if (b.ok) {
+          const rs = await runGit(['reset', '--hard', 'origin/main'], 30000);
+          if (rs.ok) { m = { ok: true, stdout: '', stderr: '' }; recovered = true; }
+        }
+      }
       const cur1 = await runGit(['rev-parse', '--short', 'HEAD']);
       if (!m.ok) {
         // 更新没成功时把刚才自动备份的改动放回工作区，恢复原样
@@ -196,9 +211,10 @@ const server = http.createServer(async (req, res) => {
         return;
       }
       try { await new Promise(r2 => { execFile('sh', ['sync.sh'], { cwd: __dirname, timeout: 20000 }, () => r2()); }); } catch (e2) {}
-      sendJson(res, 200, { ok: true, updated: cur0.stdout !== cur1.stdout, previous: cur0.stdout, current: cur1.stdout, stashed });
+      sendJson(res, 200, { ok: true, updated: cur0.stdout !== cur1.stdout, previous: cur0.stdout, current: cur1.stdout, stashed, recovered, backupBranch });
       return;
     } catch (e) { sendJson(res, 500, { ok: false, message: String((e && e.message) || e) }); return; }
+    finally { updateBusy = false; }
   }
 
   if (url.pathname === '/api/chat' && req.method === 'POST') {
