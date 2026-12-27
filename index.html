@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>小手机 · 模拟人生</title>
-<link rel="stylesheet" href="app.css?v=mha13">
+<link rel="stylesheet" href="app.css?v=mha14">
 <link rel="stylesheet" href="mha.css?v=mha9">
 </head>
 <body>
@@ -1673,6 +1673,12 @@
         <div class="field"><label>生日（格式 03-14，她会记着）</label><input id="set-birthday" type="text" maxlength="5" placeholder="03-14"></div>
         <div class="field"><label>成长背景（会进入角色记忆）</label><textarea id="set-player-bg" maxlength="800"></textarea></div>
       </div>
+      <div class="set-card" id="worldbook-card">
+        <h4>世界书 · 我的设定</h4>
+        <div class="set-note" style="margin-top:0;margin-bottom:8px">这里写的玩家私设是「世界事实」，默认全世界生效：所有 NPC、群聊、NPC 手机、小红书和 App 都会当成真的，冲突时覆盖原作设定。</div>
+        <button id="open-worldbook-btn" class="set-mini-btn">📖 管理世界书 / 我的私设</button>
+        <div id="worldbook-brief" class="set-note"></div>
+      </div>
       <div class="set-card" id="personalize-card">
         <h4>桌面个性化</h4>
         <div class="set-note" style="margin-bottom:8px">壁纸、图标大小和图标形状会立即生效，也会一直记在这台手机里。</div>
@@ -1895,6 +1901,12 @@
         <button type="button" data-ob-example="我是刚毕业的实习生，公司里有个总爱逗我的前辈，她看起来不太靠谱，其实很细心。">爱逗人的前辈</button>
         <button type="button" data-ob-example="我是开了家小书店的老板，她是常来买旧书的客人，总在雨天出现，说话轻轻的。">雨天来买书的客人</button>
         <button type="button" data-ob-example="我和她是大学同学，毕业后在同一个城市合租，平时拌嘴，谁也没捅破什么。">合租的大学同学</button>
+      </div>
+      <div class="ob-lore" id="ob-lore-box">
+        <div class="ob-lore-head"><span>世界 / 角色私设（可选）</span><em>默认全世界生效，可覆盖原作设定</em></div>
+        <div id="ob-lore-list"></div>
+        <button type="button" class="ob-btn ghost" id="ob-lore-add" style="width:100%;padding:7px 10px;font-size:12px">＋ 添加一条私设</button>
+        <div class="ob-lore-tip">例：对象「爆豪胜己」，设定「是女生，性格和胜负欲保持原作」。也可以只写「对象：世界」。</div>
       </div>
       <details class="ob-api" id="ob-api-box">
         <summary>模型接入（可选 · 填了 AI 才能真正生成开局）</summary>
@@ -2157,6 +2169,41 @@
     </div>
   </div>
 
+  <!-- 世界书 · 我的设定 -->
+  <div id="worldbook-modal" class="hidden">
+    <div class="wbk-mask" data-wbk-close="1"></div>
+    <div class="wbk-panel">
+      <h4><span>世界书 · 我的设定</span><button type="button" data-wbk-close="1">✕</button></h4>
+      <div class="wbk-tabs">
+        <button type="button" data-wbk-tab="lore" class="active">我的私设</button>
+        <button type="button" data-wbk-tab="canon">原作资料</button>
+      </div>
+      <div id="wbk-lore-pane">
+        <div class="wbk-hint">玩家私设 = 世界最高优先级事实，默认全世界生效。冲突时直接替换原作字段（例如把爆豪胜己设为女生，所有人都会用「她」称呼）；只有选「仅指定人知道」时才当秘密。</div>
+        <div id="wbk-lore-list"></div>
+        <div class="wbk-form">
+          <div class="wbk-form-title" id="wbk-form-title">＋ 添加一条私设</div>
+          <div class="wbk-row2">
+            <div><label>对象</label><input id="wbk-target" type="text" maxlength="16" placeholder="爆豪胜己 / 世界"></div>
+            <div><label>类型</label><select id="wbk-type">
+              <option value="auto">自动识别</option><option value="gender">性别</option><option value="identity">身份</option><option value="age">年龄</option><option value="appearance">外貌</option><option value="personality">性格</option><option value="experience">经历</option><option value="like">喜好</option><option value="relationship">关系</option><option value="world">世界规则</option><option value="other">其他</option>
+            </select></div>
+          </div>
+          <div><label>设定内容</label><textarea id="wbk-content" maxlength="200" placeholder="例如：是女生，性格和胜负欲保持原作"></textarea></div>
+          <div class="wbk-row2">
+            <div><label>可见范围</label><select id="wbk-scope"><option value="world">全世界（默认）</option><option value="secret">只有指定的人知道</option></select></div>
+            <div id="wbk-knowers-wrap" class="hidden"><label>谁知道（逗号分隔）</label><input id="wbk-knowers" type="text" maxlength="80" placeholder="绿谷出久,轰焦冻"></div>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <button type="button" id="wbk-add" class="wbk-primary">保存设定</button>
+            <button type="button" id="wbk-cancel-edit" class="wbk-ghost hidden">取消编辑</button>
+          </div>
+        </div>
+      </div>
+      <div id="wbk-canon-pane" class="hidden"></div>
+    </div>
+  </div>
+
   <!-- 全屏扫码 -->
   <div id="scanner" class="hidden">
     <div class="sc-top"><button id="scan-close">✕</button><span>扫一扫</span><button id="scan-torch">🔦</button></div>
@@ -2283,8 +2330,8 @@
   <div id="toast"></div>
 </div>
 
-<script src="app.js?v=mha21"></script>
+<script src="app.js?v=mha22"></script>
 <script src="mha-data.js?v=mha11"></script>
-<script src="mha.js?v=mha14"></script>
+<script src="mha.js?v=mha15"></script>
 </body>
 </html>

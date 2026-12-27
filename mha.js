@@ -29,6 +29,7 @@
   const pad = (n) => String(n).padStart(2, '0');
   const dayKey = (ts) => { const d = new Date(ts); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
   const hm = (ts) => { const d = new Date(ts); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+  const gword = (name, m, f) => { try { return host.loreGenderOverrideOf && host.loreGenderOverrideOf(name, null) === '女' ? f : m; } catch (e) { return m; } };
   const st = () => (host.getState ? host.getState() : null);
   const save = () => { try { if (host.saveState) host.saveState(); } catch (e) {} };
   const toast = (t, ms) => { try { if (host.toast) host.toast(t, ms || 2000); } catch (e) {} };
@@ -967,15 +968,15 @@
       sprite: 'mha/pixel/trainer_bakugo_down_0.svg',
       beats: [
         { loc: '雄英高中 · 主校舍走廊', text: '爆豪胜己单手插兜，另一只手把口袋柜柜往桌上一拍。\n「领个搭档还搞得跟入学考试一样，麻烦死了。」' },
-        { loc: '主校舍走廊 · 终端', text: '屏幕里八只英雄兽被他这一下吓得缩了缩，只有几只还瞪了回来。那只绿油油的羊和半边白红的猫偏偏没躲，看着他像在等什么。「行啊，有点胆子。」' },
-        { loc: '雄英高中 · 主校舍', text: '「听好了，选了你，就别拖老子后腿。」\n他把终端转过来，嘴角往上一挑，「新秀杯、体育祭——全都得赢。」' }
+        { loc: '主校舍走廊 · 终端', text: `屏幕里八只英雄兽被${gword('爆豪胜己','他','她')}这一下吓得缩了缩，只有几只还瞪了回来。那只绿油油的羊和半边白红的猫偏偏没躲，看着${gword('爆豪胜己','他','她')}像在等什么。「行啊，有点胆子。」` },
+        { loc: '雄英高中 · 主校舍', text: `「听好了，选了你，就别拖老子后腿。」\n${gword('爆豪胜己','他','她')}把终端转过来，嘴角往上一挑，「新秀杯、体育祭——全都得赢。」` }
       ],
       cta: '少废话，挑一只',
       pickTitle: '挑一只不拖后腿的',
       pickDesc: () => '爆豪胜己把终端往桌上一放：「听好了，选了就别掉链子。」',
       pickBtn: (sp) => `就你了，${sp.name}`,
       revealTitle: '行，就你了',
-      epilogue: (sp) => `爆豪胜己扫了一眼${sp.name}，哼了一声：「别让我失望。」${sp.name}毫不示弱地瞪了回去，他反倒勾起了嘴角。`,
+      epilogue: (sp) => `爆豪胜己扫了一眼${sp.name}，哼了一声：「别让我失望。」${sp.name}毫不示弱地瞪了回去，${gword('爆豪胜己','他','她')}反倒勾起了嘴角。`,
       reactions: {
         dynamy: '切，这只看起来倒是不赖。',
         deku_sheep: '什么啊…长得真蠢…简直和那家伙一模一样。',
@@ -994,7 +995,7 @@
       sprite: 'mha/pixel/trainer_shoto_down_0.svg',
       beats: [
         { loc: '雄英高中 · 体育场看台', text: '轰焦冻在看台边停下脚步。左手有点凉，右手微微发热。口袋里的终端震了一下。' },
-        { loc: '体育场看台 · 风里', text: '屏幕亮起，八只英雄兽安安静静地看着他，没有吵闹，也没有催促。看到爆炸蛋子时，他想起爆豪在训练场上炸开的那片烟尘——有点吵，但让人移不开眼。' },
+        { loc: '体育场看台 · 风里', text: `屏幕亮起，八只英雄兽安安静静地看着${gword('轰焦冻','他','她')}，没有吵闹，也没有催促。看到爆炸蛋子时，${gword('轰焦冻','他','她')}想起爆豪在训练场上炸开的那片烟尘——有点吵，但让人移不开眼。` },
         { loc: '体育场看台', text: '「……先看看谁愿意跟我走。」\n他把终端转了半圈，让屏幕背对风，声音很轻，「慢慢选就好。」' }
       ],
       cta: '抬起头，选一位搭档',
@@ -1007,8 +1008,8 @@
         dynamy: '爆炸蛋子。很像爆豪。……脾气大概也一样。',
         deku_sheep: '绿谷羊。毛色很软。……绿谷站在爆豪旁边的时候，也是这种紧张又认真的样子。',
         shoto_cat: '轰猫。跟我很像。……不过爆豪大概会觉得我们两个都很麻烦。',
-        kirishima_dog: '切岛狗。很结实。……爆豪很信任他。我不讨厌这一点。',
-        bakudog: '是爆吉。……拿给爆豪看的话，他大概会直接抢过去吧。',
+        kirishima_dog: `切岛狗。很结实。……爆豪很信任${gword('切岛锐儿郎','他','她')}。我不讨厌这一点。`,
+        bakudog: `是爆吉。……拿给爆豪看的话，${gword('爆豪胜己','他','她')}大概会直接抢过去吧。`,
         chimi_deku: '麻chimi。绿谷的缩小版。……爆豪平时也是这样对小不点的吧。',
         chimi_bakugo: '猴chimi。很像爆豪。……这副不服输的样子，我不讨厌。',
         chimi_shoto: '轰chimi。跟我很像。……要是爆豪在，大概会说『选它干嘛』吧。'

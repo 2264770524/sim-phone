@@ -405,6 +405,7 @@
     placeSvc: { wifi: {}, orders: [], sharedTo: '', sharedPlace: '', session: null },
     parcels: [],
     worldBrief: null,
+    worldBook: { userEntries: [] },
     bank: { savings: 0, goal: 3000, autoSave: false, interestMonth: '', interestTotal: 0 },
     home: { fridge: { egg: 0, veg: 0, meat: 0, noodle: 0 }, lunchbox: false, lunchboxDay: '', roommateNote: '', landlordNote: '', lastHomeNoteDay: '' },
     body: { sleepDebt: 0, cold: 0, eyeDrops: 1, solution: 1, coldMeds: 1, lastSleepDay: '', lateNightCount: 0 },
@@ -963,6 +964,9 @@
       if (!Array.isArray(merged.parcels)) merged.parcels = [];
       if (!merged.worldBrief || typeof merged.worldBrief !== 'object') merged.worldBrief = null;
       else if (!Array.isArray(merged.worldBrief.items)) merged.worldBrief.items = [];
+      if (!merged.worldBook || typeof merged.worldBook !== 'object') merged.worldBook = { userEntries: [] };
+      if (!Array.isArray(merged.worldBook.userEntries)) merged.worldBook.userEntries = [];
+      merged.worldBook.userEntries = merged.worldBook.userEntries.map(function (e) { return loreNormalizeEntry(e); }).filter(Boolean);
       if (!merged.bank || typeof merged.bank !== 'object') merged.bank = clone(DEFAULT_STATE.bank);
       merged.bank = { ...clone(DEFAULT_STATE.bank), ...merged.bank };
       if (typeof merged.bank.savings !== 'number') merged.bank.savings = 0;
@@ -1285,7 +1289,306 @@
   /* ================= toast ================= */
   function worldCity() { try { return (state && state.world && state.world.city) || '杭州'; } catch (e) { return '杭州'; } }
   function photoLocDefault() { try { if (state && state.world && String(state.world.city || '').trim()) return String(state.world.city).trim() + ' · 本地'; } catch (e) {} return '杭州 · 西湖区'; }
-  function worldViewText() { try { return String((state && state.world && state.world.worldview) || '').trim(); } catch (e) { return ''; } }
+/* ================= MHA 世界书 + 玩家私设层（世界级事实，默认全世界生效） ================= */
+  const LORE_TYPE_LABEL = { gender: '性别', identity: '身份', age: '年龄', appearance: '外貌', personality: '性格', experience: '经历', like: '喜好', relationship: '关系', world: '世界规则', other: '设定' };
+  const MHA_CANON_CHARACTERS = {
+    '绿谷出久': { gender: '男', aliases: ['绿谷', '出久', 'Deku', 'deku', '废久'], profile: '雄英高中1年A班学生，英雄科。绿色卷发、绿眼、脸上有雀斑；性格认真、爱记英雄笔记、遇事先分析，紧张时容易碎碎念，但关键时刻很坚定。称呼爆豪胜己「小胜」、轰焦冻「轰君/轰同学」。' },
+    '爆豪胜己': { gender: '男', aliases: ['爆豪', '胜己', '咔酱'], profile: '雄英高中1年A班学生，英雄科。金色刺猬头、红眼；个性「爆破」，掌心汗液能引爆。脾气火爆、好胜、自尊心极强，讨厌输和被看轻；嘴很毒，叫绿谷出久「废久」、叫轰焦冻「半边混蛋」；观察力和学习能力强，做饭很拿手，喜欢辣味食物尤其是麻婆豆腐。' },
+    '轰焦冻': { gender: '男', aliases: ['轰', '轰君', '焦冻'], profile: '雄英高中1年A班学生，英雄科。右半身冰、左半身火，异色瞳，左脸有烫伤；个性「半冷半燃」。话少、直白，有时不太会看气氛；父亲是No.2英雄安德瓦，和父亲关系紧张；喜欢荞麦面。' },
+    '丽日御茶子': { gender: '女', aliases: ['丽日', '御茶子', '茶子'], profile: '雄英高中1年A班学生，个性「无重力」，开朗而努力，家里经营建筑公司，喜欢美食和赚钱的话题。' },
+    '饭田天哉': { gender: '男', aliases: ['饭田'], profile: '雄英高中1年A班班长，个性「引擎」，认真守规矩、讲效率，腿部引擎能加速。' },
+    '切岛锐儿郎': { gender: '男', aliases: ['切岛'], profile: '雄英高中1年A班学生，个性「硬化」，红色刺猬头，热血讲义气，把爆豪胜己当朋友，常叫「爆豪」。' },
+    '上鸣电气': { gender: '男', aliases: ['上鸣'], profile: '雄英高中1年A班学生，个性「带电」，金发，话多爱耍宝，过度放电会变呆。' },
+    '蛙吹梅雨': { gender: '女', aliases: ['蛙吹', '小梅雨'], profile: '雄英高中1年A班学生，个性「蛙」，绿色青蛙特征，说话直、观察冷静，习惯在别人名字后加「～酱」。' },
+    '八百万百': { gender: '女', aliases: ['八百万'], profile: '雄英高中1年A班副班长，个性「创造」，知识面广、推荐入学，能理解并制造各种物品。' },
+    '欧尔麦特': { gender: '男', aliases: ['All Might', 'all might', '和平象征'], profile: 'No.1英雄「和平象征」，雄英英雄科老师；真实形态瘦削、常咳嗽，个性「One For All」。' },
+    '相泽消太': { gender: '男', aliases: ['相泽', 'Eraser Head', '橡皮头'], profile: '雄英1年A班班主任，英雄名 Eraser Head，个性「抹消」，只要看着对方就能暂时消除个性；怕麻烦但非常保护学生。' },
+    '恢复女郎': { gender: '女', aliases: ['恢复女郎', '治愈女郎'], profile: '雄英的护士，治愈系英雄，嘴硬心软，负责给学生治疗。' },
+    '安德瓦': { gender: '男', aliases: ['轰炎司', 'No.2英雄'], profile: 'No.2英雄，轰焦冻的父亲，火焰系，执着于超越欧尔麦特。' },
+    '死柄木弔': { gender: '男', aliases: ['死柄木'], profile: '敌联合首领，企图摧毁英雄社会和欧尔麦特；性格阴冷、孩子气又残忍。' }
+  };
+  const MHA_WORLD_BOOK = [
+    { id: 'society', cat: '世界观常识', title: '英雄社会与个性', base: true, keys: ['英雄', '个性', '社会', '职业英雄', '雄英', '学生', '普通人'], text: '故事发生在《我的英雄学院》英雄社会：约八成人类天生拥有「个性」（超能力），职业英雄是受法律许可、可以合法使用个性救人的职业，也有大量没有个性的普通人。雄英高中是全国顶尖的英雄培养学校，社会有职业英雄排名、英雄执照和英雄事务所等制度。' },
+    { id: 'ua', cat: '学校', title: '雄英高中', base: true, keys: ['雄英', 'UA', '学校', '高中', '校园'], text: '雄英高中（UA High School）是日本顶尖的英雄科高中，校门挂着 UA 校徽。英雄科最难考，也有普通科、支援科、经营科。校训是「Plus Ultra（Go Beyond! Plus Ultra!）」，意思是超越极限。1-A 班主任是相泽消太，校长是根津。' },
+    { id: '1a', cat: '学校', title: '1年A班', base: true, keys: ['1-A', '1年A', 'A班', '同班', '同学'], text: '雄英高中1年A班共20人：青山优雅、芦户三奈、饭田天哉、蛙吹梅雨、尾白猿夫、切岛锐儿郎、上鸣电气、绿谷出久、障子目藏、轰焦冻、爆豪胜己、常暗踏阴、叶隐透、峰田实、耳郎响香、濑吕范太、砂藤力道、丽日御茶子、八百万百、口田甲司。饭田天哉是班长，八百万百是副班长。' },
+    { id: 'class_other', cat: '学校', title: '其他班级', keys: ['B班', 'C班', '普通科', '支援科', '经营科', '物间', '心操'], text: '1年B班物间宁人常来挑衅1-A；1年C班有心操人使（后来转入英雄科）。普通科、支援科、经营科的学生也在雄英校园里上学。' },
+    { id: 'campus', cat: '校园地点', title: '雄英主校舍与校园', keys: ['主校舍', '教室', '校舍', '校园', '广场', 'H形'], text: '雄英主校舍是四座玻璃塔围成 H 形的高层建筑，早会、上课和午休都在这里。主校舍外有广场和通往各区的步道；后山林间与运动场γ用于野外训练，雄英体育场有跑道和看台。' },
+    { id: 'dorm', cat: '校园地点', title: '1-A宿舍「海茨同盟」', keys: ['宿舍', '海茨同盟', '1-A宿舍', '门禁', '熄灯'], text: '1年A班在入学后搬进校内宿舍「海茨同盟」（Heights Alliance，1-A宿舍），五层建筑，一人一间，公共客厅和厨房共用；宿舍有门禁与熄灯时间，晚上不能随便外出。' },
+    { id: 'cafeteria', cat: '校园地点', title: '雄英食堂', keys: ['食堂', '猪排饭', '荞麦面', '麻婆豆腐', '午餐', '吃饭', '炒面面包'], text: '雄英食堂由英雄「午餐英雄」Lunch Rush 掌勺，分量大、价格实惠；招牌有猪排饭、荞麦面、辣味麻婆豆腐、炒面面包等，学生训练后常去食堂。' },
+    { id: 'sports_fest', cat: '校园事件', title: '雄英体育祭', keys: ['体育祭', '障碍赛跑', '骑马战', '淘汰战', '比赛', '运动会'], text: '雄英体育祭是雄英每年举办的公开大型赛事，一年级通常有障碍赛跑、骑马战、1对1淘汰战等项目，英雄事务所会来观赛挖人。绿谷出久、爆豪胜己、轰焦冻在一年级体育祭上是焦点选手。' },
+    { id: 'usj', cat: '校园事件', title: 'USJ 灾害训练场', keys: ['USJ', 'usj', '灾害', '13号', '敌联合', '袭击'], text: 'USJ（Unforeseen Simulation Joint）是雄英的灾难与事故模拟训练场，有火灾、洪水、滑坡等不同灾害区域，13号英雄负责讲解。开学初期敌联合曾袭击这里，企图杀死欧尔麦特，使学生第一次直面真正的敌人。' },
+    { id: 'combat_training', cat: '校园事件', title: '英雄科训练', keys: ['训练', '个性测试', '对战训练', '实战', '战斗训练', '上课'], text: '英雄科的实战训练包括：入学后的个性测试（相泽消太测试学生的个性应用极限）、All Might 的对战训练（两人一组对抗）、模拟战斗和 USJ 灾害训练。学生要学习团队配合、救援与判断。' },
+    { id: 'hero_license', cat: '世界观常识', title: '英雄执照', keys: ['执照', '临时执照', '英雄考试', '考试'], text: '职业英雄需要参加英雄执照考试，考试分实战与救援等环节；雄英一年级参加的是临时执照考试。拿到临时执照的学生可以正式使用个性参与救援。' },
+    { id: 'field_training', cat: '校园事件', title: '职场体验与林间合宿', keys: ['职场体验', '实习', '林间合宿', '合宿', '后山'], text: '一年级职场体验会去职业英雄的事务所实习；林间合宿安排在雄英后山的林间训练场，进行个性强化和野外训练。' },
+    { id: 'pro_heroes', cat: '人物', title: '职业英雄与老师', keys: ['欧尔麦特', 'All Might', '相泽', '麦克', '恢复女郎', '13号', '安德瓦', '职业英雄'], text: '知名职业英雄：No.1 欧尔麦特（All Might，和平象征，真实形态瘦弱，在雄英教英雄科基础课）；No.2 安德瓦（轰焦冻的父亲，火焰系英雄）；13号（救援英雄，USJ 讲解）；布雷森特·麦克（麦克风英雄，英语老师）；恢复女郎（雄英护士，治愈系）；相泽消太（1-A 班主任，抹消英雄 Eraser Head）。' },
+    { id: 'address', cat: '人物关系', title: '角色之间的称呼', base: true, keys: ['称呼', '叫', '小胜', '废久', '半边混蛋'], text: '角色之间的称呼要贴合原作：绿谷出久叫爆豪胜己「小胜」、叫轰焦冻「轰君/轰同学」；爆豪胜己叫绿谷出久「废久」、叫轰焦冻「半边混蛋」，对别人常直呼姓氏；轰焦冻叫绿谷出久「绿谷」、叫爆豪胜己「爆豪」；丽日御茶子、饭田天哉等称呼绿谷「绿谷同学/绿谷君」、爆豪「爆豪同学」、轰「轰同学」；蛙吹梅雨习惯在别人名字后加「～酱」。' },
+    { id: 'food', cat: '生活', title: '食物喜好', keys: ['吃', '食物', '辣', '猪排饭', '荞麦面', '麻婆豆腐', '做饭'], text: '饮食偏好：爆豪胜己喜欢辣味食物，尤其辣味麻婆豆腐，而且做饭很拿手；绿谷出久喜欢猪排饭；轰焦冻喜欢荞麦面（soba）。雄英食堂里这三样都常出现。' },
+    { id: 'green', cat: '人物', title: '绿谷出久', keys: ['绿谷', '出久', 'Deku', 'deku', '废久'], text: '绿谷出久：雄英高中1年A班学生，英雄科，绿色卷发、绿眼、脸上有雀斑；性格认真、爱记英雄笔记、遇事先分析，紧张时容易碎碎念，但关键时刻很坚定。称呼爆豪胜己「小胜」、轰焦冻「轰君/轰同学」。' },
+    { id: 'bakugo', cat: '人物', title: '爆豪胜己', keys: ['爆豪', '胜己', '咔酱'], text: '爆豪胜己：雄英高中1年A班学生，英雄科，金色刺猬头、红眼；个性「爆破」，掌心汗液能引爆。脾气火爆、好胜、自尊心极强，讨厌输和被看轻；嘴很毒，叫绿谷出久「废久」、叫轰焦冻「半边混蛋」；观察力和学习能力强，做饭很拿手，喜欢辣味食物尤其是麻婆豆腐。' },
+    { id: 'todoroki', cat: '人物', title: '轰焦冻', keys: ['轰', '焦冻', '轰君'], text: '轰焦冻：雄英高中1年A班学生，英雄科，右半身冰、左半身火，异色瞳，左脸有烫伤；个性「半冷半燃」。话少、直白，有时不太会看气氛；父亲是No.2英雄安德瓦，和父亲关系紧张；喜欢荞麦面。' },
+    { id: 'ochaco', cat: '人物', title: '丽日御茶子', keys: ['丽日', '御茶子', '茶子'], text: '丽日御茶子：雄英1年A班学生，个性「无重力」，开朗而努力，家里经营建筑公司，喜欢美食和赚钱的话题。' },
+    { id: 'iida', cat: '人物', title: '饭田天哉', keys: ['饭田', '班长'], text: '饭田天哉：雄英1年A班班长，个性「引擎」，认真守规矩、讲效率，腿部引擎能加速。' },
+    { id: 'kirishima', cat: '人物', title: '切岛锐儿郎', keys: ['切岛'], text: '切岛锐儿郎：雄英1年A班学生，个性「硬化」，红色刺猬头，热血讲义气，把爆豪胜己当朋友，常叫「爆豪」。' },
+    { id: 'kaminari', cat: '人物', title: '上鸣电气', keys: ['上鸣'], text: '上鸣电气：雄英1年A班学生，个性「带电」，金发，话多爱耍宝，过度放电会变呆。' },
+    { id: 'tsuyu', cat: '人物', title: '蛙吹梅雨', keys: ['蛙吹', '梅雨'], text: '蛙吹梅雨：雄英1年A班学生，个性「蛙」，绿色青蛙特征，说话直、观察冷静，习惯在别人名字后加「～酱」。' },
+    { id: 'yaoyorozu', cat: '人物', title: '八百万百', keys: ['八百万'], text: '八百万百：雄英1年A班副班长，个性「创造」，知识面广、推荐入学，能理解并制造各种物品。' },
+    { id: 'bakugo_green', cat: '人物关系', title: '三人之间的关系', keys: ['幼驯染', '青梅竹马', '对手', '关系', '小胜', '废久', '半边混蛋'], text: '绿谷出久和爆豪胜己是从小认识的同班同学：小时候绿谷崇拜爆豪，爆豪讨厌绿谷总跟在后面；进入雄英后两人是竞争对手，爆豪叫绿谷「废久」，绿谷仍叫爆豪「小胜」。绿谷出久和轰焦冻在体育祭后逐渐成为能互相说话的朋友；爆豪对轰焦冻一直叫「半边混蛋」。' },
+    { id: 'villains', cat: '势力', title: '敌联合', keys: ['敌联合', '死柄木', '黑雾', '荼毘', '渡我', '敌人', '反派'], text: '敌联合是以死柄木弔为首的反社会势力，成员包括黑雾、荼毘、渡我被身子等；他们敌视欧尔麦特和雄英，曾制造 USJ 袭击。普通学生只知道敌联合是危险敌人，不知道其内部秘密。' },
+    { id: 'secret_ofa', cat: '秘密', title: '绿谷出久的个性来历（秘密）', keys: ['One For All', 'one for all', '继承', '传承', '绿谷的个性'], secret: true, knowers: ['绿谷出久', '欧尔麦特', '恢复女郎', '相泽消太', '爆豪胜己', '轰焦冻'], text: '绿谷出久的个性「One For All」是从欧尔麦特手中继承来的力量，可以一代代传下去；这是必须严格保守的秘密，普通同学不知道。' },
+    { id: 'secret_todoroki', cat: '秘密', title: '轰焦冻左脸的伤（私事）', keys: ['烫伤', '左脸', '母亲', '安德瓦', '家庭', '火'], secret: true, knowers: ['轰焦冻', '绿谷出久', '饭田天哉', '丽日御茶子', '爆豪胜己', '欧尔麦特', '相泽消太'], text: '轰焦冻的左脸烫伤是母亲造成的：母亲因长期受安德瓦压迫而崩溃，把开水泼在轰焦冻脸上；轰焦冻因此抗拒使用左半身的火，直到体育祭时才逐渐释怀。这是私人创伤，不会随便对不熟的人说。' }
+  ];
+  function loreTypeDetect(content) {
+    const c = String(content || '');
+    if (/性别|是女|是男|女生|女孩子|女孩|男孩子|男孩|女性|男性|汉子/.test(c)) return 'gender';
+    if (/岁|年龄|生日/.test(c)) return 'age';
+    if (/外貌|头发|发色|瞳|身高|穿|服装|长相|伤疤/.test(c)) return 'appearance';
+    if (/喜欢|爱吃|讨厌|不吃|怕|爱好|擅长|拿手/.test(c)) return 'like';
+    if (/朋友|恋人|情侣|家人|姐姐|妹妹|哥哥|弟弟|青梅竹马|死对头|关系|夫妻|结婚/.test(c)) return 'relationship';
+    if (/性格|脾气|嘴硬|温柔|害羞|暴躁|内向|外向/.test(c)) return 'personality';
+    if (/曾经|经历|过去|以前|小时候|转学|毕业/.test(c)) return 'experience';
+    if (/身份|职业|学生|老师|班|英雄|反派|店长|公司/.test(c)) return 'identity';
+    if (/规则|世界|社会|学校|法律|制度|允许|禁止/.test(c)) return 'world';
+    return 'other';
+  }
+  function loreSplitKnowers(raw) {
+    const arr = Array.isArray(raw) ? raw : String(raw || '').split(/[,，、\s]+/);
+    const out = [];
+    arr.forEach(x => { const v = String(x || '').trim().slice(0, 16); if (v && out.indexOf(v) < 0) out.push(v); });
+    return out.slice(0, 16);
+  }
+  function loreNormalizeEntry(raw, fallback) {
+    try {
+      const x = raw || {};
+      const target = String(x.target || '世界').trim().slice(0, 16) || '世界';
+      const content = String(x.content || '').trim().slice(0, 200);
+      if (!content) return null;
+      const scope = x.scope === 'secret' ? 'secret' : 'world';
+      let type = String(x.type || 'auto').trim();
+      if (!type || type === 'auto') type = loreTypeDetect(content);
+      const knowers = scope === 'secret' ? loreSplitKnowers(x.knowers) : [];
+      return {
+        id: String(x.id || ('lore_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6))),
+        target, content, type, scope, knowers,
+        createdAt: Number(x.createdAt) || Date.now(),
+        source: String(x.source || (fallback && fallback.source) || 'manual').slice(0, 16)
+      };
+    } catch (e) { return null; }
+  }
+  function userLoreEntries(s0) {
+    try {
+      const s = s0 || state;
+      if (!s) return [];
+      if (!s.worldBook || typeof s.worldBook !== 'object') s.worldBook = { userEntries: [] };
+      if (!Array.isArray(s.worldBook.userEntries)) s.worldBook.userEntries = [];
+      return s.worldBook.userEntries;
+    } catch (e) { return []; }
+  }
+  function loreIsPlayerName(name) {
+    try { return name === '玩家' || name === '我' || (state.player && name === state.player.name); } catch (e) { return false; }
+  }
+  function loreEntryVisibleTo(e, observer) {
+    if (!e) return false;
+    if ((e.scope || 'world') !== 'secret') return true;
+    if (observer === null || observer === undefined || observer === '') return false;
+    if (loreIsPlayerName(observer)) return true;
+    if (e.target && e.target === observer) return true;
+    return Array.isArray(e.knowers) && e.knowers.indexOf(observer) >= 0;
+  }
+  function loreGenderOverrideOf(name, observer) {
+    try {
+      let g = '';
+      const nm = String(name || '').trim(); if (!nm) return '';
+      userLoreEntries().forEach(e => {
+        if (e.target !== nm || !loreEntryVisibleTo(e, observer)) return;
+        const c = String(e.content || '').replace(/不是|并非|不像/g, '');
+        if (/(?:是|为|设定为|设定成|其实是|性别[:：]?)\s*(?:女|女生|女孩子|女孩|女性|妹子)/.test(c) || (e.type === 'gender' && /女/.test(c))) g = '女';
+        else if (/(?:是|为|设定为|设定成|其实是|性别[:：]?)\s*(?:男|男生|男孩子|男孩|男性|汉子)/.test(c) || (e.type === 'gender' && /男/.test(c))) g = '男';
+      });
+      return g;
+    } catch (e) { return ''; }
+  }
+  function loreFixGenderText(text, name, observer) {
+    let s = String(text == null ? '' : text);
+    if (!s) return s;
+    const g = loreGenderOverrideOf(name, observer || null);
+    if (!g) return s;
+    const keep = [];
+    s = s.replace(/其他|他人|他们|他乡|他处/g, m => { keep.push(m); return '\u0001' + (keep.length - 1) + '\u0002'; });
+    s = s.replace(/其他|他人|他们|她乡|她处/g, m => { keep.push(m); return '\u0001' + (keep.length - 1) + '\u0002'; });
+    if (g === '女') {
+      s = s.replace(/男孩子|男孩|男生|男性/g, m => ({ '男孩子': '女孩子', '男孩': '女孩', '男生': '女生', '男性': '女性' }[m] || m));
+      s = s.replace(/他/g, '她');
+    } else {
+      s = s.replace(/女孩子|女孩|女生|女性/g, m => ({ '女孩子': '男孩子', '女孩': '男孩', '女生': '男生', '女性': '男性' }[m] || m));
+      s = s.replace(/她/g, '他');
+    }
+    s = s.replace(/\u0001(\d+)\u0002/g, (m, i) => keep[Number(i)] || '');
+    return s;
+  }
+  function effectiveProfile(name, observer) {
+    try {
+      const nm = String(name || '').trim(); if (!nm) return '';
+      const canon = MHA_CANON_CHARACTERS[nm] || null;
+      const entries = userLoreEntries().filter(e => e.target === nm && loreEntryVisibleTo(e, observer));
+      if (!canon && !entries.length) return '';
+      const go = loreGenderOverrideOf(nm, observer);
+      const gender = go || (canon && canon.gender) || '';
+      const parts = [];
+      if (canon) parts.push(canon.profile);
+      const overridden = !!go && !!canon && go !== canon.gender;
+      if (gender) parts.push(`性别：${gender}${overridden ? '（玩家私设覆盖原作，所有称呼与代词都必须按此性别来，' + (gender === '女' ? '统一用「她」' : '统一用「他」') + '，不得再沿用原作性别）' : ''}。`);
+      else if (go) parts.push(`性别：${go}（玩家私设，所有称呼与代词统一按${go === '女' ? '女' : '男'}性来）。`);
+      entries.forEach(e => parts.push(`玩家私设（最高优先级世界事实）：${e.content}`));
+      if (overridden) parts.push(`再次确认：${nm}的性别是${gender}，这是玩家私设，优先级高于原作；所有人（包括旁白、系统、社交平台、手机资料）都必须把${nm}当成${gender === '女' ? '女生' : '男生'}，用「${gender === '女' ? '她' : '他'}」称呼。`);
+      return `【${nm} 的当前设定（玩家私设优先级最高）】` + parts.join(' ');
+    } catch (e) { return ''; }
+  }
+  function loreGlobalPromptText() {
+    try {
+      const arr = userLoreEntries().filter(e => (e.scope || 'world') !== 'secret');
+      if (!arr.length) return '';
+      const lines = arr.slice(0, 32).map(e => `· ${e.target === '世界' ? '世界' : e.target}：${e.content}`);
+      return '【玩家私设 · 全世界最高优先级事实（默认所有 NPC、群聊、手机、小红书、App 都知道并接受，任何设定冲突都以这里为准，不要质疑或当成秘密）】\n' + lines.join('\n');
+    } catch (e) { return ''; }
+  }
+  function loreSecretPromptText(observer, opts) {
+    try {
+      const o = opts || {};
+      const arr = userLoreEntries().filter(e => (e.scope || 'world') === 'secret' && loreEntryVisibleTo(e, observer));
+      if (!arr.length) return '';
+      const lines = arr.slice(0, 12).map(e => `· ${e.target === '世界' ? '世界' : e.target}：${e.content}${e.knowers && e.knowers.length ? '（只有这些角色知道：' + e.knowers.join('、') + '）' : ''}`);
+      return `【只有你知道的秘密设定（${observer} 知道；不要随便告诉不知道的人，也不要替别人说出他们不知道的秘密）】\n` + lines.join('\n');
+    } catch (e) { return ''; }
+  }
+  function mhaWorldActive() {
+    try {
+      const wb = userLoreEntries();
+      if (wb.some(e => /爆豪|绿谷|轰焦冻|雄英|1-A|1年A|英雄科|职业英雄|个性|USJ/.test(String(e.target || '') + ' ' + String(e.content || '')))) return true;
+      if (state && state.char && /爆豪胜己|绿谷出久|轰焦冻|雄英|1年A班/.test(String(state.char.name || '') + ' ' + String(state.char.persona || ''))) return true;
+      if ((state.contacts || []).some(c => c && /爆豪胜己|绿谷出久|轰焦冻|切岛锐儿郎|雄英|1年A|1-A|英雄科/.test([c.name, c.realName, c.persona, c.note, c.relation].filter(Boolean).join(' ')))) return true;
+      const w = (state && state.world) || {};
+      let pack = ''; try { pack = JSON.stringify(w.worldPack || '').slice(0, 1800); } catch (e) {}
+      const txt = [w.worldview || '', w.city || '', (state.player && state.player.identity) || '', w.home || '', pack].join(' ');
+      return /雄英|英雄社会|英雄科|职业英雄|个性|我的英雄学院|爆豪|绿谷出久|轰焦冻|切岛锐儿郎|USJ|1-A|1年A|海茨同盟/.test(txt);
+    } catch (e) { return false; }
+  }
+  function mhaBookPrompt(text, observers, limit, opts) {
+    try {
+      const o = opts || {};
+      if (!mhaWorldActive()) return '';
+      const obs = Array.isArray(observers) ? observers.filter(Boolean) : (observers ? [observers] : []);
+      const hay = String(text || '') + ' ' + obs.join(' ');
+      const base = o.skipBase ? [] : MHA_WORLD_BOOK.filter(e => e.base && !e.secret);
+      const pool = [];
+      MHA_WORLD_BOOK.forEach(e => {
+        if (e.base && !e.secret) return;
+        if (e.secret) {
+          if (!obs.length) return;
+          if (!e.knowers || !e.knowers.some(k => obs.indexOf(k) >= 0)) return;
+        }
+        let score = 0;
+        if (hay.indexOf(e.title) >= 0) score += 6;
+        (e.keys || []).forEach(k => { if (k && hay.indexOf(k) >= 0) score += 3; });
+        if (obs.indexOf(e.title) >= 0) score += 5;
+        if (score > 0) pool.push({ e, score });
+      });
+      pool.sort((a, b) => b.score - a.score);
+      const picked = base.slice(0);
+      const seen = {}; picked.forEach(e => { seen[e.id] = 1; });
+      for (const p of pool) {
+        if (picked.length >= (limit || 5)) break;
+        if (seen[p.e.id]) continue;
+        seen[p.e.id] = 1; picked.push(p.e);
+      }
+      if (!picked.length) return '';
+      return '【雄英 / MHA 世界书（只在相关时自然用到，不要背资料；秘密只给该知道的人）】\n' + picked.map(e => `· 【${e.title}】${e.text}${e.secret ? '（秘密）' : ''}`).join('\n');
+    } catch (e) { return ''; }
+  }
+  function loreProfilesForText(text, observer, opts) {
+    try {
+      const o = opts || {};
+      const hay = String(text || '');
+      const names = [];
+      const add = n => { n = String(n || '').trim(); if (n && n !== '世界' && names.indexOf(n) < 0) names.push(n); };
+      Object.keys(MHA_CANON_CHARACTERS).forEach(nm => {
+        if (hay.indexOf(nm) >= 0) add(nm);
+        else (MHA_CANON_CHARACTERS[nm].aliases || []).forEach(a => { if (a && hay.indexOf(a) >= 0 && a.length >= 2) add(nm); });
+      });
+      userLoreEntries().forEach(e => {
+        if (e.target && e.target !== '世界' && (hay.indexOf(e.target) >= 0 || (o.alwaysGlobalTargets && loreEntryVisibleTo(e, observer)))) add(e.target);
+      });
+      if (o.observerName) add(o.observerName);
+      const lines = [];
+      names.slice(0, 8).forEach(nm => {
+        const p = effectiveProfile(nm, observer);
+        if (p) lines.push(p);
+      });
+      if (o.includeCore && mhaWorldActive()) {
+        ['爆豪胜己', '绿谷出久', '轰焦冻'].forEach(nm => {
+          if (names.indexOf(nm) >= 0) return;
+          const p = effectiveProfile(nm, observer); if (p) lines.push(p);
+        });
+      }
+      return lines.join('\n');
+    } catch (e) { return ''; }
+  }
+  function npcLoreContext(name, extraText) {
+    try {
+      let recent = '';
+      try { recent = (state.chat || []).slice(-8).map(m => String(m.text || '')).join(' '); } catch (e) {}
+      try {
+        const mc = (state.contacts || []).find(c => c && c.name === name);
+        if (mc && state.contactChats && Array.isArray(state.contactChats[mc.id])) recent += ' ' + state.contactChats[mc.id].slice(-8).map(m => String(m.text || '')).join(' ');
+      } catch (e) {}
+      const hay = [name || '', extraText || '', recent].join(' ');
+      const parts = [];
+      const prof = loreProfilesForText(hay, name, { observerName: name, includeCore: false });
+      if (prof) parts.push('【人物当前设定（玩家私设优先级最高，不要沿用被覆盖的原作性别/设定）】\n' + prof);
+      const sec = loreSecretPromptText(name);
+      if (sec) parts.push(sec);
+      const bk = mhaBookPrompt(hay, [name], 5, { skipBase: true });
+      if (bk) parts.push(bk);
+      return parts.join('\n');
+    } catch (e) { return ''; }
+  }
+  function groupLorePrompt(members, extraText) {
+    try {
+      const names = Array.isArray(members) ? members.filter(Boolean) : [];
+      const hay = [names.join(' '), extraText || ''].join(' ');
+      const parts = [];
+      const prof = loreProfilesForText(hay, null, { includeCore: mhaWorldActive() });
+      if (prof) parts.push('【群成员当前设定（玩家私设优先级最高，涉及谁就必须按设定称呼，不要用错性别）】\n' + prof);
+      const secs = [];
+      userLoreEntries().forEach(e => {
+        if ((e.scope || 'world') !== 'secret') return;
+        const who = names.filter(n => loreEntryVisibleTo(e, n));
+        if (who.length) secs.push(`· ${e.target === '世界' ? '世界' : e.target}：${e.content}（只有 ${who.join('、')} 知道；其他人不知道，别让不知道的人说出秘密）`);
+      });
+      if (mhaWorldActive()) {
+        MHA_WORLD_BOOK.forEach(e => {
+          if (!e.secret) return;
+          const who = names.filter(n => e.knowers && e.knowers.indexOf(n) >= 0);
+          if (who.length) secs.push(`· ${e.title}：${e.text}（只有 ${who.join('、')} 知道；其他人不知道）`);
+        });
+      }
+      if (secs.length) parts.push('【群里的秘密信息（只让知道的人知道，其他人不能表现得全知）】\n' + secs.slice(0, 8).join('\n'));
+      const bk = mhaBookPrompt(hay, names, 5, { skipBase: true });
+      if (bk) parts.push(bk);
+      return parts.join('\n');
+    } catch (e) { return ''; }
+  }
+  function worldViewText() {
+    try {
+      let t = String((state && state.world && state.world.worldview) || '').trim();
+      const lg = loreGlobalPromptText();
+      if (lg) t += (t ? '\n' : '') + lg;
+      if (mhaWorldActive()) {
+        const base = MHA_WORLD_BOOK.filter(e => e.base && !e.secret);
+        if (base.length) t += (t ? '\n' : '') + '【雄英 / MHA 世界观基础（公开常识）】\n' + base.map(e => `· 【${e.title}】${e.text}`).join('\n');
+      }
+      return t.trim();
+    } catch (e) { return ''; }
+  }
   function detectCity(text) {
     const t = String(text || '');
     const cities = ['北京', '上海', '广州', '深圳', '成都', '杭州', '武汉', '西安', '南京', '重庆', '长沙', '苏州', '天津', '郑州', '青岛', '大连', '厦门', '福州', '济南', '合肥', '昆明', '哈尔滨', '沈阳', '宁波', '无锡', '佛山', '东莞', '珠海', '三亚', '丽江', '大理', '拉萨', '乌鲁木齐', '长春', '南昌', '贵阳', '南宁', '太原', '石家庄', '兰州', '银川', '西宁', '呼和浩特', '海口', '温州', '嘉兴', '绍兴', '扬州', '徐州', '洛阳', '桂林', '泉州', '汕头', '惠州', '中山'];
@@ -3666,12 +3969,14 @@
         memories: (n.memories || []).slice(-6).map(m => m.text || ''),
         heard: (n.heard || []).slice(-4).map(m => `${m.text}（听${m.from || '别人'}说的）`),
         worldView: (function () { try { return worldViewText(); } catch (e) { return ''; } })(),
+        lore: (function () { try { return npcLoreContext(name, o.recallText || ''); } catch (e) { return ''; } })(),
         city: (function () { try { return worldCity(); } catch (e) { return ''; } })(),
         time: fmtHM(state.clock)
       };
       ctx.text = [
         `你是「${name}」${ctx.persona ? '，' + ctx.persona : ''}。`,
         ctx.worldView ? '世界观：' + ctx.worldView + '。' : '',
+        ctx.lore || '',
         (function () { try { const cb2 = cityBriefOf(ctx.city); return cb2 ? '城市背景：' + cb2 : ''; } catch (e) { return ''; } })(),
         `现在 ${ctx.time}（${ctx.city || ''}${(() => { try { const cb = cityBriefOf(ctx.city); return cb ? '，' + cb.slice(0, 60) : ''; } catch (e) { return ''; } })()}），你正在${ctx.activity || '忙自己的事'}，心情${ctx.mood || '平静'}。`,
         ctx.style ? '说话风格：' + ctx.style + '。' : '',
@@ -3731,6 +4036,7 @@
       try { const _cp = cityPackPromptForLLM(); if (_cp) t += _cp; } catch (e) {}
       try { const _rm = rumorPromptFor(name, playerText); if (_rm) t += _rm; } catch (e) {}
       try { const _am = aftermathPromptFor(name, playerText); if (_am) t += _am; } catch (e) {}
+      try { const _lore = npcLoreContext(name, playerText); if (_lore) t += '\n' + _lore; } catch (e) {}
       try {
         const mm = npcMoodOf(name);
         if (mm < 40) t += '（心情不太好：少用「～」、话更短、少用 emoji，别装开心。）';
@@ -4976,6 +5282,8 @@
           `角色设定：${state.char.persona}`,
           `玩家：${state.player.name}，${state.player.identity || ''}`,
           `关系：${STAGE_TONE_PLAIN[relStage()] || ''}`,
+          (function () { try { const wv = worldViewText(); return wv ? '世界观：' + wv : ''; } catch (e) { return ''; } })(),
+          (function () { try { return npcInnerPrompt(state.char.name); } catch (e) { return ''; } })(),
           mhaAppKnowledgeText(),
           '只发微信文字，口语、简短（1~2 句），不要动作括号或心理描写，不要套路台词；只按角色设定和已知信息说话。'
         ].join('\n');
@@ -5738,7 +6046,9 @@
     try {
       try { noteNpcMention(c.name, text); notePlayerAccountMention(c.name, text); npcMoodBump(c.name, /滚|烦死|别理|闭嘴/.test(String(text)) ? -8 : 1); } catch (e) {}
       if (npcDetailLevel(c.name) === 'lite') {
-        const liteSys = `你正在扮演${c.name}（${c.relation || '朋友'}）。${c.persona || c.note || ''}。你在和${state.player.name}微信聊天，只回一条口语短消息（10~40字），不要动作括号、心理描写或解释。`;
+        const _liteWorld = (function () { try { const wv = worldViewText(); return wv ? '世界观：' + wv + '。' : ''; } catch (e) { return ''; } })();
+        const _liteLore = (function () { try { return npcLoreContext(c.name, text); } catch (e) { return ''; } })();
+        const liteSys = `你正在扮演${c.name}（${c.relation || '朋友'}）。${c.persona || c.note || ''}。${_liteWorld}${_liteLore}你在和${state.player.name}微信聊天，只回一条口语短消息（10~40字），不要动作括号、心理描写或解释。`;
         const t0 = await llmComplete(liteSys, `玩家发来：${text}`, 200);
         if (t0) return t0.replace(/^["「]|["」]$/g, '').slice(0, 100);
       }
@@ -7635,8 +7945,20 @@
     if (hero) {
       t += ' 这是《我的英雄学院》雄英高中校园/英雄社会背景：内容要贴合雄英主校舍、1-A宿舍、后山林间、雄英食堂（猪排饭、荞麦面、辣味麻婆豆腐）、雄英体育祭、新秀杯、英雄科训练、个性等，不要出现普通写字楼/普通公司日常等违和内容。';
       try { t += ' 手机游戏《口袋柜柜》在学生中很流行：' + mhaAppBriefText().slice(0, 520); } catch (e) {}
+      try {
+        const lp = loreProfilesForText([w.wv, w.identity, w.contactsText, w.char].join(' '), null, { includeCore: true });
+        if (lp) t += '\n【角色当前设定（玩家私设优先级最高，涉及谁必须按这个写；不要沿用被覆盖的原作设定）】\n' + lp;
+      } catch (e) {}
+      try {
+        const mb = mhaBookPrompt('雄英 1年A班 食堂 体育祭 战斗训练 绿谷出久 爆豪胜己 轰焦冻 切岛锐儿郎 欧尔麦特 相泽消太', null, 9, { skipBase: true });
+        if (mb) t += '\n' + mb;
+      } catch (e) {}
     } else if (state && state.world) {
       t += ' 本世界是玩家自定义世界观，生成内容不要出现杭州/小柚/阿岛等固定世界专有名词，除非玩家设定里本来就有。';
+      try {
+        const lp = loreProfilesForText([w.wv, w.identity, w.contactsText, w.char].join(' '), null, { includeCore: false });
+        if (lp) t += '\n【角色当前设定（玩家私设优先级最高，涉及谁必须按这个写）】\n' + lp;
+      } catch (e) {}
     }
     return t;
   }
@@ -7859,7 +8181,7 @@
       w,
       `认识的角色：${xhsKnownListText()}。`,
       isSearch ? `玩家在小红书搜索「${qq}」，请生成 4 篇与搜索词直接相关、同时完全贴合上面世界观的笔记。每篇标题或正文必须自然出现「${qq}」或其近义内容；不要套通用模板，要有具体场景、地点、人物反应。` : '玩家点了「随便看看」，没有输入搜索词，请完全按世界观随机生成 4 篇不同主题的笔记，覆盖不同场景，不要重复已有标题。',
-      hero ? '如果内容涉及《口袋柜柜》/英雄兽，请严格按以上设定：8只英雄兽、爱吃的食物、新秀杯、体育祭、雄英校园地图等；若涉及角色，尊重原作称呼和性格（绿谷出久叫爆豪胜己“小胜”，爆豪胜己叫绿谷出久“废久”、叫轰焦冻“半边混蛋”；轰焦冻话少）。' : '不要出现杭州/小柚/阿岛等固定世界词，除非世界观里本来就有。',
+      hero ? '如果内容涉及《口袋柜柜》/英雄兽，请严格按以上设定：8只英雄兽、爱吃的食物、新秀杯、体育祭、雄英校园地图等；若涉及角色，尊重原作称呼和性格（绿谷出久叫爆豪胜己“小胜”，爆豪胜己叫绿谷出久“废久”、叫轰焦冻“半边混蛋”；轰焦冻话少）。如果上面给了「角色当前设定（玩家私设优先级最高）」，必须先服从私设：私设说谁是女生就必须用女生称呼和「她」，私设说过的关系/经历/喜好不能再用原作默认覆盖。' : '不要出现杭州/小柚/阿岛等固定世界词，除非世界观里本来就有。',
       '只输出一个 JSON 数组，不要 markdown、不要解释、不要写“好的”。每个元素字段：{"author":"作者名，10字内","title":"标题，10~24字","content":"正文，50~110字，口语化有具体细节","emoji":"一个贴合内容的emoji","likes":100到50000的整数,"bio":"陌生博主简介，20字内","comments":[{"author":"评论者名","text":"评论25字内"}]}。4 篇里至少 2 篇作者来自认识的角色列表，其余可以是陌生博主。',
       recentTitles ? `已有标题（尽量别重复）：${recentTitles}` : ''
     ].filter(Boolean).join('\n');
@@ -13997,7 +14319,253 @@
     $('#hj-canvas-overlay').classList.add('show');
   }
 
-  /* ================= settings ================= */
+/* ================= 世界书 / 我的私设管理 ================= */
+  let wbkTab = 'lore';
+  let wbkEditingId = '';
+  function applyLoreToStoredProfiles() {
+    try {
+      const apply = (obj, name, key) => {
+        if (!obj || !name || !key) return;
+        const okey = '_loreOrig_' + key;
+        const g = loreGenderOverrideOf(name, null);
+        if (!g) {
+          if (obj[okey] != null) { obj[key] = obj[okey]; delete obj[okey]; }
+          return;
+        }
+        if (obj[okey] == null) obj[okey] = obj[key] || '';
+        obj[key] = loreFixGenderText(obj[okey], name, null);
+      };
+      if (state.char) apply(state.char, state.char.name, 'persona');
+      (state.contacts || []).forEach(c => {
+        if (!c) return;
+        const candidates = [c.realName, c.name].filter(Boolean);
+        const nm = candidates.find(x => MHA_CANON_CHARACTERS[x] || userLoreEntries().some(e => e.target === x)) || '';
+        if (!nm) return;
+        apply(c, nm, 'persona');
+        apply(c, nm, 'note');
+      });
+    } catch (e) {}
+  }
+  function wbkEntryLine(e) {
+    if (!e) return '';
+    if ((e.scope || 'world') === 'secret') return `${e.target}|${e.content}|仅:${(e.knowers || []).join(',')}`;
+    return `${e.target}|${e.content}|全世界`;
+  }
+  function wbkParseLines(text, source) {
+    const out = [];
+    String(text || '').split('\n').map(x => x.trim()).filter(Boolean).forEach(line => {
+      const parts = line.split('|').map(x => x.trim());
+      const target = parts[0] || '世界';
+      const content = parts[1] || '';
+      const scopeRaw = parts[2] || '全世界';
+      const secret = /^仅|secret|指定|秘密|仅:/.test(scopeRaw);
+      const knowers = secret ? scopeRaw.replace(/^(仅[:：]?|仅|secret[:：]?|指定[:：]?|秘密[:：]?)/i, '').split(/[,，、\s]+/).filter(Boolean) : [];
+      const e = loreNormalizeEntry({ target, content, scope: secret ? 'secret' : 'world', knowers, source: source || 'opening' });
+      if (e) out.push(e);
+    });
+    return out;
+  }
+  function loreDedupe(list) {
+    const seen = {}; const out = [];
+    (list || []).forEach(e => {
+      if (!e) return;
+      const k = [e.target, e.content, e.scope, (e.knowers || []).join(',')].join('|');
+      if (seen[k]) return; seen[k] = 1; out.push(e);
+    });
+    return out;
+  }
+  function loreMapCanonName(n) {
+    const map = { '爆豪': '爆豪胜己', '绿谷': '绿谷出久', '轰': '轰焦冻', '轰君': '轰焦冻', '咔酱': '爆豪胜己', '切岛': '切岛锐儿郎', '丽日': '丽日御茶子', '饭田': '饭田天哉', '上鸣': '上鸣电气', '蛙吹': '蛙吹梅雨', '八百万': '八百万百', '相泽': '相泽消太' };
+    return map[n] || n;
+  }
+  function extractExplicitLore(text) {
+    const out = [];
+    try {
+      const t = String(text || '');
+      const nameRe = '(爆豪胜己|绿谷出久|轰焦冻|切岛锐儿郎|丽日御茶子|饭田天哉|上鸣电气|蛙吹梅雨|八百万百|欧尔麦特|相泽消太|爆豪|绿谷|轰君|轰)';
+      const re = new RegExp(nameRe + '(?:其实)?(?:是|为|设定成|设定为|变成)(女生|女孩子|女孩|女性|男的|男生|男孩子|男孩|男性)', 'g');
+      let m;
+      while ((m = re.exec(t))) {
+        const target = loreMapCanonName(m[1]);
+        const content = '是' + m[2];
+        const e = loreNormalizeEntry({ target, content, type: 'gender', scope: 'world', source: 'opening_auto' });
+        if (e) out.push(e);
+      }
+    } catch (e) {}
+    return out;
+  }
+  function obLoreAddRow(data) {
+    const box = $('#ob-lore-list'); if (!box) return;
+    const row = document.createElement('div');
+    row.className = 'ob-lore-row';
+    row.innerHTML = '<input class="ob-lore-target" type="text" maxlength="16" placeholder="对象：爆豪胜己 / 世界"><input class="ob-lore-content" type="text" maxlength="200" placeholder="设定：是女生，性格保持原作"><button type="button" class="ob-lore-del" title="删除">✕</button><select class="ob-lore-scope"><option value="world">全世界生效</option><option value="secret">仅指定人知道</option></select><input class="ob-lore-knowers hidden" type="text" maxlength="80" placeholder="谁知道：绿谷出久,轰焦冻">';
+    box.appendChild(row);
+    const targetEl = row.querySelector('.ob-lore-target');
+    const contentEl = row.querySelector('.ob-lore-content');
+    const scopeEl = row.querySelector('.ob-lore-scope');
+    const knowEl = row.querySelector('.ob-lore-knowers');
+    const del = row.querySelector('.ob-lore-del');
+    del.addEventListener('click', () => row.remove());
+    scopeEl.addEventListener('change', () => knowEl.classList.toggle('hidden', scopeEl.value !== 'secret'));
+    if (data) {
+      targetEl.value = data.target === '世界' ? '' : (data.target || '');
+      contentEl.value = data.content || '';
+      scopeEl.value = (data.scope === 'secret') ? 'secret' : 'world';
+      knowEl.value = (data.knowers || []).join(',');
+      knowEl.classList.toggle('hidden', scopeEl.value !== 'secret');
+    }
+  }
+  function obLoreCollectRows() {
+    const out = [];
+    Array.from(document.querySelectorAll('#ob-lore-list .ob-lore-row')).forEach(row => {
+      if (!row) return;
+      const targetEl = row.querySelector('.ob-lore-target');
+      const contentEl = row.querySelector('.ob-lore-content');
+      const scopeEl = row.querySelector('.ob-lore-scope');
+      const knowEl = row.querySelector('.ob-lore-knowers');
+      const target = targetEl ? targetEl.value.trim() : '';
+      const content = contentEl ? contentEl.value.trim() : '';
+      if (!content) return;
+      const scope = scopeEl && scopeEl.value === 'secret' ? 'secret' : 'world';
+      const knowers = scope === 'secret' && knowEl ? knowEl.value : [];
+      const e = loreNormalizeEntry({ target: target || '世界', content, scope, knowers, source: 'opening' });
+      if (e) out.push(e);
+    });
+    return out;
+  }
+  function renderWorldBookCard() {
+    const el = $('#worldbook-brief'); if (!el) return;
+    const arr = userLoreEntries();
+    if (!arr.length) { el.textContent = '还没有私设。例如：对象「爆豪胜己」，设定「是女生，性格保持原作」——添加后所有人都会当成事实。'; return; }
+    el.textContent = `已有 ${arr.length} 条私设：` + arr.slice(0, 4).map(e => `${e.target}·${String(e.content).slice(0, 20)}${String(e.content).length > 20 ? '…' : ''}`).join('；') + (arr.length > 4 ? ' 等' : '');
+  }
+  function renderWorldBookLoreList() {
+    const box = $('#wbk-lore-list'); if (!box) return;
+    const arr = userLoreEntries();
+    if (!arr.length) {
+      box.innerHTML = '<div class="wbk-empty">还没有玩家私设。<br>可在上面填一条，例如对象「爆豪胜己」、内容「是女生，性格和胜负欲保持原作」。</div>';
+      return;
+    }
+    box.innerHTML = arr.map(e => {
+      const typeLabel = LORE_TYPE_LABEL[e.type] || '设定';
+      const secret = (e.scope || 'world') === 'secret';
+      return `<div class="wbk-item" data-wbk-id="${esc(e.id)}">
+        <div class="wbk-item-head"><span class="wbk-item-target">${esc(e.target || '世界')}</span><span class="wbk-tag">${esc(typeLabel)}</span>${secret ? '<span class="wbk-tag secret">仅指定人知道</span>' : '<span class="wbk-tag">全世界</span>'}</div>
+        <div class="wbk-item-content">${esc(e.content)}</div>
+        ${secret && e.knowers && e.knowers.length ? `<div class="wbk-item-meta">知道的人：${esc(e.knowers.join('、'))}</div>` : ''}
+        <div class="wbk-item-actions"><button type="button" data-wbk-edit="${esc(e.id)}">编辑</button><button type="button" class="del" data-wbk-del="${esc(e.id)}">删除</button></div>
+      </div>`;
+    }).join('');
+  }
+  function renderWorldBookCanon() {
+    const box = $('#wbk-canon-pane'); if (!box) return;
+    const groups = {};
+    MHA_WORLD_BOOK.forEach(e => { const c = e.cat || '资料'; if (!groups[c]) groups[c] = []; groups[c].push(e); });
+    box.innerHTML = '<div class="wbk-hint">原作资料为只读参考。若和「我的私设」冲突，一律以我的私设为准；带「秘密」标记的条目只会在该知道的人面前出现，不会让普通 NPC 全知。</div>' +
+      Object.keys(groups).map(cat => `<div class="wbk-canon-group"><h5>${esc(cat)}</h5>${groups[cat].map(e => `<div class="wbk-canon-item"><b>${esc(e.title)}${e.secret ? '<em>秘密</em>' : ''}</b><span>${esc(e.text)}${e.secret && e.knowers && e.knowers.length ? '（知道的人：' + esc(e.knowers.join('、')) + '）' : ''}</span></div>`).join('')}</div>`).join('');
+  }
+  function wbkResetForm() {
+    wbkEditingId = '';
+    const t = $('#wbk-target'); if (t) t.value = '';
+    const c = $('#wbk-content'); if (c) c.value = '';
+    const ty = $('#wbk-type'); if (ty) ty.value = 'auto';
+    const sc = $('#wbk-scope'); if (sc) sc.value = 'world';
+    const kw = $('#wbk-knowers'); if (kw) kw.value = '';
+    const kwWrap = $('#wbk-knowers-wrap'); if (kwWrap) kwWrap.classList.add('hidden');
+    const ft = $('#wbk-form-title'); if (ft) ft.textContent = '＋ 添加一条私设';
+    const bt = $('#wbk-add'); if (bt) bt.textContent = '保存设定';
+    const ce = $('#wbk-cancel-edit'); if (ce) ce.classList.add('hidden');
+  }
+  function renderWorldBookModal(tab) {
+    if (tab) wbkTab = tab;
+    const lp = $('#wbk-lore-pane'), cp = $('#wbk-canon-pane');
+    if (lp) lp.classList.toggle('hidden', wbkTab !== 'lore');
+    if (cp) cp.classList.toggle('hidden', wbkTab !== 'canon');
+    $$('#worldbook-modal [data-wbk-tab]').forEach(b => b.classList.toggle('active', b.dataset.wbkTab === wbkTab));
+    if (wbkTab === 'lore') renderWorldBookLoreList(); else renderWorldBookCanon();
+  }
+  function openWorldBookModal(tab) {
+    const m = $('#worldbook-modal'); if (!m) return;
+    wbkTab = tab || 'lore'; wbkResetForm(); renderWorldBookModal(wbkTab);
+    m.classList.remove('hidden');
+  }
+  function closeWorldBookModal() { const m = $('#worldbook-modal'); if (m) m.classList.add('hidden'); wbkResetForm(); }
+  function saveWorldBookEntryFromForm() {
+    try {
+      const target = (($('#wbk-target') && $('#wbk-target').value) || '').trim().slice(0, 16) || '世界';
+      const content = (($('#wbk-content') && $('#wbk-content').value) || '').trim().slice(0, 200);
+      const type = ($('#wbk-type') && $('#wbk-type').value) || 'auto';
+      const scope = ($('#wbk-scope') && $('#wbk-scope').value) === 'secret' ? 'secret' : 'world';
+      const knowers = scope === 'secret' ? loreSplitKnowers(($('#wbk-knowers') && $('#wbk-knowers').value) || '') : [];
+      if (!content) { toast('先写设定内容', 1500); return; }
+      if (scope === 'secret' && !knowers.length) { toast('选「仅指定人知道」时，要填谁知道；或改成全世界', 2200); return; }
+      const arr = userLoreEntries();
+      const entry = loreNormalizeEntry({ id: wbkEditingId || undefined, target, content, type, scope, knowers, source: 'manual', createdAt: (arr.find(x => x.id === wbkEditingId) || {}).createdAt }, { source: 'manual' });
+      if (!entry) return;
+      const dup = arr.find(x => x.id !== entry.id && x.target === entry.target && x.content === entry.content && (x.scope || 'world') === entry.scope && (x.knowers || []).join(',') === (entry.knowers || []).join(','));
+      if (dup) { toast('这条私设已经存在了', 1500); return; }
+      const wasEdit = !!wbkEditingId;
+      if (wasEdit) {
+        const i = arr.findIndex(x => x.id === wbkEditingId);
+        if (i >= 0) arr[i] = entry; else arr.push(entry);
+      } else arr.push(entry);
+      applyLoreToStoredProfiles();
+      try { state.npcPhones = {}; } catch (e) {}
+      saveState();
+      wbkResetForm();
+      renderWorldBookModal('lore'); renderWorldBookCard();
+      toast(wasEdit ? '私设已更新' : '私设已添加，全世界生效', 1600);
+    } catch (e) { toast('保存失败', 1500); }
+  }
+  function deleteWorldBookEntry(id) {
+    try {
+      const arr = userLoreEntries();
+      const i = arr.findIndex(x => x.id === id); if (i < 0) return;
+      arr.splice(i, 1);
+      applyLoreToStoredProfiles();
+      try { state.npcPhones = {}; } catch (e) {}
+      saveState();
+      if (wbkEditingId === id) wbkResetForm();
+      renderWorldBookModal('lore'); renderWorldBookCard();
+      toast('已删除这条私设', 1500);
+    } catch (e) {}
+  }
+  function editWorldBookEntry(id) {
+    try {
+      const e = userLoreEntries().find(x => x.id === id); if (!e) return;
+      wbkEditingId = e.id;
+      const t = $('#wbk-target'); if (t) t.value = e.target === '世界' ? '' : e.target;
+      const c = $('#wbk-content'); if (c) c.value = e.content;
+      const ty = $('#wbk-type'); if (ty) ty.value = e.type || 'auto';
+      const sc = $('#wbk-scope'); if (sc) sc.value = (e.scope === 'secret') ? 'secret' : 'world';
+      const kw = $('#wbk-knowers'); if (kw) kw.value = (e.knowers || []).join(',');
+      const kwWrap = $('#wbk-knowers-wrap'); if (kwWrap) kwWrap.classList.toggle('hidden', sc.value !== 'secret');
+      const ft = $('#wbk-form-title'); if (ft) ft.textContent = '✎ 编辑私设';
+      const bt = $('#wbk-add'); if (bt) bt.textContent = '保存修改';
+      const ce = $('#wbk-cancel-edit'); if (ce) ce.classList.remove('hidden');
+      const f = document.querySelector('.wbk-form'); if (f && f.scrollIntoView) f.scrollIntoView({ block: 'nearest' });
+    } catch (e) {}
+  }
+  function bindWorldBookUI() {
+    const ob = $('#open-worldbook-btn'); if (ob) ob.addEventListener('click', () => openWorldBookModal('lore'));
+    const m = $('#worldbook-modal');
+    if (m) {
+      m.addEventListener('click', e => {
+        if (e.target.closest('[data-wbk-close]')) { closeWorldBookModal(); return; }
+        const tab = e.target.closest('[data-wbk-tab]'); if (tab) { renderWorldBookModal(tab.dataset.wbkTab); return; }
+        const del = e.target.closest('[data-wbk-del]'); if (del) { deleteWorldBookEntry(del.dataset.wbkDel); return; }
+        const ed = e.target.closest('[data-wbk-edit]'); if (ed) { editWorldBookEntry(ed.dataset.wbkEdit); return; }
+      });
+    }
+    const sc = $('#wbk-scope');
+    if (sc) sc.addEventListener('change', () => { const w = $('#wbk-knowers-wrap'); if (w) w.classList.toggle('hidden', sc.value !== 'secret'); });
+    const add = $('#wbk-add'); if (add) add.addEventListener('click', saveWorldBookEntryFromForm);
+    const ce = $('#wbk-cancel-edit'); if (ce) ce.addEventListener('click', wbkResetForm);
+    const la = $('#ob-lore-add'); if (la) la.addEventListener('click', () => obLoreAddRow());
+    if ($('#ob-lore-list') && !$('#ob-lore-list').children.length) obLoreAddRow();
+  }
+
+  /* ================= settings ================= */  /* ================= settings ================= */
   function fillSettingsForm() {
     const pn = $('#set-player-name'); if (pn) pn.value = state.player.name;
     const pa = $('#set-player-age'); if (pa) pa.value = state.player.age || '';
@@ -14035,6 +14603,7 @@
     const nm = $('#notif-moments'); if (nm) nm.checked = nf.moments !== false;
     const au = $('#about-user'); if (au) au.textContent = state.player.name;
     renderHomeOrderList();
+    try { renderWorldBookCard(); } catch (e) {}
     if (typeof applyPersonalization === 'function') applyPersonalization();
     updateStorageInfo();
     checkHealth();
@@ -18248,7 +18817,8 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
             return lines.slice(0, 10).join('\n');
           } catch (e) { return ''; }
         })();
-        const sys = `你在写一个微信群「${_gname}」的聊天记录。群成员：${members}。玩家是「${_meName}」。聊天记录每行格式是「发言人（玩家/群友）：内容」——严格分清是谁说的，不要张冠李戴；除玩家外的发言人都是群友。${replyTo ? `玩家这条消息是专门回复「${replyTo}」的：必须让 ${replyTo} 先回一条，其他 1~2 人随后可以插话，但大家都能看到。` : '根据玩家刚发的消息写 2 到 3 条群友回复。'}用 JSON 数组输出，格式：[{"author":"发言人","text":"发言"}]，author 必须是列出的群成员名字之一。只能让列出的群成员发言；绝对不能提到不在群成员名单里的任何人（比如某人的发小、家人、别的群的人、别的朋友），除非玩家在这条消息里先提到了这个人；也不要动不动就提玩家的家人。要求：口语化、每条 6~25 字；各人说话要像本人；不是每个人都要回；按各自本来的身份和性格说话，不要自行把谁当成玩家的攻略对象或恋人，不要突然表白、吃醋或说套路台词；除非关系设定本来就是恋爱；不要解释。每个群友只知道自己在这个群里看到的话、和玩家的私聊以及自己经历过的事，不要假装知道别的群或别人的私聊内容，也不要替别人传话；不要用括号写动作、表情或心理。群友之间的关系会影响你们怎么接话：关系好的人会顺着对方说、互相帮腔；关系差的人可能不接对方的话或者顶一句（别每句都吵）。群里的接龙、群收款、群投票、转发的图片和转账记录你都看得到，可以按自己的性格自然地回应、参加或拒绝（比如要不要接龙、要不要付钱，量力而行）。${worldViewText() ? '\n世界观设定（所有群友都在这个世界里，说话要符合它）：' + worldViewText() : ''}${_relBriefG ? `\n群友之间的关系与记忆（可自然参考，绝不要直接念出分数或一次全念出来）：\n${_relBriefG}` : ''}`;
+        const sys = `你在写一个微信群「${_gname}」的聊天记录。群成员：${members}。玩家是「${_meName}」。聊天记录每行格式是「发言人（玩家/群友）：内容」——严格分清是谁说的，不要张冠李戴；除玩家外的发言人都是群友。${replyTo ? `玩家这条消息是专门回复「${replyTo}」的：必须让 ${replyTo} 先回一条，其他 1~2 人随后可以插话，但大家都能看到。` : '根据玩家刚发的消息写 2 到 3 条群友回复。'}用 JSON 数组输出，格式：[{"author":"发言人","text":"发言"}]，author 必须是列出的群成员名字之一。只能让列出的群成员发言；绝对不能提到不在群成员名单里的任何人（比如某人的发小、家人、别的群的人、别的朋友），除非玩家在这条消息里先提到了这个人；也不要动不动就提玩家的家人。要求：口语化、每条 6~25 字；各人说话要像本人；不是每个人都要回；按各自本来的身份和性格说话，不要自行把谁当成玩家的攻略对象或恋人，不要突然表白、吃醋或说套路台词；除非关系设定本来就是恋爱；不要解释。每个群友只知道自己在这个群里看到的话、和玩家的私聊以及自己经历过的事，不要假装知道别的群或别人的私聊内容，也不要替别人传话；不要用括号写动作、表情或心理。群友之间的关系会影响你们怎么接话：关系好的人会顺着对方说、互相帮腔；关系差的人可能不接对方的话或者顶一句（别每句都吵）。群里的接龙、群收款、群投票、转发的图片和转账记录你都看得到，可以按自己的性格自然地回应、参加或拒绝（比如要不要接龙、要不要付钱，量力而行）。${worldViewText() ? '\n世界观设定（所有群友都在这个世界里，说话要符合它）：' + worldViewText() : ''}${(function () { try { const gl = groupLorePrompt((_gm.length ? _gm : [n.mom, n.dad, n.sis]).filter(Boolean), t + ' ' + _gname); return gl ? '\n' + gl : ''; } catch (e) { return ''; } })()}
+${_relBriefG ? `\n群友之间的关系与记忆（可自然参考，绝不要直接念出分数或一次全念出来）：\n${_relBriefG}` : ''}`;
         const raw = await llmComplete(sys, `最近聊天：\n${hist}\n\n${replyTo ? `玩家「${_meName}」指定回复「${replyTo}」并说：${t}` : `玩家「${_meName}」说：${t}`}\n请生成群友回复。`, 400);
         const arr = parseLooseArray(raw);
         const names = (_gm.length ? _gm : [n.mom, n.dad, n.sis]).filter(Boolean);
@@ -22908,7 +23478,6 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     fresh.openingDone = true;
     state = fresh;
     seedNpcsFromState();
-    try { if (typeof g !== 'undefined' && g && g.charStyle) { const _ncs = npcEnsure(g.charName); _ncs.style = g.charStyle; } } catch (e) {}
     lastRoutineKey = routineKey(state.clock);
     saveState();
     refreshAll();
@@ -23238,7 +23807,7 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
       if (k) applyLocalKeyToInputs(k);
     } catch (e) {}
   }, 250);
-  let obExtra = '', obAnalyzedPrompt = '', obClarifyQs = [];
+  let obExtra = '', obAnalyzedPrompt = '', obClarifyQs = [], obPendingLoreEntries = [];
   async function obAnalyzeIntent() {
     const promptEl = $('#ob-prompt'); const prompt = promptEl ? promptEl.value.trim() : '';
     if (prompt.length < 4) { setObLoading('请至少写几个字描述你想要的开局～'); return; }
@@ -23280,11 +23849,14 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
         try { saveState(); } catch (e) {}
       }
     } catch (e) {}
-    const prompt = ($('#ob-prompt').value.trim()) + (obExtra ? '\n【玩家补充设定】' + obExtra : '');
-    if (prompt.length < 4) {
+    const promptBase = ($('#ob-prompt').value.trim()) + (obExtra ? '\n【玩家补充设定】' + obExtra : '');
+    if (promptBase.length < 4) {
       setObLoading('请至少写几个字描述你想要的开局～');
       return;
     }
+    obPendingLoreEntries = loreDedupe(obLoreCollectRows().concat(extractExplicitLore(promptBase)));
+    const loreBlock = obPendingLoreEntries.length ? '\n【玩家私设（全世界最高优先级世界事实，生成时必须遵守；冲突时覆盖原作设定）】\n' + obPendingLoreEntries.map(e => `· ${e.target}：${e.content}`).join('\n') : '';
+    const prompt = promptBase + loreBlock;
     const btn = $('#ob-generate');
     btn.disabled = true;
     $('#ob-preview').classList.add('hidden');
@@ -23397,7 +23969,8 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
       charStyle: String(data.charStyle || '').slice(0, 60),
       relation: clamp(Number(data.relation) || 35, 0, 100),
       openingMessage: String(data.openingMessage || '你好呀～').slice(0, 120),
-      charPost: String(data.charPost || '今天心情不错。').slice(0, 120)
+      charPost: String(data.charPost || '今天心情不错。').slice(0, 120),
+      loreEntries: obPendingLoreEntries.slice()
     };
     pendingOnboarding.worldPack = normalizeWorldPack({}, pendingOnboarding);
     try {
@@ -23433,6 +24006,7 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
       <div class="ob-field"><label>职业 / 学生阶段</label><input id="ob-edit-job" value="${esc(p.playerJob || '')}" maxlength="16" placeholder="高中生 / 大学生 / 上班族 / 自由职业"></div>
       <div class="ob-field"><label>你的身份</label><input id="ob-edit-identity" value="${esc(p.playerIdentity)}" maxlength="80"></div>
       <div class="ob-field"><label>世界观设定</label><textarea id="ob-edit-worldview" rows="4">${esc(p.worldview || '')}</textarea></div>
+      <div class="ob-field"><label>世界 / 角色私设（每行：对象|设定|全世界；秘密写 对象|设定|仅:知道的人）</label><textarea id="ob-edit-lore" rows="3">${esc((p.loreEntries || []).map(wbkEntryLine).join('\n'))}</textarea></div>
       <div class="ob-field"><label>城市</label><input id="ob-edit-city" value="${esc(p.city || '')}" maxlength="8"></div>
       <div class="ob-field"><label>住处</label><input id="ob-edit-home" value="${esc(p.home || '')}" maxlength="40"></div>
       <div class="ob-field"><label>角色名字</label><input id="ob-edit-charname" value="${esc(p.charName)}" maxlength="12"></div>
@@ -23479,6 +24053,7 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     const gd = v('ob-edit-gender'); if (gd !== null) p.playerGender = String(gd).slice(0, 4);
     const jb = v('ob-edit-job'); if (jb !== null && jb.trim()) p.playerJob = jb.trim().slice(0, 16);
     const wv = v('ob-edit-worldview'); if (wv !== null) p.worldview = String(wv).trim().slice(0, 500);
+    const lr = v('ob-edit-lore'); if (lr !== null) p.loreEntries = loreDedupe(wbkParseLines(lr, 'opening'));
     const city = v('ob-edit-city'); if (city !== null && city.trim()) p.city = city.trim().slice(0, 8);
     const home = v('ob-edit-home'); if (home !== null) p.home = home.trim().slice(0, 40);
     const cn = v('ob-edit-charname'); if (cn && cn.trim()) p.charName = cn.trim().slice(0, 12);
@@ -23611,8 +24186,9 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
       if (state.settings && state.settings.useLLM) {
         const people = [...((g.family || []).map(x => `${x.name}(${x.relation})`)), ...((g.friends || []).map(x => `${x.name}(${x.relation})`))].join('、');
         const groups = (g.groups || []).map(x => x.name).join('、');
+        const loreBits = (g.loreEntries || []).map(e => `${e.target}：${e.content}`).join('；');
         const sys = `你是生活模拟手机游戏《小手机》的世界包生成器。请严格按玩家开局设定，为手机生成刚开局时本来就存在的内容。只输出一个 JSON 对象，不要 markdown 代码块，不要解释。
-【设定】城市：${g.city}；世界观：${g.worldview}；玩家：${g.playerName}，${g.playerAge || ''}岁，${g.playerJob || ''}，${g.playerIdentity}；角色：${g.charName}（${g.charPersona}）；家人朋友：${people || '无'}；群聊：${groups || '无'}。
+【设定】城市：${g.city}；世界观：${g.worldview}；玩家：${g.playerName}，${g.playerAge || ''}岁，${g.playerJob || ''}，${g.playerIdentity}；角色：${g.charName}（${g.charPersona}）；家人朋友：${people || '无'}；群聊：${groups || '无'}。${loreBits ? `\n【玩家私设（全世界最高优先级事实，所有人的性别/称呼/关系都要遵守，冲突时覆盖其他设定）】${loreBits}。` : ''}
 硬性要求：所有内容必须贴合这个世界观、城市、人物和玩家身份；禁止出现设定之外的名字/地点：小柚、沈知行、小沈、杭州、西湖、断桥、河坊街、野咖啡、陆野、苏晴、陈默、沈知夏、房东王阿姨、小满画室；人物姓名必须来自设定；朋友圈至少 1 条是角色${g.charName}发的，可以用这句：${g.charPost}。
 输出 JSON 字段：{"moments":[{"author":"角色或联系人名","text":"30字内","emoji":"一个emoji"}],"weibo":[{"author":"账号名或人物名","text":"35字内","emoji":"一个emoji"}],"xhs":[{"author":"博主名","title":"标题18字内","content":"正文45字内","emoji":"一个emoji"}],"douyin":[{"author":"账号名","text":"视频文案30字内","emoji":"一个emoji","music":"背景音乐名"}],"hot":["热搜1","热搜2","热搜3","热搜4","热搜5"],"notes":["便签一条25字内","便签二"],"sms":[{"from":"发送方名称","text":"短信内容40字内"}],"bookmarks":[{"title":"书签标题12字内","url":"sim://wiki/词条"}],"music":[{"title":"歌名","artist":"歌手或乐队"}],"todos":["待办一条15字内","待办二"]}
 数组数量：moments 2~3、weibo 2~3、xhs 2~3、douyin 2~3、hot 5、notes 2、sms 1~2、bookmarks 2~3、music 3、todos 2。只输出严格 JSON。`;
@@ -23843,6 +24419,7 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     fresh.creator = null;
     fresh.openingMode = 'custom';
     fresh.world = { custom: true, city: g.city || '北京', home: g.home || '', worldview: String(g.worldview || ''), groupNames: { family: g.familyGroupName || '', friends: g.friendsGroupName || '' } };
+    fresh.worldBook = { userEntries: loreDedupe((g.loreEntries || []).map(e => loreNormalizeEntry(e, { source: 'opening' })).filter(Boolean)) };
     try { fresh.cityPack = buildCustomCityPack({ city: fresh.world.city, home: fresh.world.home, worldview: fresh.world.worldview, identity: g.playerIdentity, job: g.playerJob, name: g.playerName }); } catch (e) { fresh.cityPack = null; }
     try { fresh.rumors = []; fresh.aftermaths = []; fresh.npcCircles = []; } catch (e) {}
     applyCustomNetLexicon(fresh.world.city);
@@ -23939,6 +24516,7 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     try { applyWorldPackToState(fresh, _wp0, g, colors); } catch (e) {}
     state = fresh;
     seedNpcsFromState();
+    try { applyLoreToStoredProfiles(); } catch (e) {}
     try { if (typeof g !== 'undefined' && g && g.charStyle) { const _ncs = npcEnsure(g.charName); _ncs.style = g.charStyle; } } catch (e) {}
     lastRoutineKey = routineKey(state.clock);
     try { lastAmbientHour = new Date(state.clock).getHours(); } catch (e) {}
@@ -26237,6 +26815,7 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
         }
       });
     }
+    try { bindWorldBookUI(); } catch (e) {}
     const owb = $('#open-wallpaper-btn'); if (owb) owb.addEventListener('click', openWallpaperPicker);
     const wcb = $('#wp-cycle-btn'); if (wcb) wcb.addEventListener('click', cycleWallpaperPreset);
     /* 设置里的个性化 */
@@ -39575,7 +40154,7 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     weatherNow, seasonOf, weatherTempAt, renderWeather, weatherOutingCheck, weatherJobMod,
     ensureRentLife, rentLifeDaily, rentLifeAction, renderRentLifeCard, rentDaysLeft, rentMovesForState, rentLandlordContact,
     contactRoutine, contactAwake, contactBusyNow, contactReplyDelay, customPersonaKind, customContactRelKind, customStoryLocalDef, customStoryPickTarget, startCustomStory, customStoryFireBeat, customStoryPromptFor, customStoryLLMDef, applyCustomNetLexicon, customAlgoTopic, fanNoteTag,
-    startCustomOpening, _setPendingOnboarding: p => { pendingOnboarding = p; }, _netRandom: () => NET_RANDOM, storyPromptLine, applyCustomPlaceLexicon, applyCustomCityLexicon, buildCustomCityPack, addRumor, addAftermath, notePlayerShare, rumorLocalLine, aftermathLocalLine, spreadRumorsDaily, circleDailyTick, socialDailyTick, refreshNpcCircles, aftermathStage, rumorPromptFor, aftermathPromptFor, npcInnerPrompt, isExplicitRelayText, scheduleMentionRelay, _rumors: () => state.rumors, _aftermaths: () => state.aftermaths, _npcCircles: () => state.npcCircles, _cityPack: () => state.cityPack,
+    startCustomOpening, _setPendingOnboarding: p => { pendingOnboarding = p; }, _netRandom: () => NET_RANDOM, worldBook: () => state.worldBook, userLoreEntries, effectiveProfile, loreGenderOverrideOf, loreFixGenderText, extractExplicitLore, loreProfilesForText, npcLoreContext, groupLorePrompt, mhaBookPrompt, openWorldBookModal, closeWorldBookModal, saveWorldBookEntryFromForm, deleteWorldBookEntry, editWorldBookEntry, wbkParseLines, lockEntryLine: wbkEntryLine, obLoreAddRow, obLoreCollectRows, renderWorldBookModal, renderWorldBookCard, applyLoreToStoredProfiles, _setWorldLoreEntries: entries => { state.worldBook = { userEntries: (Array.isArray(entries) ? entries : []).map(e => loreNormalizeEntry(e)).filter(Boolean) }; applyLoreToStoredProfiles(); try { state.npcPhones = {}; } catch (e) {} saveState(); }, storyPromptLine, applyCustomPlaceLexicon, applyCustomCityLexicon, buildCustomCityPack, addRumor, addAftermath, notePlayerShare, rumorLocalLine, aftermathLocalLine, spreadRumorsDaily, circleDailyTick, socialDailyTick, refreshNpcCircles, aftermathStage, rumorPromptFor, aftermathPromptFor, npcInnerPrompt, isExplicitRelayText, scheduleMentionRelay, _rumors: () => state.rumors, _aftermaths: () => state.aftermaths, _npcCircles: () => state.npcCircles, _cityPack: () => state.cityPack,
     scanCodesForState, applyCustomJobLexicon, applyCustomMusicLexicon, renderFavorCard, renderXhsShop, openXhsProduct, xhsSearchNotes, xhsRandomLook, xhsMallRefreshLocal, xhsMallGenerateAi, xhsMallList, xhsWorldBrief, xhsLocalNotesBatch, xhsGenerateNotesViaLLM, openDyLive, updatePaycode, _commissionPool: () => COMMISSION_POOL, _dyLiveHosts: () => DY_LIVE_HOSTS, _xhsProducts: () => xhsMallList().map(xhsProductView), _huajiaPool: () => HUAJIA_POOL, _meetPlaces: () => MEET_PLACES, _cityBuddies: () => CITY_BUDDIES, _cityActivities: () => CITY_ACTIVITIES, _placeDefs: () => PLACE_DEFS, _placeSvcDefs: () => PLACE_SVC_DEFS, _ridePlaces: () => RIDE_PLACES, _regularDefs: () => REGULAR_DEFS, _r2MeetPlaces: () => R2_MEET_PLACES, _cityEventPool: () => cityEventPool(), takeoutList,
     ensureCreditState, creditRunCycle, creditBorrow, creditRepay, creditCardHtml, creditBuyInstall, CREDIT_INSTALL_ITEMS, creditInstallQuote,
     renderGallery, jbEnsureState, jbJobLevel, jbCrew, jbListHtml, openGalleryItem, renderRentLifeCard,
