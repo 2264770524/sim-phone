@@ -1626,6 +1626,195 @@
       return Array.isArray(arr) ? arr.slice() : [];
     } catch (e) { return []; }
   }
+  const MHA_TOPIC_POOLS = {
+    '爆豪胜己': {
+      food: ['吃过了。', '饿了自己去弄。', '别管我。'],
+      tired: ['累了就歇着。', '别硬撑。', '睡你的去。'],
+      romance_close: ['……少说这种话。', '别突然来这套。', '知道了。'],
+      romance_far: ['你没事吧。', '突然说这个干嘛。', '……别胡说。'],
+      work: ['少操心。', '知道了。', '忙你的。'],
+      doing: ['刚练完。', '没干嘛。', '有事说事。'],
+      comment: ['还行。', '看到了。', '别指望我夸你。', '就这样。'],
+      comment_reply: ['嗯。', '说重点。', '知道了。'],
+      image: ['看到了。', '拍得还行。', '……就这样。'],
+      voice: ['听到了。', '说完了？', '嗯。'],
+      share: ['看到了。', '知道了。', '行。'],
+      link: ['没兴趣。', '等会儿看。', '知道了。'],
+      place: ['知道了。', '到时候再说。', '行。'],
+      group_food: ['随便。', '你们定。', '别太辣。'],
+      group_tired: ['早点歇着。', '别硬撑。', '嗯。']
+    },
+    '绿谷出久': {
+      food: ['吃过了，你呢？', '还没，等会儿去吃。', '你也要记得吃饭。'],
+      tired: ['累了就早点休息吧。', '别太勉强自己。', '要不要先歇一会儿？'],
+      romance_close: ['……那个，我也一样。', '突然这么说，我会不好意思的。', '嗯，我记住了。'],
+      romance_far: ['啊、怎么突然说这个……', '那个……谢谢你。', '我、我知道了。'],
+      work: ['辛苦了，别太累。', '记得照顾好自己。', '有什么我能帮上的吗？'],
+      doing: ['刚训练完。', '在整理笔记。', '在想事情，怎么了？'],
+      comment: ['看到了，挺好的。', '这个不错。', '加油！'],
+      comment_reply: ['嗯，我在听。', '原来是这样。', '谢谢你告诉我。'],
+      image: ['看到了，挺好的。', '这张拍得不错。', '谢谢分享。'],
+      voice: ['听到了，怎么了？', '嗯，我在。', '收到。'],
+      share: ['看到了，谢谢。', '我记下了。', '好的。'],
+      link: ['等会儿看看。', '好，我记下了。', '谢谢分享。'],
+      place: ['看起来不错。', '有机会去看看。', '好，我记下了。'],
+      group_food: ['我都可以。', '你们定就好。', '我不挑。'],
+      group_tired: ['辛苦了，早点休息。', '别太勉强。', '嗯，注意身体。']
+    },
+    '轰焦冻': {
+      food: ['吃过了。', '还没。', '荞麦面不错。'],
+      tired: ['累了就休息。', '别硬撑。', '睡一会儿吧。'],
+      romance_close: ['……嗯。', '我知道了。', '……别突然说这个。'],
+      romance_far: ['……怎么突然说这个。', '嗯。', '……谢谢。'],
+      work: ['辛苦了。', '注意休息。', '嗯。'],
+      doing: ['刚训练完。', '在练半冷半燃。', '没做什么。'],
+      comment: ['看到了。', '还行。', '不错。', '嗯。'],
+      comment_reply: ['嗯。', '知道了。', '……然后呢。'],
+      image: ['看到了。', '不错。', '嗯。'],
+      voice: ['听到了。', '嗯。', '然后呢。'],
+      share: ['看到了。', '知道了。', '嗯。'],
+      link: ['等会儿看。', '知道了。', '嗯。'],
+      place: ['知道了。', '有空再说。', '嗯。'],
+      group_food: ['我都可以。', '都行。', '没意见。'],
+      group_tired: ['早点休息。', '别太累。', '嗯。']
+    },
+    '切岛锐儿郎': {
+      food: ['吃过了！', '还没，等会儿去。', '你也别忘了吃！'],
+      tired: ['累了就歇会儿！', '别硬撑啊。', '好好休息！'],
+      romance_close: ['……哦、哦！我知道了！', '突然这么说，我有点不好意思。', '嗯，我记住了！'],
+      romance_far: ['啊？怎么突然说这个！', '……谢谢你！', '我、我知道了！'],
+      work: ['辛苦了！', '别太拼啊。', '有什么要帮忙的吗？'],
+      doing: ['刚训练完！', '在加练。', '没干嘛，怎么了？'],
+      comment: ['看到了，不错！', '挺好的！', '加油！'],
+      comment_reply: ['嗯，我在听！', '原来是这样！', '知道了！'],
+      image: ['看到了，不错！', '这张挺好！', '谢谢分享！'],
+      voice: ['听到了！怎么了？', '嗯，我在！', '收到！'],
+      share: ['看到了，谢谢！', '知道了！', '好！'],
+      link: ['等会儿看！', '知道了！', '好！'],
+      place: ['看起来不错！', '有空去看看！', '好！'],
+      group_food: ['我都行！', '你们定！', '可以！'],
+      group_tired: ['辛苦了，早点休息！', '别太累啊！', '嗯！']
+    },
+    '丽日御茶子': {
+      food: ['吃过了。', '还没呢，等会儿去。', '你也记得吃。'],
+      tired: ['累了就休息一下吧。', '别太勉强自己。', '早点睡吧。'],
+      romance_close: ['……嗯，我也是。', '突然这样说，会害羞的。', '我记住了。'],
+      romance_far: ['诶？怎么突然说这个。', '那个……谢谢你。', '嗯，我知道了。'],
+      work: ['辛苦了。', '别太累了。', '注意身体。'],
+      doing: ['刚训练完。', '在收拾东西。', '没做什么，怎么了？'],
+      comment: ['看到了，挺好的。', '不错呀。', '加油！'],
+      comment_reply: ['嗯嗯，我在听。', '原来是这样。', '知道了。'],
+      image: ['看到了，挺好的。', '拍得不错。', '谢谢分享。'],
+      voice: ['听到了，怎么了？', '嗯，我在。', '收到。'],
+      share: ['看到了，谢谢。', '知道了。', '好。'],
+      link: ['等会儿看。', '知道了。', '谢谢分享。'],
+      place: ['看起来不错。', '有空去看看。', '好。'],
+      group_food: ['我都可以。', '你们定吧。', '我不挑。'],
+      group_tired: ['辛苦了，早点休息。', '别太累了。', '嗯。']
+    },
+    '饭田天哉': {
+      food: ['已经吃过了。', '还没有，稍后去吃。', '请按时吃饭。'],
+      tired: ['请好好休息。', '不要勉强自己。', '早点休息吧。'],
+      romance_close: ['……我明白了。', '请、请不要再说了。', '嗯，我记住了。'],
+      romance_far: ['这、这样吗。', '谢谢你的心意。', '我知道了。'],
+      work: ['辛苦了。', '请注意身体。', '有需要请告诉我。'],
+      doing: ['刚结束训练。', '在整理班级事务。', '有什么事吗？'],
+      comment: ['看到了，很好。', '不错。', '请继续加油。'],
+      comment_reply: ['我明白了。', '请继续。', '记下了。'],
+      image: ['看到了。', '不错。', '谢谢分享。'],
+      voice: ['听到了。', '我在。', '收到。'],
+      share: ['看到了。', '知道了。', '好。'],
+      link: ['稍后查看。', '知道了。', '谢谢。'],
+      place: ['知道了。', '有空再去。', '好。'],
+      group_food: ['我没有意见。', '请你们决定。', '都可以。'],
+      group_tired: ['辛苦了，请早点休息。', '请注意身体。', '嗯。']
+    },
+    '上鸣电气': {
+      food: ['吃了吃了。', '还没，等会儿去。', '你也别饿着。'],
+      tired: ['累了就睡呗。', '别硬撑了。', '歇会儿吧。'],
+      romance_close: ['……啊？突然说这个。', '我、我知道了。', '别、别突然这样啊。'],
+      romance_far: ['诶？怎么突然说这个。', '那个……谢谢？', '啊、知道了。'],
+      work: ['辛苦啦。', '别太累。', '注意休息。'],
+      doing: ['刚训练完。', '没干嘛。', '怎么了？'],
+      comment: ['看到了。', '还行。', '不错。'],
+      comment_reply: ['嗯嗯。', '原来如此。', '知道了。'],
+      image: ['看到了。', '不错啊。', '谢谢分享。'],
+      voice: ['听到了。', '嗯，我在。', '收到。'],
+      share: ['看到了。', '知道了。', '好。'],
+      link: ['等会儿看。', '知道了。', '好。'],
+      place: ['知道了。', '有空再说。', '行。'],
+      group_food: ['我都行。', '你们定。', '可以。'],
+      group_tired: ['辛苦了，早点休息。', '别太累。', '嗯。']
+    },
+    '蛙吹梅雨': {
+      food: ['吃过了。', '还没。', '记得按时吃饭。'],
+      tired: ['累了就休息。', '别勉强自己。', '早点睡。'],
+      romance_close: ['……嗯。', '我知道了。', '别突然说这个。'],
+      romance_far: ['怎么突然说这个。', '嗯。', '谢谢。'],
+      work: ['辛苦了。', '注意休息。', '嗯。'],
+      doing: ['刚训练完。', '在观察大家。', '有什么事？'],
+      comment: ['看到了。', '不错。', '挺好。'],
+      comment_reply: ['嗯。', '然后呢。', '知道了。'],
+      image: ['看到了。', '不错。', '嗯。'],
+      voice: ['听到了。', '嗯。', '知道了。'],
+      share: ['看到了。', '知道了。', '嗯。'],
+      link: ['等会儿看。', '知道了。', '嗯。'],
+      place: ['知道了。', '到时候再说。', '嗯。'],
+      group_food: ['我都可以。', '都行。', '嗯。'],
+      group_tired: ['早点休息。', '别太累。', '嗯。']
+    },
+    '八百万百': {
+      food: ['已经吃过了。', '还没有。', '请记得按时吃饭。'],
+      tired: ['请好好休息。', '不要太勉强自己。', '早点休息吧。'],
+      romance_close: ['……我明白了。', '突然这样说，我会不知道该怎么回答。', '嗯，我记住了。'],
+      romance_far: ['那个……怎么突然说这个。', '谢谢。', '我知道了。'],
+      work: ['辛苦了。', '请保重身体。', '有什么我能帮忙的吗？'],
+      doing: ['刚结束训练。', '在复习。', '有什么事吗？'],
+      comment: ['看到了，很好。', '不错。', '加油。'],
+      comment_reply: ['我明白了。', '原来如此。', '记下了。'],
+      image: ['看到了。', '不错。', '谢谢分享。'],
+      voice: ['听到了。', '我在。', '收到。'],
+      share: ['看到了。', '知道了。', '好。'],
+      link: ['稍后查看。', '知道了。', '谢谢。'],
+      place: ['知道了。', '有空再去。', '好。'],
+      group_food: ['我都可以。', '没有意见。', '你们决定吧。'],
+      group_tired: ['辛苦了，请早点休息。', '请保重身体。', '嗯。']
+    },
+    _default: {
+      food: ['吃过了。', '你吃吧，别管我。', '等会儿再说。'],
+      tired: ['累了就歇着。', '别硬撑。', '早点休息。'],
+      romance_close: ['……我知道了。', '别突然说这种话。', '嗯。'],
+      romance_far: ['怎么突然说这个。', '……谢谢。', '嗯。'],
+      work: ['知道了。', '别太拼。', '注意休息。'],
+      doing: ['在忙手边的事。', '没做什么。', '有事？'],
+      comment: ['看到了。', '还行。', '不错。'],
+      comment_reply: ['嗯。', '知道了。', '……说重点。'],
+      image: ['看到了。', '挺好的。', '嗯。'],
+      voice: ['听到了。', '嗯。', '知道了。'],
+      share: ['看到了。', '知道了。', '嗯。'],
+      link: ['等会儿看。', '知道了。', '嗯。'],
+      place: ['知道了。', '到时候再说。', '行。'],
+      group_food: ['我都可以。', '你们定。', '都行。'],
+      group_tired: ['早点歇着。', '别太累。', '嗯。']
+    }
+  };
+  function mhaSoftAllowed(name) {
+    try {
+      const ov = String((typeof loreVoiceOverrideOf === 'function' ? loreVoiceOverrideOf(name, name) : '') || '');
+      return !!ov && /软|撒娇|温柔|黏|粘|可爱|～|~|波浪/.test(ov);
+    } catch (e) { return false; }
+  }
+  function mhaTopicLine(name, kind, fallback) {
+    try {
+      if (mhaVoiceOf(name) && !mhaSoftAllowed(name)) {
+        const p = MHA_TOPIC_POOLS[name] || {};
+        const d = MHA_TOPIC_POOLS._default || {};
+        const arr = (Array.isArray(p[kind]) && p[kind].length) ? p[kind] : (Array.isArray(d[kind]) ? d[kind] : []);
+        if (arr.length) return pick(arr);
+      }
+    } catch (e) {}
+    return pick((fallback && fallback.length) ? fallback : ['嗯。']);
+  }
   /* 音视频通话专用短句：固定开局保留原来的小柚语气，自定义世界不再塞固定开局内容 */
   const MHA_CALL_POOLS = {
     '爆豪胜己': { open: ['喂。', '干嘛。', '有事快说。'], video_open: ['接通了，说话。', '干嘛。', '有事？'], idle: ['说话啊。', '干嘛呢。', '……发什么呆。'], video_idle: ['说话啊。', '你那边发什么呆。', '怎么不吭声。'], vm: ['有事，回我电话。', '刚才没接到，看到回。'], reply: ['嗯。', '说。', '然后呢。'], followup: ['就这样。', '有事再说。', '挂了。'] },
@@ -2892,6 +3081,18 @@
       const sys = `${_cx ? _cx.text : ('你是' + state.char.name + '，' + state.char.persona + '。')}\n${stageTone()}你现在${r.status}。请用角色口吻写一条社交平台评论，15~35字，口语化自然，只输出评论内容，不要引号，只发评论文字，不要动作、神态、括号旁白`;
       const t = await llmComplete(sys, `帖子内容：${postText}\n${hint || ''}`);
       if (t) return npcTrimPhrase(state.char.name, t.replace(/^["「]|["」]$/g, '').slice(0, 80));
+    } catch (e) {}
+    try {
+      const _nmC = (state.char && state.char.name) || '';
+      if (mhaVoiceOf(_nmC) && !mhaSoftAllowed(_nmC)) return mhaTopicLine(_nmC, /回复这条评论/.test(String(hint || '')) ? 'comment_reply' : 'comment', ['看到了。', '还行。', '不错。']);
+      if (state && state.world) {
+        const _per = String(state.char.persona || '');
+        if (/高冷|冷淡|暴躁|火爆|话少|寡言|内敛|傲娇/.test(_per) && !/软|撒娇|温柔|可爱|粘|黏/.test(_per)) return pick(['看到了。', '还行。', '不错。']);
+        try {
+          const _wsC = worldStyle();
+          if (_wsC && _wsC !== 'modern' && _wsC !== 'japanese') return pick(['看到了。', '不错。', '挺好的。', '记下了。']);
+        } catch (e) {}
+      }
     } catch (e) {}
     if (typeof charRomanceOn === 'function' && !charRomanceOn()) return pick(['不错。', '看到了。', '挺好的。', '支持一下。', '这个可以。']);
     return pick(['好棒！', '看着就很喜欢～', '给你点赞！', '下次带上我一起呀', '今天也很有生活气息']);
@@ -4385,15 +4586,159 @@
     freelance: ['稿子赶不完', '在谈一个新的单子', '想换个安静点的地方工作', '作息有点乱', '在整理作品集', '在等尾款'],
     other: []
   };
+  function npcWorldStyleKey(name) {
+    try {
+      if (!isCustomWorld(state)) return 'modern';
+      if (mhaWorldActive()) {
+        if (name) return (typeof npcPhoneStyleOf === 'function' ? npcPhoneStyleOf(name) : 'mha') || 'japanese';
+        return 'mha';
+      }
+      const s = worldStyle();
+      return (s === 'ancient' || s === 'fantasy' || s === 'scifi' || s === 'japanese') ? s : 'modern';
+    } catch (e) { return 'modern'; }
+  }
+  function isMhaStudentName(name) {
+    try {
+      if (!mhaVoiceOf(name) && MHA_1A_ROSTER.indexOf(name) < 0) return false;
+      if (MHA_1A_ROSTER.indexOf(name) >= 0) return true;
+      const c = (state.contacts || []).find(x => x.name === name);
+      const per = name === (state.char && state.char.name) ? String(state.char.persona || '') : (c ? [c.relation, c.persona, c.note].filter(Boolean).join(' ') : '');
+      if (/老师|教师|校长|护士|职业英雄|欧尔麦特|相泽|麦克|午夜|恢复女郎|格兰特里诺/.test(per + ' ' + name)) return false;
+      return /雄英|英雄科|学生|高中|1年A班/.test(per);
+    } catch (e) { return false; }
+  }
+  const NPC_INTENT_STYLE = {
+    ancient: ['在攒钱想添件冬衣', '这几天没睡踏实', '在琢磨要不要去邻城走一趟', '想找个人去茶肆听书', '在整理旧书', '在准备书院的月课', '想学做一道新点心', '打算把院子收拾一遍', '在挑一支新笔', '想养一盆兰草', '有点想出去走走', '在补一段旧曲谱', '最近开始早睡', '想给家里添一盆炭火'],
+    fantasy: ['在攒钱买一瓶药水', '在准备公会考核', '在打听一条旧传闻', '在整理行囊', '想找个人去集市逛逛', '在练一种新术式', '在修一件旧法器', '想学做一道炖菜', '打算把房间收拾一遍', '有点想去城外看看', '在接一个委托', '最近总梦见一片旧森林'],
+    scifi: ['在攒信用点换配件', '在等一趟补给船', '在整理站内记录', '在检查维生装置', '想找个人去观景台坐坐', '在调整作业日程', '在补一份旧数据', '最近开始早睡', '在检修一台旧终端', '在打听下一班航线的消息'],
+    japanese: ['在准备随堂测验', '在整理社团的事', '想找个人去吃拉面', '在攒钱买新耳机', '最近睡眠不太好', '周末想去街上逛逛', '在帮忙准备文化祭', '在补假期作业', '想去看一场新上映的电影', '在挑新的文具'],
+    mha: ['在准备下一次实战训练', '在琢磨怎么把个性用得更稳', '想找时间去训练场加练', '在整理英雄分析笔记', '在攒钱买新的训练装备', '在准备小测验', '最近想早点睡但总拖到很晚', '在打听下次训练课的内容', '想把护具再调一下', '在整理宿舍和教室的东西']
+  };
+  const NPC_SCHEDULE_STYLE = {
+    ancient: ['上午在书院听课', '下午要抄书', '晚上在灯下温书', '上午要去铺子里帮忙', '下午掌柜交代了活', '今天要去集市采买', '下午约了人去茶肆', '今天没什么特别安排', '傍晚要回家帮忙做饭', '要去邻街送一趟东西'],
+    fantasy: ['上午去公会接委托', '下午要出城采药', '今天要去集市补给', '上午在工坊帮忙', '下午约了人练手', '晚上去小馆打听消息', '要整理行囊准备出发', '今天没什么特别安排', '要去神殿送东西', '下午帮人修一件旧物'],
+    scifi: ['上午要做例行检修', '下午轮值', '今天要去补给站取货', '上午在终端前整理数据', '下午有作业要交', '要去观景台透气', '晚上有一班短途航行', '今天没什么特别安排', '下午帮人修一下旧设备'],
+    japanese: ['上午有课', '下午要参加社团', '晚上要写作业', '今天要去便利店打工', '下午约了朋友', '要准备随堂测验', '今天没什么特别安排', '放学后要值日', '要去图书馆查资料', '晚上约了人一起吃饭'],
+    mha: ['上午有英雄科课程', '下午是实战训练课', '放学后要自主训练', '今天要整理训练笔记', '上午普通科目，下午训练', '今天有模拟训练', '要去训练场加练', '今天没什么特别安排', '晚上要和同学复盘训练', '下午有救援训练']
+  };
+  function npcActivityLabelForStyle(rk, label, sk) {
+    const map = {
+      ancient: { sleep: '睡觉', breakfast: '吃早饭', drawing: '做手边的事', lunch: '吃午饭 / 小憩', work: '处理手边的事', dinner: '吃晚饭', free: '灯下闲坐', wash: '准备歇下' },
+      fantasy: { sleep: '睡觉', breakfast: '吃早饭', drawing: '做手边的事', lunch: '吃午饭 / 歇脚', work: '处理手边的事', dinner: '吃晚饭', free: '在窗边发呆', wash: '准备歇下' },
+      scifi: { sleep: '睡觉', breakfast: '吃早饭', drawing: '处理手边的事', lunch: '吃午饭 / 小憩', work: '处理手边的事', dinner: '吃晚饭', free: '在舱室里歇着', wash: '准备休息' },
+      japanese: { sleep: '睡觉', breakfast: '吃早饭', drawing: '做手边的事', lunch: '吃午饭 / 午休', work: '处理手边的事', dinner: '吃晚饭', free: '自由时间', wash: '准备睡觉' },
+      mha: { sleep: '睡觉', breakfast: '吃早饭', drawing: '上课 / 校内事务', lunch: '午休 / 吃午饭', work: '训练课 / 校内事务', dinner: '吃晚饭', free: '自由时间', wash: '准备睡觉' }
+    };
+    return (map[sk] && map[sk][rk]) || label;
+  }
+  const NPC_ACTIVITY_STYLE = {
+    ancient: {
+      student: h => h < 8 ? '晨起 / 吃早饭' : h < 12 ? '在书院听课' : h < 14 ? '吃午饭 / 小憩' : h < 18 ? '在书院读书' : h < 20 ? '吃晚饭' : h < 23 ? '灯下抄书 / 温习' : '准备歇下',
+      elder: h => h < 8 ? '吃早饭' : h < 11 ? '洒扫院子 / 做家务' : h < 14 ? '做午饭' : h < 17 ? '院中歇息 / 做针线' : h < 20 ? '做晚饭' : h < 23 ? '灯下闲坐' : '准备歇下',
+      worker: h => h < 8 ? '吃早饭 / 出门' : h < 12 ? '在铺子里忙' : h < 14 ? '吃午饭 / 午休' : h < 18 ? '在铺子里忙' : h < 20 ? '收工吃晚饭' : h < 23 ? '在家歇息' : '准备歇下',
+      freelance: h => h < 9 ? '吃早饭' : h < 12 ? '在案前赶工' : h < 14 ? '吃午饭' : h < 18 ? '在案前做活' : h < 20 ? '吃晚饭' : h < 23 ? '灯下歇息' : '准备歇下'
+    },
+    fantasy: {
+      student: h => h < 8 ? '晨起 / 吃早饭' : h < 12 ? '在学堂听课' : h < 14 ? '吃午饭 / 小憩' : h < 18 ? '在练术式 / 看书' : h < 20 ? '吃晚饭' : h < 23 ? '整理笔记 / 值日' : '准备歇下',
+      elder: h => h < 8 ? '吃早饭' : h < 11 ? '打理院子 / 晒药草' : h < 14 ? '做午饭' : h < 17 ? '在廊下歇息' : h < 20 ? '做晚饭' : h < 23 ? '炉边闲坐' : '准备歇下',
+      worker: h => h < 8 ? '吃早饭 / 出门' : h < 12 ? '在工坊 / 铺子里忙' : h < 14 ? '吃午饭 / 午休' : h < 18 ? '在店里招呼客人' : h < 20 ? '收工吃晚饭' : h < 23 ? '在家歇息' : '准备歇下',
+      freelance: h => h < 9 ? '吃早饭' : h < 12 ? '在房内赶工' : h < 14 ? '吃午饭' : h < 18 ? '接委托 / 做手作' : h < 20 ? '吃晚饭' : h < 23 ? '在灯下歇息' : '准备歇下'
+    },
+    scifi: {
+      student: h => h < 8 ? '起床 / 吃早饭' : h < 12 ? '在教室上课' : h < 14 ? '吃午饭 / 午休' : h < 18 ? '在训练室 / 自习' : h < 20 ? '吃晚饭' : h < 23 ? '整理作业 / 检查设备' : '准备休息',
+      elder: h => h < 8 ? '吃早饭' : h < 11 ? '整理内务 / 养花' : h < 14 ? '做午饭' : h < 17 ? '在观景窗边休息' : h < 20 ? '做晚饭' : h < 23 ? '听旧广播' : '准备休息',
+      worker: h => h < 8 ? '吃早饭 / 去值班' : h < 12 ? '值班 / 检修设备' : h < 14 ? '吃午饭 / 午休' : h < 18 ? '值班 / 处理事务' : h < 20 ? '下班吃晚饭' : h < 23 ? '在舱室休息' : '准备休息',
+      freelance: h => h < 9 ? '吃早饭' : h < 12 ? '在终端前赶工' : h < 14 ? '吃午饭' : h < 18 ? '处理委托 / 调试设备' : h < 20 ? '吃晚饭' : h < 23 ? '放松休息' : '准备休息'
+    },
+    japanese: {
+      student: h => h < 8 ? '起床 / 吃早饭' : h < 12 ? '在学校上课' : h < 14 ? '午休 / 吃午饭' : h < 18 ? '上课 / 社团活动' : h < 20 ? '吃晚饭' : h < 23 ? '写作业 / 在家休息' : '准备睡觉',
+      elder: h => h < 8 ? '吃早饭' : h < 11 ? '做家务 / 买东西' : h < 14 ? '做午饭' : h < 17 ? '看电视 / 午休' : h < 20 ? '做晚饭' : h < 23 ? '在家休息' : '准备睡觉',
+      worker: h => h < 8 ? '吃早饭 / 通勤' : h < 12 ? '上班' : h < 14 ? '午休 / 吃午饭' : h < 18 ? '上班' : h < 20 ? '下班吃晚饭' : h < 23 ? '在家休息' : '准备睡觉',
+      freelance: h => h < 9 ? '吃早饭' : h < 12 ? '在家工作' : h < 14 ? '吃午饭' : h < 18 ? '在家工作' : h < 20 ? '吃晚饭' : h < 23 ? '放松休息' : '准备睡觉'
+    },
+    mha: {
+      student: h => h < 8 ? '起床 / 吃早饭' : h < 12 ? '在雄英上课' : h < 14 ? '午休 / 吃午饭' : h < 18 ? '上课 / 训练课' : h < 20 ? '吃晚饭 / 回宿舍' : h < 23 ? '写作业 / 自主训练' : '准备睡觉',
+      worker: h => h < 8 ? '吃早饭' : h < 12 ? '在校内 / 事务所忙' : h < 14 ? '午休 / 吃午饭' : h < 18 ? '上课 / 处理校内事务' : h < 20 ? '吃晚饭' : h < 23 ? '在家休息' : '准备睡觉',
+      elder: h => h < 8 ? '吃早饭' : h < 12 ? '在校园附近散步' : h < 14 ? '吃午饭' : h < 18 ? '在休息室歇着' : h < 20 ? '吃晚饭' : h < 23 ? '在家休息' : '准备睡觉'
+    }
+  };
+  const NPC_SLEEP_STYLE = {
+    ancient: ['已经熄灯躺下了，帐子放了下来', '睡下了，呼吸慢慢匀下来', '已经歇下，屋里只留了一点月光'],
+    fantasy: ['已经熄灯躺下了，窗缝里透进一点月光', '睡下了，呼吸慢慢匀下来', '已经歇下，炉火只剩一点余温'],
+    scifi: ['已经关灯躺下了，舱内指示灯调暗了', '睡下了，呼吸慢慢匀下来', '已经歇下，终端屏幕也暗了'],
+    japanese: ['已经关灯躺下了，手机放在枕边', '睡下了，呼吸慢慢匀下来', '已经钻进被窝，眼睛闭上了'],
+    mha: ['已经关灯躺下了，手机放在床头', '睡下了，呼吸慢慢匀下来', '已经钻进被窝，眼睛闭上了']
+  };
+  const NPC_STATUS_POOL_STYLE = {
+    ancient: {
+      art: ['案上铺着半张纸，笔搁在砚边', '刚研好墨，正对着画稿看了一会儿', '把调好的颜色一样样摆回碟里', '窗边光线正好，笔还没落下'],
+      work: ['刚把手头的账理完，正靠着窗边歇口气', '手里的活刚收尾，端茶喝了一口', '刚把桌上的东西归置好', '门口刚有人来过，现在安静下来了'],
+      study: ['书页摊在案上，正压着书签', '刚把今天抄的书收好', '窗边的灯还亮着，书翻到一半', '刚放下笔，正揉着发酸的手腕'],
+      food: ['灶上还温着一壶水', '刚把柜台擦干净，碗碟倒扣在架子上', '店里刚安静下来，把桌椅摆正', '刚清点完剩下的原料'],
+      shop: ['刚把货架理齐，正站在门口透口气', '柜台上的账本刚合上', '刚补完一批货，筐子收在门后', '刚送走一位熟客，正把零钱放回抽屉'],
+      elder: ['院里的衣裳收了，正慢慢叠好', '刚把菜洗好放在篮子里', '手边的茶还温着，坐在窗边晒太阳', '刚散完步回来，正换鞋'],
+      home: ['桌上的书翻到一半，正压着书签', '刚把房间收拾出一块空地，坐下来歇一下', '窗开着一点，风把帘子吹起一角', '刚洗完手，正擦着指尖的水']
+    },
+    fantasy: {
+      art: ['案上摊着半卷羊皮纸，墨还没干', '刚把画具收进木盒，指尖沾了一点颜料', '窗台的光落在卷轴上，正对着线条看', '把调好的颜色摆回架子上'],
+      work: ['刚把手头的活收尾，正靠着门框歇口气', '柜台上还摊着账本，刚合上', '刚把工具一样样挂回墙上', '炉火刚添过柴，屋里暖了一点'],
+      study: ['书页摊在案上，旁边压着一支羽毛笔', '刚把今天记的笔记合上', '窗边的灯亮着，书翻到一半', '刚放下笔，正按了按发酸的手腕'],
+      food: ['灶上炖着东西，热气从锅边冒出来', '刚把柜台擦干净，杯子倒扣在架子上', '店里刚安静下来，把桌椅摆正', '刚清点完剩下的原料'],
+      shop: ['刚把货架理齐，正站在门口透口气', '柜台上的账本刚合上', '刚补完一批货，木箱收在门后', '刚送走一位熟客，正把零钱放回抽屉'],
+      elder: ['院里的药草收了，正慢慢摊开晾好', '刚把菜洗好放在篮子里', '手边的茶还温着，坐在廊下晒太阳', '刚散完步回来，正换鞋'],
+      home: ['窗台上的灯亮着，杯子还温着', '刚把房间收拾出一块空地，坐下来歇一下', '窗开着一点，风把帘子吹起一角', '刚洗完手，正擦着指尖的水']
+    },
+    scifi: {
+      art: ['光屏上铺着半张线稿，笔停在边上', '刚把画具收回盒里，指尖沾了点颜料', '终端的光落在桌面上，正对着图看', '把调好的色板存好，靠回椅背'],
+      work: ['刚把手头的数据整理完，正靠着椅背歇口气', '终端还亮着，手边放着一杯温水', '刚把工具归位，坐下看一眼时间', '值班台刚安静下来，窗外没什么动静'],
+      study: ['课本摊在桌上，屏幕还亮着', '刚把今天的笔记保存好', '窗边的灯亮着，书翻到一半', '刚放下笔，正活动发酸的手腕'],
+      food: ['灶上还温着一壶水', '刚把台面擦干净，杯子倒扣在架上', '店里刚安静下来，把椅子摆正', '刚清点完剩下的原料'],
+      shop: ['刚把货架理齐，正站在门口透口气', '柜台上的账本刚合上', '刚补完一批货，箱子收在门后', '刚送走一位熟客，正把零钱放回抽屉'],
+      elder: ['窗台上的绿植刚浇过，叶子上还挂着水', '刚把菜洗好放在台面上', '手边的茶还温着，坐在观景窗边晒太阳', '刚散完步回来，正换鞋'],
+      home: ['光屏还亮着，杯子里的水剩一半', '刚把房间收拾出一块空地，坐下来歇一下', '窗外的光落在桌面上，风从通风口轻轻吹过', '刚洗完手，正擦着指尖的水']
+    },
+    japanese: {
+      art: ['画具摊在桌上，笔还没收', '刚把草稿收进文件夹', '窗边光线正好，正对着画看', '把调色盘擦干净，靠回椅背'],
+      work: ['刚把手头的事收尾，端着水喝了一口', '桌面刚整理好，坐下歇一会儿', '刚回完几条消息，手还搭在键盘边', '窗外天色变了，起身看一眼'],
+      study: ['课本摊在桌上，笔记本写到一半', '刚把笔袋合上', '教室的窗开着，风把书页吹动', '刚把昨天的错题看了一遍'],
+      food: ['刚把台面擦完，杯子倒扣在架子上', '店里刚安静下来，把椅子摆正', '刚清点完剩下的原料', '水壶刚烧开，热气冒出来'],
+      shop: ['刚把货架理齐，站在门口透口气', '收银台边的零钱理好了', '刚补完货，纸箱收在门后', '刚送走一位客人，正把东西归位'],
+      elder: ['阳台的衣服收了，正慢慢叠好', '刚把菜洗好放在篮子里', '电视开着，声音不大，靠着沙发歇脚', '刚散完步回来，正换鞋'],
+      home: ['房间刚收拾过，空气清爽了一点', '桌上的书翻到一半，压着书签', '窗开着一点，风把窗帘吹起一角', '刚洗完手，正擦着指尖的水']
+    },
+    mha: {
+      study: ['课本摊在桌上，英雄分析本还翻开着', '刚训练完，正坐在场边缓一口气', '刚把训练服换下来，水还没喝完', '教室里刚安静下来，笔记写到一半', '刚把训练记录写完，笔搁在桌角', '正把护具一件件收进包里', '刚从训练场回来，头发还带着汗', '课桌边放着水杯，正活动发酸的手腕'],
+      work: ['刚把手边的事收尾，正靠着桌边歇口气', '刚巡查完一圈，回到休息室坐下', '桌上摊着文件，手里端着茶', '刚处理完一件事，看了眼时间'],
+      home: ['刚从外面回来，正把外套挂好', '房间刚收拾过，坐下歇一会儿', '窗开着一点，风吹进来', '刚洗完手，正擦着指尖的水']
+    }
+  };
+  const MHA_STATUS_DEFAULT = ['课本摊在桌上，笔记写到一半', '刚结束训练，正坐在场边缓一口气', '走廊里刚安静下来，正靠着窗歇脚', '水杯刚拧开，手边摊着英雄分析本'];
+  const NPC_WIDGET_LINE_STYLE = {
+    ancient: ['今天的日头正好', '先把案上的事做完', '茶还温着，不着急', '等会儿去院中走走'],
+    fantasy: ['先把手里的事做完', '窗边的光正好', '等会儿去街上看看', '今天也慢慢来'],
+    scifi: ['终端还亮着，先把这页看完', '今天的系统提示很少', '等会儿去观景台透口气', '先把手里的事收个尾'],
+    japanese: ['今天按自己的节奏来', '等会儿去便利店买点东西', '先把这页书看完', '天气看起来还不错'],
+    japaneseElder: ['家里安安静静的，慢慢来', '等会儿出去走两圈', '今天天气还不错', '先把茶泡上'],
+    mha: ['今天也 Plus Ultra', '先把训练计划做完', '等会儿还要去训练场', '别磨蹭，先动起来']
+  };
+  const MHA_WIDGET_STAFF = ['校内巡视完了，终于能坐一会儿', '下午还有教职员会议', '办公桌刚整理过', '今天校内还算安静'];
+  const MHA_WIDGET_CHAR = {
+    '爆豪胜己': ['训练场刚清完，手还有点热', '护手得再调一遍', '今天手感还行', '别磨蹭'],
+    '绿谷出久': ['训练笔记还差一页', '今天也要加油', '刚整理完英雄分析本', '等会儿去训练场'],
+    '轰焦冻': ['左半边的霜还没化开', '想吃荞麦面了', '今天还算安静', '训练记录写完了'],
+    '切岛锐儿郎': ['今天也想练得更硬派', '头发得重新弄一下', '训练不能偷懒', '男子汉就要坚持']
+  };
   function npcTraitClass(name) {
     try {
       const isChar = name === state.char.name;
       const c = (state.contacts || []).find(x => x.name === name);
-      const t = (isChar ? String(state.char.persona || '') : (c ? [c.relation, c.persona, c.note].filter(Boolean).join(' ') : '')) + ' ' + (c ? String(c.relation || '') : '');
-      if (/高中|大学|学生|同学|少年|雄英/.test(t)) return 'student';
-      if (/妈妈|母亲|爸爸|父亲|阿姨|叔叔|奶奶|爷爷|长辈|房东/.test(t)) return 'elder';
-      if (/上班|职员|同事|白领|打工|老板|社畜/.test(t)) return 'worker';
-      if (/自由|接稿|画师|插画|设计|作家|独立/.test(t)) return 'freelance';
+      const t = [name, (isChar ? String(state.char.persona || '') : (c ? [c.relation, c.persona, c.note, c.desc].filter(Boolean).join(' ') : '')), (c ? String(c.relation || '') : '')].filter(Boolean).join(' ');
+      try { if (isMhaStudentName(name)) return 'student'; if (mhaVoiceOf(name) && mhaWorldActive()) return 'worker'; } catch (e) {}
+      if (/老师|教师|班主任|校长|护士|职业英雄|医生|郎中|先生(?![留])/.test(t) && !/学生|同学|学徒|读书/.test(t)) return 'worker';
+      if (/高中|大学|学生|同学|少年|雄英|书院|学堂|私塾|读书|学徒|上课/.test(t)) return 'student';
+      if (/妈妈|母亲|爸爸|父亲|阿姨|叔叔|奶奶|爷爷|祖母|祖父|长辈|房东/.test(t)) return 'elder';
+      if (/上班|职员|同事|白领|打工|老板|社畜|掌柜|伙计|跑堂|茶肆|铺子|绣坊|站员/.test(t)) return 'worker';
+      if (/自由|接稿|画师|插画|设计|作家|独立|画匠|绘师|绣娘|手艺人|匠人|佣兵|冒险者/.test(t)) return 'freelance';
       return 'other';
     } catch (e) { return 'other'; }
   }
@@ -4411,12 +4756,16 @@
         return n.intent;
       }
       const dk = dayKey(state.clock);
-      if (!n.intent || !n.intentUntil || Number(n.intentUntil) < state.clock) {
+      const _sk = npcWorldStyleKey(name);
+      const _stylePool = (_sk !== 'modern' && NPC_INTENT_STYLE[_sk]) ? NPC_INTENT_STYLE[_sk] : null;
+      if (!n.intent || !n.intentUntil || Number(n.intentUntil) < state.clock || n.intentV !== 3 || n.intentWorld !== _sk) {
         const cls = npcTraitClass(name);
-        let _base = NPC_INTENT_POOL.slice();
-        if (cls === 'elder') _base = _base.filter(x => !/换工作|换专业|考试|作品|减肥/.test(x));
-        if (cls === 'student') _base = _base.filter(x => !/换工作|换专业/.test(x));
-        const cands = _base.concat(NPC_INTENT_BY_CLASS[cls] || []);
+        let _base = _stylePool ? _stylePool.slice() : NPC_INTENT_POOL.slice();
+        if (!_stylePool) {
+          if (cls === 'elder') _base = _base.filter(x => !/换工作|换专业|考试|作品|减肥/.test(x));
+          if (cls === 'student') _base = _base.filter(x => !/换工作|换专业/.test(x));
+        }
+        const cands = _stylePool ? _base : _base.concat(NPC_INTENT_BY_CLASS[cls] || []);
         const used = {};
         try { Object.keys(state.npcs || {}).forEach(k => { const o = state.npcs[k]; if (k !== name && o && o.intentDay === dk && o.intent) used[o.intent] = 1; }); } catch (e) {}
         let h = fanHash(String(name) + dk) % cands.length;
@@ -4424,6 +4773,8 @@
         for (let i2 = 0; i2 < cands.length; i2++) { const c2 = cands[(h + i2) % cands.length]; if (!used[c2]) { picked = c2; break; } }
         n.intent = picked || cands[h];
         n.intentDay = dk;
+        n.intentV = 3;
+        n.intentWorld = _sk;
         const days = 2 + (fanHash('dur:' + name + dk) % 4);
         n.intentUntil = state.clock + days * 86400000;
       }
@@ -4512,19 +4863,26 @@
   function npcScheduleOf(name) {
     try {
       const n = npcEnsure(name); const dk = dayKey(state.clock);
-      if (n.schDay !== dk || !n.schedule || n.schV !== 2) {
+      const _sk = npcWorldStyleKey(name);
+      if (n.schDay !== dk || !n.schedule || n.schV !== 3 || n.schWorld !== _sk) {
         const cls = npcTraitClass(name);
-        const cands = NPC_SCHEDULE_POOL.concat(NPC_SCHEDULE_BY_CLASS[cls] || []);
+        let _sp = NPC_SCHEDULE_STYLE[_sk];
+        if (_sk === 'mha' && !isMhaStudentName(name)) _sp = ['上午去校内巡查', '下午有教职员会议', '今天要处理校内事务', '下午有训练课要盯', '今晚要整理校务记录', '今天没什么特别安排'];
+        if (_sp && (_sk === 'ancient' || _sk === 'fantasy' || _sk === 'scifi' || _sk === 'japanese') && cls !== 'student') {
+          const _f = _sp.filter(x => !/作业|温书|随堂测验|放学|图书馆|书院听课|背书|笔记|社团|课堂/.test(x));
+          if (_f.length) _sp = _f;
+        }
+        const cands = _sp ? _sp.slice() : NPC_SCHEDULE_POOL.concat(NPC_SCHEDULE_BY_CLASS[cls] || []);
         const used = {};
         try { Object.keys(state.npcs || {}).forEach(k => { const o = state.npcs[k]; if (k !== name && o && o.schDay === dk && o.schedule) used[o.schedule] = 1; }); } catch (e) {}
         let h = fanHash('sch:' + name + dk) % cands.length, picked = '';
         for (let i2 = 0; i2 < cands.length; i2++) { const c2 = cands[(h + i2) % cands.length]; if (!used[c2]) { picked = c2; break; } }
-        n.schDay = dk; n.schedule = picked || cands[h]; n.schV = 2;
+        n.schDay = dk; n.schedule = picked || cands[h]; n.schV = 3; n.schWorld = _sk;
       }
       return n.schedule || '';
     } catch (e) { return ''; }
   }
-  function npcBusyNow(name) { try { return /面试|开会|上课|加班|医院|出差|满课|实验课/.test(npcScheduleOf(name)); } catch (e) { return false; } }
+  function npcBusyNow(name) { try { return /面试|开会|上课|加班|医院|出差|满课|实验课|听课|授课|守店|坐堂|出诊|训练课|模拟训练|值日|公会任务/.test(npcScheduleOf(name)); } catch (e) { return false; } }
   function npcStatePrompt(name) {
     try { const it = npcIntentOf(name); return it ? `你最近心里装着的事：${it}（合适才自然带到，别硬说）。` : ''; } catch (e) { return ''; }
   }
@@ -4542,11 +4900,23 @@
   }
   function npcActivityOf(name) {
     try {
-      if (name === state.char.name) return getRoutine(state.clock).label;
+      const _sk = npcWorldStyleKey(name);
+      if (name === state.char.name) {
+        const _r = getRoutine(state.clock);
+        return _sk === 'modern' ? _r.label : npcActivityLabelForStyle(_r.key, _r.label, _sk);
+      }
       const c = (state.contacts || []).find(x => x.name === name);
       const h = new Date(state.clock).getHours();
       if (c && !contactAwake(c, h)) return '睡觉';
       const cls = npcTraitClass(name);
+      if (_sk !== 'modern' && NPC_ACTIVITY_STYLE[_sk]) {
+        const tbl = NPC_ACTIVITY_STYLE[_sk];
+        let key = cls;
+        if (_sk === 'mha') key = isMhaStudentName(name) ? 'student' : (cls === 'elder' ? 'elder' : 'worker');
+        else if (cls === 'other') key = 'worker';
+        if (tbl[key]) return tbl[key](h);
+        if (tbl.student) return tbl.student(h);
+      }
       const table = {
         student: h < 8 ? '吃早餐' : h < 12 ? '上课' : h < 14 ? '食堂吃午饭' : h < 18 ? '上课' : h < 20 ? '吃晚饭' : h < 23 ? '写作业 / 在宿舍' : '准备睡觉',
         elder: h < 8 ? '吃早饭' : h < 11 ? '买菜 / 做家务' : h < 14 ? '做午饭' : h < 17 ? '看电视 / 午休' : h < 20 ? '做晚饭' : h < 23 ? '看电视 / 散步' : '准备睡觉',
@@ -4657,15 +5027,23 @@
     try {
       const label = String(npcActivityOf(name) || '');
       const h = new Date(state.clock).getHours(), slot = npcDaySlot(state.clock);
+      const _sk = npcWorldStyleKey(name);
       let pool = null;
-      if (/睡觉/.test(label)) pool = NPC_STATUS_SLEEP;
-      if (!pool && NPC_STATUS_MHA[name]) pool = NPC_STATUS_MHA[name];
-      if (!pool) {
-        let cat = 'home';
-        try { cat = (npcPhoneProfile(name).cat) || 'home'; } catch (e) {}
-        pool = NPC_STATUS_POOL[cat] || NPC_STATUS_POOL.home;
+      let cat = 'home';
+      try { cat = (npcPhoneProfile(name).cat) || 'home'; } catch (e) {}
+      if (/睡觉/.test(label)) pool = NPC_SLEEP_STYLE[_sk] || NPC_STATUS_SLEEP;
+      if (!pool && _sk === 'mha' && NPC_STATUS_MHA[name]) pool = NPC_STATUS_MHA[name];
+      if (!pool && _sk === 'mha') {
+        if (isMhaStudentName(name) || mhaVoiceOf(name)) pool = (NPC_STATUS_POOL_STYLE.mha[cat] || NPC_STATUS_POOL_STYLE.mha.study);
+        else if (cat === 'study' && (mhaWorldActive() || npcPhoneMhaHints(name))) pool = MHA_STATUS_DEFAULT;
+        else pool = NPC_STATUS_POOL_STYLE.japanese[cat] || NPC_STATUS_POOL_STYLE.japanese.home;
       }
-      if (!pool || !pool.length) pool = NPC_STATUS_POOL.home;
+      if (!pool && _sk !== 'modern' && NPC_STATUS_POOL_STYLE[_sk]) {
+        const st = NPC_STATUS_POOL_STYLE[_sk];
+        pool = st[cat] || st.home || st.study || st.work;
+      }
+      if (!pool) pool = NPC_STATUS_POOL[cat] || NPC_STATUS_POOL.home;
+      if (!pool || !pool.length) pool = (NPC_STATUS_POOL_STYLE[_sk] && NPC_STATUS_POOL_STYLE[_sk].home) || NPC_STATUS_POOL.home;
       const seed = Math.abs(fanHash('npcstatus:' + name + ':' + dayKey(state.clock) + ':' + slot + ':' + label));
       const box = state.npcStatus && state.npcStatus[name];
       let out = pool[seed % pool.length];
@@ -4677,7 +5055,14 @@
     try {
       let cat = 'home';
       try { cat = (npcPhoneProfile(name).cat) || 'home'; } catch (e) {}
-      const pool = NPC_WIDGET_LINE_POOL[cat] || NPC_WIDGET_LINE_POOL.home;
+      const _sk = npcWorldStyleKey(name);
+      const isMhaP = (function () { try { return mhaVoiceOf(name) || npcPhoneMhaHints(name); } catch (e) { return false; } })();
+      let pool = null;
+      if (_sk === 'mha' && isMhaP) pool = MHA_WIDGET_CHAR[name] || (isMhaStudentName(name) ? NPC_WIDGET_LINE_STYLE.mha : MHA_WIDGET_STAFF);
+      else if (_sk === 'mha') pool = NPC_WIDGET_LINE_STYLE.japanese;
+      else if (_sk === 'japanese' && cat === 'elder') pool = NPC_WIDGET_LINE_STYLE.japaneseElder;
+      else if (_sk !== 'modern' && NPC_WIDGET_LINE_STYLE[_sk]) pool = NPC_WIDGET_LINE_STYLE[_sk];
+      if (!pool) pool = NPC_WIDGET_LINE_POOL[cat] || NPC_WIDGET_LINE_POOL.home;
       const d = new Date(state.clock);
       return pool[Math.abs(fanHash('npcwidget:' + name + ':' + dayKey(state.clock) + ':' + npcDaySlot(state.clock))) % pool.length];
     } catch (e) { return '先把手边的事做完，再想别的'; }
@@ -4740,6 +5125,7 @@
     const h = new Date(state.clock).getHours();
     let cat = 'home';
     try { cat = (npcPhoneProfile(name).cat) || 'home'; } catch (e) {}
+    const _custWorld = (function () { try { return isCustomWorld(state); } catch (e) { return false; } })();
     const out = [];
     const _mvSp = (function () { try { if (!mhaVoiceOf(name)) return null; if (loreVoiceOverrideOf(name, name)) return null; return mhaSpeakPoolOf(name, kind); } catch (e) { return null; } })();
     if (_mvSp) {
@@ -4757,14 +5143,15 @@
     if (kind === 'busy_excuse' || kind === 'missed_message' || kind === 'busy_reply') {
       NPC_SPEAK_BUSY_PLAIN.forEach(x => out.push(x));
     } else if (kind === 'missed_call') {
-      addCat(NPC_SPEAK_CAT);
+      if (!_custWorld) addCat(NPC_SPEAK_CAT);
       out.push('刚才手上不方便接，现在回你。', '手机静音了没听见，怎么了？', '刚腾出手就看见未接来电了。');
       if (personaKind && NPC_SPEAK_PERSONA[personaKind]) NPC_SPEAK_PERSONA[personaKind].forEach(x => out.push(x));
     } else if (kind === 'away') {
       out.push('在外面办点事，回去再慢慢跟你说。', '现在不太方便看手机，等我回去回你。', '人还在外头，手边没腾出来。');
       if (personaKind && NPC_SPEAK_PERSONA[personaKind]) NPC_SPEAK_PERSONA[personaKind].forEach(x => out.push(x));
     } else if (kind === 'in_busy') {
-      addCat(NPC_SPEAK_CAT);
+      if (!_custWorld) addCat(NPC_SPEAK_CAT);
+      else out.push('手边的事刚收尾，现在能回你。', '刚停下来，怎么了？');
       out.push('手边还有一点收尾，等会儿好好跟你说。', '刚好停下手，能回你两句。');
       if (personaKind && NPC_SPEAK_PERSONA[personaKind]) NPC_SPEAK_PERSONA[personaKind].forEach(x => out.push(x));
     } else if (kind === 'plain_away') {
@@ -4783,7 +5170,8 @@
       else if (h < 9) out.push('早呀，刚醒没多久。');
     } else if (kind === 'ambient') {
       if (personaKind && NPC_SPEAK_PERSONA[personaKind]) NPC_SPEAK_PERSONA[personaKind].forEach(x => out.push(x));
-      addCat(NPC_SPEAK_CAT);
+      if (!_custWorld) addCat(NPC_SPEAK_CAT);
+      else out.push('手边的事刚忙完，正歇一会儿。', '刚停下来，喘口气。');
     } else if (kind === 'ack') {
       out.push('嗯嗯，我在听。', '然后呢？', '好呀。', '我记下了。', '原来是这样。', '你接着说。');
       if (personaKind && NPC_SPEAK_PERSONA[personaKind]) out.push(NPC_SPEAK_PERSONA[personaKind][0]);
@@ -4803,7 +5191,8 @@
   function npcSpeakLine(name, kind, fallback, opts) {
     try {
       const pool = npcSpeakCandidates(name, kind, opts);
-      const flat = (fallback || []).filter(x => x && !/刚才在忙|刚在忙|忙完才看到|在忙自己的事|忙手上的活/.test(x));
+      let flat = (fallback || []).filter(x => x && !/刚才在忙|刚在忙|忙完才看到|在忙自己的事|忙手上的活/.test(x));
+      try { if (pool.length && mhaVoiceOf(name) && !mhaSoftAllowed(name)) flat = []; } catch (e) {}
       const cands = pool.length ? pool.slice() : [];
       flat.forEach(x => { if (cands.indexOf(x) < 0) cands.push(x); });
       if (!cands.length) cands.push('嗯，我在。');
@@ -6452,24 +6841,28 @@
     const rr = relOf(c.id);
     const rel = customContactRelKind(c);
     const p = c.persona || c.note || '';
+    const _mhaC = (function () { try { return !!mhaVoiceOf(c.name) && !mhaSoftAllowed(c.name); } catch (e) { return false; } })();
     if (rr.upset >= 55 && !isApology(t)) return coldReply(c);
     if (/钱|转账|红包/.test(t)) {
+      if (_mhaC) return mhaTopicLine(c.name, 'share', ['嗯。', '知道了。', '收到了。']);
       if (rel === 'elder') return pick(['心意收到了，钱你自己留着用。', '不用给我转，自己够花就行。']);
       if (rel === 'younger') return pick(['谢谢！我收下啦。', '哇，真的给我呀？谢谢！']);
       if (rel === 'landlord') return pick(['收到了，谢谢。', '嗯，收到了，房租的事不急。']);
       return pick(['收到啦，谢谢你。', '谢啦，回头我请你。']);
     }
-    if (isApology(t)) return pick(['……好吧，这次就算了。', '嗯，我没生气了。', '知道了，下不为例。', '其实我也没真生气。']);
+    if (isApology(t)) return _mhaC ? mhaTopicLine(c.name, 'comment_reply', ['嗯。', '知道了。', '这次算了。']) : pick(['……好吧，这次就算了。', '嗯，我没生气了。', '知道了，下不为例。', '其实我也没真生气。']);
     try { const _rlc = rumorLocalLine(c.name, t) || aftermathLocalLine(c.name, t); if (_rlc) return _rlc; } catch (e) {}
-    if (/吃|饭|外卖|饿/.test(t)) return pick(['吃过了，你也别忘了吃。', '别老凑合，记得按时吃饭。', '我这边也准备吃了。']);
-    if (/累|困|睡|晚安/.test(t)) return pick(['那你早点歇着。', '别太累，身体要紧。', '困了就睡会儿，晚安。']);
-    if (/谢谢|麻烦/.test(t)) return pick(['客气什么。', '小事。', '不用谢。']);
+    if (/吃|饭|外卖|饿/.test(t)) return _mhaC ? mhaTopicLine(c.name, 'food', ['吃过了，你也别忘了吃。', '我也正准备吃。']) : pick(['吃过了，你也别忘了吃。', '别老凑合，记得按时吃饭。', '我这边也准备吃了。']);
+    if (/累|困|睡|晚安/.test(t)) return _mhaC ? mhaTopicLine(c.name, 'tired', ['那你早点歇着。', '别太累。']) : pick(['那你早点歇着。', '别太累，身体要紧。', '困了就睡会儿，晚安。']);
+    if (/谢谢|麻烦/.test(t)) return _mhaC ? mhaTopicLine(c.name, 'share', ['嗯。', '知道了。', '没事。']) : pick(['客气什么。', '小事。', '不用谢。']);
     if (/在吗|干嘛|在忙|做什么|做什么呢|最近怎么样/.test(t)) {
+      if (_mhaC) return npcSpeakLine(c.name, 'greet', ['在。怎么了？']);
       if (rel === 'elder') return pick(['家里都挺好，你顾好自己。', '我还行，你最近怎么样？', '别惦记我，忙你的。']);
       if (rel === 'younger') return pick(['在呢，怎么啦？', '我最近还行呀，你呢？', '刚忙完，正想找你呢。']);
       const _st = npcStatusOf(c.name).replace(/[。！!]$/,'');
       return _st + (rel === 'work' || rel === 'landlord' ? '，有事吗？' : '，怎么了？');
     }
+    if (_mhaC) return npcSpeakLine(c.name, 'ack', ['嗯。', '知道了。']);
     const fl = customPersonaLine(customPersonaKind(p));
     if (rel === 'elder') return pick(['吃了吗？别老凑合。', '最近还好吧？别太累。', '有事就跟家里说。']);
     if (rel === 'younger') return pick(['怎么啦？', '好呀好呀！', '我这边挺好的。']);
@@ -6484,24 +6877,38 @@
     const t = String(text || '');
     const r = getRoutine(state.clock);
     const _nm = (state.char && state.char.name) || '';
+    const _isMha = (function () { try { return !!mhaVoiceOf(_nm) && !mhaSoftAllowed(_nm); } catch (e) { return false; } })();
     if (typeof charIsAway === 'function' && charIsAway()) return npcSpeakLine(_nm, 'away', ['我在外面，晚点回你。', '现在不太方便看手机，回去说。']);
     if (state.crisis && state.crisis.active) return pick(['……嗯。', '我想一个人待会儿。', '先这样吧。']);
     const rr = relOf('c_char');
-    if (rr.upset >= 55 && !isApology(t)) return pick(['……嗯。', '哦。', '先这样吧。', '回头再说。']);
+    if (rr.upset >= 55 && !isApology(t)) return _isMha ? mhaTopicLine(_nm, 'comment_reply', ['……嗯。', '先这样。', '回头再说。']) : pick(['……嗯。', '哦。', '先这样吧。', '回头再说。']);
     if (r.mode === 'sleep') return npcSpeakLine(_nm, 'sleep', ['我睡了，明早再说。']);
     const fl = customPersonaLine(customPersonaKind(customCharacterPersona()));
     if (/在忙|干嘛|做什么|干什么/.test(t)) {
       if (r.mode === 'busy') return npcSpeakLine(_nm, 'in_busy', ['在忙手头的事，晚点跟你说。', '现在有点事，等我一下。']);
       const _st = npcStatusOf(_nm).replace(/[。！!]$/,'');
+      if (_isMha && !(typeof NPC_STATUS_MHA !== 'undefined' && NPC_STATUS_MHA[_nm])) return mhaTopicLine(_nm, 'doing', ['在忙手边的事，你呢？']);
       return _st + '，你呢？';
     }
     if (r.mode === 'busy') return npcSpeakLine(_nm, 'busy_reply', ['在忙点事，晚点细聊。', '手上还有事，等我一下下。']);
     try { const _rlch = rumorLocalLine(state.char.name, t) || aftermathLocalLine(state.char.name, t); if (_rlch) return _rlch; } catch (e) {}
-    if (/饿|吃|饭|外卖|面/.test(t)) return pick(['去吃啊，别饿着自己。', '我也正准备吃呢。', '记得吃点热的，别凑合。']);
-    if (/累|困|睡|晚安/.test(t)) return pick(['累了就歇会儿。', '困了就早点睡，别硬撑。', '晚安，明天见。']);
-    if (/想你|喜欢|爱|抱|亲|贴贴/.test(t)) return state.char.relation >= 60 ? pick(['……突然这么说，我会害羞的。', '我也想你。', '那你可要说话算话。']) : pick(['唔……你这么说我有点不知道怎么接。', '真的吗？那我记住了。', '嘿嘿。']);
+    if (/饿|吃|饭|外卖|面/.test(t)) {
+      const _fb = ['去吃啊，别饿着自己。', '我也正准备吃呢。', '记得吃点热的，别凑合。'];
+      return _isMha ? mhaTopicLine(_nm, 'food', _fb) : pick(_fb);
+    }
+    if (/累|困|睡|晚安/.test(t)) {
+      const _fb = ['累了就歇会儿。', '困了就早点睡，别硬撑。', '晚安，明天见。'];
+      return _isMha ? mhaTopicLine(_nm, 'tired', _fb) : pick(_fb);
+    }
+    if (/想你|喜欢|爱|抱|亲|贴贴/.test(t)) {
+      if (_isMha) return state.char.relation >= 60 ? mhaTopicLine(_nm, 'romance_close', ['……嗯，我知道了。', '别突然说这种话。']) : mhaTopicLine(_nm, 'romance_far', ['怎么突然说这个。', '……谢谢。']);
+      return state.char.relation >= 60 ? pick(['……突然这么说，我会害羞的。', '我也想你。', '那你可要说话算话。']) : pick(['唔……你这么说我有点不知道怎么接。', '真的吗？那我记住了。', '嘿嘿。']);
+    }
     if (/在吗|你好|嗨|早安|早上好|晚上好/.test(t)) return npcSpeakLine(_nm, 'greet', ['在的，今天怎么样？', '我在呀，刚坐下来。', '嗨，等你好久了。']);
-    if (/工作|上班|打工|钱|工资/.test(t)) return pick(['辛苦啦，也要顾着身体。', '今天也努力了，早点休息。', '别太拼了。']);
+    if (/工作|上班|打工|钱|工资/.test(t)) {
+      const _fb = ['辛苦啦，也要顾着身体。', '今天也努力了，早点休息。', '别太拼了。'];
+      return _isMha ? mhaTopicLine(_nm, 'work', _fb) : pick(_fb);
+    }
     if (state.stats.hunger < 30) return '你是不是还没吃饭？先吃点东西再聊。';
     if (state.stats.energy < 30) return '你听起来好累，要不要去睡一会儿。';
     return npcSpeakLine(_nm, 'ack', ['嗯嗯，然后呢？', '我在听，你慢慢说。', '哈哈，是这样吗。', '我记着呢。']);
@@ -6536,9 +6943,10 @@
       const c = contactByName(nm);
       const p = c ? (c.persona || c.note || '') : (nm === state.char.name ? customCharacterPersona() : '');
       const fl = customPersonaLine(customPersonaKind(p));
-      if (/吃|饭|外卖/.test(t)) return pick(['我都可以，你们定。', '想吃点热乎的。', '别太辣就行。']);
-      if (/累|忙|加班/.test(t)) return pick(['辛苦啦，早点歇着。', '别太拼了。', '忙完记得吃饭。']);
-      if (/谢谢|麻烦/.test(t)) return pick(['客气啥。', '小事。']);
+      const _mhaM = (function () { try { return !!mhaVoiceOf(nm) && !mhaSoftAllowed(nm); } catch (e) { return false; } })();
+      if (/吃|饭|外卖/.test(t)) return _mhaM ? mhaTopicLine(nm, 'group_food', ['我都可以，你们定。', '刚吃过。你们去的话我跟着。']) : pick(['我都可以，你们定。', '想吃点热乎的。', '别太辣就行。']);
+      if (/累|忙|加班/.test(t)) return _mhaM ? mhaTopicLine(nm, 'group_tired', ['早点歇着。', '别太拼了。']) : pick(['辛苦啦，早点歇着。', '别太拼了。', '忙完记得吃饭。']);
+      if (/谢谢|麻烦/.test(t)) return _mhaM ? mhaTopicLine(nm, 'share', ['嗯。', '知道了。', '没事。']) : pick(['客气啥。', '小事。']);
       if (fl && /在忙|干嘛|最近|怎么样/.test(t)) return npcSpeakLine(nm, 'in_busy', [fl]);
       return npcSpeakLine(nm, 'group_ack', ['哈哈，可以呀。', '我听着呢。', '这个我赞同。', '回头细说？', '嗯嗯，我在。']);
     };
@@ -8573,9 +8981,12 @@
       if (activitySleeping()) return;
       const idx = (post.comments || []).indexOf(parentComment);
       if (idx < 0) return;
-      const text = isChar ? pick(['哈哈，被你发现了。', '嗯嗯，你说得对。', '好呀～听你的。', '我也这么觉得。'])
-        : isContact ? pick(['哈哈，行。', '嗯嗯，知道啦。', '可不是嘛。', '说得对。'])
-        : pick(['哈哈，你说得对。', '嗯嗯，我也这么觉得。', '同感～', '你懂我！', '谢谢你也这么想～']);
+      let text;
+      if ((isChar || isContact) && (function () { try { return mhaVoiceOf(nm) && !mhaSoftAllowed(nm); } catch (e) { return false; } })()) {
+        text = mhaTopicLine(nm, 'comment_reply', ['嗯。', '知道了。', '说得对。']);
+      } else if (isChar) text = pick(['哈哈，被你发现了。', '嗯嗯，你说得对。', '好呀～听你的。', '我也这么觉得。']);
+      else if (isContact) text = pick(['哈哈，行。', '嗯嗯，知道啦。', '可不是嘛。', '说得对。']);
+      else text = pick(['哈哈，你说得对。', '嗯嗯，我也这么觉得。', '同感～', '你懂我！', '谢谢你也这么想～']);
       if (!Array.isArray(parentComment.replies)) parentComment.replies = [];
       parentComment.replies.push({ author: nm, avatar: nm.slice(0, 1), color: isChar ? '#ff7aa2' : isContact ? '#60a5fa' : '#0ea5e9', text, toAuthor: meName, time: fmtHM(state.clock), ts: state.clock, likes: 0, liked: false });
       if (kind === 'weibo') { renderWeibo(); if (typeof currentWb !== 'undefined' && currentWb >= 0) renderWbDetail(); }
@@ -13607,10 +14018,10 @@
   function npcIncomeClass(name) {
     const txt = npcIncomeProfileText(name);
     if (/退休|离休|养老金|奶奶|爷爷|外婆|外公/.test(txt)) return 'elder';
-    if (/店主|老板|店长|经营|开了?[^，。；\s]{0,8}(?:店|馆|铺|公司|工作室)|咖啡馆|咖啡店|花店|酒馆|餐厅|创业|个体户|摊主|做生意/.test(txt)) return 'business';
-    if (/程序员|工程师|设计师|教师|老师|护士|医生|公务员|会计|职员|白领|上班|打工|运营|销售|编辑|记者|律师|木工|师傅|司机|店员|同事|广告公司/.test(txt)) return 'worker';
-    if (/自由职业|自由插画|插画师|画师|接稿|撰稿|独立摄影|摄影师|自媒体|博主|音乐人|作家|剪辑|自由设计/.test(txt)) return 'freelance';
-    if (/学生|读研|研究生|本科|高中|留学|博士|硕士|在读|大[一二三四]|校园|宿舍/.test(txt)) return 'student';
+    if (/店主|老板|店长|掌柜|经营|开了?[^，。；\s]{0,8}(?:店|馆|铺|公司|工作室)|咖啡馆|咖啡店|花店|酒馆|餐厅|茶肆|茶馆|酒肆|书肆|铺子|创业|个体户|摊主|做生意/.test(txt)) return 'business';
+    if (/程序员|工程师|设计师|教师|先生|老师|护士|医生|郎中|伙计|跑堂|学徒|店员|绣坊|职员|白领|上班|打工|运营|销售|编辑|记者|律师|木工|师傅|司机|同事|广告公司|站员/.test(txt)) return 'worker';
+    if (/自由职业|自由插画|插画师|画师|画匠|绘师|绣娘|接稿|撰稿|独立摄影|摄影师|自媒体|博主|音乐人|作家|剪辑|自由设计|手艺人|匠人/.test(txt)) return 'freelance';
+    if (/学生|读研|研究生|本科|高中|留学|博士|硕士|在读|大[一二三四]|校园|宿舍|书院|学堂|私塾|读书|雄英/.test(txt)) return 'student';
     if (/妈妈|母亲|爸爸|父亲|阿姨|叔叔|长辈|房东|老师/.test(txt)) return 'elder';
     return 'other';
   }
@@ -22675,17 +23086,21 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
       if (state.poweredOff) return;
       if (kind === 'char') {
         if (activitySleeping()) return;
-        const line = p.kind === 'image' ? pick(['这张好好看！你拍的吗？', '哇，氛围感好足，我存下来了。', '又拍到好看的了，分享欲满分～'])
-          : p.kind === 'link' ? pick(['这个链接我点开看了，有点意思。', '你发的我看看～', '收藏了，回头细看。'])
-          : p.kind === 'place' ? pick(['这家我知道！看起来不错，下次一起去呀。', '好地方，记下了，周末要不要一起去？', '看着好舒服，我也想去逛逛了。'])
-          : pick(['收到啦～', '谢谢分享！', '看到啦，嘿嘿。']);
+        const _topic = p.kind === 'image' ? 'image' : p.kind === 'link' ? 'link' : p.kind === 'place' ? 'place' : 'share';
+        const _fb = p.kind === 'image' ? ['这张好好看！你拍的吗？', '哇，氛围感好足，我存下来了。', '又拍到好看的了，分享欲满分～']
+          : p.kind === 'link' ? ['这个链接我点开看了，有点意思。', '你发的我看看～', '收藏了，回头细看。']
+          : p.kind === 'place' ? ['这家我知道！看起来不错，下次一起去呀。', '好地方，记下了，周末要不要一起去？', '看着好舒服，我也想去逛逛了。']
+          : ['收到啦～', '谢谢分享！', '看到啦，嘿嘿。'];
+        const line = mhaTopicLine(state.char.name, _topic, _fb);
         pushAssistant(line);
         toast(`${state.char.name} 发来了一条消息`, 1800);
       } else if (Math.random() < 0.6) {
         const c = contactById(cid); if (!c) return;
-        const line = p.kind === 'image' ? pick(['收到啦，拍得真好看！', '这张不错呀，存了。', '哇，谢谢分享～'])
-          : p.kind === 'place' ? pick(['这个地方好，改天一起去！', '收到，我记下了～', '正好我也想去那儿。'])
-          : pick(['收到，谢谢分享～', '看到啦！', '好呀，我看看。']);
+        const _topic = p.kind === 'image' ? 'image' : p.kind === 'link' ? 'link' : p.kind === 'place' ? 'place' : 'share';
+        const _fb = p.kind === 'image' ? ['收到啦，拍得真好看！', '这张不错呀，存了。', '哇，谢谢分享～']
+          : p.kind === 'place' ? ['这个地方好，改天一起去！', '收到，我记下了～', '正好我也想去那儿。']
+          : ['收到，谢谢分享～', '看到啦！', '好呀，我看看。'];
+        const line = mhaTopicLine(c.name, _topic, _fb);
         pushContactMsg(cid, { role: 'assistant', text: line, time: fmtHM(state.clock), ts: state.clock }, { incoming: true });
       }
     }, delayMs(1600, 3200));
@@ -23400,7 +23815,15 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
     return ambientText(c, hour);
   }
   async function contactAutoPost(c) {
-    const texts = ['今天心情不错，随手记录一下。', '忙里偷闲，出来透透气。', '生活嘛，慢慢来就好。', '今天也认真生活了。'];
+    const _psAP = (typeof npcPhoneStyleOf === 'function') ? npcPhoneStyleOf(c.name) : '';
+    const _textsByStyle = {
+      ancient: ['今日天晴，随手记上一笔。', '忙里得闲，在院里坐一会儿。', '日子慢慢过，也挺好。', '今天也认真过了。'],
+      fantasy: ['今天天气不错，随手记一下。', '忙完手里的活，出来透透气。', '日子慢慢来就好。', '今天也算认真过了。'],
+      scifi: ['今天状态还不错。', '轮值的间隙歇一会儿。', '按部就班，也挺好。', '今天也把该做的做完了。'],
+      japanese: ['今天心情不错，随手记一下。', '忙里偷闲，出来透透气。', '慢慢来就好。', '今天也认真生活了。'],
+      mha: ['今天状态还行。', '训练间隙喘口气。', '先把该做的做完。', '今天也算没白过。']
+    };
+    const texts = _textsByStyle[_psAP] || ['今天心情不错，随手记录一下。', '忙里偷闲，出来透透气。', '生活嘛，慢慢来就好。', '今天也认真生活了。'];
     const grads = ['linear-gradient(135deg,#fbc2eb,#a6c1ee)', 'linear-gradient(135deg,#d4fc79,#96e6a1)', 'linear-gradient(135deg,#ffecd2,#fcb69f)', 'linear-gradient(135deg,#a1c4fd,#c2e9fb)'];
     const emojis = ['🌤️', '🌿', '☕', '🌇'];
     const i = Math.floor(Math.random() * texts.length);
@@ -23419,10 +23842,10 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
       for (let k = 0; k < n; k++) {
         const o = others.splice(Math.floor(Math.random() * others.length), 1)[0];
         if (!o) break;
-        post.comments.push({ author: o.name, text: pick(['不错不错。', '赞一个！', '看着真舒服。', '生活气息拉满。', '改天带我一个。']), time: fmtHM(state.clock), ts: state.clock });
+        post.comments.push({ author: o.name, text: (function () { try { return mhaVoiceOf(o.name) && !mhaSoftAllowed(o.name) ? mhaTopicLine(o.name, 'comment', ['看到了。', '还行。', '不错。']) : pick(['不错不错。', '赞一个！', '看着真舒服。', '生活气息拉满。', '改天带我一个。']); } catch (e) { return pick(['不错不错。', '赞一个！', '看着真舒服。']); } })(), time: fmtHM(state.clock), ts: state.clock });
         post.likes += 1;
       }
-      if (Math.random() < 0.45) { post.comments.push({ author: state.char.name, text: pick(['好看呀～', '今天也很认真生活呢。', '这张拍得不错。']), time: fmtHM(state.clock), ts: state.clock }); post.likes += 1; }
+      if (Math.random() < 0.45) { post.comments.push({ author: state.char.name, text: (function () { try { return mhaVoiceOf(state.char.name) && !mhaSoftAllowed(state.char.name) ? mhaTopicLine(state.char.name, 'comment', ['看到了。', '还行。', '不错。']) : pick(['好看呀～', '今天也很认真生活呢。', '这张拍得不错。']); } catch (e) { return pick(['好看呀～', '今天也很认真生活呢。', '这张拍得不错。']); } })(), time: fmtHM(state.clock), ts: state.clock }); post.likes += 1; }
     }
     state.moments.unshift(post);
     state.badges.moments = (state.badges.moments || 0) + 1;
@@ -23707,7 +24130,11 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
         reply = await npcThink(state.char.name, scene, { user: '请用你的口吻简短回应，15到35字，贴合你们的关系和刚才的内容，只输出回复。', maxTokens: 70 });
       }
     } catch (e) {}
-    reply = sanitizeWorldText(reply || (kind === 'image' ? pick(['这张图好好看！是你拍的吗？', '哇，我喜欢这个画面～', '收到图片啦，存下来当壁纸。']) : pick(['听到你的声音啦，嘿嘿。', '语音收到～今天也要开心呀。', '嗯嗯，我听着呢。'])));
+    if (!reply) {
+      const _fb = kind === 'image' ? ['这张图好好看！是你拍的吗？', '哇，我喜欢这个画面～', '收到图片啦，存下来当壁纸。'] : ['听到你的声音啦，嘿嘿。', '语音收到～今天也要开心呀。', '嗯嗯，我听着呢。'];
+      reply = mhaTopicLine(state.char.name, kind === 'image' ? 'image' : 'voice', _fb);
+    }
+    reply = sanitizeWorldText(reply);
     setTyping(false);
     state.chat.push({ role: 'assistant', text: reply, time: fmtHM(state.clock), ts: state.clock });
     state.char.relation = clamp(state.char.relation + 1, 0, 100);
@@ -25931,7 +26358,7 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
   }
 
   /* ================= 看别人的手机：NPC 手机内容（本地兜底 + 可选 AI） ================= */
-  const NPC_PHONE_VER = 2;
+  const NPC_PHONE_VER = 3;
   const NPC_PHONE_GRADS = [
     'radial-gradient(circle at 80% 12%, rgba(255,120,170,.42), transparent 52%), linear-gradient(165deg,#1c2044,#111427 58%,#2a1637)',
     'radial-gradient(circle at 18% 16%, rgba(56,189,248,.36), transparent 50%), linear-gradient(165deg,#0f2740,#0d1626 58%,#152a3d)',
@@ -26195,6 +26622,369 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
     elder: [['🥬', '菜市场', '-34.50'], ['🍲', '调料', '-12.00'], ['💊', '药店', '-28.00'], ['🚌', '公交出行', '-2.00']],
     home: [['🛒', '超市', '-42.30'], ['🍜', '晚饭', '-22.00'], ['📦', '取快递', '-0.00'], ['🧹', '日用品', '-19.90']]
   };
+  function npcPhoneStyleOf(name) {
+    try {
+      if (!isCustomWorld(state)) return '';
+      if (mhaWorldActive()) return (mhaVoiceOf(name) || npcPhoneMhaHints(name)) ? 'mha' : 'japanese';
+      const st = worldStyle();
+      return (st === 'ancient' || st === 'fantasy' || st === 'scifi' || st === 'japanese') ? st : '';
+    } catch (e) { return ''; }
+  }
+  const NPC_PHONE_STYLE_CONTENT = {
+    ancient: {
+      study: {
+        widgets: ['{act}，书页还摊在案上', '今天要把先生留的功课抄完', '刚把墨磨好，准备静下心看书', '窗边的日头偏了，书才翻过半'],
+        moments: [['把今天先生讲的段落又抄了一遍，纸边都沾了墨。', '📖'], ['案头的茶凉了才想起来喝。', '🍵'], ['院里那株兰草今天开了两朵小花。', '🌿'], ['邻家送来一碟新做的点心，配茶正好。', '🍡'], ['天色暗得早，得点灯再看一会儿书。', '🕯️']],
+        weibo: [['今日背书，背到第三段又绕回第一段。', '📖'], ['先生留的功课比预想的厚。', '📜'], ['傍晚在廊下站了一会儿，风里有点桂花味。', '🌿'], ['书到用时方恨少，先抄十遍再说。', '🖌️']],
+        xhs: [
+          { t: '案头抄书的一点小心得', b: '先读一遍再动笔，抄到不熟的地方停下来自己顺一遍。墨别蘸太满，纸边不容易花。', e: '📜' },
+          { t: '窗边读书的小地方', b: '把书案挪到窗边，光落在纸上不刺眼。旁边放一盏清茶，坐久了也不觉得闷。', e: '🍵' },
+          { t: '书院月课前的温习顺序', b: '先把先生讲过的段落过一遍，再挑两三处不熟的细看。不要贪多，记牢比看快更要紧。', e: '📖' }
+        ],
+        douyin: [['书院里背书的一天', '背到最后只剩嘴在动', '📖'], ['案头磨墨的小讲究', '水少一点，墨才细', '🖌️'], ['廊下听雨看书', '今天难得清静', '🌧️']],
+        gallery: [['📖', '摊开的书页', '书案'], ['🖌️', '搁在砚边的笔', '窗边'], ['🍵', '喝了一半的茶', '案头'], ['🌿', '院里的兰草', '廊下'], ['🌙', '夜里的灯火', '窗边'], ['📜', '抄好的一页', '桌上']],
+        memo: [['今日功课', '1. 背完先生指定的三段\n2. 抄书两页\n3. 把昨日的功课交上去'], ['想添的东西', '一锭新墨、几张厚一点的纸。旧的还能用，不急。'], ['今天记一笔', '在廊下背了会儿书，比闷在屋里记得牢。']],
+        browser: [
+          { i: '📖', t: '这段书怎么断句', s: '翻书', b: '对照了几种注本，先把句子拆开再读，意思顺了很多。', tm: '今天 10:20' },
+          { i: '🖌️', t: '磨墨要磨到什么程度', s: '记下', b: '「重按轻推，水少而墨浓」，试了试果然细。', tm: '昨天' },
+          { i: '🍵', t: '入秋该喝什么茶', s: '翻书', b: '记下两种温和的茶，配点心不伤胃。', tm: '前天' }
+        ],
+        sms: [['同窗', '明日休沐，可同去茶肆坐坐？', '📜'], ['书院', '月课定于三日后，请备好纸笔。', '📖'], ['邻家', '新做的点心给你留了一碟，晚点来取。', '🍡']]
+      },
+      life: {
+        widgets: ['{act}，手边的事刚收尾', '今天铺子里还算清静', '院里的衣裳晒出去了', '等会儿去街口买点东西'],
+        moments: [['把院子扫了一遍，落叶装了一筐。', '🍂'], ['铺子里来了位熟客，聊了好一会儿。', '🍵'], ['晚上煮了一锅热汤，屋里都暖了。', '🍲'], ['隔壁送来一点新摘的菜，回赠了两个饼。', '🥬'], ['天色暗下来，把门口的灯点上了。', '🏮']],
+        weibo: [['今日把铺子收拾了一遍，柜台亮堂不少。', '🧹'], ['街口新来了个卖糖人的，围了不少孩子。', '🍬'], ['傍晚的风凉了，坐在门口喝茶正好。', '🍵'], ['忙了一天，收工的时候天已经黑透了。', '🏮']],
+        xhs: [
+          { t: '院角种点小葱，做饭最方便', b: '找个破陶盆装土，撒点籽，平时浇点水就行。做汤时掐一把，比去买省事。', e: '🌿' },
+          { t: '煮一锅暖身的汤', b: '萝卜切大块，放两片姜，小火慢慢煨。出锅前放盐，喝完身上暖。', e: '🍲' },
+          { t: '铺子里的记账小办法', b: '每日收工前把进出记清楚，零钱单独放一格。日子久了，一眼就能看出哪项花得多。', e: '🧾' }
+        ],
+        douyin: [['街口小铺的一天', '开门、擦柜台、等熟客', '🏮'], ['院子里晒的衣裳', '风一吹就干了', '👕'], ['晚上煮的一锅汤', '热乎的最舒服', '🍲']],
+        gallery: [['🏮', '门口亮起的灯', '铺子门口'], ['🍵', '今天的茶', '案头'], ['🥬', '刚买的菜', '篮子里'], ['🌿', '院角的小葱', '院中'], ['🌙', '夜里的街', '门外'], ['📦', '刚收的货', '柜台后']],
+        memo: [['明日要做的事', '1. 把柜台后的货理一理\n2. 去街口买点米和盐\n3. 把院里的衣裳收进来'], ['想添的东西', '一把新茶壶、两双厚些的鞋。旧的还能将就。'], ['今日记一笔', '收工比平时早，坐在门口歇了一会儿。']],
+        browser: [
+          { i: '🍲', t: '汤怎么炖更入味', s: '翻书', b: '先把食材焯一遍，再放姜慢慢炖，最后放盐。', tm: '今天 11:20' },
+          { i: '🌿', t: '院角的菜怎么浇水', s: '记下', b: '清早或傍晚浇，别在正午太阳大的时候浇。', tm: '昨天' },
+          { i: '🧾', t: '账本怎么记清楚', s: '翻书', b: '每天收工前记一次，收入支出分两列，零钱另放。', tm: '前天' }
+        ],
+        sms: [['茶肆', '你要的那包茶叶到了，得空来取。', '🍵'], ['邻家', '明日一起去街口采买？', '🥬'], ['里正', '近日天凉，夜里记得关好门窗。', '📢']]
+      }
+    },
+    fantasy: {
+      study: {
+        widgets: ['{act}，书页还摊在案上', '今天要把笔记整理完', '刚把墨调好，准备继续写', '窗外的灯亮起来了，书才翻了一半'],
+        moments: [['今天把笔记重新抄了一遍，字还是有点乱。', '📜'], ['药草晒在窗台，屋里都是清苦的味道。', '🌿'], ['隔壁工坊的锤子响了一下午，居然也听习惯了。', '🔨'], ['昨晚梦见了会发光的小兽，醒来只记得尾巴。', '✨'], ['集市上买了个便宜的小木雕，摆在桌角。', '🪵']],
+        weibo: [['今天的课比想的难，笔记记了三页还不够。', '📜'], ['练了一下午的术式，终于能把光稳稳托住了。', '✨'], ['傍晚去集市转了一圈，买到两样新鲜材料。', '🧺'], ['公会的新委托贴在门口，围了不少人。', '📌']],
+        xhs: [
+          { t: '整理笔记的小办法', b: '把常用的符号写在页边，复习的时候一眼就能找到。别抄太满，留点空补新的。', e: '📜' },
+          { t: '初学小术式的手感', b: '别急着求快，先把最基础的那一步练稳。手稳了，后面的光才不乱晃。', e: '✨' },
+          { t: '窗台晒药草', b: '摊薄一点，翻面勤一些。下雨天就收进屋，别让潮气闷坏。', e: '🌿' }
+        ],
+        douyin: [['在学堂记笔记的一天', '先生讲得快，手都跟不上', '📜'], ['第一次点亮小术式', '虽然只有一点点光', '✨'], ['集市上的奇怪摊位', '卖的东西都叫不出名字', '🧺']],
+        gallery: [['📜', '摊开的笔记', '书桌'], ['🌿', '晒着的药草', '窗台'], ['🪵', '便宜的小木雕', '桌角'], ['✨', '晚上练的一点光', '院子'], ['🧺', '集市买的东西', '桌上'], ['🌙', '窗外的夜色', '窗边']],
+        memo: [['今日要做的', '1. 把今日的笔记整理完\n2. 去集市买两样材料\n3. 练一会儿基础术式'], ['想添的东西', '新的羊皮纸、一小罐墨。旧纸还剩几张。'], ['今天记一笔', '练术式比昨天稳了一点。']],
+        browser: [
+          { i: '📜', t: '旧笔记怎么整理', s: '翻书', b: '按日期和主题分开，页边留空写疑问。过一阵再看会顺很多。', tm: '今天 10:20' },
+          { i: '🌿', t: '药草怎么晒不返潮', s: '记录', b: '摊薄、通风、勤翻，阴雨天收进干燥的屋里。', tm: '昨天' },
+          { i: '✨', t: '基础术式的发力顺序', s: '翻书', b: '先稳住呼吸，再引动，最后慢慢收束。急不得。', tm: '前天' }
+        ],
+        sms: [['学堂', '明日的课改在午后，记得带齐纸笔。', '📜'], ['公会', '新委托已贴出，有空来登记。', '📌'], ['旧友', '周末集市同去？听说有新摊位。', '🧺']]
+      },
+      life: {
+        widgets: ['{act}，手边的事刚收尾', '今天铺子里还算清静', '炉火刚添过柴', '等会儿去集市补点东西'],
+        moments: [['炉子上一直温着汤，屋里暖得不想动。', '🍲'], ['集市上换到一双很结实的旧靴子。', '🥾'], ['今天试了个新配方，味道居然还不错。', '🥘'], ['门口来了只瘦巴巴的小猫，喂了点吃的。', '🐈'], ['傍晚收摊，把灯一盏盏点上。', '🏮']],
+        weibo: [['今天把铺子里的架子重新摆了一遍。', '🧺'], ['集市上人多，差点把要买的东西忘了。', '🛍️'], ['新到的材料成色不错，今晚可以试做一次。', '🌿'], ['收工后喝了碗热汤，一天的乏都散了。', '🍲']],
+        xhs: [
+          { t: '小店备料的一点经验', b: '能提前弄的都先准备好，忙起来才不会手忙脚乱。材料别一次进太多，新鲜的更好。', e: '🧺' },
+          { t: '一锅炖菜的做法', b: '先炒香再加水，小火慢慢炖。最后放盐，喜欢的话撒点香草。', e: '🥘' },
+          { t: '把铺子门口收拾干净', b: '门面清清爽爽，客人也更愿意停下来看看。灯要亮，招牌别歪。', e: '🏮' }
+        ],
+        douyin: [['小铺开门前的一天', '扫地、擦架子、摆货', '🧺'], ['集市上买到的好东西', '便宜又结实', '🛍️'], ['收工后的一碗热汤', '喝完就困了', '🍲']],
+        gallery: [['🏮', '门口亮着的灯', '铺子'], ['🍲', '刚炖好的汤', '炉边'], ['🧺', '备好的材料', '柜台后'], ['🐈', '门口的小猫', '台阶'], ['🛍️', '集市买的东西', '桌上'], ['🌙', '收工后的街', '门外']],
+        memo: [['明日要做的', '1. 把货架整理一遍\n2. 去集市补点材料\n3. 把门口的灯擦一擦'], ['想添的东西', '一口厚底的锅、两盏新灯芯。旧的还能用。'], ['今日记一笔', '今天客人不少，收工晚了点。']],
+        browser: [
+          { i: '🥘', t: '炖菜怎么更入味', s: '翻书', b: '先把香味炒出来，再小火慢炖，盐最后放。', tm: '今天 11:20' },
+          { i: '🧺', t: '进货怎么挑成色', s: '记下', b: '看颜色、闻味道，别只图便宜。小批量先试。', tm: '昨天' },
+          { i: '🌿', t: '香草怎么保存', s: '翻书', b: '晒干挂通风处，别受潮；用之前捏碎更出味。', tm: '前天' }
+        ],
+        sms: [['供货商', '明日一早新货送到，记得留人接。', '🧺'], ['邻居', '借你的那口锅我洗好了，晚点送过去。', '🍲'], ['集市', '新摊位明日开市，来逛逛？', '🛍️']]
+      }
+    },
+    scifi: {
+      study: {
+        widgets: ['{act}，屏幕还亮着', '今天要把作业交上去', '刚把手边的资料整理完', '等会儿去训练室 / 自习'],
+        moments: [['今天在训练室待得有点久，出来天都暗了。', '🛰️'], ['补给站新到了一批小零食，抢了一包。', '🍫'], ['终端又更新了，界面变了半天没找到按钮。', '🖥️'], ['观景台今天能看到很远的灯带。', '🌌'], ['同屋借走了我的充电线，到现在还没还。', '🔌']],
+        weibo: [['今天的训练记录比昨天好看了一点点。', '📈'], ['作业写到最后才发现题目看错了。', '📝'], ['夜幕后的观景台很安静，适合发呆。', '🌌'], ['补给站排队排了二十分钟。', '⏱️']],
+        xhs: [
+          { t: '训练后怎么放松', b: '先把呼吸放慢，再做一点拉伸。别一结束就瘫着，第二天更难受。', e: '🧘' },
+          { t: '屋里收纳的小办法', b: '常用的放顺手位置，零碎的装进一个盒子。桌面空出来，心里也松快。', e: '🗂️' },
+          { t: '夜间学习的小灯光', b: '调成暖一点、暗一点，别让屏幕太刺眼。每隔一会儿看看远处。', e: '💡' }
+        ],
+        douyin: [['训练室的一天', '练到最后腿都不是自己的了', '🛰️'], ['观景台上的夜色', '今天灯光特别清楚', '🌌'], ['补给站新零食开箱', '包装看着比味道好', '🍫']],
+        gallery: [['🖥️', '亮着的终端', '桌面'], ['🌌', '观景台外的灯带', '观景台'], ['🍫', '补给站的小零食', '桌上'], ['📝', '摊开的作业', '书桌'], ['🛰️', '训练室的记录', '屏幕'], ['🌙', '夜色里的舱室', '窗边']],
+        memo: [['今日安排', '1. 把作业交上去\n2. 去训练室练一会儿\n3. 检查设备电量'], ['想买的东西', '新的数据线、一盒小零食。旧的还能用。'], ['今日记一笔', '训练比昨天稳了一点。']],
+        browser: [
+          { i: '📝', t: '作业怎么整理才不乱', s: '搜索', b: '先列提纲再写，别一开始就抠细节。留点时间检查。', tm: '今天 10:20' },
+          { i: '🛰️', t: '训练后的拉伸动作', s: '收藏', b: '几个简单的拉伸，重点放在肩背和腿部。', tm: '昨天' },
+          { i: '🔌', t: '设备怎么省电', s: '搜索', b: '调低亮度、关掉不用的后台，充电别等到彻底没电。', tm: '前天' }
+        ],
+        sms: [['站内通知', '今日例行检修，部分区域暂停使用。', '📢'], ['同学', '明日的作业你写到哪了？', '📝'], ['补给站', '你要的东西到了，记得来取。', '📦']]
+      },
+      life: {
+        widgets: ['{act}，手边的事刚收尾', '今天站里还算清静', '终端刚安静下来', '等会儿去补给站看看'],
+        moments: [['今天值班的时候把台面重新收拾了一遍。', '🧹'], ['补给站来了新货，排队的人不少。', '📦'], ['窗外过去一趟运输船，灯亮了一路。', '🛰️'], ['下了班煮了碗热的，吃完就困了。', '🍜'], ['在观景台坐了一会儿，什么也没想。', '🌌']],
+        weibo: [['今日值班平安无事，就是有点困。', '⏱️'], ['补给站新到的水果贵得离谱，还是买了。', '🍎'], ['把工位上的旧东西清了一箱出来。', '📦'], ['晚上风很大，窗外的灯晃得厉害。', '🌬️']],
+        xhs: [
+          { t: '值班时怎么记清楚', b: '手边放一张小纸，做完一项划一项。交班时对照一遍，不容易漏。', e: '📋' },
+          { t: '一个人煮碗热汤面', b: '水开下面，加点青菜和蛋。出锅前放一点盐，简单但热乎。', e: '🍜' },
+          { t: '把工位收拾得舒服一点', b: '常用的放手边，不用的收进抽屉。加一盏暖一点的小灯，夜里看着不刺眼。', e: '💡' }
+        ],
+        douyin: [['站里值班的一天', '检查、记录、等交班', '📋'], ['补给站开箱', '新货看着都不便宜', '📦'], ['下班后的热汤面', '比什么大餐都实在', '🍜']],
+        gallery: [['📋', '值班记录', '台面'], ['📦', '补给站的新货', '桌上'], ['🌌', '观景台的夜色', '窗边'], ['🍜', '今晚的汤面', '桌上'], ['💡', '工位的小灯', '桌角'], ['🛰️', '窗外路过的船', '窗边']],
+        memo: [['明日安排', '1. 把值班记录交上去\n2. 去补给站取东西\n3. 检查一下设备'], ['想买的东西', '一盒热饮、新的记录本。都不急。'], ['今日记一笔', '交班比平时早，去观景台坐了一会儿。']],
+        browser: [
+          { i: '🍜', t: '汤面怎么更好吃', s: '搜索', b: '先用一点油炒香配料，再冲热水下面，味道更足。', tm: '今天 11:20' },
+          { i: '📋', t: '交班记录怎么写清楚', s: '收藏', b: '按项目分条，写清时间、内容和未尽事项。', tm: '昨天' },
+          { i: '💡', t: '夜间怎么护眼', s: '搜索', b: '灯别太亮，屏幕别太暗，每隔一会儿看看远处。', tm: '前天' }
+        ],
+        sms: [['站务', '明日轮值表已更新，请查看。', '📢'], ['同事', '交班记录我放台面上了。', '📋'], ['邻居', '明日同去补给站？', '📦']]
+      }
+    },
+    japanese: {
+      study: {
+        widgets: ['{act}，课本还摊在桌上', '今天的作业还没写完', '刚放学回来，包还没收', '等会儿还要去社团'],
+        moments: [['今天课堂上的小测有点悬，希望没写错。', '📚'], ['放学路上看见一只胖猫，蹲在便利店门口。', '🐈'], ['社团活动结束得比平时晚。', '🎒'], ['晚上写的作业比想象中多。', '📝'], ['明天要交的东西总算收进书包了。', '✅']],
+        weibo: [['今天的课听完只想趴一会儿。', '📚'], ['社团前辈说下次要加练，有点紧张。', '🎒'], ['放学路上的晚霞很好看。', '🌇'], ['写完一页作业，奖励自己玩十分钟。', '📱']],
+        xhs: [
+          { t: '放学后怎么安排时间', b: '先把作业里最不想做的写掉，剩下的就顺了。别把手机放太近。', e: '📚' },
+          { t: '书包整理的小办法', b: '每天回家把不用带的拿出来，常用的放外层。第二天出门不用翻半天。', e: '🎒' },
+          { t: '便宜又顶饿的早餐', b: '饭团加一杯热饮，赶时间也吃得完。', e: '🍙' }
+        ],
+        douyin: [['放学后的社团日常', '练到天都黑了', '🎒'], ['书包里到底装了多少东西', '翻出来一桌', '📚'], ['便利店门口那只猫', '每天都蹲同一个位置', '🐈']],
+        gallery: [['📚', '摊开的课本', '桌上'], ['🎒', '挂着挂件的书包', '椅背上'], ['🐈', '便利店的猫', '店门口'], ['🌇', '放学路上的晚霞', '天桥'], ['🍙', '今天的早饭', '桌上'], ['📝', '写满的笔记', '书桌']],
+        memo: [['近期要做的事', '1. 周三前交作业\n2. 准备下周的小测\n3. 社团要带的东西别忘'], ['想买的东西', '新的笔记本、一盒笔芯。旧的还能用。'], ['今天的小目标', '十二点前睡。至少今天做到。']],
+        browser: [
+          { i: '📚', t: '笔记怎么整理比较好', s: '搜索', b: '先记要点，回家再补细节。颜色别用太多。', tm: '今天 16:20' },
+          { i: '🎒', t: '社团要带什么', s: '收藏', b: '换洗衣服、水壶、毛巾，还有明天要交的表。', tm: '昨天' },
+          { i: '🍙', t: '简单早饭怎么做', s: '搜索', b: '饭团、鸡蛋、热汤，提前一点起来就来得及。', tm: '前天' }
+        ],
+        sms: [['学校', '明日的课表有调整，请查看通知。', '📢'], ['同学', '作业写到哪了？', '📝'], ['便利店', '本周会员积分已到账。', '🏪']]
+      },
+      life: {
+        widgets: ['{act}，手边的事刚收尾', '今天店里还算清静', '等会儿去买点东西', '先把手边的事收个尾'],
+        moments: [['今天下班/下课路上买了杯热饮。', '☕'], ['便利店的新品味道一般。', '🍙'], ['家里把房间收拾了一遍，心情也跟着好了。', '🧹'], ['晚上煮了碗面，加了个蛋。', '🍜'], ['外面的风有点凉，路灯亮得很早。', '🌇']],
+        weibo: [['今天也没干什么大事，但过得还行。', '🌇'], ['便利店的热饮换新了。', '☕'], ['把拖了好几天的事做完了。', '✅'], ['下班/下课的时候天已经黑了。', '🌙']],
+        xhs: [
+          { t: '一个人的简单晚饭', b: '煮个面或者炒个饭，热乎就行。吃完把碗洗了，一天就算结束。', e: '🍜' },
+          { t: '房间收拾的顺序', b: '先扔垃圾，再收桌面，最后拖地。别一开始就整理柜子，容易半途而废。', e: '🧹' },
+          { t: '通勤/上学包里常备的东西', b: '纸巾、折叠伞、充电线、一瓶水。不占地方，但少一样就麻烦。', e: '🎒' }
+        ],
+        douyin: [['下班/放学后的一人食', '简单弄一下', '🍜'], ['便利店新品试吃', '看着比吃着好', '🍙'], ['今天收拾房间', '收拾完只想躺着', '🧹']],
+        gallery: [['🌇', '傍晚的街', '路上'], ['🍜', '今天的晚饭', '桌上'], ['🧹', '刚收拾完的房间', '屋里'], ['☕', '热饮', '桌上'], ['🐈', '路边的猫', '街角'], ['🌙', '夜里的灯', '窗边']],
+        memo: [['近期要做的事', '1. 把快到期的账单交了\n2. 房间里的旧东西清一清\n3. 周末出去走走'], ['想买的东西', '一双舒服的鞋、一个新的杯子。旧的还能用。'], ['今天记一笔', '把拖延很久的小事做了，心里轻了一点。']],
+        browser: [
+          { i: '🍜', t: '快手晚饭怎么做', s: '搜索', b: '面、蛋、青菜，一锅就能搞定。', tm: '今天 18:20' },
+          { i: '🧹', t: '房间怎么收拾快', s: '收藏', b: '先分类再收纳，别把所有东西都摊开。', tm: '昨天' },
+          { i: '🌇', t: '周末去哪里走走', s: '搜索', b: '附近公园和商店街都不远，适合慢慢逛。', tm: '前天' }
+        ],
+        sms: [['便利店', '本周会员积分已到账。', '🏪'], ['朋友', '周末有空出来吃个饭？', '🍚'], ['学校/公司', '明日的安排有调整，请查看。', '📢']]
+      },
+      elder: {
+        widgets: ['{act}，家里安安静静的', '今天天气还不错', '等会儿出门散散步', '刚把家里收拾了一圈'],
+        moments: [['阳台的花今天开了。', '🪴'], ['早上去商店街买了点新鲜菜。', '🥬'], ['下午看了会儿电视，差点睡着。', '📺'], ['老街坊送来一点自己做的小菜。', '🍲'], ['傍晚出去走了两圈，风有点凉。', '🌇']],
+        weibo: [['今天天气好，把被子拿出去晒了。', '☀️'], ['商店街新开了家小店，看着挺热闹。', '🏪'], ['年纪大了，睡得早起得也早。', '🌅'], ['晚上煮了锅热汤，屋里都暖了。', '🍲']],
+        xhs: [
+          { t: '萝卜汤怎么炖得软和', b: '切大块，放两片姜，小火慢慢炖。出锅前放一点盐就够了。', e: '🍲' },
+          { t: '阳台的花过冬', b: '天冷了搬进屋里靠窗放，少浇一点水，等太阳好的时候再开窗。', e: '🪴' },
+          { t: '商店街挑菜的小窍门', b: '叶子挺、根部新鲜的更嫩。别一次买太多，吃新鲜的更好。', e: '🥬' }
+        ],
+        douyin: [['早上逛商店街', '人慢慢多起来了', '🥬'], ['阳台的花开了', '每天看看心情好', '🪴'], ['晚上炖一锅汤', '简单又暖身', '🍲']],
+        gallery: [['🪴', '阳台的花', '窗边'], ['🍲', '今天的汤', '厨房'], ['🥬', '刚买的菜', '桌上'], ['☀️', '窗边的太阳', '客厅'], ['🐈', '路过的猫', '门口'], ['📺', '开着的电视', '卧室']],
+        memo: [['要买的东西', '盐、酱油、鸡蛋。\n顺便把门口的报纸收进来。'], ['周末的安排', '孩子说要回来吃饭，准备点他们爱吃的。'], ['今天记一笔', '出去走了两圈，腿脚松快不少。']],
+        browser: [
+          { i: '🔎', t: '冬天膝盖怕冷怎么办', s: '搜索', b: '注意保暖、别久坐，晚上用热水泡脚。', tm: '今天 09:30' },
+          { i: '🍲', t: '萝卜汤怎么炖', s: '收藏', b: '先焯一下，再和姜一起慢慢炖，最后放盐。', tm: '昨天' },
+          { i: '🪴', t: '花谢了要剪吗', s: '搜索', b: '剪掉开败的花，能省点养分。', tm: '前天' }
+        ],
+        sms: [['街坊', '明日一起去商店街转转？', '🛒'], ['便利店', '本周会员积分已到账。', '🏪'], ['老朋友', '周末有空一起来喝茶？', '🍵']]
+      }
+    },
+    mha: {
+      study: {
+        widgets: ['{act}，课本和英雄分析本还摊在桌上', '今天还要去训练场', '等会儿要去食堂', '先把作业和训练记录收个尾'],
+        moments: [['今天的训练比想象中累，回宿舍只想先坐一会儿。', '💥'], ['食堂今天的猪排饭不错。', '🍚'], ['英雄分析本又写满了一页。', '📓'], ['训练场那边的风有点大。', '🌬️'], ['明天有小测，今晚得看一会儿书。', '📚']],
+        weibo: [['今天的训练课终于结束了。', '💥'], ['写完分析笔记，手都酸了。', '📓'], ['雄英的走廊今天很安静。', '🏫'], ['放学后又去训练场练了一会儿。', '🏃']],
+        xhs: [
+          { t: '训练后怎么恢复', b: '先把呼吸放慢，再做一点拉伸。别一结束就躺着，第二天会更难受。', e: '🧘' },
+          { t: '英雄分析笔记怎么记', b: '先记对方出招前的动作，再记自己的应对。页边留空，回头补想法。', e: '📓' },
+          { t: '去训练场前的准备', b: '水壶、毛巾、护具，再检查一遍手套。别到地方才发现少带东西。', e: '🎒' }
+        ],
+        douyin: [['雄英训练课的一天', '练到最后腿都在抖', '💥'], ['食堂今天的午饭', '猪排饭果然不错', '🍚'], ['写完英雄分析本', '一页又满了', '📓']],
+        gallery: [['💥', '训练场的角落', '雄英训练场'], ['🍚', '今天的午饭', '食堂'], ['📓', '写满的分析本', '桌上'], ['🏫', '雄英的走廊', '主校舍'], ['🌇', '放学时的操场', '窗边'], ['🎒', '训练包', '椅背上']],
+        memo: [['近期要做的事', '1. 把英雄分析笔记补完\n2. 训练前检查护具\n3. 准备下周的小测'], ['想买的东西', '新的笔记本、一盒笔芯。旧的还能用。'], ['今天的小目标', '训练别偷懒，晚上早点睡。']],
+        browser: [
+          { i: '📓', t: '训练记录怎么整理', s: '搜索', b: '按项目分条，先记问题和改进办法，别写太长。', tm: '今天 17:20' },
+          { i: '💥', t: '基础训练后的拉伸', s: '收藏', b: '重点放在肩背和腿部，动作慢一点。', tm: '昨天' },
+          { i: '📚', t: '小测前怎么复习', s: '搜索', b: '先看错题，再快速过一遍重点。', tm: '前天' }
+        ],
+        sms: [['雄英教务', '明日的课程安排有调整，请查看公告。', '🏫'], ['1年A班', '明日的训练课别迟到。', '💥'], ['雄英小卖部', '新到的运动饮料已经上架。', '🥤']]
+      },
+      home: {
+        widgets: ['{act}，手边的事刚收尾', '今天校内还算清静', '等会儿去食堂 / 休息室', '先把手边的事收个尾'],
+        moments: [['今天在校园里走了一圈，风有点凉。', '🏫'], ['食堂今天人不少。', '🍚'], ['把桌上的东西收拾了一遍。', '🧹'], ['傍晚的操场很安静。', '🌇'], ['等会儿准备早点休息。', '🛏️']],
+        weibo: [['今天也平平安安过去了。', '🏫'], ['雄英的傍晚很安静。', '🌇'], ['把拖了一阵的事做完了。', '✅'], ['窗外天色暗得越来越早。', '🌙']],
+        xhs: [
+          { t: '把房间收拾得舒服一点', b: '桌面留空，常用的放顺手位置，加一盏暖一点的灯。', e: '🧹' },
+          { t: '一个人吃饭也要吃好', b: '热汤、饭和一点青菜，不用复杂但别凑合。', e: '🍚' },
+          { t: '睡前放松的小办法', b: '把屏幕调暗一点，肩膀慢慢放松，别一直想明天的事。', e: '🛏️' }
+        ],
+        douyin: [['校园里安静的一天', '风有点凉', '🏫'], ['收拾房间', '收拾完心情都好了', '🧹'], ['傍晚的操场', '站着发了会儿呆', '🌇']],
+        gallery: [['🏫', '校园一角', '走廊'], ['🌇', '傍晚的操场', '窗边'], ['🍚', '今天的饭', '桌上'], ['🧹', '收拾好的桌面', '屋里'], ['🌙', '夜色', '窗边']],
+        memo: [['近期要做的事', '1. 把房间收拾一下\n2. 交一下快到期的账单\n3. 周末出去走走'], ['想买的东西', '一双舒服的鞋、一个新的杯子。旧的还能用。'], ['今天记一笔', '把拖延了很久的小事做了。']],
+        browser: [
+          { i: '🍚', t: '简单晚饭怎么做', s: '搜索', b: '热汤、饭和一点青菜，简单但吃得舒服。', tm: '今天 18:20' },
+          { i: '🧹', t: '房间怎么收拾快', s: '收藏', b: '先分类再收纳，别把所有东西摊开。', tm: '昨天' },
+          { i: '🌇', t: '校园哪里适合散步', s: '搜索', b: '操场边和主校舍外的步道都可以。', tm: '前天' }
+        ],
+        sms: [['雄英', '近期校园夜间门禁照常执行。', '🏫'], ['朋友', '周末出来吃个饭？', '🍚'], ['便利店', '本周积分已到账。', '🏪']]
+      }
+    }
+  };
+  const MHA_PHONE_CHAR_EXTRA = {
+    '爆豪胜己': {
+      sigs: ['别磨蹭', '没空听废话', '做完再说', '少来烦我'],
+      moments: [['训练场刚清完，手感还行。', '💥'], ['护手又磨坏了一副，得再调。', '🧤'], ['食堂今天的辣味还行。', '🌶️'], ['早上跑了五公里，风太大。', '🏃']],
+      weibo: [['训练记录重新算了一遍，还是慢了。', '💥'], ['别把鞋放在门口挡路。', '🧤'], ['今天的手感比昨天好一点。', '💥'], ['废久又在那儿磨磨蹭蹭。', '💢']]
+    },
+    '绿谷出久': {
+      sigs: ['今天也要 Plus Ultra', '先把笔记记完', '一步一步来', '再练一组'],
+      moments: [['今天把训练视频又看了一遍，发现好多能改的地方。', '📓'], ['食堂的猪排饭还是很好吃。', '🍚'], ['英雄分析本又写满一页。', '📓'], ['早上差点起晚，幸好跑得快。', '⏰']],
+      weibo: [['今天的训练记录写完了，明天再加一组。', '📓'], ['小胜今天又训我了，不过确实有道理。', '💢'], ['练习挥拳的姿势还是有点僵。', '💪'], ['把桌面收拾了一下，心情也清爽了。', '📚']]
+    },
+    '轰焦冻': {
+      sigs: ['今天也按计划来', '安静一点就好', '荞麦面不错', '左半边的温度还要练'],
+      moments: [['今天训练场的风很凉，左半边差点结霜。', '❄️'], ['食堂今天有荞麦面，不错。', '🍜'], ['把训练记录写完了，字有点乱。', '📝'], ['院子里有只猫，停在墙边看我。', '🐈']],
+      weibo: [['今天的训练记录写完了。', '📝'], ['左半边的温度控制还差一点。', '❄️'], ['荞麦面还是老店的好吃。', '🍜'], ['晚上风大，窗关好了。', '🌙']]
+    },
+    '切岛锐儿郎': {
+      sigs: ['男子汉就要坚持', '今天也要硬派', '别偷懒', '冲就完了'],
+      moments: [['今天硬质化练了十分钟，手臂酸得抬不起来。', '💪'], ['头发掉色了，得找时间补一下。', '💇'], ['食堂今天分量很足，不错。', '🍚'], ['早上跑步的时候看见很漂亮的日出。', '🌅']],
+      weibo: [['今天的训练不能偷懒。', '💪'], ['头发又掉色了，周末去补。', '💇'], ['男子汉说到做到。', '🔥'], ['晚饭吃了两碗，今天消耗大。', '🍚']]
+    }
+  };
+  const NPC_PHONE_STYLE_SIGNATURES = {
+    ancient: { study: ['今日读书未竟', '案上纸墨尚温', '慢慢读，慢慢记', '书到用时方恨少'], life: ['铺子门口灯亮着', '日子慢慢过', '今日也平安', '院里花开了'] },
+    fantasy: { study: ['笔记还没整理完', '今日也在练术式', '先把这一页看完', '集市见闻待续'], life: ['炉火还温着', '铺子今天也开着', '慢慢过日子', '门口灯亮着'] },
+    scifi: { study: ['今天也要把作业交上', '训练记录待补', '观景台见', '终端还亮着'], life: ['值班中，勿念', '日子按部就班', '今天也平安', '补给站见'] },
+    japanese: { study: ['今天也要把作业写完', '社团见', '慢慢来就好', '放学后去便利店'], life: ['今天也还不错', '按自己的节奏来', '慢慢生活', '店门开着'], elder: ['天气凉了记得添衣', '今天也慢慢过', '平安最好', '家里一切都好'] },
+    mha: { study: ['Plus Ultra', '今天也要训练', '先把笔记记完', '别偷懒'], home: ['今天也平平安安', '校园里很安静', '慢慢来', '先把手里的事做完'] }
+  };
+  const NPC_PHONE_STYLE_SCRIPTS = {
+    ancient: {
+      study: [
+        [['them', '先生今日留的功课你抄完了吗？'], ['me', '还差半页，晚点就能抄好。'], ['them', '明日要交的，别拖到夜里。'], ['me', '知道，灯下再写一会儿。']],
+        [['them', '明日休沐，同去茶肆听书？'], ['me', '好，午后就过去。'], ['them', '我带两包新茶。'], ['me', '那我早些去占个位子。']],
+        [['them', '你要的那本旧书我借到了。'], ['me', '太好了，我拿些点心跟你换。'], ['them', '不用换，看完记得还就行。']]
+      ],
+      life: [
+        [['them', '明日那批{goods}会早早送来。'], ['me', '好，我提前去铺子里等着。'], ['them', '到了记得清点一下。'], ['me', '嗯，我先把柜台收拾出来。']],
+        [['them', '今日街口新到了些新鲜的菜。'], ['me', '我晚点去买一点，晚上煮汤。'], ['them', '给我也留一把。'], ['me', '行，买回来叫你。']],
+        [['them', '铺子今日几时收？'], ['me', '天色暗下来就收，今天客人不多。'], ['them', '那晚点我去坐坐。'], ['me', '好，给你留壶茶。']]
+      ]
+    },
+    fantasy: {
+      study: [
+        [['them', '今日的笔记你整理完了吗？'], ['me', '还差两页，晚上再补。'], ['them', '明日课上先生要问的。'], ['me', '那我先把重点过一遍。']],
+        [['them', '明日集市同去？听说有新的药草摊。'], ['me', '去，我想买点晒干的。'], ['them', '那辰时在街口见。'], ['me', '好，我带上篮子。']],
+        [['them', '公会新贴的委托你看了吗？'], ['me', '看了，那个找药的好像不难。'], ['them', '要不要一起接？'], ['me', '行，明早去登记。']]
+      ],
+      life: [
+        [['them', '明日那批{goods}会送到铺子。'], ['me', '好，我提前把架子腾出来。'], ['them', '成色我看了，还不错。'], ['me', '那就好，到了我清点。']],
+        [['them', '今日炉子上炖的什么？闻着真香。'], ['me', '随便炖了点汤，晚点来喝一碗。'], ['them', '那我带两个饼过去。'], ['me', '好，正好配着吃。']],
+        [['them', '铺子今日开到几时？'], ['me', '天黑就收，今天不算忙。'], ['them', '那我晚点过去坐坐。'], ['me', '行，给你留着灯。']]
+      ]
+    },
+    scifi: {
+      study: [
+        [['them', '明日的作业你写到哪了？'], ['me', '刚写一半，后半有点难。'], ['them', '要不要一起去自习室？'], ['me', '好，吃完饭就去。']],
+        [['them', '训练室今天几点关？'], ['me', '说是晚上九点。'], ['them', '那放学后一起去练一会儿？'], ['me', '行，我把东西先收好。']],
+        [['them', '补给站新到的零食你买了吗？'], ['me', '买了一包，味道一般。'], ['them', '那我就不买了。'], ['me', '嗯，省点信用点。']]
+      ],
+      life: [
+        [['them', '明日那批{goods}会到补给站。'], ['me', '好，我提前去排队。'], ['them', '记得带箱子。'], ['me', '知道，我先去把台面收拾出来。']],
+        [['them', '今日值班到几点？'], ['me', '还有一会儿，交班就回。'], ['them', '那晚点一起去吃碗热的？'], ['me', '好，老地方见。']],
+        [['them', '你那边设备检查完了吗？'], ['me', '刚检查完，没什么问题。'], ['them', '那就好，交班记录记得写。'], ['me', '嗯，正在写。']]
+      ]
+    },
+    japanese: {
+      study: [
+        [['them', '今日的作业你写到哪了？'], ['me', '还差一点，晚点写完。'], ['them', '明日要交的，别忘了。'], ['me', '知道，我一会儿就写。']],
+        [['them', '放学后社团去吗？'], ['me', '去，今天要练到几点？'], ['them', '大概到天黑。'], ['me', '行，那我先把包收好。']],
+        [['them', '便利店门口那只猫今天又来了。'], ['me', '我也看到了，好像又胖了一点。'], ['them', '要不要买点吃的给它？'], ['me', '好啊，我这边有猫粮。']]
+      ],
+      life: [
+        [['them', '明天那批{goods}几点到？'], ['me', '说是上午，我早点过去。'], ['them', '那我和你一起理货。'], ['me', '好，到了叫你。']],
+        [['them', '下班/下课了吗？'], ['me', '刚结束，准备回去。'], ['them', '那晚上一起吃饭？'], ['me', '好，老地方见。']],
+        [['them', '周末有空吗？'], ['me', '看情况，应该能空出来。'], ['them', '那到时候约。'], ['me', '行，提前说一声。']]
+      ],
+      elder: [
+        [['them', '今天商店街的菜挺新鲜，你去看了吗？'], ['me', '早上去买了点，回来炖了锅汤。'], ['them', '那正好，晚点我过去坐坐。'], ['me', '行，我多泡一壶茶。']],
+        [['them', '明天降温，你出门记得加件衣服。'], ['me', '知道，我穿得够暖。'], ['them', '周末我回来看看你。'], ['me', '好，回来前说一声，我多准备点菜。']],
+        [['them', '下午出去走走不？'], ['me', '去，太阳不毒就出门。'], ['them', '那两点左右在商店街口见。'], ['me', '行，别迟了。']]
+      ]
+    },
+    mha: {
+      study: [
+        [['them', '明日的训练课你准备得怎么样？'], ['me', '还行，护具检查过了。'], ['them', '那就好，别到时候又忘带东西。'], ['me', '不会。']],
+        [['them', '今天的笔记你记全了吗？'], ['me', '记了大部分，有几个词没跟上。'], ['them', '回头借我看看。'], ['me', '行，我整理完给你。']],
+        [['them', '放学后去训练场加练吗？'], ['me', '去，练一会儿就回。'], ['them', '那在训练场门口见。'], ['me', '好。']]
+      ],
+      home: [
+        [['them', '今天食堂人很多，你去晚了吧？'], ['me', '是，排了一会儿队。'], ['them', '明天早点去。'], ['me', '嗯，我记着了。']],
+        [['them', '明天那批{goods}会送到。'], ['me', '好，我提前去接。'], ['them', '到了记得清点。'], ['me', '行，我记下了。']],
+        [['them', '今天忙不忙？'], ['me', '还好，刚把手边的事收尾。'], ['them', '那晚点出来走走？'], ['me', '可以。']]
+      ]
+    }
+  };
+  const NPC_PHONE_STYLE_BILLS = {
+    ancient: { study: [['📚', '买纸笔', '-12 文'], ['🍵', '茶肆', '-8 文'], ['🥟', '街口点心', '-5 文'], ['🕯️', '灯油', '-6 文']], life: [['🛒', '街口买米', '-20 文'], ['🥬', '买菜', '-10 文'], ['🧺', '杂货', '-14 文'], ['💡', '灯油', '-6 文']] },
+    fantasy: { study: [['📜', '羊皮纸', '-18 银'], ['🌿', '药草', '-12 银'], ['🥟', '集市点心', '-6 银'], ['🕯️', '灯油', '-4 银']], life: [['🧺', '进货', '-36 银'], ['🥘', '食材', '-18 银'], ['🧾', '包装', '-10 银'], ['🏮', '灯油', '-6 银']] },
+    scifi: { study: [['🍫', '补给站零食', '-12 信用点'], ['📝', '笔记本', '-18 信用点'], ['🥤', '热饮', '-10 信用点'], ['🔌', '数据线', '-24 信用点']], life: [['📦', '补货', '-60 信用点'], ['🍜', '晚饭', '-18 信用点'], ['💡', '小灯', '-25 信用点'], ['🧾', '日用品', '-16 信用点']] },
+    japanese: { study: [['🍙', '早餐', '-¥320'], ['📚', '文具', '-¥480'], ['🥤', '饮料', '-¥150'], ['🚃', '车费', '-¥210']], life: [['🛒', '超市', '-¥1,280'], ['🍜', '晚饭', '-¥880'], ['☕', '热饮', '-¥380'], ['🧹', '日用品', '-¥620']] },
+    mha: { study: [['🍚', '食堂午饭', '-¥480'], ['🥤', '运动饮料', '-¥180'], ['📓', '笔记本', '-¥320'], ['🚃', '车费', '-¥210']], home: [['🛒', '超市', '-¥1,280'], ['🍜', '晚饭', '-¥780'], ['🧹', '日用品', '-¥560'], ['📦', '取件', '-¥0']] }
+  };
+  function npcPhoneStylePool(ps, cat, name) {
+    const sp = NPC_PHONE_STYLE_CONTENT[ps];
+    if (!sp) return null;
+    if (ps === 'mha') return (cat === 'study' && isMhaStudentName(name)) ? sp.study : sp.home;
+    if (ps === 'japanese' && cat === 'elder' && sp.elder) return sp.elder;
+    if (cat === 'study') return sp.study;
+    return sp.life || sp.home;
+  }
+  function npcPhoneStyleScripts(ps, cat, name) {
+    const sp = NPC_PHONE_STYLE_SCRIPTS[ps];
+    if (!sp) return null;
+    if (ps === 'mha') return (cat === 'study' && isMhaStudentName(name)) ? sp.study : sp.home;
+    if (ps === 'japanese' && cat === 'elder' && sp.elder) return sp.elder;
+    if (cat === 'study') return sp.study;
+    return sp.life || sp.home;
+  }
+  function npcPhoneStyleSigs(ps, cat, name) {
+    const sp = NPC_PHONE_STYLE_SIGNATURES[ps];
+    if (!sp) return null;
+    if (ps === 'mha') return (cat === 'study' && isMhaStudentName(name)) ? sp.study : sp.home;
+    if (ps === 'japanese' && cat === 'elder' && sp.elder) return sp.elder;
+    if (cat === 'study') return sp.study;
+    return sp.life || sp.home;
+  }
+  function npcPhoneStyleBills(ps, cat, name) {
+    const sp = NPC_PHONE_STYLE_BILLS[ps];
+    if (!sp) return null;
+    if (ps === 'mha') return (cat === 'study' && isMhaStudentName(name)) ? sp.study : sp.home;
+    if (cat === 'study') return sp.study;
+    return sp.life || sp.home;
+  }
   let npcPhoneState = null;
   let npcPhoneReq = 0;
   let npcPhoneClockTimer = null;
@@ -26226,28 +27016,44 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
     const isChar = !!(state.char && state.char.name === name);
     const txt = [name, c && c.relation, c && c.persona, c && c.note, isChar ? state.char.persona : '', isChar ? state.char.desc : '', isChar ? state.char.relation : ''].filter(Boolean).join(' ');
     const flags = {
-      art: /画|插画|设计|美术|稿|颜料|速写/.test(txt),
-      food: /咖啡|奶茶|甜品|做饭|美食|餐|烘焙|饮品|餐馆|饭店|小吃/.test(txt),
-      flower: /花店|花艺|鲜花|花房/.test(txt),
-      study: /学生|上课|大学|读研|论文|宿舍|作业|考试|高中|雄英|美院/.test(txt),
+      art: /画|插画|设计|美术|稿|颜料|速写|画匠|绘师|绣|丹青|画卷/.test(txt),
+      food: /咖啡|奶茶|甜品|做饭|美食|餐|烘焙|饮品|餐馆|饭店|小吃|茶肆|茶馆|酒肆|酒馆|饭馆|小馆|点心|厨/.test(txt),
+      flower: /花店|花艺|鲜花|花房|花圃/.test(txt),
+      study: /学生|上课|大学|读研|论文|宿舍|作业|考试|高中|雄英|美院|书院|学堂|私塾|读书|功课|抄书|听课|生徒/.test(txt),
       code: /程序|代码|bug|IT|工程师|开发/.test(txt),
-      shop: /店主|老板|开店|生意|顾客|经营|门店|摆摊/.test(txt),
-      elder: /妈妈|母亲|爸爸|父亲|阿姨|叔叔|奶奶|爷爷|外婆|外公|长辈|退休|房东|老师/.test(txt),
+      shop: /店主|老板|开店|生意|顾客|经营|门店|摆摊|掌柜|铺子|茶肆|酒肆|书肆|摊子|当铺/.test(txt),
+      elder: /妈妈|母亲|爸爸|父亲|阿姨|叔叔|奶奶|爷爷|外婆|外公|长辈|退休|房东|老师|祖母|祖父|婆婆|老爷子/.test(txt),
       pet: /猫|狗|宠物/.test(txt),
-      music: /音乐|乐队|吉他|唱歌/.test(txt),
+      music: /音乐|乐队|吉他|唱歌|琴/.test(txt),
       photo: /摄影|拍照|相机/.test(txt),
-      book: /书|阅读|文学|历史/.test(txt),
+      book: /书|阅读|文学|历史|经卷/.test(txt),
       night: /熬夜|夜猫|晚睡|失眠/.test(txt)
     };
     const cls = npcIncomeClass(name);
+    const _wskP = npcWorldStyleKey(name);
     let cat = 'home';
-    if ((cls === 'freelance' || cls === 'other') && flags.art) cat = 'art';
-    else if (cls === 'student' || (cls === 'other' && flags.study)) cat = 'study';
-    else if (cls === 'elder') cat = 'elder';
-    else if (cls === 'business' || flags.shop) cat = flags.food ? 'food' : 'shop';
-    else if (cls === 'worker' || cls === 'freelance' || flags.code) cat = 'work';
-    if (cls === 'business' && flags.flower) cat = 'shop';
-    const goods = flags.flower ? '花' : (flags.food ? '原料' : '货');
+    if (_wskP === 'mha') {
+      if (isMhaStudentName(name)) cat = 'study';
+      else if (cls === 'elder' || /妈妈|母亲|爸爸|父亲|阿姨|叔叔|奶奶|爷爷|外婆|外公|长辈|退休|房东|祖母|祖父|婆婆|老爷子/.test(txt) || /阿姨|叔|奶奶|爷爷|婆婆|老爷子/.test(String((c && (c.relation || '')) || ''))) cat = 'elder';
+      else if (cls === 'worker' || cls === 'business' || cls === 'freelance') cat = 'work';
+      else cat = 'home';
+    } else if (_wskP !== 'modern') {
+      if (flags.study) cat = 'study';
+      else if (flags.food) cat = 'food';
+      else if (flags.shop) cat = 'shop';
+      else if (flags.art) cat = 'art';
+      else if (cls === 'elder' || flags.elder) cat = 'elder';
+      else if (cls === 'worker' || cls === 'business' || cls === 'freelance') cat = 'work';
+      else cat = 'home';
+    } else {
+      if ((cls === 'freelance' || cls === 'other') && flags.art) cat = 'art';
+      else if (cls === 'student' || (cls === 'other' && flags.study)) cat = 'study';
+      else if (cls === 'elder') cat = 'elder';
+      else if (cls === 'business' || flags.shop) cat = flags.food ? 'food' : 'shop';
+      else if (cls === 'worker' || cls === 'freelance' || flags.code) cat = 'work';
+      if (cls === 'business' && flags.flower) cat = 'shop';
+    }
+    const goods = flags.flower ? '花' : (flags.food ? (_wskP === 'ancient' ? '茶叶' : (_wskP === 'fantasy' ? '食材' : '原料')) : '货');
     return { name, contact: c, isChar, cls, cat, flags, txt, goods, style: (function () { try { return npcStyleOf(name); } catch (e) { return ''; } })() };
   }
   function npcPhonePeople(name, prof) {
@@ -26262,10 +27068,15 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
     };
     /* MHA 角色：NPC 手机里的联系人优先用原作/私设关系，不塞「老同学 / 邻居」这类固定世界填充 */
     try {
-      if (mhaWorldActive() || mhaVoiceOf(name)) {
+      const _isMhaP = !!(mhaVoiceOf(name) || npcPhoneMhaHints(name));
+      if (mhaWorldActive() && _isMhaP) {
         loreRelationsForPerson(name, name).forEach(r => add({ name: r.other, role: r.role || '熟人' }));
         if (out.length < 3 && MHA_1A_ROSTER.indexOf(name) >= 0) {
           MHA_1A_ROSTER.filter(x => x !== name).slice(0, 4).forEach(x => add({ name: x, role: '同班同学' }));
+        }
+        if (out.length < 3 && MHA_1A_ROSTER.indexOf(name) < 0) {
+          ['欧尔麦特', '布雷森特·麦克', '恢复女郎', '相泽消太'].filter(x => x !== name).forEach(x => { if (out.length < 3) add({ name: x, role: '同事' }); });
+          if (out.length < 3) add({ name: '绿谷出久', role: '学生' });
         }
         if (out.length) return out.slice(0, 3);
       }
@@ -26285,7 +27096,15 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
     try { _customWorld = isCustomWorld(state); } catch (e) {}
     const base = _customWorld ? [] : (NPC_PHONE_PEOPLE[prof.cat] || NPC_PHONE_PEOPLE.home);
     base.forEach(p => add(p));
-    const fillers = [{ name: '老同学', role: '老同学' }, { name: '邻居', role: '邻居' }, { name: '朋友', role: '朋友' }];
+    const _wskPeople = npcWorldStyleKey(name);
+    const _psPeople = npcPhoneStyleOf(name);
+    let fillers = [{ name: '老同学', role: '老同学' }, { name: '邻居', role: '邻居' }, { name: '朋友', role: '朋友' }];
+    if (_customWorld && prof.cat === 'elder') fillers = [{ name: '老街坊', role: '邻居' }, { name: '老友', role: '老朋友' }, { name: '家人', role: '家人' }];
+    else if (_wskPeople === 'ancient') fillers = [{ name: '同窗', role: '同窗' }, { name: '邻人', role: '邻居' }, { name: '旧友', role: '旧友' }];
+    else if (_wskPeople === 'fantasy') fillers = [{ name: '同行', role: '同行' }, { name: '邻居', role: '邻居' }, { name: '旧友', role: '旧友' }];
+    else if (_wskPeople === 'scifi') fillers = [{ name: '同事', role: '同事' }, { name: '邻居', role: '邻居' }, { name: '旧识', role: '旧识' }];
+    else if (_psPeople === 'mha') fillers = [{ name: '同班同学', role: '同班同学' }, { name: '邻居', role: '邻居' }, { name: '朋友', role: '朋友' }];
+    else if (_wskPeople === 'japanese' || _wskPeople === 'mha') fillers = [{ name: '朋友', role: '朋友' }, { name: '邻居', role: '邻居' }, { name: '同学', role: '同学' }];
     fillers.forEach(p => { if (out.length < 3) add(p); });
     return out.slice(0, 3);
   }
@@ -26365,22 +27184,39 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
     };
     if (table[nm]) return table[nm];
     if (/雄英|英雄科|1年A班|绿谷|爆豪|轰焦冻|切岛|丽日|饭田|蛙吹|上鸣|峰田|八百万|耳郎|濑吕|芦户|障子|尾白|叶隐|青山|口田|砂藤|常暗|通形|天喰|波动|相泽|欧尔麦特|格兰特里诺|恢复女郎|午夜|麦克|灵质/.test(nm)) {
-      return { hero: '雄英高中', memo: [['今日训练记录', '把今天训练里没做好的地方记下来，明天再补上。']], todo: ['整理训练用品', '早点睡'], gallery: [], alarms: ['06:20 起床'] };
+      const _staff = /老师|教师|班主任|校长|护士|职业英雄|欧尔麦特|相泽|麦克|恢复女郎|午夜|格兰特里诺|灵质/.test(nm);
+      if (!_staff) return { hero: '雄英高中', memo: [['今日训练记录', '把今天训练里没做好的地方记下来，明天再补上。']], todo: ['整理训练用品', '早点睡'], gallery: [], alarms: ['06:20 起床'] };
+      return { hero: '雄英高中', memo: [['今日校务记录', '把今天校内巡查和处理的事记下来，明天再跟进。']], todo: ['整理校务记录', '早点休息'], gallery: [], alarms: ['06:20 起床'] };
     }
     return null;
   }
   function npcPhoneBuildExtras(name, prof, o) {
     const seed = o.seed || 0, now = o.now || state.clock, city = o.city || worldCity();
-    const mh = npcPhoneMhaHints(name);
+    const _ps = npcPhoneStyleOf(name);
+    const _isCust = (function () { try { return isCustomWorld(state); } catch (e) { return false; } })();
+    const mh = _ps === 'mha' ? npcPhoneMhaHints(name) : null;
     const themeIdx = o.themeIdx || 0;
     const seed2 = Math.abs(seed);
     const stepsToday = (mh ? 6800 : 3800) + (seed2 % 4200);
     const sleepH = 6 + (seed2 % 3), water = 4 + (seed2 % 5);
-    const baseRole = mh ? '雄英学生' : ({ art: '自由插画师', work: '上班族', study: '学生', food: '饮品店店主', shop: '小店店主', elder: '已退休', home: '自由职业' }[prof.cat] || '自由职业');
-    const workPlace = mh ? mh.hero : (prof.cat === 'food' || prof.cat === 'shop' ? (city + ' · 自己的小店') : (city + ' · 市区'));
+    const _roleMap = {
+      ancient: { art: '画匠', work: '手艺人', study: '书院学生', food: '茶肆掌柜', shop: '铺子掌柜', elder: '家中长辈', home: '闲居在家' },
+      fantasy: { art: '画匠', work: '工坊帮手', study: '学徒', food: '小馆掌柜', shop: '铺子掌柜', elder: '长辈', home: '自由人' },
+      scifi: { art: '绘师', work: '站内职员', study: '学生', food: '补给站店主', shop: '补给站店员', elder: '退休居民', home: '自由职业' },
+      japanese: { art: '画师', work: '上班族', study: '学生', food: '店员', shop: '店主', elder: '已退休', home: '自由职业' }
+    };
+    const baseRole = mh ? (isMhaStudentName(name) ? '雄英学生' : '职业英雄') : ((_ps && _roleMap[_ps] && _roleMap[_ps][prof.cat]) || ({ art: '自由插画师', work: '上班族', study: '学生', food: '饮品店店主', shop: '小店店主', elder: '已退休', home: '自由职业' }[prof.cat] || '自由职业'));
+    const _placeMap = {
+      ancient: { study: '书院', food: '茶肆', shop: '铺子', art: '画室', work: '铺子里', elder: '家中', home: '家中' },
+      fantasy: { study: '学堂', food: '小馆', shop: '铺子', art: '画室', work: '工坊', elder: '家中', home: '家中' },
+      scifi: { study: '学校', food: '补给站', shop: '补给站', art: '工作室', work: '站内', elder: '居住区', home: '居住区' },
+      japanese: { study: '学校', food: '店里', shop: '店里', art: '工作室', work: '公司', elder: '家中', home: '家中' }
+    };
+    const workPlace = mh ? mh.hero : ((_ps && _placeMap[_ps]) ? (city + ' · ' + (_placeMap[_ps][prof.cat] || '城内')) : (prof.cat === 'food' || prof.cat === 'shop' ? (city + ' · 自己的小店') : (city + ' · 市区')));
     const inc = 80 + (seed2 % 160);
     const memos = (mh && mh.memo) ? mh.memo.slice() : [];
-    const todos = (mh && mh.todo) ? mh.todo.slice() : ['交一下快到期的账单', '出门走一走', '早点睡'];
+    const _styleTodos = { ancient: ['把案上的活收尾', '去街口买东西', '早点歇下'], fantasy: ['去集市补给', '整理行囊', '早点休息'], scifi: ['检查今天的日程', '去补给站取东西', '早点休息'], japanese: ['把作业/手头的事做完', '买点日用品', '早点睡'], mha: ['整理训练用品', '复习今天的内容', '早点睡'] };
+    const todos = (mh && mh.todo) ? mh.todo.slice() : ((_ps && _styleTodos[_ps]) ? _styleTodos[_ps].slice() : ['交一下快到期的账单', '出门走一走', '早点睡']);
     const alarms = (mh && mh.alarms) ? mh.alarms.slice() : [pad(6 + (seed2 % 2)) + ':' + (seed2 % 2 ? '40' : '20') + ' 起床', '23:00 准备睡觉'];
     const gallery = (o.gallery || []).slice(0, 6).map(g => ({ emoji: g.emoji, caption: g.caption, place: g.place }));
     if (mh && mh.gallery && mh.gallery.length) gallery.unshift(...mh.gallery.map(g => ({ emoji: g[0], caption: g[1], place: g[2] })));
@@ -26389,45 +27225,217 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
     const bills = (o.bills || []).slice();
     const balance = Math.max(0, Number(o.balance) || 0) + 300;
     const bankTx = bills.map(b => ({ emoji: b.emoji, title: b.title, amount: b.amount, time: b.time }));
-    const fileItems = mh ? [
-      { type: 'doc', name: '英雄分析笔记.docx', size: '86 KB', time: '今天' },
-      { type: 'video', name: '训练回放_03.mp4', size: '42.6 MB', time: '昨天' },
-      { type: 'img', name: '训练场照片.jpg', size: '1.8 MB', time: '昨天' },
-      { type: 'folder', name: '雄英课程资料', size: '12 项', time: '这周' }
-    ] : [
+    const _styleFiles = {
+      ancient: [
+        { type: 'doc', name: '抄书本', size: '42 KB', time: '今天' },
+        { type: 'img', name: '院中景色', size: '2.1 MB', time: '昨天' },
+        { type: 'doc', name: '月课笔记', size: '36 KB', time: '昨天' },
+        { type: 'folder', name: '旧书信', size: '8 项', time: '这周' }
+      ],
+      fantasy: [
+        { type: 'doc', name: '委托记录', size: '42 KB', time: '今天' },
+        { type: 'img', name: '集市速写', size: '2.1 MB', time: '昨天' },
+        { type: 'doc', name: '旅行见闻', size: '36 KB', time: '昨天' },
+        { type: 'folder', name: '旧地图', size: '8 项', time: '这周' }
+      ],
+      scifi: [
+        { type: 'doc', name: '值班记录', size: '42 KB', time: '今天' },
+        { type: 'img', name: '观景台照片', size: '2.1 MB', time: '昨天' },
+        { type: 'audio', name: '舱内环境音', size: '3.4 MB', time: '昨天' },
+        { type: 'folder', name: '旧数据', size: '8 项', time: '这周' }
+      ],
+      japanese: [
+        { type: 'doc', name: (prof.cat === 'study' ? '课堂笔记' : '近期清单'), size: '42 KB', time: '今天' },
+        { type: 'img', name: (album[0] ? album[0].caption.replace(/\s+/g, '') : '随手拍') + '.jpg', size: '2.1 MB', time: '昨天' },
+        { type: 'audio', name: '随手录音_01.m4a', size: '3.4 MB', time: '昨天' },
+        { type: 'folder', name: '下载', size: '8 项', time: '这周' }
+      ],
+      mha: [
+        { type: 'doc', name: '英雄分析笔记.docx', size: '86 KB', time: '今天' },
+        { type: 'video', name: '训练回放_03.mp4', size: '42.6 MB', time: '昨天' },
+        { type: 'img', name: '训练场照片.jpg', size: '1.8 MB', time: '昨天' },
+        { type: 'folder', name: '雄英课程资料', size: '12 项', time: '这周' }
+      ]
+    };
+    const _styleLifeFiles = {
+      ancient: [
+        { type: 'doc', name: '账本', size: '42 KB', time: '今天' },
+        { type: 'img', name: '铺子门口', size: '2.1 MB', time: '昨天' },
+        { type: 'doc', name: '货单', size: '36 KB', time: '昨天' },
+        { type: 'folder', name: '旧书信', size: '8 项', time: '这周' }
+      ],
+      fantasy: [
+        { type: 'doc', name: '货单', size: '42 KB', time: '今天' },
+        { type: 'img', name: '集市速写', size: '2.1 MB', time: '昨天' },
+        { type: 'doc', name: '账本', size: '36 KB', time: '昨天' },
+        { type: 'folder', name: '旧地图', size: '8 项', time: '这周' }
+      ],
+      scifi: [
+        { type: 'doc', name: '值班记录', size: '42 KB', time: '今天' },
+        { type: 'img', name: '观景台照片', size: '2.1 MB', time: '昨天' },
+        { type: 'audio', name: '舱内环境音', size: '3.4 MB', time: '昨天' },
+        { type: 'folder', name: '旧数据', size: '8 项', time: '这周' }
+      ],
+      japanese: [
+        { type: 'doc', name: '近期清单', size: '42 KB', time: '今天' },
+        { type: 'img', name: (album[0] ? album[0].caption.replace(/\s+/g, '') : '随手拍') + '.jpg', size: '2.1 MB', time: '昨天' },
+        { type: 'audio', name: '随手录音_01.m4a', size: '3.4 MB', time: '昨天' },
+        { type: 'folder', name: '下载', size: '8 项', time: '这周' }
+      ]
+    };
+    const _mhaStu = mh ? isMhaStudentName(name) : false;
+    const _mhaStaffFiles = [
+      { type: 'doc', name: '校务记录', size: '42 KB', time: '今天' },
+      { type: 'img', name: '校园巡查照片', size: '1.8 MB', time: '昨天' },
+      { type: 'doc', name: '雄英课程资料', size: '12 项', time: '昨天' },
+      { type: 'folder', name: '校内文件', size: '8 项', time: '这周' }
+    ];
+    const _filesByStyle = (_ps && prof.cat !== 'study' && _styleLifeFiles[_ps]) ? _styleLifeFiles[_ps] : _styleFiles[_ps];
+    const fileItems = mh ? (_mhaStu ? _styleFiles.mha : _mhaStaffFiles) : (_filesByStyle || [
       { type: 'doc', name: (prof.cat === 'art' ? '约稿需求整理.docx' : '本月清单.docx'), size: '42 KB', time: '今天' },
       { type: 'img', name: (album[0] ? album[0].caption.replace(/\s+/g, '') : '随手拍') + '.jpg', size: '2.1 MB', time: '昨天' },
       { type: 'audio', name: '随手录音_01.m4a', size: '3.4 MB', time: '昨天' },
       { type: 'folder', name: '下载', size: '8 项', time: '这周' }
-    ];
+    ]);
+    const _styleRecordings = {
+      ancient: [{ name: '院中雨声', dur: '00:48', time: '今天 14:20' }, { name: '街口人声', dur: '02:06', time: '昨天 19:10' }],
+      fantasy: [{ name: '炉火声', dur: '01:12', time: '今天 14:20' }, { name: '集市人声', dur: '02:06', time: '昨天 19:10' }],
+      scifi: [{ name: '舱内提示音', dur: '00:36', time: '今天 14:20' }, { name: '观景台风声', dur: '02:12', time: '昨天 19:10' }]
+    };
     const recordings = mh ? [
       { name: '训练后复盘_自言自语', dur: '01:24', time: '今天 18:42' },
       { name: '上课录音_英雄法规', dur: '06:10', time: '昨天 10:15' }
-    ] : [
+    ] : (_styleRecordings[_ps] || [
       { name: (prof.cat === 'art' ? '灵感备忘' : '随手记一下'), dur: '00:48', time: '今天 14:20' },
       { name: '街边声音', dur: '02:06', time: '昨天 19:10' }
-    ];
+    ]);
     const calcHistory = mh ? ['120 × 3 = 360', '45 + 28 = 73', '200 - 35 = 165'] : ['128 + 36 = 164', '45 × 2 = 90', '300 - 58 = 242'];
-    const podShows = [
+    const _podMap = {
+      ancient: [['🎧', '茶余闲谈', '说些街坊旧事与听来的新鲜事。'], ['🌙', '灯下慢读', '念一段旧书，声音放得很轻。'], ['🎵', '旧曲新听', '熟悉的调子，听着听着就静了。']],
+      fantasy: [['🎧', '旅人见闻', '走过集市与远路的人讲的故事。'], ['🔥', '炉边夜话', '火快熄的时候，说一点旧传闻。'], ['🎵', '风里的调子', '不知从哪飘来的短曲。']],
+      scifi: [['📡', '站内广播', '今日值班与补给站的琐事。'], ['🌌', '星图漫谈', '观景台外的灯火和航线。'], ['🎵', '夜间频道', '深夜适合放着的慢曲子。']],
+      japanese: [['🎧', '夜间广播', '适合回家路上听的一期。'], ['🌙', '睡前十分钟', '把脑子里的声音调小一点。'], ['🎵', '街角歌单', '熟悉的旋律，听着就慢下来。']],
+      mha: [['🎙️', '英雄新闻速递', '今天的职业英雄新闻与校园小事。'], ['📻', '雄英午间广播', '食堂和走廊里的近况。'], ['💥', '训练复盘', '把今天的训练再捋一遍。']]
+    };
+    const _pods = _ps && _podMap[_ps] ? _podMap[_ps] : null;
+    const podShows = _pods ? _pods.map((p, i) => ({ emoji: p[0], title: p[1], ep: 'Vol. ' + (3 + i * 4 + seed2 % 19), dur: (8 + seed2 % 20 + i * 5) + ' 分钟', desc: p[2] })) : [
       { emoji: mh ? '🎙️' : '🎧', title: (mh ? '英雄新闻速递' : '夜晚慢慢讲'), ep: 'Vol. ' + (12 + seed2 % 30), dur: (18 + seed2 % 20) + ' 分钟', desc: (mh ? '今天的职业英雄新闻与校园小事。' : '适合收工后放着听的一期。') },
       { emoji: '🌙', title: '睡前十分钟', ep: '第 ' + (5 + seed2 % 20) + ' 期', dur: (8 + seed2 % 10) + ' 分钟', desc: '把脑子里的声音调小一点。' },
       { emoji: '🎵', title: (seed2 % 2 ? '一个人的歌单' : '旧歌重听'), ep: 'Vol. ' + (3 + seed2 % 11), dur: (26 + seed2 % 15) + ' 分钟', desc: '听到熟悉的旋律就会停下来。' }
     ];
-    const mails = mh ? [
-      { from: '雄英教务', subject: '英雄科课程安排更新', text: '本周模拟训练时间调整，请留意训练场公告。', time: '今天 09:10' },
-      { from: '便利店会员', subject: '本月积分到账', text: '您的会员积分已到账，可在下次消费时抵扣。', time: '昨天' },
-      { from: '雄英图书馆', subject: '借阅到期提醒', text: '您借阅的《职业英雄法规》将于三天后到期。', time: '前天' }
+    const _styleMails = {
+      ancient: [
+        { from: '同窗', subject: '明日休沐', text: '明日休沐，可同去茶肆坐坐？', time: '今天 09:10' },
+        { from: '书院', subject: '月课安排', text: '月课定于三日后，请备好纸笔。', time: '昨天' },
+        { from: '家里', subject: '入秋天凉', text: '入秋天凉，夜里记得添衣关窗。', time: '前天' }
+      ],
+      fantasy: [
+        { from: '公会', subject: '新委托', text: '新委托已贴出，有空来登记。', time: '今天 09:10' },
+        { from: '旧友', subject: '集市见', text: '周末集市同去？听说有新摊位。', time: '昨天' },
+        { from: '房东', subject: '房租', text: '这个月的房租不急，得空再说。', time: '前天' }
+      ],
+      scifi: [
+        { from: '站务', subject: '轮值通知', text: '明日轮值表已更新，请查看。', time: '今天 09:10' },
+        { from: '补给站', subject: '到货提醒', text: '你订的东西到了，记得来取。', time: '昨天' },
+        { from: '旧识', subject: '周末有空吗', text: '好久没见了，周末一起坐坐？', time: '前天' }
+      ],
+      japanese: [
+        { from: '学校', subject: '通知', text: '明日的安排有调整，请查看通知。', time: '今天 09:10' },
+        { from: '便利店', subject: '积分到账', text: '本周会员积分已到账。', time: '昨天' },
+        { from: '朋友', subject: '周末有空吗', text: '好久没见了，周末一起吃个饭？', time: '前天' }
+      ]
+    };
+    const _mhaMails = _mhaStu ? [
+      { from: '雄英校务', subject: '英雄科课程安排更新', text: '本周模拟训练时间调整，请留意训练场公告。', time: '今天 09:10' },
+      { from: '雄英小卖部', subject: '本月积分到账', text: '积分已到账，可在下次购买时使用。', time: '昨天' },
+      { from: '雄英图书室', subject: '借阅到期提醒', text: '你借的《职业英雄法规》将于三天后到期。', time: '前天' }
     ] : [
+      { from: '雄英校务', subject: '本周校务安排', text: '本周课程与训练安排有调整，请留意校内公告。', time: '今天 09:10' },
+      { from: '雄英事务', subject: '会议提醒', text: '下午有教职员会议，请按时到场。', time: '昨天' },
+      { from: '旧识', subject: '周末有空吗', text: '好久没见了，周末一起坐坐？', time: '前天' }
+    ];
+    const _jpElderMails = [
+      { from: '街坊', subject: '明日一起买菜？', text: '明日早上去商店街转转？', time: '今天 09:10' },
+      { from: '便利店', subject: '积分到账', text: '本周会员积分已到账。', time: '昨天' },
+      { from: '老朋友', subject: '周末有空吗', text: '好久没见了，周末一起喝杯茶？', time: '前天' }
+    ];
+    const _styleLifeMails = {
+      ancient: [
+        { from: '茶商', subject: '茶叶到了', text: '你要的那包茶叶到了，得空来取。', time: '今天 09:10' },
+        { from: '邻家', subject: '明日采买', text: '明日一起去街口采买？', time: '昨天' },
+        { from: '里正', subject: '天气转凉', text: '近日天凉，夜里记得关好门窗。', time: '前天' }
+      ],
+      fantasy: [
+        { from: '供货商', subject: '新货送到', text: '明日一早新货送到，记得留人接。', time: '今天 09:10' },
+        { from: '邻居', subject: '借的锅', text: '借你的那口锅我洗好了，晚点送过去。', time: '昨天' },
+        { from: '集市', subject: '明日开市', text: '新摊位明日开市，来逛逛？', time: '前天' }
+      ],
+      scifi: [
+        { from: '站务', subject: '轮值更新', text: '明日轮值表已更新，请查看。', time: '今天 09:10' },
+        { from: '补给站', subject: '到货提醒', text: '你订的东西到了，记得来取。', time: '昨天' },
+        { from: '同事', subject: '交班记录', text: '交班记录我放台面上了。', time: '前天' }
+      ],
+      japanese: [
+        { from: '朋友', subject: '周末有空吗', text: '好久没见了，周末一起吃个饭？', time: '今天 09:10' },
+        { from: '便利店', subject: '积分到账', text: '本周会员积分已到账。', time: '昨天' },
+        { from: '房东', subject: '房租提醒', text: '下个月的房租记得按时转。', time: '前天' }
+      ]
+    };
+    const _mailList = (_ps === 'japanese' && prof.cat === 'elder') ? _jpElderMails
+      : ((_ps && prof.cat !== 'study' && _styleLifeMails[_ps]) ? _styleLifeMails[_ps] : _styleMails[_ps]);
+    const mails = mh ? _mhaMails : (_mailList || [
       { from: '账单提醒', subject: '本月水电费账单', text: '本期账单已出，可在生活缴费里查看明细。', time: '今天 08:30' },
       { from: '快递通知', subject: '您的包裹已签收', text: '包裹已放在门口，请及时取回。', time: '昨天' },
       { from: '老友', subject: '周末有空吗', text: '好久没见了，周末要不要出来吃个饭？', time: '前天' }
-    ];
-    const readArticles = [
+    ]);
+    const _styleRead = {
+      ancient: [
+        { title: '慢读一卷书', author: '灯下随笔', excerpt: '不必贪多，读进去一句是一句。' },
+        { title: '把日子过稳', author: '院中杂记', excerpt: '手边的事一件件做完，心里自然静下来。' },
+        { title: '入秋添衣', author: '时节小记', excerpt: '夜里风凉，窗要关小一点。' }
+      ],
+      fantasy: [
+        { title: '路上的见闻', author: '旅人笔记', excerpt: '走过的地方多了，才知道每条路都有脾气。' },
+        { title: '把一件小事做好', author: '工坊杂记', excerpt: '慢一点，手稳了，东西自然成形。' },
+        { title: '炉火边的故事', author: '夜话集', excerpt: '火快熄的时候，适合说一点旧事。' }
+      ],
+      scifi: [
+        { title: '把训练计划坚持下来', author: '站内刊物', excerpt: '不是练得越狠越好，恢复也是训练的一部分。' },
+        { title: '值班手记', author: '轮值随笔', excerpt: '按部就班做完每一件小事，就是稳妥。' },
+        { title: '关灯前十分钟', author: '夜间栏目', excerpt: '把屏幕调暗一点，让脑子知道今天快结束了。' }
+      ],
+      japanese: [
+        { title: '把一天过慢一点', author: '夜间读物', excerpt: '不必每一分钟都填满，留一点空白给自己。' },
+        { title: '一个人吃饭也没关系', author: '生活栏目', excerpt: '认真吃完一顿饭，本身就是对今天的交代。' },
+        { title: '睡前十分钟', author: '睡眠栏目', excerpt: '把屏幕亮度调暗一点，让脑子知道今天快结束了。' }
+      ]
+    };
+    const readArticles = _ps && _styleRead[_ps] ? _styleRead[_ps] : [
       { title: mh ? '如何把训练计划坚持下来' : '把一天过慢一点', author: '夜读 · 晚间栏目', excerpt: mh ? '不是练得越狠越好，恢复也是训练的一部分。' : '不必每一分钟都填满，留一点空白给自己。' },
       { title: '一个人吃饭也没关系', author: '夜读 · 生活', excerpt: '认真吃完一顿饭，本身就是对今天的交代。' },
       { title: '睡前放下手机的十分钟', author: '夜读 · 睡眠', excerpt: '把屏幕亮度调暗一点，让脑子知道今天快结束了。' }
     ];
-    const noiseCards = [
+    const _styleNoise = {
+      ancient: [
+        { emoji: '🌧️', name: '檐下细雨', active: (seed2 % 3) === 0, desc: '雨打瓦片 + 远处犬吠' },
+        { emoji: '🍵', name: '茶肆闲谈', active: (seed2 % 3) === 1, desc: '杯盏轻碰 + 低声说话' },
+        { emoji: '🌊', name: '夜里潮声', active: (seed2 % 3) === 2, desc: '缓慢的潮水声' },
+        { emoji: '🔥', name: '炉中柴火', active: false, desc: '木柴轻轻爆开' }
+      ],
+      fantasy: [
+        { emoji: '🌧️', name: '窗外小雨', active: (seed2 % 3) === 0, desc: '雨声 + 屋檐滴水' },
+        { emoji: '🔥', name: '炉火', active: (seed2 % 3) === 1, desc: '木柴轻轻爆开' },
+        { emoji: '🌊', name: '远处海浪', active: (seed2 % 3) === 2, desc: '缓慢的潮水声' },
+        { emoji: '🌲', name: '林间风声', active: false, desc: '树叶沙沙作响' }
+      ],
+      scifi: [
+        { emoji: '🌧️', name: '舷窗小雨', active: (seed2 % 3) === 0, desc: '雨声 + 远处引擎低鸣' },
+        { emoji: '🛰️', name: '舱内低鸣', active: (seed2 % 3) === 1, desc: '通风口 + 设备轻响' },
+        { emoji: '🌊', name: '循环水声', active: (seed2 % 3) === 2, desc: '缓慢的水流声' },
+        { emoji: '🔥', name: '取暖器', active: false, desc: '低低的暖风声' }
+      ]
+    };
+    const noiseCards = _ps && _styleNoise[_ps] ? _styleNoise[_ps] : [
       { emoji: '🌧️', name: '窗外小雨', active: (seed2 % 3) === 0, desc: '雨声 + 远处车流' },
       { emoji: '☕', name: '咖啡馆', active: (seed2 % 3) === 1, desc: '杯碟声 + 低声交谈' },
       { emoji: '🌊', name: '深夜海浪', active: (seed2 % 3) === 2, desc: '缓慢的潮水声' },
@@ -26446,22 +27454,50 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
         hunger: Math.max(20, Math.min(95, 38 + (seed2 % 48)))
       },
       camera: { shots: album.map((g, i) => ({ emoji: g.emoji, caption: g.caption, time: g.time || (i === 0 ? '今天' : '最近') })) },
-      clock: { alarms, world: [{ city: city, diff: '本地' }, { city: '东京', diff: '+1 小时' }] },
+      clock: { alarms, world: _isCust ? [{ city: city, diff: '本地' }] : [{ city: city, diff: '本地' }, { city: '东京', diff: '+1 小时' }] },
       life: { role: baseRole, hero: !!mh, stats: { steps: stepsToday, sleep: sleepH + ' 小时', water: water + ' 杯' }, logs: [] },
       jobs: {
         role: baseRole, place: workPlace, todo: todos, income: '+' + inc + '.00',
-        shifts: [{ day: '今天', time: '09:00–17:00', note: '按计划进行' }, { day: '明天', time: '09:00–17:00', note: '待确认' }]
+        shifts: (function () {
+          if (_ps === 'ancient' || _ps === 'fantasy') return [{ day: '今天', time: '上午–午后', note: '按计划进行' }, { day: '明日', time: '上午–午后', note: '待定' }];
+          if (_ps === 'scifi') return [{ day: '今天', time: '08:00–16:00', note: '按计划进行' }, { day: '明天', time: '08:00–16:00', note: '待确认' }];
+          if (_ps === 'japanese') {
+            if (prof.cat === 'elder' || prof.cat === 'home') return [{ day: '今天', time: '上午–午后', note: '按自己的安排' }, { day: '明天', time: '上午–午后', note: '待定' }];
+            return [{ day: '今天', time: '09:00–17:00', note: '按计划进行' }, { day: '明天', time: '09:00–17:00', note: '待确认' }];
+          }
+          if (_ps === 'mha') return [{ day: '今天', time: '08:30–15:30', note: _mhaStu ? '课程 / 训练' : '校内事务' }, { day: '明天', time: '08:30–15:30', note: '待确认' }];
+          return [{ day: '今天', time: '09:00–17:00', note: '按计划进行' }, { day: '明天', time: '09:00–17:00', note: '待确认' }];
+        })()
       },
-      bank: { bank: '招商银行', card: '**** ' + (1000 + seed2 % 8999), balance, tx: bankTx, extra: [{ emoji: '💰', title: '余额宝收益', amount: '+0.42', time: '今天' }] },
-      huajia: {
-        artist: name, empty: !prof.flags.art,
-        works: prof.flags.art ? [
-          { emoji: '🎨', title: '窗边的一小块光', price: '¥120 起', likes: 30 + seed2 % 80 },
-          { emoji: '🌇', title: '傍晚练习', price: '¥80 起', likes: 18 + seed2 % 60 },
-          { emoji: '📓', title: '速写页 07', price: '约稿中', likes: 12 + seed2 % 40 }
-        ] : [],
-        orders: prof.flags.art ? [{ title: '半身头像稿', client: '匿名约稿人', status: '绘制中', price: '¥260' }, { title: '场景小插图', client: '老主顾', status: '排队中', price: '¥480' }] : []
-      },
+      bank: (function () {
+        let bname = '招商银行';
+        let ext = '余额宝收益';
+        if (_isCust) {
+          if (_ps === 'ancient' || _ps === 'fantasy') { bname = '钱庄'; ext = '钱庄利息'; }
+          else if (_ps === 'scifi') { bname = '信用账户'; ext = '账户利息'; }
+          else if (_ps === 'japanese' || _ps === 'mha') { bname = '邮便银行'; ext = '账户利息'; }
+          else { bname = city + '银行'; ext = '账户利息'; }
+        }
+        return { bank: bname, card: '**** ' + (1000 + seed2 % 8999), balance, tx: bankTx, extra: [{ emoji: '💰', title: ext, amount: '+0.42', time: '今天' }] };
+      })(),
+      huajia: (function () {
+        const _cur = _ps === 'ancient' ? '文' : _ps === 'fantasy' ? '银' : _ps === 'scifi' ? '信用点' : '¥';
+        const _pr = (n) => (_cur === '¥' ? '¥' + n + ' 起' : n + ' ' + _cur + '起');
+        const _prf = (n) => (_cur === '¥' ? '¥' + n : n + ' ' + _cur);
+        const _titleMap = { ancient: ['窗边的一角', '傍晚小景', '花笺描样'], fantasy: ['窗边的一角', '傍晚小景', '卷轴草图'], scifi: ['窗边的一角', '傍晚光景', '光屏速写'] };
+        const _wt = _titleMap[_ps] || ['窗边的一小块光', '傍晚练习', '速写页 07'];
+        const _ot = _ps && _ps !== 'japanese' && _ps !== 'mha' ? ['人物小像', '场景小图'] : ['半身头像稿', '场景小插图'];
+        const _oc = _ps && _ps !== 'japanese' && _ps !== 'mha' ? ['熟客', '老主顾'] : ['匿名约稿人', '老主顾'];
+        return {
+          artist: name, empty: !prof.flags.art,
+          works: prof.flags.art ? [
+            { emoji: '🎨', title: _wt[0], price: _pr(120), likes: 30 + seed2 % 80 },
+            { emoji: '🌇', title: _wt[1], price: _pr(80), likes: 18 + seed2 % 60 },
+            { emoji: '📓', title: _wt[2], price: '约稿中', likes: 12 + seed2 % 40 }
+          ] : [],
+          orders: prof.flags.art ? [{ title: _ot[0], client: _oc[0], status: '绘制中', price: _prf(260) }, { title: _ot[1], client: _oc[1], status: '排队中', price: _prf(480) }] : []
+        };
+      })(),
       store: { items: [] },
       files: { items: fileItems, usage: 42 + (seed2 % 36) },
       recorder: { items: recordings },
@@ -26508,7 +27544,13 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
     const c = prof.contact || {};
     let ctx = null; try { ctx = buildNpcContext(name); } catch (e) {}
     const now = state.clock;
-    const pool = NPC_PHONE_CONTENT[prof.cat] || NPC_PHONE_CONTENT.home;
+    const _ps = npcPhoneStyleOf(name);
+    let pool = npcPhoneStylePool(_ps, prof.cat, name) || NPC_PHONE_CONTENT[prof.cat] || NPC_PHONE_CONTENT.home;
+    if (_ps === 'mha' && MHA_PHONE_CHAR_EXTRA[name]) {
+      const ce = MHA_PHONE_CHAR_EXTRA[name];
+      if (ce.moments) pool = Object.assign({}, pool, { moments: ce.moments });
+      if (ce.weibo) pool = Object.assign({}, pool, { weibo: ce.weibo });
+    }
     const activityFact = (ctx && ctx.activity) || (function () { try { return npcActivityOf(name); } catch (e) { return '做手边的事'; } })() || '做手边的事';
     const activity = (function () { try { return npcStatusOf(name); } catch (e) { return '刚把手边的事收尾'; } })() || '刚把手边的事收尾';
     const schedule = (ctx && ctx.schedule) || (function () { try { return npcScheduleOf(name); } catch (e) { return '今天没什么特别安排'; } })() || '今天没什么特别安排';
@@ -26521,13 +27563,15 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
     const tpl = s => npcPhoneTpl(s, vars);
     const seed = fanHash('npccontent:' + name + ':' + dayKey(now));
     const av = (c.avatar && String(c.avatar).slice(0, 2)) || String(name || '?').slice(0, 1);
-    const sigs = NPC_PHONE_SIGNATURES[prof.cat] || NPC_PHONE_SIGNATURES.home;
+    let sigs = NPC_PHONE_SIGNATURES[prof.cat] || NPC_PHONE_SIGNATURES.home;
+    if (_ps === 'mha' && MHA_PHONE_CHAR_EXTRA[name] && MHA_PHONE_CHAR_EXTRA[name].sigs) sigs = MHA_PHONE_CHAR_EXTRA[name].sigs;
+    else if (_ps) sigs = npcPhoneStyleSigs(_ps, prof.cat, name) || sigs;
     const themeIdx = fanHash('npctheme:' + name) % NPC_PHONE_GRADS.length;
 
     /* 微信聊天：2~3 个联系人（玩家那条在展示时另外置顶拼接） */
     const people = npcPhonePeople(name, prof);
     const hasPlayerThread = !!npcPhonePlayerThread(name);
-    const scripts = NPC_PHONE_CHAT_SCRIPTS[prof.cat] || NPC_PHONE_CHAT_SCRIPTS.home;
+    const scripts = npcPhoneStyleScripts(_ps, prof.cat, name) || NPC_PHONE_CHAT_SCRIPTS[prof.cat] || NPC_PHONE_CHAT_SCRIPTS.home;
     const chatCount = hasPlayerThread ? 2 : 3;
     const chats = [];
     for (let i = 0; i < chatCount && i < people.length; i++) {
@@ -26575,7 +27619,7 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
       title: tpl(m[0]), text: tpl(m[1]),
       time: i === 0 ? ('今天 ' + fmtHM(now - 47 * 60000)) : i === 1 ? '昨天' : npcPhoneDateLabel(now - 4 * 86400000, now)
     }));
-    const mhLocal = npcPhoneMhaHints(name);
+    const mhLocal = _ps === 'mha' ? npcPhoneMhaHints(name) : null;
     if (mhLocal && mhLocal.memo) memo = mhLocal.memo.map((m, i) => ({ title: m[0], text: m[1], time: i === 0 ? '今天' : '昨天' })).concat(memo.slice(0, 1));
     const browser = npcPhoneTake(pool.browser, 3, seed, 11).map((b, i) => ({
       icon: b.i || '🔎', title: tpl(b.t), site: tpl(b.s), summary: tpl(b.b),
@@ -26586,7 +27630,7 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
       time: fmtWhen(now - ([18, 60 * 5 + 12, 60 * 22][i] || 3600) * 60000),
       unread: i === 0
     }));
-    const billPool = NPC_PHONE_BILLS[prof.cat] || NPC_PHONE_BILLS.home;
+    const billPool = npcPhoneStyleBills(_ps, prof.cat, name) || NPC_PHONE_BILLS[prof.cat] || NPC_PHONE_BILLS.home;
     const bills = npcPhoneTake(billPool, 4, seed, 7).map((b, i) => {
       const ts = now - ([42, 60 * 4 + 10, 60 * 9 + 35, 60 * 27][i] || 3600) * 60000;
       return { emoji: b[0], title: b[1], amount: b[2], time: fmtWhen(ts) };
@@ -26674,10 +27718,18 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
     const sch = (ctx && ctx.schedule) || '今天没什么特别安排';
     const mood = (ctx && ctx.mood) || '平静';
     const base = (ctx && ctx.text) ? ctx.text : ('你是「' + name + '」。');
-    const sys = base + '\n\n当前场景：有人正在看你自己的手机。请按你的真实生活和性格，补全这部手机里本来就有的内容。只输出一个 JSON 对象，不要 markdown、不要解释、不要写「好的」或任何多余文字。\n'
+    const _psLLM = npcPhoneStyleOf(name);
+    const _styleLLM = {
+      ancient: '这是古代世界：所有内容必须贴合古代生活，不要出现现代科技、现代网络用语、现代品牌/银行/支付/快递/外卖/手机之外的现代物品；用茶肆、书院、铺子、灯烛、文钱等词，称谓用古人习惯。',
+      fantasy: '这是奇幻世界：内容贴合旅店、集市、公会、药草、工坊、旧书等设定，不要出现现代科技、现代网络用语、现代品牌/银行/快递/外卖。',
+      scifi: '这是科幻世界：内容贴合站内、终端、补给站、舱室、信用点等设定，不要出现古代或现实中国生活模板与现代网络用语。',
+      japanese: '这是日系现代世界：日常贴近日式校园/街道/便利店/电车/商店街，不要出现中国特有的教务系统、班主任阿姨、外卖平台、招商银行、微信支付等中国模板；措辞自然简洁。',
+      mha: '这是《我的英雄学院》雄英世界观：按角色原作口吻和身份写，校园生活贴近雄英教室、训练场、食堂、小卖部、宿舍；不要出现中国校园模板（教务系统、班主任阿姨、外卖、微信支付等），不要用中文网络烂梗，不要突然撒娇卖萌。'
+    }[_psLLM] || '';
+    const sys = base + '\n\n' + (_styleLLM ? '【世界风格】' + _styleLLM + '\n' : '') + '当前场景：有人正在看你自己的手机。请按你的真实生活和性格，补全这部手机里本来就有的内容。只输出一个 JSON 对象，不要 markdown、不要解释、不要写「好的」或任何多余文字。\n'
       + '规则：\n'
       + '1. chats 里 me 是' + name + '本人，them 是对方；只写和这些人的聊天：' + (people || '身边的人') + '。不要写和玩家的聊天（那条会另外显示）。不要写群聊。\n'
-      + '2. 每个聊天 4~6 条消息，像真实微信一样短、口语、有来有回，不要长篇大论，不要每句都抒情。\n'
+      + '2. 每个聊天 4~6 条消息，像真实的聊天软件一样短、口语、有来有回，不要长篇大论，不要每句都抒情。\n'
       + '3. 内容围绕今天：' + sch + '；此刻：' + act + '；心情：' + mood + '。\n'
       + '4. 文案要具体、生活化，可以写工作/学习/店里的琐事，也可以有很小的情绪，但不要狗血、不要突然表白、不要提「AI」「模拟」「玩家查看」。\n'
       + '5. 不得编造真实明星、现实新闻、真实公司/银行/账号；金额只写小额日常消费；emoji 用 1 个。\n'
@@ -30599,6 +31651,10 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
       if (!/～|~|软|撒娇|温柔|黏|粘/.test(_ovS)) return String(reply || '');
     }
     if (typeof charRomanceOn === 'function' && !charRomanceOn()) return String(reply || '');
+    if (state && state.world) {
+      const _per = String((state.char && state.char.persona) || '');
+      if (/高冷|冷淡|暴躁|火爆|话少|寡言|内敛|傲娇/.test(_per) && !/软|撒娇|温柔|可爱|粘|黏/.test(_per)) return String(reply || '');
+    }
     const m = charMoodNow();
     let r = String(reply || '');
     if (!r) return r;
@@ -39272,7 +40328,9 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
     return city + '市区';
   }
   function cityWorldStyle(city, worldview) {
-    const s = String(city || '') + ' ' + String(worldview || '');
+    const raw = String(city || '') + ' ' + String(worldview || '');
+    // 先去掉“没有现代科技/没有古代”这类否定描述，避免把否定词当成世界风格
+    const s = raw.replace(/(?:没有|无|不含|并非|不是|非)[^，。；,.;\n]{0,10}?(?:现代科技|现代|古代|古风|江湖|仙侠|修真|宫廷|武侠|魔法|科幻|赛博|星际)[^，。；,.;\n]{0,8}/g, '');
     if (/西幻|魔法|中世纪|城堡|王国|精灵|骑士|剑与魔法|龙与地下城/.test(s)) return 'fantasy';
     if (/古风|古代|王朝|江湖|仙侠|修真|宫廷|武侠|长安|临安/.test(s)) return 'ancient';
     if (/赛博|未来|科幻|星际|太空|机甲|废土/.test(s)) return 'scifi';
