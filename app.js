@@ -3343,7 +3343,17 @@
     const _voicePool = (state && state.world)
       ? ['刚才想你了，就发条语音。', '我这边下雨了，你那边呢？', '记得吃饭呀，别又忙忘了。', '今天遇到件挺开心的事，想第一个告诉你。', '晚安，做个好梦。']
       : ['刚才想你了，就发条语音。', '我这边下雨了，你那边呢？', '记得吃饭呀，别又忙忘了。', '今天画了张挺满意的图，想第一个给你看。', '晚安，做个好梦。'];
-    if (Math.random() < 0.1) sendCharVoice(pick(_voicePool));
+    if (Math.random() < 0.1) {
+      (async () => {
+        try {
+          const _customW = !!(state && state.world);
+          let line = '';
+          if (state.settings && state.settings.useLLM) line = await npcThink(state.char.name, `现在是${fmtHM(state.clock)}，你想主动给玩家发一条语音消息`, { user: '请以你的身份写一句语音里说的话（10~25字，口语，必须符合你的性格、年龄、世界观和当下状态；不要温柔套话，不要不符合人设的台词）。只输出这句话。', maxTokens: 50 });
+          if (!line && !_customW) line = pick(_voicePool);
+          if (line) sendCharVoice(line);
+        } catch (e) {}
+      })();
+    }
     if (Math.random() < 0.14) askPlayerFact();
     if (rr.upset >= 55 && state.charSulkDay !== day && Math.random() < 0.5) {
       state.charSulkDay = day;
@@ -42054,9 +42064,34 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
     let chance = rel >= 66 ? 0.34 : rel >= 40 ? 0.22 : 0.1;
     if (Math.random() > chance) return;
     r3.lastShare['c_char'] = day;
-    if (Math.random() < 0.22) { pushCharVoice(pick(R3_CHAR_VOICES)); return; }
-    const sh = pick(R3_CHAR_SHARES);
-    pushCharImage(sh.grad, sh.emoji, sh.caption);
+    (async () => {
+      try {
+        const _useLLM = !!(state.settings && state.settings.useLLM);
+        const _customW = !!(state && state.world);
+        if (Math.random() < 0.22) {
+          let line = '';
+          if (_useLLM) line = await npcThink(state.char.name, '你想主动给玩家发一条语音消息，分享此刻的日常', { user: '请以你的身份写一句语音里说的话（10~25字，口语，贴合你的性格、年龄、世界观和现在正在做的事，不要套话）。只输出这句话。', maxTokens: 50 });
+          if (!line && !_customW) line = pick(R3_CHAR_VOICES);
+          if (line) pushCharVoice(line);
+          return;
+        }
+        const sh = pick(R3_CHAR_SHARES);
+        let cap = sh.caption, emoji = sh.emoji, grad = sh.grad;
+        if (_useLLM && (_customW || Math.random() < 0.5)) {
+          try {
+            const cx = buildNpcContext(state.char.name);
+            const sys = `${cx ? cx.text : ''}\n现在 ${fmtHM(state.clock)}，你想给玩家发一张随手拍的照片分享此刻的日常。只输出 JSON：{"emoji":"一个贴合照片的 emoji","caption":"配文10~25字，口语，必须符合你的性格、年龄和世界观，不要画稿/小柚等设定外内容","grad":"warm|cool|pink|green 四选一"}`;
+            const raw = await llmComplete(sys, '写照片和配文', 90);
+            const d = parseJsonLoose(raw) || {};
+            if (d.caption) cap = String(d.caption).slice(0, 40);
+            if (d.emoji) emoji = String(d.emoji).slice(0, 4);
+            if (d.grad) grad = ({ warm: 'linear-gradient(135deg,#ffd6a5,#ff9a76)', cool: 'linear-gradient(135deg,#a1c4fd,#c2e9fb)', pink: 'linear-gradient(135deg,#fbc2eb,#a6c1ee)', green: 'linear-gradient(135deg,#d4fc79,#96e6a1)' })[String(d.grad)] || sh.grad;
+          } catch (e) {}
+        }
+        if (_customW && !_useLLM) { /* 无模型的自定义世界不发固定画师图 */ return; }
+        pushCharImage(grad, emoji, cap);
+      } catch (e) {}
+    })();
   }
   function round3ContactShares(hour) {
     if (state.poweredOff) return;
@@ -42084,7 +42119,15 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
       r3.lastShare[c.id] = day;
       shareSent += 1;
       if (Math.random() < 0.2) {
-        notifyContactVoice(c, pick(R3_CONTACT_VOICES[c.id] || R3_GENERIC_VOICE), delayMs(1200, 4000));
+        (async () => {
+          try {
+            const _customW = !!(state && state.world);
+            let line = '';
+            if (state.settings && state.settings.useLLM) line = await npcThink(c.name, `你想主动给玩家发一条语音消息`, { user: '请以你的身份写一句语音里说的话（10~25字，口语，贴合你的性格、身份和现在正在做的事，不要套话）。只输出这句话。', maxTokens: 50 });
+            if (!line && !_customW) line = pick(R3_CONTACT_VOICES[c.id] || R3_GENERIC_VOICE);
+            if (line) notifyContactVoice(c, line, delayMs(1200, 4000));
+          } catch (e) {}
+        })();
         return;
       }
       const _isDefShare = !R3_CONTACT_SHARES[c.id];
