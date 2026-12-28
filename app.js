@@ -6691,6 +6691,7 @@
     }
     const data = await res.json();
     let text = stripActions(String(data.content || ''));
+    if (!text && (maxTokens || 500) < 400) return llmComplete(system, user, 900, opts);
     if (!text) throw new Error('empty');
     if (typeof sanitizeWorldText === 'function') text = sanitizeWorldText(text);
     return text;
@@ -7399,7 +7400,8 @@
     videoCall.transcript = [];
     ov.classList.remove('hidden');
     const setSub = () => {
-      if (isCustomWorld(state)) {
+      const _aiOn = !!(state.settings && state.settings.useLLM);
+      if (isCustomWorld(state) || _aiOn) {
         const desc = isChar
           ? [`${name}那边的镜头晃了一下。`, `${name}往镜头前靠近了些。`, '画面安静了一小会儿。']
           : [`${name}把镜头稳住了。`, '画面那头安静了一会儿。'];
@@ -7427,7 +7429,7 @@
       const vin0 = $('#vc-input'); if (vin0) vin0.value = '';
       const vcr1 = $('#vc-input-row'); if (vcr1) vcr1.style.display = 'flex';
       pushFeedLine('vc-feed', '视频接通了。', 'sys');
-      if (isCustomWorld(state)) {
+      if (isCustomWorld(state) || (state.settings && state.settings.useLLM)) {
         setTimeout(() => {
           if (videoCall && videoCall.connected && videoCall.name === name) vcAiReact('[动作] 视频刚刚接通，你先自然地开口说第一句', { kind: 'open' });
         }, delayMs(700, 1500));
@@ -7445,7 +7447,7 @@
           videoCall.nextAmbientTs = Date.now() + delayMs(25000, 50000);
           if (!videoCall.lastTalkAt || Date.now() - videoCall.lastTalkAt > 10000) {
             videoCall.lastTalkAt = Date.now();
-            if (isCustomWorld(state)) {
+            if (isCustomWorld(state) || (state.settings && state.settings.useLLM)) {
               vcAiReact('[动作] 视频里安静了一会儿，对方看着镜头，自然找句话或问一句', { kind: 'idle' });
             } else {
               pushFeedLine('vc-feed', isChar
@@ -7466,7 +7468,9 @@
     setTimeout(async () => {
       if (!videoCall || !videoCall.connected || videoCall.name !== name) return;
       let reply = '';
-      try { reply = await callLLMReply(isChar, name, hint, { history: videoCall.transcript || [], mode: 'video', kind: _kind }); } catch (e) {}
+      try {
+        if (state.settings && state.settings.useLLM) reply = await callLLMReply(isChar, name, hint, { history: videoCall.transcript || [], mode: 'video', kind: _kind });
+      } catch (e) { console.warn('[video-call LLM]', e); }
       if (!reply) reply = callLocalLine(name, _kind, isChar, 'video');
       if (!videoCall || !videoCall.connected || videoCall.name !== name) return;
       pushFeedLine('vc-feed', reply, 'them');
@@ -20841,9 +20845,9 @@ ${_relBriefG ? `\n群友之间的关系与记忆（可自然参考，绝不要�
         const _mod = cx.mode === 'video' ? '打视频电话' : '通电话';
         sys = `${_pcx ? _pcx.text : ('你是' + name + '。')}\n你正在和${state.player.name}${_mod}，请用口语、简短（10到25字）地回应，只输出你说的话，不要动作、神态或括号描写。${hist ? '\n通话记录：\n' + hist : ''}`;
       }
-      const t = await llmComplete(sys, !text ? '请先开口说第一句。' : (/^\[动作\]/.test(text) ? text : `${cx.mode === 'video' ? '视频里' : '电话里'}对方说：${text}`), 120);
+      const t = await llmComplete(sys, !text ? '请先开口说第一句。' : (/^\[动作\]/.test(text) ? text : `${cx.mode === 'video' ? '视频里' : '电话里'}对方说：${text}`), 220);
       if (t) return sanitizeWorldText(npcTrimPhrase(name, stripActions(t)));
-    } catch (e) {}
+    } catch (e) { console.warn('[callLLMReply]', e); }
     if (cx.role) {
       if (/快递|外卖/.test(cx.role + cx.intent)) return pick(['好的，那我放门口/驿站了，您记得拿。', '行，那我一会儿再送一趟。', '好的，知道了，谢谢您。']);
       if (/推销|销售|中介|保险|贷款/.test(cx.role + cx.intent)) return pick(['好的，那我不打扰您了，有需要再联系。', '理解的，那祝您生活愉快。']);
@@ -20933,7 +20937,7 @@ ${_relBriefG ? `\n群友之间的关系与记忆（可自然参考，绝不要�
         if (!callState || !callState.answered || callState.ended) return;
         const _nm = callState.name, _ic = callState.isChar;
         let _open = '';
-        if (isCustomWorld(state)) { try { _open = await callLLMReply(_ic, _nm, '', { mode: 'voice', kind: 'open' }); } catch (e) {} }
+        if (isCustomWorld(state) || (state.settings && state.settings.useLLM)) { try { _open = await callLLMReply(_ic, _nm, '', { mode: 'voice', kind: 'open' }); } catch (e) { console.warn('[voice-call LLM]', e); } }
         if (!callState || !callState.answered || callState.ended || callState.name !== _nm) return;
         pushFeedLine('call-feed', _open || callLocalLine(_nm, 'open', _ic, 'voice'), 'them');
       }, delayMs(500, 1200));
@@ -20949,7 +20953,7 @@ ${_relBriefG ? `\n群友之间的关系与记忆（可自然参考，绝不要�
         callState.nextAmbientTs = Date.now() + delayMs(25000, 50000);
         if (!callState.lastTalkAt || Date.now() - callState.lastTalkAt > 10000) {
           callState.lastTalkAt = Date.now();
-          if (isCustomWorld(state)) {
+          if (isCustomWorld(state) || (state.settings && state.settings.useLLM)) {
             const _nm = callState.name, _ic = callState.isChar;
             callLLMReply(_ic, _nm, '[动作] 电话里安静了一会儿，对方自然找句话或问一句', { history: callState.transcript || [], mode: 'voice', kind: 'idle' }).then(reply => {
               if (!callState || callState.ended || !callState.answered || callState.name !== _nm) return;
