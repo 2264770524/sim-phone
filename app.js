@@ -3283,24 +3283,42 @@
     return Math.round((t - today) / 86400000);
   }
   function askPlayerFact() {
-    const p = state.player || {};
-    if (!state.askedFacts) state.askedFacts = {};
-    const pool = [];
-    if (p.hometown && !state.askedFacts.hometown) pool.push(['hometown', pick([`对了，你老家是${p.hometown}的吧？那边现在冷不冷？`, `你${p.hometown}老家的，冬天是不是比这边冷很多？`])]);
-    if (p.identity && !state.askedFacts.identity) pool.push(['identity', pick([`你做${p.identity}的，平时是不是也这么忙？`, `${p.identity}……那你平时会不会也很累呀。`])]);
-    if (p.age && !state.askedFacts.age) pool.push(['age', `你今年${p.age}岁吧，我记得的。`]);
-    if (Array.isArray(p.family) && p.family.length && !state.askedFacts.family) {
-      const f = p.family[0];
-      pool.push(['family', `对了，你${f.relation}最近还好吗？你之前提过的。`]);
-    }
-    if (p.birthday && !state.askedFacts.birthday) pool.push(['birthday', `你生日是 ${p.birthday} 对不对？我偷偷记下来了。`]);
-    if (!pool.length) return false;
-    const it = pick(pool);
-    state.askedFacts[it[0]] = true;
-    pushAssistant(it[1]);
-    toast(`${state.char.name} 发来了一条消息`, 2200);
-    return true;
+    try {
+      const p = state.player || {};
+      if (!state.askedFacts) state.askedFacts = {};
+      const isMha = (function () { try { return !!(typeof mhaVoiceOf === 'function' && mhaVoiceOf(state.char.name) && !mhaSoftAllowed(state.char.name)); } catch (e) { return false; } })();
+      const customW = !!(state && state.world);
+      const pool = [];
+      if (p.hometown && !state.askedFacts.hometown) pool.push(['hometown', { fact: `玩家的老家是${p.hometown}`, fb: pick([`对了，你老家是${p.hometown}的吧？那边现在冷不冷？`, `你${p.hometown}老家的，冬天是不是比这边冷很多？`]) }]);
+      if (p.identity && !state.askedFacts.identity) pool.push(['identity', { fact: `玩家的身份：${p.identity}`, fb: pick([`你做${p.identity}的，平时是不是也这么忙？`, `你是${p.identity}啊……平时会不会很累。`]) }]);
+      if (p.age && !state.askedFacts.age) pool.push(['age', { fact: `玩家今年 ${p.age} 岁`, fb: `你今年${p.age}岁吧，我记得的。` }]);
+      if (Array.isArray(p.family) && p.family.length && !state.askedFacts.family) {
+        const f = p.family[0];
+        pool.push(['family', { fact: `玩家的${f.relation}（家人）还在，之前提过`, fb: `对了，你${f.relation}最近还好吗？你之前提过的。` }]);
+      }
+      if (p.birthday && !state.askedFacts.birthday) pool.push(['birthday', { fact: `玩家的生日是 ${p.birthday}`, fb: `你生日是 ${p.birthday} 对不对？我偷偷记下来了。` }]);
+      if (!pool.length) return false;
+      const it = pick(pool);
+      state.askedFacts[it[0]] = true;
+      const fact = it[1] && it[1].fact ? it[1].fact : String(it[1]);
+      const fb = it[1] && it[1].fb ? it[1].fb : '';
+      const useAI = !!(state.settings && state.settings.useLLM);
+      if (useAI) {
+        (async () => {
+          try {
+            const line = await npcThink(state.char.name, `你想起关于玩家的一件事（${fact}），想顺口提一句或问一句`, { user: `请以你的身份自然地提起或询问这件事（10~30字，口语，必须完全符合你的性格、年龄和说话风格：${isMha ? '嘴硬、直接、凶一点，绝不温柔关心腔，绝不原样念出资料' : '不要客服腔，不要原样复述资料'}）。只输出这句话。`, maxTokens: 60 });
+            if (line) { pushAssistant(line); toast(`${state.char.name} 发来了一条消息`, 2200); }
+            else if (!customW && !isMha && fb) { pushAssistant(fb); toast(`${state.char.name} 发来了一条消息`, 2200); }
+          } catch (e) {}
+        })();
+      } else if (!customW && !isMha && fb) {
+        pushAssistant(fb);
+        toast(`${state.char.name} 发来了一条消息`, 2200);
+      }
+      return true;
+    } catch (e) { return false; }
   }
+
   const CHAR_SULK_POSTS = [
     ['有些人不用等，等也等不来消息。', 'linear-gradient(135deg,#c7d2fe,#a5b4fc)', '🌧️'],
     ['手机放在手边，一天都没响。', 'linear-gradient(135deg,#e0e7ff,#c7d2fe)', '📱'],
@@ -32550,9 +32568,12 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
     if (l.awayUntil && state.clock >= l.awayUntil) {
       l.awayUntil = 0; l.awayReason = '';
       if (!activitySleeping() && Math.random() < 0.6) {
-        setTimeout(() => {
+        setTimeout(async () => {
           if (state.poweredOff || activitySleeping()) return;
-          pushAssistant(pick(['我回来啦～', '刚到家，累是累但心情还不错。', '出门一趟回来，感觉好多了。']));
+          let _line = '';
+          try { if (state.settings && state.settings.useLLM) _line = await npcThink(state.char.name, '你刚出门回来，想发一句微信告诉玩家你回来了', { user: '请以你的身份写一句刚回来的话（8~20字，口语，符合你的性格和世界观，不要软萌腔）。只输出这句话。', maxTokens: 40 }); } catch (e) {}
+          if (!_line && !(state && state.world)) _line = pick(['我回来啦～', '刚到家，累是累但心情还不错。', '出门一趟回来，感觉好多了。']);
+          if (_line) pushAssistant(_line);
           toast(`${state.char.name} 发来了一条消息`, 2200);
         }, 500);
       }
@@ -40161,6 +40182,15 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
     if (ts <= state.clock + 5 * 60000) { const d2 = new Date(ts); d2.setDate(d2.getDate() + 1); ts = d2.getTime(); }
     return ts;
   }
+  async function apptSaySmart(c, scene, userPrompt, fb, delay) {
+    try {
+      const nm = (c && c.name) || (state.char && state.char.name) || '';
+      let line = '';
+      try { if (state.settings && state.settings.useLLM) line = await npcThink(nm, scene, { user: userPrompt, maxTokens: 60 }); } catch (e) {}
+      if (!line && !(state && state.world)) line = pick(fb || ['……']);
+      if (line) apptSay(c, line, delay || 0);
+    } catch (e) { if (!(state && state.world)) apptSay(c, pick(fb || ['……']), delay || 0); }
+  }
   function apptSay(c, text, delay) {
     if (!c) { try { toast(text, 2400); } catch (e) {} return; }
     if (c.isChar || c.id === 'c_char' || (state.char && c.name === state.char.name)) {
@@ -40286,14 +40316,14 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
       if (!p.reminded && p.dueTs - now <= 30 * 60000 && p.dueTs - now > 0) {
         p.reminded = true;
         pushPhoneNotif('life', '快到见面时间了', `你和${p.withName}约了${promiseTimeLabel(p.dueTs)}在${p.placeName}见，别忘了。`, '生活');
-        apptSay(c, r2pick([`我差不多出门了，${promiseTimeLabel(p.dueTs)}在${p.placeName}见。`, `别忘了我们约的${p.placeName}，我先往那边走了。`]), 1200);
+        apptSaySmart(c, '你和玩家约好了见面，现在快到时间了', `你和${state.player.name}约了${promiseTimeLabel(p.dueTs)}在${p.placeName}见面，现在快到了，请以你的身份发一条微信提醒（10~25字，口语，符合你的性格，不要通用客服提醒）。`, [`我差不多出门了，${promiseTimeLabel(p.dueTs)}在${p.placeName}见。`, `别忘了我们约的${p.placeName}，我先往那边走了。`], 1200);
         saveState();
       }
       if (now > p.dueTs + 35 * 60000) {
         p.status = 'missed'; p.doneTs = now;
         apptAdjust(c, 24);
         addMemoryEvent(`放了${p.withName}鸽子，没去${p.placeName}赴约`);
-        apptSay(c, r2pick([`我在${p.placeName}等了快半小时……你是不是忘了？`, `${p.placeName}这边风好大，我先走了。下次约之前想清楚吧。`, `已读不回，人也不来。行吧，我自己回去了。`]), 300);
+        apptSaySmart(c, '你和玩家约好了见面，但对方没来，你等了半小时', `你在${p.placeName}等了快半小时，${state.player.name}没来也没消息。请以你的身份发一句微信（10~30字，口语，符合你的性格，可以生气/冷淡/嘴硬，不要温柔体贴）。`, [`我在${p.placeName}等了快半小时……你是不是忘了？`, `${p.placeName}这边风好大，我先走了。下次约之前想清楚吧。`, `已读不回，人也不来。行吧，我自己回去了。`], 300);
         pushPhoneNotif('life', '见面失约', `${p.withName}在${p.placeName}没等到你，先走了。`, '生活');
         toast(`💧 ${p.withName}在${p.placeName}没等到你，先走了`, 3200);
         try { renderPromiseCard(); } catch (e) {}
