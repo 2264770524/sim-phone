@@ -27511,11 +27511,140 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
       settings: { model: '小手机 X1', system: 'SimOS 1.1', storage: '128G · 已用 ' + (42 + (seed2 % 36)) + 'G', theme: NPC_PHONE_THEME_NAMES[themeIdx % NPC_PHONE_THEME_NAMES.length] || '默认主题', user: name, days: totalDays }
     };
   }
+
+  /* ===== NPC 手机备忘录：玩家身份/关系感知 + NPC 自己口吻的重写 ===== */
+  function npcPhonePlayerInfo(name) {
+    try {
+      const p = state.player || {};
+      const pname = String(p.name || '').trim() || '你';
+      const identity = String(p.identity || p.job || '').trim();
+      const c = (state.contacts || []).find(x => x && x.name === name);
+      const rel = String((c && c.relation) || '').trim();
+      return { name: pname, identity, rel };
+    } catch (e) { return { name: '你', identity: '', rel: '' }; }
+  }
+  function npcPhoneRoleWord(name) {
+    try {
+      const info = npcPhonePlayerInfo(name);
+      const rel = info.rel || '';
+      const g = String((state.player && state.player.gender) || '');
+      const younger = /女|妹/.test(g) ? '妹妹' : (/男|弟/.test(g) ? '弟弟' : '晚辈');
+      const older = /女|妹/.test(g) ? '姐姐' : (/男|弟/.test(g) ? '哥哥' : '兄长');
+      if (/老师|班主任|导师|师父|教练|先生/.test(rel)) return '学生';
+      if (/同学|同窗|同桌|同班/.test(rel)) return '同学';
+      if (/姐姐|哥哥/.test(rel)) return younger;
+      if (/妹妹|弟弟/.test(rel)) return older;
+      if (/邻居|街坊/.test(rel)) return '邻居';
+      if (/同事/.test(rel)) return '同事';
+      if (/朋友|好友|死党/.test(rel)) return '朋友';
+      if (/恋人|男朋友|女朋友|对象|伴侣/.test(rel)) return '对象';
+      if (/学生|徒弟|学徒/.test(rel)) return '学生';
+    } catch (e) {}
+    return '';
+  }
+  function npcPhonePlayerMemoEntry(name, prof) {
+    try {
+      const info = npcPhonePlayerInfo(name);
+      const pn = info.name;
+      if (!pn || pn === '你') return null;
+      const rel = info.rel || '';
+      let relScore = 50;
+      try { relScore = Number(npcRelationToPlayer(name)); } catch (e) {}
+      if (/陌生|路人|刚认识|不熟/.test(rel) && !(relScore >= 45)) return null;
+      if (relScore < 25) return null;
+      const idt = (info.identity || '') + ' ' + String((state.player && state.player.job) || '');
+      const isStudent = /学生|书院|学堂|私塾|学院|高中|大学|雄英|英雄科/.test(idt);
+      const isHero = /雄英|英雄科|职业英雄/.test(idt);
+      const isWorker = /维修员|工程师|职员|上班|员工|店员|伙计|掌柜|冒险者|佣兵|医生|护士|教师|守卫|猎人|咖啡|奶茶/.test(idt);
+      const isTeacher = /老师|班主任|导师|师父|教练/.test(rel);
+      const isFamily = /爸|妈|母亲|父亲|父母|父|母|姐|哥|弟|妹|爷|奶|叔|姨|舅|姑|家人/.test(rel);
+      const isClassmate = /同学|同窗|同桌|同班/.test(rel);
+      const _ps = npcPhoneStyleOf(name);
+      let title = pn + '的事', text = '';
+      if (_ps === 'mha' && name === '爆豪胜己') {
+        title = '明天的事'; text = '训练场，别迟到。' + pn + '要是拖后腿，直接说。';
+      } else if (_ps === 'mha' && name === '绿谷出久') {
+        title = '明天的事'; text = '放学前和' + pn + '对一下训练笔记，别忘了。';
+      } else if (_ps === 'mha' && name === '轰焦冻') {
+        title = '明天的事'; text = '明天训练，顺便问问' + pn + '来不来。';
+      } else if (_ps === 'mha' && name === '切岛锐儿郎') {
+        title = '明天的事'; text = '明天和' + pn + '一起训练！别迟到。';
+      } else if (_ps === 'ancient') {
+        if (isTeacher) { title = pn + '的功课'; text = '明日课前问问' + pn + '书背得怎么样，不懂的地方再讲一遍。'; }
+        else if (isFamily) { title = '家里的事'; if (isStudent) text = '明日' + pn + '还要去书院，早点把饭热上，别误了时辰。'; else text = pn + '说近日要回来一趟，记得多备些菜。'; }
+        else if (isClassmate) { title = '同窗的事'; text = '约了' + pn + '明日下学后一道去书肆，别忘了时辰。'; }
+        else if (isStudent) { title = '约' + pn; text = '约了' + pn + '明日一同温书，别迟到。'; }
+        else if (isWorker) { title = '交班提醒'; text = '明日交班时提醒' + pn + '把账目再对一遍。'; }
+        else { title = '约' + pn; text = '答应了和' + pn + '去街口走走，别忘了。'; }
+      } else if (_ps === 'fantasy') {
+        if (isTeacher) { title = pn + '的功课'; text = '明日问问' + pn + '基础术式练得怎么样了。'; }
+        else if (isFamily) { title = '家里的事'; if (isStudent) text = '明日' + pn + '还要去学堂，记得早点叫他起来。'; else text = pn + '说这两天回来，记得多备点吃的。'; }
+        else if (isClassmate) { title = '约' + pn; text = '约了' + pn + '下学后去集市看看新到的材料。'; }
+        else if (isStudent) { title = '约' + pn; text = '约了' + pn + '明日一同练基础术式，别迟到。'; }
+        else if (isWorker) { title = '委托提醒'; text = '明天出工前提醒' + pn + '把行囊再检查一遍。'; }
+        else { title = '约' + pn; text = '答应了和' + pn + '去集市转转，别忘了。'; }
+      } else if (_ps === 'scifi') {
+        if (isTeacher) { title = pn + '的课业'; text = '明天问问' + pn + '的课业和训练进度。'; }
+        else if (isFamily) { title = '家里的事'; if (isStudent) text = pn + '明天还有课，记得早点叫他起来。'; else text = pn + '说这两天回舱室吃饭，记得多备点。'; }
+        else if (isStudent || isClassmate) { title = pn + '的事'; text = '记得和' + pn + '对一下明天要交的作业。'; }
+        else if (isWorker) { title = '交班提醒'; text = '明天交班时提醒' + pn + '把设备再检查一遍，别漏项。'; }
+        else { title = '约' + pn; text = '答应了和' + pn + '去观景台坐一会儿，别忘了。'; }
+      } else if (_ps === 'mha' || _ps === 'japanese') {
+        if (isTeacher) { title = '找' + pn + '谈谈'; text = '明天找' + pn + '问问最近' + (isHero ? '训练' : '功课') + '怎么样，别拖太久。'; }
+        else if (isFamily) { title = '家里的事'; if (isStudent || isHero) text = pn + '明天还有' + (isHero ? '训练' : '课') + '，早上别叫他睡过头。'; else text = pn + '说周末回来，记得多买点菜。'; }
+        else if (isHero || isStudent) { title = '明天的事'; text = '放学前提醒' + pn + '一起对一下' + (isHero ? '训练' : '作业') + '，别落下。'; }
+        else if (isWorker) { title = '明天的事'; text = '明天出门前提醒' + pn + '把要带的东西收好。'; }
+        else { title = '约' + pn; text = '周末约了' + pn + '一起出去逛逛，别忘了。'; }
+      } else {
+        if (isTeacher) { title = '找' + pn + '谈谈'; text = '明天找个时间问问' + pn + '最近的功课。'; }
+        else if (isFamily) { title = '家里的事'; if (isStudent) text = pn + '明天还有课，早上别叫他睡过头。'; else text = pn + '说周末回来吃饭，记得多买点菜。'; }
+        else if (isClassmate || isStudent) { title = '明天的作业'; text = '记得和' + pn + '对一下明天要交的作业。'; }
+        else if (isWorker) { title = '明天的事'; text = '明天提醒' + pn + '把要交的东西带上。'; }
+        else { title = '约' + pn; text = '答应了周末和' + pn + '出去走走，别忘了。'; }
+      }
+      return { title, text, time: '今天 ' + fmtHM(nowMinusSafe(31 * 60000)) };
+    } catch (e) { return null; }
+  }
+  function nowMinusSafe(ms) { try { return state.clock - (ms || 0); } catch (e) { return Date.now() - (ms || 0); } }
+  function npcPhoneEchoRewrite(name, raw) {
+    let s = String(raw || '').trim();
+    if (!s) return '';
+    const info = npcPhonePlayerInfo(name);
+    const pn = info.name || '你';
+    // 先把系统日志式的“玩家……”改成 NPC 自己会写下来的口吻
+    s = s.replace(/^玩家在微信说[:：]\s*/, '和' + pn + '聊微信，' + pn + '说：');
+    s = s.replace(/^玩家在(小红书|微博)说[:：]\s*/, '和' + pn + '在$1上聊了几句：');
+    s = s.replace(/^看到玩家发的微博[:：]\s*/, '刷到' + pn + '发的微博：');
+    s = s.replace(/^看到玩家发的小红书笔记[:：]\s*/, '刷到' + pn + '发的小红书：');
+    s = s.replace(/^看到玩家的朋友圈[:：]\s*/, '看到' + pn + '发的朋友圈：');
+    s = s.replace(/^知道了玩家在(.+?)的账号/, '知道' + pn + '在$1的账号了');
+    s = s.replace(/^玩家在(.+?)偶遇了自己$/, '在$1碰到了' + pn);
+    s = s.replace(/^在(.+?)偶遇了玩家$/, '在$1碰到了' + pn);
+    s = s.replace(/^玩家夸了/, '听' + pn + '夸了');
+    s = s.replace(/^听玩家提起/, '听' + pn + '提起');
+    s = s.replace(/^听玩家说了/, '听' + pn + '说了');
+    s = s.replace(/^和玩家(视频通话|语音通话)/, '和' + pn + '$1');
+    s = s.replace(/玩家吃掉了你送的/, pn + '吃了我送的');
+    s = s.replace(/玩家把你设为/, pn + '把我设为');
+    s = s.replace(/^你送了玩家/, '我送了' + pn);
+    s = s.replace(/^你送给玩家/, '我送给' + pn);
+    s = s.replace(/^你给玩家/, '我给' + pn);
+    s = s.replace(/玩家收下了/g, pn + '收下了');
+    s = s.replace(/玩家来店里/g, pn + '来店里');
+    s = s.replace(/去玩家家里/g, '去' + pn + '家里');
+    s = s.replace(/去玩家家/g, '去' + pn + '家');
+    s = s.replace(/收到玩家/g, '收到' + pn);
+    s = s.replace(/玩家/g, pn);
+    // 个别记忆原文里用“你”自称 NPC，改回第一人称
+    s = s.replace(/^你(送了|送给|给|收到|说|发)/, '我$1');
+    s = s.replace(/^和玩家/, '和' + pn);
+    return s.replace(/\s+/g, ' ').trim();
+  }
   function npcPhoneEchoes(name) {
     const out = [];
     const seen = {};
     const add = (text, day, source) => {
-      const t = String(text || '').replace(/\s+/g, ' ').trim().slice(0, 86);
+      const t = npcPhoneEchoRewrite(name, text).slice(0, 86);
       if (!t || seen[t]) return;
       seen[t] = 1; out.push({ text: t, day: day || '', source: source || 'note' });
     };
@@ -27621,6 +27750,8 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
     }));
     const mhLocal = _ps === 'mha' ? npcPhoneMhaHints(name) : null;
     if (mhLocal && mhLocal.memo) memo = mhLocal.memo.map((m, i) => ({ title: m[0], text: m[1], time: i === 0 ? '今天' : '昨天' })).concat(memo.slice(0, 1));
+    const _playerMemo = npcPhonePlayerMemoEntry(name, prof);
+    if (_playerMemo) memo = [_playerMemo].concat(memo.filter(x => x && x.title !== _playerMemo.title)).slice(0, 3);
     const browser = npcPhoneTake(pool.browser, 3, seed, 11).map((b, i) => ({
       icon: b.i || '🔎', title: tpl(b.t), site: tpl(b.s), summary: tpl(b.b),
       time: b.tm || (i === 0 ? '今天' : i === 1 ? '昨天' : '前天')
@@ -27717,8 +27848,12 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
     const act = (ctx && ctx.activity) || '做手边的事';
     const sch = (ctx && ctx.schedule) || '今天没什么特别安排';
     const mood = (ctx && ctx.mood) || '平静';
-    const base = (ctx && ctx.text) ? ctx.text : ('你是「' + name + '」。');
+    const _rawBase = (ctx && ctx.text) ? ctx.text : ('你是「' + name + '」。');
+    const _pnBase = String((state.player && state.player.name) || '').trim();
+    const base = _pnBase ? _rawBase.replace(/玩家/g, _pnBase) : _rawBase;
     const _psLLM = npcPhoneStyleOf(name);
+    const _plLLM = npcPhonePlayerInfo(name);
+    const _plRoleLLM = npcPhoneRoleWord(name);
     const _styleLLM = {
       ancient: '这是古代世界：所有内容必须贴合古代生活，不要出现现代科技、现代网络用语、现代品牌/银行/支付/快递/外卖/手机之外的现代物品；用茶肆、书院、铺子、灯烛、文钱等词，称谓用古人习惯。',
       fantasy: '这是奇幻世界：内容贴合旅店、集市、公会、药草、工坊、旧书等设定，不要出现现代科技、现代网络用语、现代品牌/银行/快递/外卖。',
@@ -27726,15 +27861,21 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
       japanese: '这是日系现代世界：日常贴近日式校园/街道/便利店/电车/商店街，不要出现中国特有的教务系统、班主任阿姨、外卖平台、招商银行、微信支付等中国模板；措辞自然简洁。',
       mha: '这是《我的英雄学院》雄英世界观：按角色原作口吻和身份写，校园生活贴近雄英教室、训练场、食堂、小卖部、宿舍；不要出现中国校园模板（教务系统、班主任阿姨、外卖、微信支付等），不要用中文网络烂梗，不要突然撒娇卖萌。'
     }[_psLLM] || '';
-    const sys = base + '\n\n' + (_styleLLM ? '【世界风格】' + _styleLLM + '\n' : '') + '当前场景：有人正在看你自己的手机。请按你的真实生活和性格，补全这部手机里本来就有的内容。只输出一个 JSON 对象，不要 markdown、不要解释、不要写「好的」或任何多余文字。\n'
+    const _plBrief = '【关于玩家】玩家在这个世界叫「' + _plLLM.name + '」'
+      + (_plLLM.identity ? '，扮演的身份是「' + _plLLM.identity + '」' : '')
+      + (_plLLM.rel ? '，你和TA的关系是「' + _plLLM.rel + '」' : '')
+      + (_plRoleLLM ? '，可以自然称呼TA为「' + _plRoleLLM + '」' : '')
+      + '。生成的所有内容里都不要写「玩家」这两个字；提到TA时用名字或符合关系的称呼。备忘录 memo 要像你自己会写的私人备忘：贴合你的性格、职业和今天的生活，可以写待办、随手记、答应TA的事或要提醒TA的事，但不要每条都围着TA转，也不要把「TA在微信说了什么」这种系统记录当成备忘；写TA时要符合TA在这个世界的身份和你们的实际关系，不要写成旁观者记录TA的流水账。\n';
+    const sys = base + '\n\n' + (_styleLLM ? '【世界风格】' + _styleLLM + '\n' : '') + _plBrief + '当前场景：有人正在看你自己的手机。请按你的真实生活和性格，补全这部手机里本来就有的内容。只输出一个 JSON 对象，不要 markdown、不要解释、不要写「好的」或任何多余文字。\n'
       + '规则：\n'
       + '1. chats 里 me 是' + name + '本人，them 是对方；只写和这些人的聊天：' + (people || '身边的人') + '。不要写和玩家的聊天（那条会另外显示）。不要写群聊。\n'
       + '2. 每个聊天 4~6 条消息，像真实的聊天软件一样短、口语、有来有回，不要长篇大论，不要每句都抒情。\n'
       + '3. 内容围绕今天：' + sch + '；此刻：' + act + '；心情：' + mood + '。\n'
-      + '4. 文案要具体、生活化，可以写工作/学习/店里的琐事，也可以有很小的情绪，但不要狗血、不要突然表白、不要提「AI」「模拟」「玩家查看」。\n'
+      + '4. 文案要具体、生活化，可以写工作/学习/店里的琐事，也可以有很小的情绪，但不要狗血、不要突然表白、不要提「AI」「模拟」「玩家」「玩家查看」；提到玩家时只写名字或关系称呼，正文里绝不出现「玩家」两个字。\n'
+      + '4.1. memo（备忘录）2~3条必须是这个NPC自己手机里的私人备忘，按TA的性格、职业、处境和与' + _plLLM.name + '的关系来写；' + _plLLM.name + '在本世界扮演「' + (_plLLM.identity || '普通人') + '」，写TA时要贴合这个身份（学生生活、工作、英雄科训练等），不要写成旁观者记录TA的流水账，也不要硬编不符合世界观的职业或学业。\n'
       + '5. 不得编造真实明星、现实新闻、真实公司/银行/账号；金额只写小额日常消费；emoji 用 1 个。\n'
       + '6. 返回字段格式（全部必填）：\n'
-      + '{"signature":"微信签名，20字内","activityLine":"此刻状态一句，14~28字，第一人称，写具体动作或刚发生的小事，不要写「在忙」「忙自己的事」这种空话","widgetLine":"桌面上的一句今日状态，24字内","notifs":[{"app":"微信","from":"昵称","text":"通知内容","time":"14:02"}],"chats":[{"name":"联系人","role":"关系","time":"14:02","unread":1,"messages":[{"from":"them","text":"...","time":"13:58"},{"from":"me","text":"...","time":"13:59"}]}],"moments":[{"text":"...","emoji":"🎨","time":"2小时前","likes":8}],"gallery":[{"emoji":"☕","caption":"...","place":"...","time":"今天"}],"memo":[{"title":"...","text":"...","time":"今天"}],"browser":[{"icon":"🔎","title":"...","site":"搜索/收藏","summary":"...","time":"今天 10:20"}],"weibo":[{"text":"...","emoji":"🌇","time":"3小时前","likes":12,"comments":2}],"xhs":[{"title":"...","text":"...","emoji":"☕","time":"昨天","likes":36,"saves":9}],"douyin":[{"title":"...","caption":"...","emoji":"🎬","author":"@网名","likes":"1.2万","comments":128}],"alipayBills":[{"title":"...","amount":"-16.00","time":"今天 12:10","emoji":"🧋"}],"sms":[{"from":"...","text":"...","time":"10:24","unread":true}]}\n'
+      + '{"signature":"微信签名，20字内","activityLine":"此刻状态一句，14~28字，第一人称，写具体动作或刚发生的小事，不要写「在忙」「忙自己的事」这种空话","widgetLine":"桌面上的一句今日状态，24字内","notifs":[{"app":"微信","from":"昵称","text":"通知内容","time":"14:02"}],"chats":[{"name":"联系人","role":"关系","time":"14:02","unread":1,"messages":[{"from":"them","text":"...","time":"13:58"},{"from":"me","text":"...","time":"13:59"}]}],"moments":[{"text":"...","emoji":"🎨","time":"2小时前","likes":8}],"gallery":[{"emoji":"☕","caption":"...","place":"...","time":"今天"}],"memo":[{"title":"标题，像NPC自己的语调","text":"正文，第一人称备忘；提到玩家写名字或关系称呼，不写“玩家”二字","time":"今天"}],"browser":[{"icon":"🔎","title":"...","site":"搜索/收藏","summary":"...","time":"今天 10:20"}],"weibo":[{"text":"...","emoji":"🌇","time":"3小时前","likes":12,"comments":2}],"xhs":[{"title":"...","text":"...","emoji":"☕","time":"昨天","likes":36,"saves":9}],"douyin":[{"title":"...","caption":"...","emoji":"🎬","author":"@网名","likes":"1.2万","comments":128}],"alipayBills":[{"title":"...","amount":"-16.00","time":"今天 12:10","emoji":"🧋"}],"sms":[{"from":"...","text":"...","time":"10:24","unread":true}]}\n'
       + '数量：notifs 3条，chats 2个（每个4~6句），moments 3条，gallery 5条，memo 2~3条，browser 3条，weibo 2~3条，xhs 2~3条，douyin 2~3条，alipayBills 3~4条，sms 2~3条。';
     const req = llmComplete(sys, '只输出 JSON。为「' + name + '」生成现在这部手机里的内容。', 2300);
     const timeout = new Promise((_, reject) => setTimeout(() => reject(new Error('npcPhone timeout')), 15000));
@@ -27806,7 +27947,10 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
       const arr = [];
       for (let i = 0; i < raw.memo.length && arr.length < 3; i++) {
         const m = raw.memo[i]; if (!m || typeof m !== 'object') continue;
-        const title = npcPhoneClean(m.title, 24), text = npcPhoneMulti(m.text, 500);
+        let title = npcPhoneClean(m.title, 24), text = npcPhoneMulti(m.text, 500);
+        const _pRep = playerName || 'TA';
+        if (title) title = title.replace(/玩家/g, _pRep);
+        if (text) text = text.replace(/玩家/g, _pRep);
         if (!title && !text) continue;
         arr.push({ title: title || '备忘', text: text || '（没有写正文）', time: npcPhoneClean(m.time, 12) || '最近' });
       }
