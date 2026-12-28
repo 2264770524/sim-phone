@@ -31464,7 +31464,11 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
     { id: 'gba', name: 'GBA · 绿单色掌机', desc: '初代 Game Boy 绿单色 LCD，像素点阵', price: 0, swatch: 'linear-gradient(140deg,#0f380f,#306230 45%,#8bac0f 70%,#d7ecb4)',
       accent: '#306230', accent2: '#0f380f', border: 'rgba(15,56,15,.55)', chip: 'rgba(48,98,48,.28)', chipb: 'rgba(15,56,15,.6)', dock: 'rgba(48,98,48,.35)',
       home: 'repeating-linear-gradient(0deg, rgba(15,56,15,.08) 0 1px, transparent 1px 4px), repeating-linear-gradient(90deg, rgba(15,56,15,.08) 0 1px, transparent 1px 4px), linear-gradient(170deg,#a8c53c 0%,#8bac0f 55%,#7a9a0c 100%)',
-      lock: 'repeating-linear-gradient(0deg, rgba(15,56,15,.08) 0 1px, transparent 1px 4px), repeating-linear-gradient(90deg, rgba(15,56,15,.08) 0 1px, transparent 1px 4px), linear-gradient(170deg,#a8c53c 0%,#8bac0f 60%,#6f8d0a 100%)' }
+      lock: 'repeating-linear-gradient(0deg, rgba(15,56,15,.08) 0 1px, transparent 1px 4px), repeating-linear-gradient(90deg, rgba(15,56,15,.08) 0 1px, transparent 1px 4px), linear-gradient(170deg,#a8c53c 0%,#8bac0f 60%,#6f8d0a 100%)' },
+    { id: 'win95', name: 'Windows 95 · 复古桌面', desc: '青色桌面、灰色立体按钮、蓝色标题栏', price: 0, swatch: 'linear-gradient(140deg,#008080,#000080 45%,#c0c0c0 75%,#fff)',
+      accent: '#000080', accent2: '#008080', border: 'rgba(0,0,0,.55)', chip: 'rgba(0,0,128,.18)', chipb: 'rgba(0,0,128,.55)', dock: 'rgba(192,192,192,.95)',
+      home: 'linear-gradient(170deg,#007c7c 0%,#008080 55%,#006a6a 100%)',
+      lock: 'linear-gradient(170deg,#008080 0%,#006a6a 60%,#004f4f 100%)' }
   ];
   const RINGTONES = [
     { id: 'morning', name: '清晨木琴', desc: '轻快的木琴颗粒感，适合当起床铃', dur: 18, bpm: 120, wave: 'triangle', seed: 7, notes: [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880, 698.46, 523.25, 659.25, 783.99, 1046.5, 880, 783.99, 659.25, 0] },

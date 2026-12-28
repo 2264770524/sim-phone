@@ -4498,3 +4498,189 @@ input:focus, select:focus, textarea:focus { border-color: rgba(99, 102, 241, .55
 
 /* 图片/头像单色化 */
 #phone.theme-gba img, #phone.theme-gba .wx-avatar, #phone.theme-gba .av { filter: grayscale(1) sepia(1) hue-rotate(55deg) saturate(2.4); }
+
+/* ============================================================
+   Windows 95 主题 · 复古桌面（青桌 / 灰色 3D 控件 / 蓝色标题栏）
+   ============================================================ */
+#phone.theme-win95 { font-family: Tahoma, "MS Sans Serif", "SimSun", "PingFang SC", sans-serif; }
+
+/* 桌面：经典青绿 #008080 + 像素点阵 */
+#phone.theme-win95 #home.wp-0, #phone.theme-win95 #home {
+  background:
+    repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 1px, transparent 1px 3px),
+    linear-gradient(170deg, #007c7c 0%, #008080 55%, #006a6a 100%) !important;
+  box-shadow: inset 0 0 0 2px #fff, inset 0 0 0 4px #000 !important;
+  color: #fff !important;
+  gap: 14px;
+}
+#phone.theme-win95 #home::before {
+  content: '小手机 95';
+  display: block; align-self: flex-start;
+  font-family: Tahoma, "SimSun", sans-serif; font-size: 11px; font-weight: 700;
+  color: #fff; background: #000080; padding: 2px 8px;
+  border: 2px solid; border-color: #fff #404040 #404040 #fff;
+}
+
+/* 状态栏：桌面顶部白字 */
+#phone.theme-win95 #statusbar { background: transparent !important; color: #fff !important; font-family: Tahoma, sans-serif; text-shadow: 1px 1px 0 #000; }
+#phone.theme-win95 #statusbar svg { stroke: #fff !important; }
+#phone.theme-win95 #statusbar .battery { border: 2px solid #fff !important; border-radius: 0 !important; }
+#phone.theme-win95 #statusbar .battery i { background: #fff !important; border-radius: 0 !important; }
+
+/* 小部件 = Win95 窗口 */
+#phone.theme-win95 .widget {
+  background: #c0c0c0 !important; color: #000 !important;
+  border: 2px solid !important; border-color: #ffffff #404040 #404040 #ffffff !important;
+  border-radius: 0 !important; box-shadow: inset 1px 1px 0 #dfdfdf, inset -1px -1px 0 #808080, 3px 3px 0 rgba(0,0,0,.35) !important;
+  backdrop-filter: none !important; padding: 0 12px 12px !important; gap: 8px;
+}
+#phone.theme-win95 .widget::before {
+  content: '📁 小手机.exe                                  ▬  □  ✕';
+  display: block; margin: 0 -12px 10px; padding: 4px 8px;
+  background: linear-gradient(90deg, #000080, #1084d0); color: #fff;
+  font-family: Tahoma, sans-serif; font-size: 11.5px; font-weight: 700; letter-spacing: .2px;
+  border-bottom: 2px solid #c0c0c0; white-space: pre; overflow: hidden;
+}
+#phone.theme-win95 .w-date { color: #000; font-size: 12px; }
+#phone.theme-win95 .w-date::before { content: none; }
+#phone.theme-win95 .w-time { color: #000080 !important; font-family: "Courier New", monospace; font-weight: 900; letter-spacing: 1px; text-shadow: 1px 1px 0 #fff; }
+#phone.theme-win95 .w-money .num { color: #000080; font-family: "Courier New", monospace; font-weight: 900; }
+#phone.theme-win95 .w-money .lbl { color: #404040; }
+#phone.theme-win95 .bar { height: 12px; background: #fff; border: 2px solid; border-color: #808080 #fff #fff #808080; border-radius: 0; }
+#phone.theme-win95 .bar i { border-radius: 0; background: #000080 !important; }
+#phone.theme-win95 .stat-label, #phone.theme-win95 .stat-val { color: #000; font-size: 11.5px; }
+#phone.theme-win95 .w-char { background: #000080 !important; color: #fff !important; border: 2px solid; border-color: #fff #404040 #404040 #fff !important; border-radius: 0 !important; }
+
+/* 桌面图标：老式小图标 */
+#phone.theme-win95 .app-icon .ico {
+  border-radius: 2px !important;
+  border: 2px solid #fff !important;
+  box-shadow: 2px 2px 0 #404040 !important;
+  background: #c0c0c0 !important;
+  filter: saturate(.9) contrast(1.05);
+}
+#phone.theme-win95 .app-icon .name { color: #fff; font-size: 11px; font-weight: 500; text-shadow: 1px 1px 0 #000, 0 0 2px #000; }
+#phone.theme-win95 .app-icon:active .ico { border-color: #000080 !important; box-shadow: 1px 1px 0 #000 !important; }
+
+/* 底部 Dock = 任务栏 */
+#phone.theme-win95 .dock {
+  border-radius: 0 !important;
+  background: #c0c0c0 !important;
+  border: 2px solid !important; border-color: #ffffff #404040 #404040 #ffffff !important;
+  box-shadow: inset 1px 1px 0 #dfdfdf, inset -1px -1px 0 #808080 !important;
+  padding: 6px 10px 5px !important;
+}
+#phone.theme-win95 .dock .app-icon .ico { width: 44px; height: 44px; border-radius: 2px !important; border: 2px solid #000 !important; box-shadow: inset 1px 1px 0 #fff, inset -1px -1px 0 #404040 !important; background: #c0c0c0 !important; }
+#phone.theme-win95 .page-dots span { width: 8px; height: 8px; border-radius: 0; background: #c0c0c0; border: 1px solid #000; }
+#phone.theme-win95 .page-dots span.on { background: #000080; border-color: #fff; }
+
+/* 搜索 / 此刻 = Win95 输入框 */
+#phone.theme-win95 #home-search-pill, #phone.theme-win95 #home-now {
+  border-radius: 0 !important;
+  background: #fff !important; color: #000 !important;
+  border: 2px solid !important; border-color: #808080 #fff #fff #808080 !important;
+  box-shadow: none !important;
+  font-family: Tahoma, "SimSun", sans-serif;
+}
+#phone.theme-win95 #home-search-pill { padding: 5px 10px !important; font-size: 12px; }
+#phone.theme-win95 #home-now .hn-t { color: #000; font-weight: 700; }
+#phone.theme-win95 #home-now .hn-k { color: #404040; }
+
+/* 应用窗口 */
+#phone.theme-win95 .app, #phone.theme-win95 .app-body { background: #c0c0c0 !important; color: #000 !important; }
+#phone.theme-win95 .app-header {
+  background: linear-gradient(90deg, #000080 0%, #1084d0 100%) !important;
+  color: #fff !important; border-bottom: 2px solid #c0c0c0 !important;
+  box-shadow: none !important; min-height: 80px;
+}
+#phone.theme-win95 .app-header .title { color: #fff !important; font-weight: 700; font-size: 14px; letter-spacing: 0; }
+#phone.theme-win95 .app-header .hbtn {
+  background: #c0c0c0 !important; color: #000 !important; border-radius: 0 !important;
+  border: 2px solid !important; border-color: #ffffff #404040 #404040 #ffffff !important;
+  box-shadow: inset 1px 1px 0 #dfdfdf, inset -1px -1px 0 #808080 !important;
+  width: 26px; height: 24px; font-size: 12px;
+}
+#phone.theme-win95 .app-body .list-card, #phone.theme-win95 .app-body .set-card,
+#phone.theme-win95 .app-body .wx-contact, #phone.theme-win95 .app-body .ts-theme-card,
+#phone.theme-win95 .app-body .wx-char-card, #phone.theme-win95 .app-body .routine-card {
+  background: #fff !important; color: #000 !important;
+  border: 2px solid !important; border-color: #808080 #fff #fff #808080 !important;
+  border-radius: 0 !important; box-shadow: none !important;
+}
+#phone.theme-win95 .app-body .list-row { border-color: #d0d0d0 !important; color: #000; }
+#phone.theme-win95 .app-body input, #phone.theme-win95 .app-body select, #phone.theme-win95 .app-body textarea {
+  background: #fff !important; color: #000 !important;
+  border: 2px solid !important; border-color: #808080 #fff #fff #808080 !important;
+  border-radius: 0 !important; font-family: Tahoma, "SimSun", sans-serif;
+}
+#phone.theme-win95 .set-card h4 { color: #000080 !important; font-size: 13.5px; border-bottom: 2px solid #000080; padding-bottom: 4px; }
+#phone.theme-win95 .set-card h4::before { content: none; }
+#phone.theme-win95 .set-mini-btn, #phone.theme-win95 #save-settings, #phone.theme-win95 .set-actions button {
+  background: #c0c0c0 !important; color: #000 !important; border-radius: 0 !important;
+  border: 2px solid !important; border-color: #ffffff #404040 #404040 #ffffff !important;
+  box-shadow: inset 1px 1px 0 #dfdfdf, inset -1px -1px 0 #808080 !important;
+  font-weight: 600; font-family: Tahoma, "SimSun", sans-serif;
+}
+#phone.theme-win95 .set-mini-btn:active, #phone.theme-win95 #save-settings:active {
+  border-color: #404040 #fff #fff #404040 !important; transform: translate(1px, 1px);
+}
+#phone.theme-win95 .set-tabs { background: #c0c0c0; }
+#phone.theme-win95 .set-tabs button { border-radius: 0 !important; background: #c0c0c0; color: #000; border: 2px solid; border-color: #fff #404040 #404040 #fff; box-shadow: none; font-family: Tahoma, "SimSun", sans-serif; }
+#phone.theme-win95 .set-tabs button.active { background: #fff !important; color: #000080 !important; border-color: #404040 #fff #fff #404040 !important; font-weight: 700; }
+
+/* 聊天气泡：经典消息框 */
+#phone.theme-win95 .bubble {
+  border-radius: 0 !important; border: 2px solid #000 !important; box-shadow: none !important;
+  color: #000 !important; font-family: Tahoma, "SimSun", sans-serif;
+}
+#phone.theme-win95 .msg.them .bubble, #phone.theme-win95 .wx-group-msg .bubble { background: #fff !important; }
+#phone.theme-win95 .msg.me .bubble, #phone.theme-win95 .wx-group-msg.me .bubble { background: #d4d0c8 !important; }
+
+/* 弹层 = Win95 对话框 */
+#phone.theme-win95 .ss-panel {
+  border-radius: 0 !important; background: #c0c0c0 !important; color: #000 !important;
+  border: 2px solid !important; border-color: #ffffff #404040 #404040 #ffffff !important;
+  box-shadow: inset 1px 1px 0 #dfdfdf, inset -1px -1px 0 #808080 !important;
+  padding: 0 14px 18px !important;
+}
+#phone.theme-win95 .ss-head {
+  background: linear-gradient(90deg, #000080, #1084d0); color: #fff !important;
+  margin: 0 -14px 12px; padding: 5px 8px 5px 10px; font-weight: 700; font-size: 13px;
+  border-bottom: 2px solid #c0c0c0;
+}
+#phone.theme-win95 .ss-head button {
+  border-radius: 0 !important; background: #c0c0c0 !important; color: #000 !important;
+  border: 2px solid; border-color: #fff #404040 #404040 #fff !important; width: 22px; height: 20px; font-weight: 700;
+}
+#phone.theme-win95 .ss-panel [data-xmas-act], #phone.theme-win95 .ss-panel [data-outing-place], #phone.theme-win95 .ss-panel button[type="button"] {
+  background: #c0c0c0 !important; color: #000 !important; border-radius: 0 !important;
+  border: 2px solid; border-color: #fff #404040 #404040 #fff !important;
+}
+#phone.theme-win95 #toast {
+  border-radius: 0 !important; background: #ffffe1 !important; color: #000 !important;
+  border: 1px solid #000 !important; box-shadow: 2px 2px 0 rgba(0,0,0,.5) !important;
+  font-family: Tahoma, "SimSun", sans-serif;
+}
+
+/* 锁屏 = Windows 95 开机 */
+#phone.theme-win95 #lockscreen { background: linear-gradient(170deg, #008080 0%, #006a6a 60%, #004f4f 100%) !important; box-shadow: inset 0 0 0 2px #fff, inset 0 0 0 4px #000; }
+#phone.theme-win95 #lockscreen::before {
+  content: 'Microsoft\nWindows 95';
+  white-space: pre; position: absolute; left: 50%; top: 25%; transform: translateX(-50%);
+  text-align: center; font-family: Tahoma, "SimSun", sans-serif; font-weight: 700;
+  font-size: 26px; line-height: 1.25; color: #fff; text-shadow: 2px 2px 0 #000;
+}
+#phone.theme-win95 #lockscreen::after {
+  content: '点击此处开始'; position: absolute; left: 50%; bottom: 15%; transform: translateX(-50%);
+  font-family: Tahoma, "SimSun", sans-serif; font-size: 12px; color: #fff; text-shadow: 1px 1px 0 #000;
+  animation: gbaBlink 1.6s steps(2, start) infinite;
+}
+#phone.theme-win95 .lock-time { color: #fff !important; font-family: "Courier New", monospace; text-shadow: 2px 2px 0 #000 !important; }
+#phone.theme-win95 #lockscreen [class*="lock"], #phone.theme-win95 .lock-date { color: #fff; text-shadow: 1px 1px 0 #000; }
+#phone.theme-win95 #lockscreen svg { stroke: #fff; }
+
+/* Win95 顶栏覆盖（压过通用主题渐变） */
+#phone.theme-win95 .app:not(#app-wechat):not(#app-weibo):not(#app-xhs):not(#app-alipay):not(#app-douyin) > .app-header {
+  background: linear-gradient(90deg, #000080 0%, #1084d0 100%) !important;
+  color: #fff !important; border-bottom: 2px solid #c0c0c0 !important;
+}
