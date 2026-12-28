@@ -4852,3 +4852,180 @@ input:focus, select:focus, textarea:focus { border-color: rgba(99, 102, 241, .55
 #phone.theme-dessert .lock-time { color: #8a3d56 !important; font-weight: 900; letter-spacing: 1px; text-shadow: 0 2px 0 rgba(255, 255, 255, .7) !important; }
 #phone.theme-dessert #lockscreen [class*="lock"], #phone.theme-dessert .lock-date { color: #8a4b55; font-weight: 700; }
 #phone.theme-dessert #lockscreen svg { stroke: #8a4b55; }
+
+/* ============================================================
+   蒸汽波 · Vaporwave（霓虹粉青 / 落日 / 透视网格 / 扫描线）
+   ============================================================ */
+#phone.theme-vaporwave { font-family: "PingFang SC", "Noto Sans SC", "Trebuchet MS", sans-serif; }
+
+/* 桌面：落日 + 地平线网格 + 扫描线 */
+#phone.theme-vaporwave #home.wp-0, #phone.theme-vaporwave #home {
+  background:
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, .18) 0 1px, transparent 1px 3px),
+    radial-gradient(circle at 50% 58%, #fffb96 0 5.5%, #ff71ce 11%, #b967ff 19%, rgba(185, 103, 255, 0) 32%),
+    linear-gradient(180deg, rgba(18, 0, 43, 0) 0 66%, rgba(1, 205, 254, .18) 66% 68%, rgba(18, 0, 43, 0) 68%),
+    repeating-linear-gradient(90deg, rgba(1, 205, 254, .38) 0 1px, transparent 1px 46px),
+    repeating-linear-gradient(0deg, rgba(255, 113, 206, .34) 0 1px, transparent 1px 20px),
+    linear-gradient(180deg, #12002b 0%, #2a0a5e 40%, #6b1d8f 62%, #ff71ce 78%, #01cdfe 100%) !important;
+  box-shadow: inset 0 0 0 1.5px rgba(1, 205, 254, .7), inset 0 0 42px rgba(255, 113, 206, .35) !important;
+  color: #fff !important;
+  gap: 14px;
+}
+#phone.theme-vaporwave #home::before {
+  content: 'ＶＡＰＯＲＷＡＶＥ １９９５';
+  display: block; align-self: center; font-style: italic; font-weight: 900;
+  font-size: 10px; letter-spacing: 3px; color: #01cdfe;
+  text-shadow: 0 0 10px rgba(1, 205, 254, .9), 2px 2px 0 rgba(255, 113, 206, .65);
+  padding: 2px 10px; border-bottom: 1px solid rgba(1, 205, 254, .5);
+}
+
+/* 状态栏：霓虹白/青 */
+#phone.theme-vaporwave #statusbar { background: transparent !important; color: #e9d5ff !important; text-shadow: 0 0 8px rgba(1, 205, 254, .8); }
+#phone.theme-vaporwave #statusbar svg { stroke: #01cdfe !important; filter: drop-shadow(0 0 4px rgba(1, 205, 254, .8)); }
+#phone.theme-vaporwave #statusbar .battery { border: 2px solid #01cdfe !important; border-radius: 3px !important; box-shadow: 0 0 6px rgba(1, 205, 254, .5); }
+#phone.theme-vaporwave #statusbar .battery i { background: #ff71ce !important; border-radius: 2px !important; }
+
+/* 小部件：暗紫玻璃 + 霓虹描边 */
+#phone.theme-vaporwave .widget {
+  background: rgba(24, 7, 56, .74) !important;
+  border: 1.5px solid rgba(1, 205, 254, .7) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 0 18px rgba(1, 205, 254, .35), 0 0 36px rgba(255, 113, 206, .22), inset 0 0 22px rgba(255, 113, 206, .12) !important;
+  backdrop-filter: blur(10px) !important;
+  color: #f5e6ff !important;
+}
+#phone.theme-vaporwave .w-date { color: #01cdfe; font-style: italic; letter-spacing: 1.5px; font-size: 11.5px; text-shadow: 0 0 8px rgba(1, 205, 254, .7); }
+#phone.theme-vaporwave .w-date::before { content: '▌ '; color: #ff71ce; }
+#phone.theme-vaporwave .w-time {
+  color: #fff !important; font-style: italic; font-weight: 900; letter-spacing: 2px;
+  text-shadow: 0 0 14px rgba(255, 113, 206, .9), 2px 2px 0 rgba(1, 205, 254, .55);
+}
+#phone.theme-vaporwave .w-money .num { color: #fffb96; text-shadow: 0 0 10px rgba(255, 251, 150, .7); }
+#phone.theme-vaporwave .w-money .lbl { color: #c4b5fd; }
+#phone.theme-vaporwave .bar { height: 10px; background: rgba(255, 255, 255, .12); border-radius: 999px; }
+#phone.theme-vaporwave .bar i { border-radius: 999px; background: linear-gradient(90deg, #01cdfe, #ff71ce) !important; box-shadow: 0 0 8px rgba(255, 113, 206, .6); }
+#phone.theme-vaporwave .stat-label, #phone.theme-vaporwave .stat-val { color: #d8b4fe; }
+#phone.theme-vaporwave .w-char { background: rgba(255, 113, 206, .22) !important; border: 1px solid rgba(255, 113, 206, .7) !important; color: #ffd1f2 !important; border-radius: 999px !important; box-shadow: 0 0 10px rgba(255, 113, 206, .35); }
+
+/* 图标：霓虹方块 */
+#phone.theme-vaporwave .app-icon .ico {
+  border-radius: 15px !important;
+  border: 1.5px solid rgba(1, 205, 254, .65) !important;
+  box-shadow: 0 0 12px rgba(255, 113, 206, .42), inset 0 0 10px rgba(1, 205, 254, .18) !important;
+}
+#phone.theme-vaporwave .app-icon .name { color: #f5e6ff; font-size: 10.5px; font-weight: 700; letter-spacing: .5px; text-shadow: 0 0 6px rgba(255, 113, 206, .85), 1px 1px 0 rgba(18, 0, 43, .9); }
+#phone.theme-vaporwave .dock {
+  border-radius: 22px !important;
+  background: rgba(24, 7, 56, .78) !important;
+  border: 1.5px solid rgba(255, 113, 206, .65) !important;
+  box-shadow: 0 0 18px rgba(255, 113, 206, .3), inset 0 0 16px rgba(1, 205, 254, .12) !important;
+  backdrop-filter: blur(12px) !important;
+}
+#phone.theme-vaporwave .page-dots span { width: 14px; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, .25); }
+#phone.theme-vaporwave .page-dots span.on { background: #01cdfe; box-shadow: 0 0 8px #01cdfe; }
+
+/* 此刻 / 搜索 */
+#phone.theme-vaporwave #home-search-pill, #phone.theme-vaporwave #home-now {
+  border-radius: 12px !important;
+  background: rgba(24, 7, 56, .78) !important;
+  border: 1.5px solid rgba(1, 205, 254, .6) !important;
+  color: #e9d5ff !important;
+  box-shadow: 0 0 12px rgba(1, 205, 254, .22) !important;
+  backdrop-filter: blur(10px);
+}
+#phone.theme-vaporwave #home-now .hn-t { color: #fffb96; text-shadow: 0 0 8px rgba(255, 251, 150, .5); }
+#phone.theme-vaporwave #home-now .hn-k { color: #67e8f9; letter-spacing: 1px; }
+
+/* 应用顶栏：粉→紫→青 渐变 */
+#phone.theme-vaporwave .app, #phone.theme-vaporwave .app-body { background: #1b0b3a !important; color: #f5e6ff !important; }
+#phone.theme-vaporwave .app-header {
+  background: linear-gradient(90deg, #ff71ce 0%, #b967ff 52%, #01cdfe 100%) !important;
+  color: #fff !important; border-bottom: 2px solid rgba(1, 205, 254, .7) !important;
+  box-shadow: 0 0 16px rgba(255, 113, 206, .4) !important;
+}
+#phone.theme-vaporwave .app-header .title { color: #fff !important; font-weight: 900; font-style: italic; letter-spacing: 1.5px; text-shadow: 2px 2px 0 rgba(18, 0, 43, .45); }
+#phone.theme-vaporwave .app-header .hbtn { background: rgba(18, 0, 43, .42) !important; color: #fff !important; border-radius: 10px !important; border: 1px solid rgba(255, 255, 255, .35) !important; }
+#phone.theme-vaporwave .app-body .list-card, #phone.theme-vaporwave .app-body .set-card,
+#phone.theme-vaporwave .app-body .wx-contact, #phone.theme-vaporwave .app-body .ts-theme-card,
+#phone.theme-vaporwave .app-body .wx-char-card, #phone.theme-vaporwave .app-body .routine-card {
+  background: rgba(45, 16, 90, .8) !important; color: #f5e6ff !important;
+  border: 1px solid rgba(255, 113, 206, .42) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 0 14px rgba(185, 103, 255, .18) !important;
+}
+#phone.theme-vaporwave .app-body .list-row { border-color: rgba(255, 255, 255, .08) !important; color: #f5e6ff; }
+#phone.theme-vaporwave .app-body input, #phone.theme-vaporwave .app-body select, #phone.theme-vaporwave .app-body textarea {
+  background: #241046 !important; color: #f5e6ff !important;
+  border: 1.5px solid rgba(1, 205, 254, .45) !important; border-radius: 10px !important;
+}
+#phone.theme-vaporwave .set-card h4 { color: #01cdfe !important; font-style: italic; letter-spacing: 1px; text-shadow: 0 0 8px rgba(1, 205, 254, .5); }
+#phone.theme-vaporwave .set-card h4::before { content: '▌ '; color: #ff71ce; }
+#phone.theme-vaporwave .set-note, #phone.theme-vaporwave .set-card label { color: #c4b5fd; }
+#phone.theme-vaporwave .set-mini-btn, #phone.theme-vaporwave #save-settings, #phone.theme-vaporwave .set-actions button {
+  background: rgba(1, 205, 254, .12) !important; color: #67e8f9 !important;
+  border: 1px solid rgba(1, 205, 254, .6) !important; border-radius: 10px !important;
+  box-shadow: 0 0 10px rgba(1, 205, 254, .2) !important; font-weight: 700;
+}
+#phone.theme-vaporwave #save-settings { background: linear-gradient(90deg, #ff71ce, #01cdfe) !important; color: #12002b !important; border: 0 !important; }
+#phone.theme-vaporwave .set-tabs { background: #1b0b3a; }
+#phone.theme-vaporwave .set-tabs button { border-radius: 10px !important; border: 1px solid rgba(1, 205, 254, .4); background: rgba(36, 16, 70, .8); color: #d8b4fe; box-shadow: none; }
+#phone.theme-vaporwave .set-tabs button.active { background: linear-gradient(90deg, #ff71ce, #01cdfe) !important; color: #12002b !important; border-color: transparent !important; box-shadow: 0 0 12px rgba(255, 113, 206, .45); }
+
+/* 聊天气泡 */
+#phone.theme-vaporwave .bubble {
+  border-radius: 14px !important;
+  border: 1px solid rgba(1, 205, 254, .35) !important;
+  box-shadow: 0 0 10px rgba(1, 205, 254, .12) !important;
+  color: #f5e6ff !important;
+}
+#phone.theme-vaporwave .msg.them .bubble, #phone.theme-vaporwave .wx-group-msg .bubble { background: rgba(45, 16, 90, .9) !important; }
+#phone.theme-vaporwave .msg.me .bubble, #phone.theme-vaporwave .wx-group-msg.me .bubble {
+  background: linear-gradient(135deg, #ff71ce 0%, #b967ff 100%) !important; color: #fff !important; border-color: rgba(255, 255, 255, .25) !important;
+}
+
+/* 弹层 / Toast */
+#phone.theme-vaporwave .ss-panel {
+  border-radius: 22px 22px 0 0 !important;
+  background: #1d0a40 !important; color: #f5e6ff !important;
+  border-top: 3px solid #01cdfe !important;
+  box-shadow: 0 -8px 36px rgba(255, 113, 206, .35) !important;
+}
+#phone.theme-vaporwave .ss-head { color: #01cdfe !important; font-style: italic; letter-spacing: 1px; border-bottom: 1px solid rgba(1, 205, 254, .3); }
+#phone.theme-vaporwave .ss-head button { border-radius: 10px !important; background: rgba(255, 113, 206, .3) !important; color: #fff !important; border: 1px solid rgba(255, 113, 206, .7); font-weight: 800; }
+#phone.theme-vaporwave .ss-panel [data-xmas-act], #phone.theme-vaporwave .ss-panel [data-outing-place], #phone.theme-vaporwave .ss-panel button[type="button"] {
+  background: rgba(45, 16, 90, .85) !important; color: #f5e6ff !important;
+  border: 1px solid rgba(1, 205, 254, .5) !important; border-radius: 12px !important;
+}
+#phone.theme-vaporwave #toast {
+  border-radius: 10px !important;
+  background: linear-gradient(90deg, rgba(255, 113, 206, .95), rgba(1, 205, 254, .95)) !important;
+  color: #12002b !important; font-weight: 800;
+  box-shadow: 0 0 18px rgba(255, 113, 206, .55) !important;
+}
+
+/* 锁屏：落日网格 */
+#phone.theme-vaporwave #lockscreen {
+  background:
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, .18) 0 1px, transparent 1px 3px),
+    radial-gradient(circle at 50% 56%, #fffb96 0 7%, #ff71ce 14%, #b967ff 24%, rgba(185, 103, 255, 0) 38%),
+    repeating-linear-gradient(90deg, rgba(1, 205, 254, .38) 0 1px, transparent 1px 46px),
+    repeating-linear-gradient(0deg, rgba(255, 113, 206, .34) 0 1px, transparent 1px 20px),
+    linear-gradient(180deg, #12002b 0%, #2a0a5e 42%, #6b1d8f 64%, #ff71ce 80%, #01cdfe 100%) !important;
+  box-shadow: inset 0 0 0 1.5px rgba(1, 205, 254, .7), inset 0 0 42px rgba(255, 113, 206, .35);
+}
+#phone.theme-vaporwave #lockscreen::before {
+  content: 'ＶＡＰＯＲＷＡＶＥ';
+  position: absolute; left: 50%; top: 25%; transform: translateX(-50%);
+  font-style: italic; font-weight: 900; font-size: 20px; letter-spacing: 5px;
+  color: #fff; white-space: nowrap;
+  text-shadow: 0 0 14px #ff71ce, 0 0 28px #01cdfe, 2px 2px 0 #12002b;
+}
+#phone.theme-vaporwave #lockscreen::after {
+  content: '▶ PRESS START'; position: absolute; left: 50%; bottom: 16%; transform: translateX(-50%);
+  font-style: italic; font-size: 11px; font-weight: 800; letter-spacing: 3px; color: #01cdfe;
+  text-shadow: 0 0 10px rgba(1, 205, 254, .9);
+  animation: gbaBlink 1.5s steps(2, start) infinite;
+}
+#phone.theme-vaporwave .lock-time { color: #fff !important; font-style: italic; font-weight: 900; letter-spacing: 2px; text-shadow: 0 0 16px #ff71ce, 2px 2px 0 rgba(18, 0, 43, .7) !important; }
+#phone.theme-vaporwave #lockscreen [class*="lock"], #phone.theme-vaporwave .lock-date { color: #d8b4fe; text-shadow: 0 0 8px rgba(1, 205, 254, .5); }
+#phone.theme-vaporwave #lockscreen svg { stroke: #01cdfe; }

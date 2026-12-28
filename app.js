@@ -31472,7 +31472,11 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
     { id: 'dessert', name: '甜品奶茶店 · 草莓奶盖', desc: '奶油粉白、圆角软萌的甜品店菜单', price: 0, swatch: 'linear-gradient(140deg,#ff8fab,#ffc2d1 45%,#ffecd2 72%,#c08457)',
       accent: '#ff7fa8', accent2: '#ffb38a', border: 'rgba(255,143,171,.38)', chip: 'rgba(255,143,171,.24)', chipb: 'rgba(255,143,171,.55)', dock: 'rgba(255,255,255,.82)',
       home: 'radial-gradient(circle at 18% 14%, rgba(255,255,255,.75), transparent 42%), radial-gradient(circle at 85% 82%, rgba(255,179,198,.55), transparent 50%), linear-gradient(170deg,#fff1e6 0%,#ffe3ec 48%,#ffd6e3 100%)',
-      lock: 'radial-gradient(circle at 80% 12%, rgba(255,255,255,.8), transparent 44%), radial-gradient(circle at 15% 85%, rgba(255,179,198,.55), transparent 52%), linear-gradient(170deg,#ffe9f0 0%,#ffd2df 55%,#ffc0d4 100%)' }
+      lock: 'radial-gradient(circle at 80% 12%, rgba(255,255,255,.8), transparent 44%), radial-gradient(circle at 15% 85%, rgba(255,179,198,.55), transparent 52%), linear-gradient(170deg,#ffe9f0 0%,#ffd2df 55%,#ffc0d4 100%)' },
+    { id: 'vaporwave', name: '蒸汽波 · Vaporwave', desc: '霓虹粉青、透视网格、落日与故障扫描线', price: 0, swatch: 'linear-gradient(140deg,#1a0033,#b967ff 40%,#ff71ce 65%,#01cdfe 85%,#fffb96)',
+      accent: '#ff71ce', accent2: '#01cdfe', border: 'rgba(1,205,254,.55)', chip: 'rgba(255,113,206,.22)', chipb: 'rgba(1,205,254,.55)', dock: 'rgba(30,10,64,.78)',
+      home: 'radial-gradient(circle at 50% 62%, #fffb96 0 6%, #ff71ce 12%, #b967ff 22%, transparent 34%), repeating-linear-gradient(90deg, rgba(1,205,254,.35) 0 1px, transparent 1px 44px), repeating-linear-gradient(0deg, rgba(255,113,206,.3) 0 1px, transparent 1px 22px), linear-gradient(180deg,#12002b 0%,#2a0a5e 40%,#6b1d8f 62%,#ff71ce 78%,#01cdfe 100%)',
+      lock: 'radial-gradient(circle at 50% 58%, #fffb96 0 7%, #ff71ce 14%, #b967ff 26%, transparent 38%), repeating-linear-gradient(90deg, rgba(1,205,254,.35) 0 1px, transparent 1px 44px), repeating-linear-gradient(0deg, rgba(255,113,206,.3) 0 1px, transparent 1px 22px), linear-gradient(180deg,#12002b 0%,#2a0a5e 42%,#6b1d8f 64%,#ff71ce 80%,#01cdfe 100%)' }
   ];
   const RINGTONES = [
     { id: 'morning', name: '清晨木琴', desc: '轻快的木琴颗粒感，适合当起床铃', dur: 18, bpm: 120, wave: 'triangle', seed: 7, notes: [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880, 698.46, 523.25, 659.25, 783.99, 1046.5, 880, 783.99, 659.25, 0] },
