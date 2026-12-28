@@ -31468,7 +31468,11 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
     { id: 'win95', name: 'Windows 95 · 复古桌面', desc: '青色桌面、灰色立体按钮、蓝色标题栏', price: 0, swatch: 'linear-gradient(140deg,#008080,#000080 45%,#c0c0c0 75%,#fff)',
       accent: '#000080', accent2: '#008080', border: 'rgba(0,0,0,.55)', chip: 'rgba(0,0,128,.18)', chipb: 'rgba(0,0,128,.55)', dock: 'rgba(192,192,192,.95)',
       home: 'linear-gradient(170deg,#007c7c 0%,#008080 55%,#006a6a 100%)',
-      lock: 'linear-gradient(170deg,#008080 0%,#006a6a 60%,#004f4f 100%)' }
+      lock: 'linear-gradient(170deg,#008080 0%,#006a6a 60%,#004f4f 100%)' },
+    { id: 'dessert', name: '甜品奶茶店 · 草莓奶盖', desc: '奶油粉白、圆角软萌的甜品店菜单', price: 0, swatch: 'linear-gradient(140deg,#ff8fab,#ffc2d1 45%,#ffecd2 72%,#c08457)',
+      accent: '#ff7fa8', accent2: '#ffb38a', border: 'rgba(255,143,171,.38)', chip: 'rgba(255,143,171,.24)', chipb: 'rgba(255,143,171,.55)', dock: 'rgba(255,255,255,.82)',
+      home: 'radial-gradient(circle at 18% 14%, rgba(255,255,255,.75), transparent 42%), radial-gradient(circle at 85% 82%, rgba(255,179,198,.55), transparent 50%), linear-gradient(170deg,#fff1e6 0%,#ffe3ec 48%,#ffd6e3 100%)',
+      lock: 'radial-gradient(circle at 80% 12%, rgba(255,255,255,.8), transparent 44%), radial-gradient(circle at 15% 85%, rgba(255,179,198,.55), transparent 52%), linear-gradient(170deg,#ffe9f0 0%,#ffd2df 55%,#ffc0d4 100%)' }
   ];
   const RINGTONES = [
     { id: 'morning', name: '清晨木琴', desc: '轻快的木琴颗粒感，适合当起床铃', dur: 18, bpm: 120, wave: 'triangle', seed: 7, notes: [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880, 698.46, 523.25, 659.25, 783.99, 1046.5, 880, 783.99, 659.25, 0] },

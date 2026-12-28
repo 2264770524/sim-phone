@@ -4684,3 +4684,171 @@ input:focus, select:focus, textarea:focus { border-color: rgba(99, 102, 241, .55
   background: linear-gradient(90deg, #000080 0%, #1084d0 100%) !important;
   color: #fff !important; border-bottom: 2px solid #c0c0c0 !important;
 }
+
+/* ============================================================
+   甜品奶茶店 · 草莓奶盖（奶油粉白 / 大圆角 / 软阴影）
+   ============================================================ */
+#phone.theme-dessert { font-family: "PingFang SC", "Yuanti SC", "Hiragino Sans GB", "Noto Sans SC", sans-serif; }
+
+/* 桌面：奶油草莓渐变 + 波点点心纸 */
+#phone.theme-dessert #home.wp-0, #phone.theme-dessert #home {
+  background:
+    radial-gradient(rgba(255, 143, 171, .16) 2.2px, transparent 2.6px) 0 0 / 22px 22px,
+    radial-gradient(circle at 18% 14%, rgba(255, 255, 255, .8), transparent 44%),
+    radial-gradient(circle at 85% 82%, rgba(255, 179, 198, .55), transparent 52%),
+    linear-gradient(170deg, #fff1e6 0%, #ffe3ec 48%, #ffd6e3 100%) !important;
+  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .65) !important;
+  color: #5a3e36 !important;
+  gap: 14px;
+}
+#phone.theme-dessert #home::before {
+  content: '🍓 SWEET SHOP · 今日甜品单';
+  display: block; align-self: center;
+  font-size: 10.5px; font-weight: 800; letter-spacing: 1px; color: #d6336c;
+  background: rgba(255, 255, 255, .86); padding: 5px 14px; border-radius: 999px;
+  border: 1.5px dashed #ffb3c6; box-shadow: 0 4px 10px rgba(255, 143, 171, .2);
+}
+
+/* 状态栏：可可棕 */
+#phone.theme-dessert #statusbar { background: transparent !important; color: #7a4a55 !important; font-weight: 700; }
+#phone.theme-dessert #statusbar svg { stroke: #7a4a55 !important; }
+#phone.theme-dessert #statusbar .battery { border: 2px solid #7a4a55 !important; border-radius: 4px !important; }
+#phone.theme-dessert #statusbar .battery i { background: #ff7fa8 !important; border-radius: 2px !important; }
+
+/* 小部件：奶油卡片 */
+#phone.theme-dessert .widget {
+  background: rgba(255, 255, 255, .88) !important;
+  border: 2px dashed #ffb3c6 !important;
+  border-radius: 26px !important;
+  box-shadow: 0 12px 28px rgba(255, 143, 171, .22), inset 0 1px 0 #fff !important;
+  backdrop-filter: blur(10px) !important;
+  color: #5a3e36 !important;
+}
+#phone.theme-dessert .w-date { color: #b06a7a; font-size: 12px; font-weight: 700; }
+#phone.theme-dessert .w-date::before { content: '🧁 '; }
+#phone.theme-dessert .w-time { color: #8a3d56 !important; font-weight: 900; letter-spacing: 1px; text-shadow: 0 2px 0 rgba(255, 143, 171, .25); }
+#phone.theme-dessert .w-money .num { color: #e6608a; font-weight: 900; }
+#phone.theme-dessert .w-money .lbl { color: #b58a7a; }
+#phone.theme-dessert .bar { height: 12px; background: #ffe4ec; border-radius: 999px; overflow: hidden; }
+#phone.theme-dessert .bar i { border-radius: 999px; background: linear-gradient(90deg, #ff8fab, #ffc2a1) !important; }
+#phone.theme-dessert .stat-label, #phone.theme-dessert .stat-val { color: #7a5a55; font-weight: 600; }
+#phone.theme-dessert .w-char { background: #ffe1ea !important; border: 1.5px solid #ffb3c6 !important; color: #b3365c !important; border-radius: 999px !important; font-weight: 700; }
+
+/* 图标：奶油圆角方块 */
+#phone.theme-dessert .app-icon .ico {
+  border-radius: 22px !important;
+  border: 2px solid rgba(255, 255, 255, .92) !important;
+  box-shadow: 0 6px 14px rgba(255, 143, 171, .3), inset 0 1px 0 rgba(255, 255, 255, .5) !important;
+}
+#phone.theme-dessert .app-icon .name { color: #7a4a55; font-size: 11px; font-weight: 700; text-shadow: 0 1px 0 rgba(255, 255, 255, .8); }
+#phone.theme-dessert .dock {
+  border-radius: 28px !important;
+  background: rgba(255, 255, 255, .8) !important;
+  border: 1.5px solid #ffd0dc !important;
+  box-shadow: 0 10px 24px rgba(255, 143, 171, .26) !important;
+  backdrop-filter: blur(14px) !important;
+}
+#phone.theme-dessert .page-dots span { width: 8px; height: 8px; border-radius: 999px; background: rgba(255, 143, 171, .35); }
+#phone.theme-dessert .page-dots span.on { background: #ff7fa8; width: 18px; }
+
+/* 此刻 / 搜索 */
+#phone.theme-dessert #home-search-pill, #phone.theme-dessert #home-now {
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, .88) !important;
+  border: 1.5px solid #ffd0dc !important;
+  color: #8a4b55 !important;
+  box-shadow: 0 4px 12px rgba(255, 143, 171, .18) !important;
+  backdrop-filter: blur(10px);
+}
+#phone.theme-dessert #home-now .hn-t { color: #b3365c; font-weight: 700; }
+#phone.theme-dessert #home-now .hn-k { color: #b58a7a; }
+
+/* 应用界面：奶油底 + 粉渐变顶栏 */
+#phone.theme-dessert .app, #phone.theme-dessert .app-body { background: #fff7f2 !important; color: #5a3e36 !important; }
+#phone.theme-dessert .app-header {
+  background: linear-gradient(135deg, #ff9eb5 0%, #ffb38a 100%) !important;
+  color: #fff !important; border-bottom: 3px solid #ffe3ec !important;
+  box-shadow: 0 4px 12px rgba(255, 143, 171, .22) !important;
+}
+#phone.theme-dessert .app-header .title { color: #fff !important; font-weight: 800; letter-spacing: .5px; }
+#phone.theme-dessert .app-header .hbtn {
+  background: rgba(255, 255, 255, .38) !important; color: #fff !important;
+  border-radius: 50% !important; border: 0 !important; box-shadow: none !important;
+}
+#phone.theme-dessert .app-body .list-card, #phone.theme-dessert .app-body .set-card,
+#phone.theme-dessert .app-body .wx-contact, #phone.theme-dessert .app-body .ts-theme-card,
+#phone.theme-dessert .app-body .wx-char-card, #phone.theme-dessert .app-body .routine-card {
+  background: #fff !important; color: #5a3e36 !important;
+  border: 1.5px solid #ffe3ec !important;
+  border-radius: 20px !important;
+  box-shadow: 0 6px 16px rgba(255, 143, 171, .14) !important;
+}
+#phone.theme-dessert .app-body .list-row { border-color: #ffeef2 !important; }
+#phone.theme-dessert .app-body input, #phone.theme-dessert .app-body select, #phone.theme-dessert .app-body textarea {
+  background: #fff !important; color: #5a3e36 !important;
+  border: 1.5px solid #ffd0dc !important; border-radius: 14px !important;
+}
+#phone.theme-dessert .set-card h4 { color: #d6336c !important; }
+#phone.theme-dessert .set-card h4::before { content: '🍓 '; }
+#phone.theme-dessert .set-mini-btn, #phone.theme-dessert #save-settings, #phone.theme-dessert .set-actions button {
+  background: #fff !important; color: #b3365c !important;
+  border: 1.5px solid #ffd0dc !important; border-radius: 999px !important;
+  box-shadow: 0 3px 8px rgba(255, 143, 171, .18) !important; font-weight: 700;
+}
+#phone.theme-dessert #save-settings { background: linear-gradient(135deg, #ff8fab, #ffb38a) !important; color: #fff !important; border-color: transparent !important; }
+#phone.theme-dessert .set-tabs { background: #fff7f2; }
+#phone.theme-dessert .set-tabs button { border-radius: 999px !important; border: 1.5px solid #ffd0dc; background: #fff; color: #b0566b; box-shadow: 0 2px 6px rgba(255, 143, 171, .15); }
+#phone.theme-dessert .set-tabs button.active { background: linear-gradient(135deg, #ff8fab, #ffb38a) !important; color: #fff !important; border-color: transparent !important; }
+
+/* 聊天气泡：奶油软糖 */
+#phone.theme-dessert .bubble {
+  border-radius: 20px !important;
+  border: 1.5px solid #ffe3ec !important;
+  box-shadow: 0 3px 8px rgba(255, 143, 171, .12) !important;
+  color: #5a3e36 !important;
+}
+#phone.theme-dessert .msg.them .bubble, #phone.theme-dessert .wx-group-msg .bubble { background: #fff !important; }
+#phone.theme-dessert .msg.me .bubble, #phone.theme-dessert .wx-group-msg.me .bubble { background: #ffe0ea !important; }
+
+/* 弹层：奶油蛋糕盒 */
+#phone.theme-dessert .ss-panel {
+  border-radius: 28px 28px 0 0 !important;
+  background: #fff8f4 !important; color: #5a3e36 !important;
+  border-top: 4px solid #ffc2d1 !important;
+  box-shadow: 0 -14px 40px rgba(255, 143, 171, .25) !important;
+}
+#phone.theme-dessert .ss-head { color: #d6336c !important; border-bottom: 1.5px dashed #ffd0dc; font-weight: 800; }
+#phone.theme-dessert .ss-head button { border-radius: 50% !important; background: #ffe0ea !important; color: #b3365c !important; font-weight: 800; border: 0; }
+#phone.theme-dessert .ss-panel [data-xmas-act], #phone.theme-dessert .ss-panel [data-outing-place], #phone.theme-dessert .ss-panel button[type="button"] {
+  background: #fff !important; color: #5a3e36 !important;
+  border: 1.5px solid #ffd0dc !important; border-radius: 16px !important;
+  box-shadow: 0 3px 8px rgba(255, 143, 171, .12) !important;
+}
+#phone.theme-dessert #toast {
+  border-radius: 999px !important;
+  background: rgba(255, 143, 171, .95) !important; color: #fff !important;
+  box-shadow: 0 8px 20px rgba(255, 143, 171, .4) !important; font-weight: 700;
+}
+
+/* 锁屏：甜品店打烊/开门 */
+#phone.theme-dessert #lockscreen {
+  background:
+    radial-gradient(rgba(255, 143, 171, .16) 2.2px, transparent 2.6px) 0 0 / 22px 22px,
+    radial-gradient(circle at 80% 12%, rgba(255, 255, 255, .85), transparent 46%),
+    radial-gradient(circle at 15% 85%, rgba(255, 179, 198, .55), transparent 54%),
+    linear-gradient(170deg, #ffe9f0 0%, #ffd2df 55%, #ffc0d4 100%) !important;
+  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .65);
+}
+#phone.theme-dessert #lockscreen::before {
+  content: '🍓 SWEET DESSERT SHOP';
+  position: absolute; left: 50%; top: 27%; transform: translateX(-50%);
+  font-size: 12px; font-weight: 800; letter-spacing: 2px; color: #c2446a; white-space: nowrap;
+}
+#phone.theme-dessert #lockscreen::after {
+  content: '轻触开始营业'; position: absolute; left: 50%; bottom: 16%; transform: translateX(-50%);
+  font-size: 11px; font-weight: 700; color: #c2446a; letter-spacing: 1.5px;
+  animation: gbaBlink 1.8s steps(2, start) infinite;
+}
+#phone.theme-dessert .lock-time { color: #8a3d56 !important; font-weight: 900; letter-spacing: 1px; text-shadow: 0 2px 0 rgba(255, 255, 255, .7) !important; }
+#phone.theme-dessert #lockscreen [class*="lock"], #phone.theme-dessert .lock-date { color: #8a4b55; font-weight: 700; }
+#phone.theme-dessert #lockscreen svg { stroke: #8a4b55; }
