@@ -31460,7 +31460,11 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
     { id: 'ink', name: '墨色纸白', desc: '极简黑白灰，安静又克制', price: 6, swatch: 'linear-gradient(140deg,#0f172a,#334155 55%,#94a3b8)', accent: '#1f2937', accent2: '#4b5563',
       border: 'rgba(255,255,255,.22)', chip: 'rgba(255,255,255,.16)', chipb: 'rgba(255,255,255,.24)', dock: 'rgba(255,255,255,.12)',
       home: 'radial-gradient(circle at 20% 12%, rgba(148, 163, 184, .22), transparent 55%), radial-gradient(circle at 85% 82%, rgba(255, 255, 255, .08), transparent 50%), linear-gradient(165deg, #1c1f26 0%, #0d0f13 55%, #17191f 100%)',
-      lock: 'radial-gradient(circle at 75% 10%, rgba(203, 213, 225, .22), transparent 50%), radial-gradient(circle at 15% 85%, rgba(100, 116, 139, .28), transparent 55%), linear-gradient(170deg, #1c1f26, #0b0c10 60%, #16181d)' }
+      lock: 'radial-gradient(circle at 75% 10%, rgba(203, 213, 225, .22), transparent 50%), radial-gradient(circle at 15% 85%, rgba(100, 116, 139, .28), transparent 55%), linear-gradient(170deg, #1c1f26, #0b0c10 60%, #16181d)' },
+    { id: 'gba', name: 'GBA · 紫晶掌机', desc: '经典 Game Boy Advance 紫 + 像素扫描线', price: 0, swatch: 'linear-gradient(140deg,#4c1d95,#7c3aed 55%,#a3e635)',
+      accent: '#7c3aed', accent2: '#4f46e5', border: 'rgba(196,181,253,.42)', chip: 'rgba(124,58,237,.34)', chipb: 'rgba(167,139,250,.55)', dock: 'rgba(76,29,149,.38)',
+      home: 'repeating-linear-gradient(0deg, rgba(0,0,0,.16) 0 2px, transparent 2px 4px), radial-gradient(circle at 20% 10%, rgba(124,58,237,.48), transparent 55%), radial-gradient(circle at 85% 85%, rgba(163,230,53,.16), transparent 50%), linear-gradient(170deg,#2e1065 0%, #1e1b4b 52%, #3b0764 100%)',
+      lock: 'repeating-linear-gradient(0deg, rgba(0,0,0,.16) 0 2px, transparent 2px 4px), radial-gradient(circle at 75% 10%, rgba(167,139,250,.4), transparent 50%), radial-gradient(circle at 15% 85%, rgba(76,29,149,.55), transparent 55%), linear-gradient(170deg,#2e1065,#141033 60%,#3b0764)' }
   ];
   const RINGTONES = [
     { id: 'morning', name: '清晨木琴', desc: '轻快的木琴颗粒感，适合当起床铃', dur: 18, bpm: 120, wave: 'triangle', seed: 7, notes: [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880, 698.46, 523.25, 659.25, 783.99, 1046.5, 880, 783.99, 659.25, 0] },

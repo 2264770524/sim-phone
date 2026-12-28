@@ -4309,3 +4309,82 @@ input:focus, select:focus, textarea:focus { border-color: rgba(99, 102, 241, .55
   box-shadow: 0 4px 12px rgba(17, 24, 39, .22);
 }
 .set-card.set-tab-hidden { display: none !important; }
+
+/* ============================================================
+   GBA 主题 · 紫晶掌机（像素 / 扫描线 / 硬阴影）
+   ============================================================ */
+#phone.theme-gba #home, #phone.theme-gba #lockscreen { position: relative; }
+#phone.theme-gba #home::after, #phone.theme-gba #lockscreen::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 3;
+  background:
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, .16) 0 1px, transparent 1px 3px),
+    radial-gradient(circle at 50% 50%, transparent 62%, rgba(0, 0, 0, .28) 100%);
+  mix-blend-mode: multiply;
+}
+#phone.theme-gba #home > *, #phone.theme-gba #lockscreen > * { position: relative; z-index: 4; }
+#phone.theme-gba .widget {
+  border-radius: 6px !important;
+  border: 2px solid #a78bfa !important;
+  background: rgba(30, 27, 75, .78) !important;
+  backdrop-filter: none !important;
+  box-shadow: 6px 6px 0 rgba(11, 8, 30, .85), inset 0 0 0 1px rgba(196, 181, 253, .25) !important;
+}
+#phone.theme-gba .w-time, #phone.theme-gba .w-date, #phone.theme-gba .w-money .num, #phone.theme-gba .stat-val {
+  font-family: ui-monospace, "SFMono-Regular", "Menlo", "Courier New", monospace;
+  letter-spacing: 1px;
+}
+#phone.theme-gba .w-time { color: #d9f99d; text-shadow: 0 0 12px rgba(163, 230, 53, .55); }
+#phone.theme-gba .app-icon .ico {
+  border-radius: 6px !important;
+  border: 2px solid rgba(196, 181, 253, .55);
+  box-shadow: 3px 3px 0 rgba(11, 8, 30, .85) !important;
+  image-rendering: pixelated;
+}
+#phone.theme-gba .app-icon .name { font-size: 10.5px; letter-spacing: .4px; font-weight: 600; }
+#phone.theme-gba .dock {
+  border-radius: 8px !important;
+  border: 2px solid rgba(167, 139, 250, .6) !important;
+  background: rgba(30, 27, 75, .82) !important;
+  backdrop-filter: none !important;
+  box-shadow: 5px 5px 0 rgba(11, 8, 30, .8) !important;
+}
+#phone.theme-gba #home-search-pill, #phone.theme-gba #home-now {
+  border-radius: 6px !important;
+  border: 1.5px solid rgba(167, 139, 250, .6);
+  background: rgba(30, 27, 75, .72);
+  backdrop-filter: none;
+  font-family: ui-monospace, "PingFang SC", monospace;
+  letter-spacing: .4px;
+}
+#phone.theme-gba #home::before {
+  content: 'GAME BOY ADVANCE · 16-BIT';
+  display: block; text-align: center; font-family: ui-monospace, monospace;
+  font-size: 8.5px; letter-spacing: 2.2px; color: #a3e635; opacity: .8; margin-bottom: -6px;
+}
+#phone.theme-gba .page-dots span { border-radius: 1px; }
+#phone.theme-gba .app-header {
+  background: linear-gradient(180deg, #7c3aed 0%, #4f46e5 100%) !important;
+  border-bottom: 2px solid #a3e635;
+  font-family: ui-monospace, "PingFang SC", monospace;
+  letter-spacing: .6px;
+}
+#phone.theme-gba .app-header .title { text-transform: uppercase; letter-spacing: 1.2px; }
+#phone.theme-gba .app-header .hbtn { background: rgba(15, 10, 45, .35) !important; border-radius: 4px !important; }
+#phone.theme-gba .set-card, #phone.theme-gba .list-card, #phone.theme-gba .ts-theme-card {
+  border-radius: 6px !important;
+  border: 2px solid #c4b5fd !important;
+  box-shadow: 4px 4px 0 rgba(11, 8, 30, .25) !important;
+}
+#phone.theme-gba .set-card h4 { font-family: ui-monospace, "PingFang SC", monospace; color: #4c1d95; letter-spacing: .5px; }
+#phone.theme-gba .set-tabs button { border-radius: 4px !important; border-width: 2px; box-shadow: 2px 2px 0 rgba(11, 8, 30, .15); }
+#phone.theme-gba .set-tabs button.active { background: #4c1d95; border-color: #4c1d95; box-shadow: 3px 3px 0 rgba(11, 8, 30, .35); }
+#phone.theme-gba .set-mini-btn, #phone.theme-gba input, #phone.theme-gba select, #phone.theme-gba textarea {
+  border-radius: 4px !important;
+}
+#phone.theme-gba .bubble { border-radius: 6px !important; }
+#phone.theme-gba .ss-panel { border-radius: 10px 10px 0 0 !important; border-top: 3px solid #a3e635; }
+#phone.theme-gba #toast { border-radius: 4px !important; border: 1.5px solid #a3e635; font-family: ui-monospace, "PingFang SC", monospace; }
+#phone.theme-gba .lock-time { font-family: ui-monospace, monospace; color: #d9f99d; text-shadow: 0 0 18px rgba(163, 230, 53, .5); letter-spacing: 2px; }
+#phone.theme-gba #statusbar { font-family: ui-monospace, monospace; }
+#phone.theme-gba #statusbar .battery { border-radius: 2px !important; }
+#phone.theme-gba #statusbar .battery i { border-radius: 1px !important; background: #a3e635 !important; }
