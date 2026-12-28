@@ -1668,7 +1668,14 @@
       <button class="hbtn" style="opacity:0">·</button>
     </div>
     <div class="app-body">
-      <div class="set-card">
+      <div class="set-tabs" id="set-tabs" role="tablist" aria-label="设置分类">
+        <button type="button" data-set-tab="me" class="active" role="tab">🙋 常用</button>
+        <button type="button" data-set-tab="ai" role="tab">🤖 AI 模型</button>
+        <button type="button" data-set-tab="look" role="tab">🎨 外观</button>
+        <button type="button" data-set-tab="notify" role="tab">🔔 通知权限</button>
+        <button type="button" data-set-tab="system" role="tab">⚙️ 系统数据</button>
+      </div>
+      <div class="set-card" data-set-group="me">
         <h4>我的身份</h4>
         <div class="field"><label>名字</label><input id="set-player-name" type="text" maxlength="12"></div>
         <div class="field" style="display:flex;flex-direction:row;gap:8px">
@@ -1679,13 +1686,13 @@
         <div class="field"><label>生日（格式 03-14，她会记着）</label><input id="set-birthday" type="text" maxlength="5" placeholder="03-14"></div>
         <div class="field"><label>成长背景（会进入角色记忆）</label><textarea id="set-player-bg" maxlength="800"></textarea></div>
       </div>
-      <div class="set-card" id="worldbook-card">
+      <div class="set-card" id="worldbook-card" data-set-group="me">
         <h4>世界书 · 我的设定</h4>
         <div class="set-note" style="margin-top:0;margin-bottom:8px">这里写的玩家私设是「世界事实」，默认全世界生效：所有 NPC、群聊、NPC 手机、小红书和 App 都会当成真的，冲突时覆盖原作设定。</div>
         <button id="open-worldbook-btn" class="set-mini-btn">📖 管理世界书 / 我的私设</button>
         <div id="worldbook-brief" class="set-note"></div>
       </div>
-      <div class="set-card" id="personalize-card">
+      <div class="set-card" id="personalize-card" data-set-group="look">
         <h4>桌面个性化</h4>
         <div class="set-note" style="margin-bottom:8px">壁纸、图标大小和图标形状会立即生效，也会一直记在这台手机里。</div>
         <div style="display:flex;gap:8px;margin-bottom:10px"><button id="open-wallpaper-btn" class="set-mini-btn">🖼️ 选择壁纸</button><button id="wp-cycle-btn" class="set-mini-btn">切换预设</button></div>
@@ -1706,17 +1713,17 @@
         </div>
         <div id="theme-current-line" class="set-note" style="margin-top:8px"></div>
       </div>
-      <div class="set-card" id="account-card">
+      <div class="set-card" id="account-card" data-set-group="system">
         <h4>账号与安全</h4>
         <div style="display:flex;align-items:center;gap:10px;font-size:12.5px;color:#6b7280"><div class="avatar" style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700">我</div><div><div style="font-weight:700;color:#111827;font-size:13px">本机号码 186 **** 7788</div><div>已登录小手机账号 · 短信验证码登录</div></div></div>
         <button id="open-login-btn" class="set-mini-btn" style="margin-top:10px">📩 验证码登录 / 更换账号</button>
       </div>
-      <div class="set-card">
+      <div class="set-card" data-set-group="me">
         <h4>AI 角色</h4>
         <div class="field"><label>角色名字</label><input id="set-name" type="text" maxlength="16"></div>
         <div class="field"><label>角色设定</label><textarea id="set-persona" maxlength="600"></textarea></div>
       </div>
-      <div class="set-card">
+      <div class="set-card" data-set-group="ai">
         <h4>模型接入（OpenAI 兼容）</h4>
         <div class="switch-row"><span>启用 AI 回复</span><input id="set-usellm" type="checkbox"></div>
         <div class="switch-row"><span>开局生成世界观时联网搜索（参考搜索结果，写得更准）</span><input id="set-websearch" type="checkbox"></div>
@@ -1729,7 +1736,7 @@
         <div style="display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap"><button id="set-key-fix" type="button" class="set-mini-btn">🔧 修复接入（关公益站 · 用本机 Key）</button></div>
         <div class="set-note">密钥只保存在本机浏览器 localStorage，并通过本机 Node 代理转发给模型服务，不会写进页面源码。开启后，除手机里的角色外，网友私信、网友打招呼和随机新网友人设也会优先由模型生成；若代理离线、接口失败或直接双击打开 HTML，会自动退回本地台词与本地随机网友。</div>
       </div>
-      <div class="set-card">
+      <div class="set-card" data-set-group="ai">
         <h4>公益站 AI（OpenAI 兼容中转）</h4>
         <div class="switch-row"><span>使用公益站接口（勾选后优先于上面的官方接入）</span><input id="set-welfare-on" type="checkbox"></div>
         <div class="field" style="margin-top:10px"><label>公益站 Base URL</label><input id="set-welfare-url" type="text" placeholder="https://你的公益站地址/v1" autocomplete="off"></div>
@@ -1737,7 +1744,7 @@
         <div class="field"><label>API Key（公益站很多免 Key，可留空）</label><input id="set-welfare-key" type="password" placeholder="可留空" autocomplete="off"></div>
         <div class="set-note">公益站通常是 one-api / new-api 这类中转，Base URL 填到域名（带不带 /v1 都行），接口固定走 /chat/completions。勾选启用后，聊天、开局、群聊、评论区等所有 AI 功能都走这个地址；Key 留空时请求不带 Authorization。</div>
       </div>
-      <div class="set-card" id="api-preset-card">
+      <div class="set-card" id="api-preset-card" data-set-group="ai">
         <h4>API 配置预设</h4>
         <div class="set-note">把当前接入（官方或公益站）存成一条预设，之后一键切换；也能存到本机服务端，换浏览器/清缓存后恢复。</div>
         <div id="api-preset-list" style="margin-top:8px;display:flex;flex-direction:column;gap:6px"></div>
@@ -1749,7 +1756,7 @@
         </div>
         <div id="api-preset-status" class="set-note" style="margin-top:6px"></div>
       </div>
-      <div class="set-card">
+      <div class="set-card" data-set-group="me">
         <h4>游戏</h4>
         <div class="set-note" style="margin-bottom:10px">时间在这台手机里自己往前走，不用你管它。</div>
         <div class="switch-row"><span>启用恋爱线（开：NPC 可以按关系状态告白、交往、冷战和分手；关：不进入新的恋爱关系，已有记录保留）</span><input id="set-romance-on" type="checkbox"></div>
@@ -1760,7 +1767,7 @@
           <button id="reset-game">重置存档</button>
         </div>
       </div>
-      <div class="set-card">
+      <div class="set-card" data-set-group="notify">
         <h4>通知管理</h4>
         <div class="switch-row"><span>微信消息通知</span><input type="checkbox" id="notif-wechat"></div>
         <div class="switch-row"><span>微博互动通知</span><input type="checkbox" id="notif-weibo"></div>
@@ -1769,18 +1776,18 @@
         <div class="set-note" style="margin-top:6px">勿扰/静音会关掉提醒；通知中心下拉里的「专注」会把消息攒到结束后统一提醒，期间来电仍然会响。</div>
         <div style="display:flex;justify-content:flex-end;margin-top:8px"><button class="primary-btn" id="save-notif" style="background:#6b7280">保存通知设置</button></div>
       </div>
-      <div class="set-card" id="perm-settings-card">
+      <div class="set-card" id="perm-settings-card" data-set-group="notify">
         <h4>应用权限</h4>
         <div id="perm-settings-list"></div>
         <div class="set-note">关闭后对应 App 的相关功能会受限，可随时在这里重新开启。</div>
       </div>
-      <div class="set-card">
+      <div class="set-card" data-set-group="look">
         <h4>桌面图标整理</h4>
         <div id="home-order-list"></div>
         <div class="set-note">用 ↑ ↓ 调整桌面上图标的顺序，Dock 里的四个常用 App 固定不动。也可以长按桌面进入整理模式，把图标移进文件夹或从桌面移除。</div>
         <div id="home-hidden-list" style="margin-top:8px"></div>
       </div>
-      <div class="set-card">
+      <div class="set-card" data-set-group="system">
         <h4>存储空间</h4>
         <div style="display:flex;justify-content:space-between;font-size:13px;color:#6b7280;margin-bottom:8px"><span>本机游戏数据</span><span id="storage-size">0 KB</span></div>
         <div class="bar" style="background:#eef0f3"><i id="storage-bar" style="background:linear-gradient(90deg,#34d399,#10b981);width:12%"></i></div>
@@ -1788,12 +1795,12 @@
         <div class="set-note" id="storage-sim" style="margin-top:4px">手机存储：-- / 64 GB</div>
         <button id="storage-clean" style="margin-top:8px;border:1px solid #e5e7eb;background:#fff;border-radius:10px;padding:8px 12px;font-size:12px;font-family:inherit;cursor:pointer">清理「最近删除」照片</button>
       </div>
-      <div class="set-card">
+      <div class="set-card" data-set-group="system">
         <h4>NPC 档案</h4>
         <div class="set-note">查看所有 NPC 的性格、心情、日程、说话风格、关系网与记忆。</div>
         <button id="npcs-archive-btn" data-npc-archive="1" style="margin-top:8px;border:1px solid #e5e7eb;background:#fff;border-radius:10px;padding:8px 12px;font-size:12px;font-family:inherit;cursor:pointer">📒 打开 NPC 档案</button>
       </div>
-      <div class="set-card">
+      <div class="set-card" data-set-group="system">
         <h4>应用更新</h4>
         <div class="set-note">从 GitHub 仓库拉取最新代码（手机需能连上 GitHub）。打开页面会自动检查并更新，也可以手动操作。</div>
         <label style="display:flex;align-items:center;gap:8px;margin-top:8px;font-size:12.5px;color:#374151;cursor:pointer">
@@ -1806,7 +1813,7 @@
         </div>
         <div id="update-status" class="set-note" style="margin-top:6px">打开页面会自动检查更新；也可以手动检查。</div>
       </div>
-      <div class="set-card">
+      <div class="set-card" data-set-group="system">
         <h4>关于手机</h4>
         <div style="font-size:13px;line-height:1.9;color:#444">
           <div>机型：小手机 X1</div>
@@ -1820,7 +1827,7 @@
           <button id="open-dev-options-btn" class="sys-update-row hidden" style="margin-top:6px"><span>🧑‍💻 开发者选项</span><span>›</span></button>
         </div>
       </div>
-      <div class="set-card">
+      <div class="set-card" data-set-group="system">
         <h4>存档管理</h4>
         <div class="set-actions">
           <button id="export-save" class="primary-btn" style="flex:1;background:#2563eb">导出存档</button>

@@ -16600,8 +16600,38 @@
     if ($('#ob-lore-list') && !$('#ob-lore-list').children.length) obLoreAddRow();
   }
 
+  /* ===== 设置页分类标签 ===== */
+  function applySettingsTab(tab) {
+    try {
+      const root = document.getElementById('app-settings');
+      if (!root) return;
+      const tabs = root.querySelectorAll('[data-set-tab]');
+      let t = tab || (state.settings && state.settings._setTab) || 'me';
+      if (!['me', 'ai', 'look', 'notify', 'system'].includes(t)) t = 'me';
+      tabs.forEach(b => {
+        const on = b.getAttribute('data-set-tab') === t;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      root.querySelectorAll('.set-card[data-set-group]').forEach(c => {
+        c.classList.toggle('set-tab-hidden', c.getAttribute('data-set-group') !== t);
+      });
+      try { if (state.settings) state.settings._setTab = t; } catch (e) {}
+    } catch (e) {}
+  }
+  document.addEventListener('click', e => {
+    try {
+      const b = e.target && e.target.closest ? e.target.closest('[data-set-tab]') : null;
+      if (!b) return;
+      e.preventDefault();
+      applySettingsTab(b.getAttribute('data-set-tab'));
+      try { const body = document.querySelector('#app-settings .app-body'); if (body) body.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e2) {}
+      try { if (typeof saveState === 'function') saveState(); } catch (e2) {}
+    } catch (err) {}
+  });
   /* ================= settings ================= */  /* ================= settings ================= */
   function fillSettingsForm() {
+    try { applySettingsTab(); } catch (e) {}
     const pn = $('#set-player-name'); if (pn) pn.value = state.player.name;
     const pa = $('#set-player-age'); if (pa) pa.value = state.player.age || '';
     const ph = $('#set-player-hometown'); if (ph) ph.value = state.player.hometown || '';
