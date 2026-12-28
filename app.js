@@ -26400,7 +26400,7 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
     let lastErr = '';
     let _preset0 = null;
     try {
-      const sys = '你是生活模拟手机游戏《小手机》的开局生成器。根据玩家输入生成「一整个世界的设定」，只输出一个 JSON 对象，不要 markdown 代码块，不要解释。所有字段都要写完整内容，不要用「……」「...」代替或省略任何字段；所有人物、城市、住处、群名、背景都要贴合玩家输入，不要套用固定模板；城市可以是国内或国外城市（如东京、大阪、纽约）。如果玩家用自然语言描述了 NPC 之间的关系（例如幼驯染、死对头、姐弟、同事）或提到了某个群聊/班群/家族群，一定要体现在 npcRelations 和 groups 里；与玩家关系按玩家输入来定（同学/家人/朋友/邻居/同事等），玩家没有明说恋爱关系时绝对不要自行把角色设定成恋人、暗恋或攻略对象，并保持成员姓名与 family/friends/charName 一致。JSON 字段：{"playerName":"玩家称呼，2到6字","playerAge":数字,"playerIdentity":"玩家身份与处境，30字内","playerGender":"男/女/其他，按玩家输入，未提就合理设定","playerJob":"玩家职业或学生阶段，10字内，如 高中生/大学生/上班族/自由插画师/待业","playerBackground":"玩家家庭背景和成长经历，120到200字","worldview":"世界观设定，100到200字，包含时代、地点、氛围、社会规则、势力或特殊设定，完全贴合玩家输入；若玩家提到动漫/游戏/小说世界，就按原作设定补全","city":"故事发生的城市，2到6字","home":"玩家住处一句话，20字内","family":[{"relation":"妈妈","name":"姓名","desc":"一句人物介绍"}],"friends":[{"relation":"发小","name":"姓名","desc":"一句人物介绍"}],"timeline":[{"age":"童年","title":"事件标题","text":"一句描述"}],"familyGroupName":"家人群名，仅当玩家设定里确实有家人群时才写，否则空字符串","friendsGroupName":"好友群名，仅当玩家设定里确实有好友群时才写，否则空字符串","npcRelations":[{"a":"甲名字","b":"乙名字","score":0到100的整数,"note":"关系说明，如 幼驯染/死对头/同班同学"}],"groups":[{"name":"群聊名称","members":["成员名字"],"messages":[{"author":"成员名字","text":"开场时群里的话"}]}],"charName":"角色名字，2到5字","charPersona":"角色设定，80到150字，包含年龄、职业、性格、与玩家关系","charStyle":"角色的说话风格，20字内，如 爱用～和语气词/句子简短少标点/爱带emoji 等","relation":0到100的整数,"openingMessage":"角色发给玩家的第一条微信消息，30字内，口语化","charPost":"角色发的第一条朋友圈内容，30字内"}。family 至少 2 人，friends 至少 2 人，timeline 至少 3 条；npcRelations 给 2 到 6 对（含角色与其他人、家人之间、朋友之间）；groups 只生成玩家输入里明确提到的群聊（如班群、社团群、公司群、家族群、游戏开黑群等），0 到 2 个，成员用上面的名字，messages 2 到 4 条；玩家没有提到任何群聊、也没有明显属于其身份的群时，groups 填 []，familyGroupName/friendsGroupName 留空，绝对不要自作主张编造「兼职群」「约饭群」「同学群」「闺蜜群」这类默认群聊。如果玩家说「全班」「所有人」「整个班」，groups 的 members 要尽量列全（最多 20 人），可以新造合理的同学名字，并在 friends 里也补几个，避免只有寥寥几个人。';
+      const sys = '你是生活模拟手机游戏《小手机》的开局生成器。根据玩家输入生成「一整个世界的设定」，只输出一个 JSON 对象，不要 markdown 代码块，不要解释。所有字段都要写完整内容，不要用「……」「...」代替或省略任何字段；所有人物、城市、住处、群名、背景都要贴合玩家输入，不要套用固定模板；城市可以是国内或国外城市（如东京、大阪、纽约）。如果玩家用自然语言描述了 NPC 之间的关系（例如幼驯染、死对头、姐弟、同事）或提到了某个群聊/班群/家族群，一定要体现在 npcRelations 和 groups 里；与玩家关系按玩家输入来定（同学/家人/朋友/邻居/同事等）；玩家如果明确写了情侣、恋人、男朋友、女朋友、暗恋、暧昧、前任等恋爱关系，必须如实体现：把 charRomance 设为对应阶段（dating/stable/crush/ambiguous/ex），并在 charPersona、openingMessage 里体现这段关系（高中生/雄英学生的恋爱照常写，保持纯情向即可；同性/异性都可以）；玩家没有明说时才不要自行设定成恋人，并保持成员姓名与 family/friends/charName 一致。JSON 字段：{"playerName":"玩家称呼，2到6字","playerAge":数字,"playerIdentity":"玩家身份与处境，30字内","playerGender":"男/女/其他，按玩家输入，未提就合理设定","playerJob":"玩家职业或学生阶段，10字内，如 高中生/大学生/上班族/自由插画师/待业","playerBackground":"玩家家庭背景和成长经历，120到200字","worldview":"世界观设定，100到200字，包含时代、地点、氛围、社会规则、势力或特殊设定，完全贴合玩家输入；若玩家提到动漫/游戏/小说世界，就按原作设定补全","city":"故事发生的城市，2到6字","home":"玩家住处一句话，20字内","family":[{"relation":"妈妈","name":"姓名","desc":"一句人物介绍"}],"friends":[{"relation":"发小","name":"姓名","desc":"一句人物介绍"}],"timeline":[{"age":"童年","title":"事件标题","text":"一句描述"}],"familyGroupName":"家人群名，仅当玩家设定里确实有家人群时才写，否则空字符串","friendsGroupName":"好友群名，仅当玩家设定里确实有好友群时才写，否则空字符串","npcRelations":[{"a":"甲名字","b":"乙名字","score":0到100的整数,"note":"关系说明，如 幼驯染/死对头/同班同学"}],"groups":[{"name":"群聊名称","members":["成员名字"],"messages":[{"author":"成员名字","text":"开场时群里的话"}]}],"charName":"角色名字，2到5字","charPersona":"角色设定，80到150字，包含年龄、职业、性格、与玩家关系","charStyle":"角色的说话风格，20字内，如 爱用～和语气词/句子简短少标点/爱带emoji 等","charRomance":"玩家和角色的恋爱阶段：none/crush/ambiguous/dating/stable/ex；玩家明确写了情侣/恋人/暗恋/暧昧/前任时填对应阶段，否则 none","relation":0到100的整数,"openingMessage":"角色发给玩家的第一条微信消息，30字内，口语化","charPost":"角色发的第一条朋友圈内容，30字内"}。family 至少 2 人，friends 至少 2 人，timeline 至少 3 条；npcRelations 给 2 到 6 对（含角色与其他人、家人之间、朋友之间）；groups 只生成玩家输入里明确提到的群聊（如班群、社团群、公司群、家族群、游戏开黑群等），0 到 2 个，成员用上面的名字，messages 2 到 4 条；玩家没有提到任何群聊、也没有明显属于其身份的群时，groups 填 []，familyGroupName/friendsGroupName 留空，绝对不要自作主张编造「兼职群」「约饭群」「同学群」「闺蜜群」这类默认群聊。如果玩家说「全班」「所有人」「整个班」，groups 的 members 要尽量列全（最多 20 人），可以新造合理的同学名字，并在 friends 里也补几个，避免只有寥寥几个人。';
       _preset0 = detectWorldPreset(prompt);
       const sysP = sys + (worldPresetPrompt(_preset0) || '') + '\n【玩家身份约束】playerAge / playerGender / playerJob / playerIdentity / family / friends / charName / npcRelations 必须互相自洽：年龄决定学段与职业（如 15-18 岁为高中/职校学生，朋友同学同龄，父母大 22-30 岁；20-30 岁可为大学生或上班族，可有同事/伴侣），性别与称呼一致；未成年玩家不能有全职工作、夜生活或饮酒，但高中生/雄英学生可以有正常的校园恋爱（纯情向，不写露骨内容）；家人/朋友的年龄与身份说明要写进各自的 desc。';
       let refText = '';
@@ -26501,6 +26501,22 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
       charName: String(data.charName || '小柚').slice(0, 12),
       charPersona: (String(data.charPersona || '').slice(0, 600) || DEFAULT_STATE.char.persona),
       charStyle: String(data.charStyle || '').slice(0, 60),
+      charRomance: (function () {
+        try {
+          const raw = String(data.charRomance || '').toLowerCase();
+          const map = { 'dating': 'dating', 'stable': 'stable', 'crush': 'crush', 'ambiguous': 'ambiguous', 'ex': 'ex', 'none': 'none', '交往': 'dating', '情侣': 'dating', '恋人': 'dating', '恋爱': 'dating', '男朋友': 'dating', '女朋友': 'dating', '暗恋': 'crush', '心动': 'crush', '暧昧': 'ambiguous', '前任': 'ex', '分手': 'ex' };
+          let st = map[raw] || '';
+          if (!st) {
+            const blob = prompt + ' ' + String(data.charPersona || '') + ' ' + String(data.openingMessage || '') + ' ' + String(data.playerBackground || '');
+            if (/前任|前男友|前女友|分手|复合/.test(blob)) st = 'ex';
+            else if (/情侣|恋人|在交往|交往中|男朋友|女朋友|男友|女友|老公|老婆|恋爱关系|情侣关系/.test(blob)) st = 'dating';
+            else if (/暧昧|说不清的关系/.test(blob)) st = 'ambiguous';
+            else if (/暗恋|单恋|喜欢他|喜欢她/.test(blob)) st = 'crush';
+            else st = 'none';
+          }
+          return ['none', 'crush', 'ambiguous', 'dating', 'stable', 'ex'].includes(st) ? st : 'none';
+        } catch (e) { return 'none'; }
+      })(),
       relation: clamp(Number(data.relation) || 35, 0, 100),
       openingMessage: String(data.openingMessage || '你好呀～').slice(0, 120),
       charPost: String(data.charPost || '今天心情不错。').slice(0, 120),
@@ -26546,6 +26562,7 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
       <div class="ob-field"><label>角色名字</label><input id="ob-edit-charname" value="${esc(p.charName)}" maxlength="12"></div>
       <div class="ob-field"><label>角色设定</label><textarea id="ob-edit-charpersona" rows="3">${esc(p.charPersona)}</textarea></div>
       <div class="ob-field"><label>说话风格</label><input id="ob-edit-charstyle" value="${esc(p.charStyle || '')}" maxlength="60"></div>
+      <div class="ob-field"><label>和你（玩家）的恋爱关系</label><select id="ob-edit-romance">${[['none', '无'], ['crush', '暗恋/心动'], ['ambiguous', '暧昧中'], ['dating', '交往中'], ['stable', '稳定交往'], ['ex', '前任']].map(([k, v]) => `<option value="${k}" ${String(p.charRomance || 'none') === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
       <div class="ob-field"><label>初始关系 · <span id="ob-rel-label">${esc(relTxt(Number(p.relation) || 35))}</span></label><input id="ob-edit-relation" type="range" min="0" max="100" value="${clamp(Number(p.relation) || 35, 0, 100)}"></div>
       <div class="ob-field"><label>开场消息</label><input id="ob-edit-openmsg" value="${esc(p.openingMessage)}" maxlength="120"></div>
       <div class="ob-field"><label>第一条动态</label><input id="ob-edit-charpost" value="${esc(p.charPost)}" maxlength="120"></div>
@@ -26593,6 +26610,7 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
     const cn = v('ob-edit-charname'); if (cn && cn.trim()) p.charName = cn.trim().slice(0, 12);
     const cp = v('ob-edit-charpersona'); if (cp !== null && cp.trim()) p.charPersona = cp.trim().slice(0, 600);
     const cs = v('ob-edit-charstyle'); if (cs !== null && cs.trim()) p.charStyle = cs.trim().slice(0, 60);
+    const cr = v('ob-edit-romance'); if (cr !== null) p.charRomance = String(cr || 'none');
     const bg = v('ob-edit-background'); if (bg !== null && bg.trim()) p.playerBackground = bg.trim().slice(0, 1000);
     const r = v('ob-edit-relation'); if (r !== null) p.relation = clamp(Number(r) || p.relation, 0, 100);
     const om = v('ob-edit-openmsg'); if (om !== null && om.trim()) p.openingMessage = om.trim().slice(0, 120);
@@ -27049,6 +27067,21 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
     try { applyWorldPackToState(fresh, _wp0, g, colors); } catch (e) {}
     state = fresh;
     seedNpcsFromState();
+    try {
+      if (typeof g !== 'undefined' && g) {
+        const _rom = String(g.charRomance || 'none');
+        if (['crush', 'ambiguous', 'dating', 'stable', 'ex'].includes(_rom) && g.charName) {
+          const _rr = relEnsure('__player__', g.charName);
+          _rr.romance.stage = _rom;
+          _rr.romance.lastTs = state.clock;
+          if (_rom === 'dating' || _rom === 'stable') { _rr.romance.since = state.clock; _rr.romance.anniv = dayKey(state.clock); _rr.romance.by = 'opening'; _rr.romance.public = false; }
+          try {
+            const _line = (_rom === 'dating' || _rom === 'stable') ? '你们从开局起就在交往' : (_rom === 'ex' ? '你们曾经交往过，现在是前任关系' : (_rom === 'ambiguous' ? '开局时你们之间有些暧昧，还没正式确认关系' : '开局时你对TA有点心动'));
+            relPushMemory('__player__', g.charName, _line);
+          } catch (e) {}
+        }
+      }
+    } catch (e) {}
     try { applyLoreToStoredProfiles(); } catch (e) {}
     try { if (typeof g !== 'undefined' && g && g.charStyle) { const _ncs = npcEnsure(g.charName); _ncs.style = g.charStyle; } } catch (e) {}
     lastRoutineKey = routineKey(state.clock);
