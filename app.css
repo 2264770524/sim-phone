@@ -5029,3 +5029,171 @@ input:focus, select:focus, textarea:focus { border-color: rgba(99, 102, 241, .55
 #phone.theme-vaporwave .lock-time { color: #fff !important; font-style: italic; font-weight: 900; letter-spacing: 2px; text-shadow: 0 0 16px #ff71ce, 2px 2px 0 rgba(18, 0, 43, .7) !important; }
 #phone.theme-vaporwave #lockscreen [class*="lock"], #phone.theme-vaporwave .lock-date { color: #d8b4fe; text-shadow: 0 0 8px rgba(1, 205, 254, .5); }
 #phone.theme-vaporwave #lockscreen svg { stroke: #01cdfe; }
+
+/* ============================================================
+   旧日报 · Newspaper（泛黄新闻纸 / 墨黑衬线 / 双线报头）
+   ============================================================ */
+#phone.theme-paper { font-family: "Songti SC", "SimSun", "Noto Serif SC", Georgia, "Times New Roman", serif; }
+
+/* 桌面：新闻纸 + 报头 */
+#phone.theme-paper #home.wp-0, #phone.theme-paper #home {
+  background:
+    repeating-linear-gradient(0deg, rgba(26, 26, 26, .028) 0 1px, transparent 1px 4px),
+    radial-gradient(circle at 50% 0%, rgba(255, 255, 255, .55), transparent 55%),
+    linear-gradient(170deg, #efe6cf 0%, #f4ecd8 55%, #e9dfc6 100%) !important;
+  box-shadow: inset 0 0 0 1px #1a1a1a, inset 0 0 0 5px #f4ecd8, inset 0 0 0 6px #1a1a1a !important;
+  color: #1a1a1a !important;
+  gap: 14px;
+}
+#phone.theme-paper #home::before {
+  content: 'THE DAILY SIM  ·  小手机日报';
+  display: block; text-align: center; font-weight: 900;
+  font-size: 13px; letter-spacing: 3px; color: #1a1a1a;
+  padding: 5px 4px 6px; margin: 0 4px -4px;
+  border-top: 3px solid #1a1a1a; border-bottom: 1px solid #1a1a1a;
+  box-shadow: 0 4px 0 -3px #1a1a1a;
+}
+
+/* 状态栏：墨黑 */
+#phone.theme-paper #statusbar { background: transparent !important; color: #1a1a1a !important; font-family: Georgia, serif; font-weight: 700; }
+#phone.theme-paper #statusbar svg { stroke: #1a1a1a !important; }
+#phone.theme-paper #statusbar .battery { border: 2px solid #1a1a1a !important; border-radius: 0 !important; }
+#phone.theme-paper #statusbar .battery i { background: #1a1a1a !important; border-radius: 0 !important; }
+
+/* 小部件：头版文章 */
+#phone.theme-paper .widget {
+  background: #fbf6e8 !important; color: #1a1a1a !important;
+  border: 1px solid #1a1a1a !important; border-top: 4px double #1a1a1a !important;
+  border-radius: 0 !important;
+  box-shadow: 3px 3px 0 rgba(26, 26, 26, .16) !important;
+  backdrop-filter: none !important;
+}
+#phone.theme-paper .w-date { color: #1a1a1a; font-size: 12px; letter-spacing: 2px; font-weight: 700; text-transform: uppercase; }
+#phone.theme-paper .w-date::before { content: '第 1 版 · '; font-size: 10.5px; letter-spacing: 1px; opacity: .7; }
+#phone.theme-paper .w-time { color: #111 !important; font-family: Georgia, "Times New Roman", serif; font-weight: 900; letter-spacing: 1px; line-height: 1; }
+#phone.theme-paper .w-money .num { color: #1a1a1a; font-family: Georgia, serif; font-weight: 900; }
+#phone.theme-paper .w-money .lbl { color: #5b5346; letter-spacing: 1px; }
+#phone.theme-paper .bar { height: 9px; background: repeating-linear-gradient(90deg, #d9cdb0 0 3px, transparent 3px 5px); border: 1px solid #1a1a1a; border-radius: 0; }
+#phone.theme-paper .bar i { border-radius: 0; background: repeating-linear-gradient(90deg, #1a1a1a 0 3px, #5b5346 3px 5px) !important; }
+#phone.theme-paper .stat-label, #phone.theme-paper .stat-val { color: #1a1a1a; font-family: Georgia, "SimSun", serif; font-weight: 700; }
+#phone.theme-paper .w-char { background: #efe6cf !important; border: 1px solid #1a1a1a !important; color: #1a1a1a !important; border-radius: 0 !important; font-weight: 700; }
+
+/* 图标：黑白新闻照片 */
+#phone.theme-paper .app-icon .ico {
+  border-radius: 2px !important;
+  border: 1.5px solid #1a1a1a !important;
+  box-shadow: 2px 2px 0 #1a1a1a !important;
+  filter: grayscale(1) contrast(1.18) sepia(.22) brightness(.98);
+}
+#phone.theme-paper .app-icon .name { color: #1a1a1a; font-family: Georgia, "SimSun", serif; font-size: 11px; font-weight: 700; text-shadow: 0 1px 0 rgba(255, 255, 255, .7); }
+#phone.theme-paper .dock {
+  border-radius: 0 !important;
+  background: #fbf6e8 !important;
+  border: 1px solid #1a1a1a !important; border-top: 4px double #1a1a1a !important;
+  box-shadow: 0 -2px 0 rgba(26, 26, 26, .12) !important;
+}
+#phone.theme-paper .page-dots span { width: 10px; height: 4px; border-radius: 0; background: #d9cdb0; border: 1px solid #1a1a1a; }
+#phone.theme-paper .page-dots span.on { background: #1a1a1a; }
+
+/* 此刻 / 搜索 */
+#phone.theme-paper #home-search-pill, #phone.theme-paper #home-now {
+  border-radius: 0 !important;
+  background: #fbf6e8 !important; color: #1a1a1a !important;
+  border: 1px solid #1a1a1a !important;
+  box-shadow: 2px 2px 0 rgba(26, 26, 26, .18) !important;
+  font-family: Georgia, "SimSun", serif;
+}
+#phone.theme-paper #home-now .hn-t { color: #1a1a1a; font-weight: 800; }
+#phone.theme-paper #home-now .hn-k { color: #5b5346; letter-spacing: 1px; }
+
+/* 应用界面：报纸版面 */
+#phone.theme-paper .app, #phone.theme-paper .app-body { background: #f4ecd8 !important; color: #1a1a1a !important; }
+#phone.theme-paper .app:not(#app-wechat):not(#app-weibo):not(#app-xhs):not(#app-alipay):not(#app-douyin) > .app-header,
+#phone.theme-paper .app-header {
+  background: #f4ecd8 !important; color: #1a1a1a !important;
+  border-bottom: 3px solid #1a1a1a !important;
+  box-shadow: 0 3px 0 -1px #1a1a1a !important;
+}
+#phone.theme-paper .app-header .title { color: #1a1a1a !important; font-family: Georgia, "Songti SC", serif; font-weight: 900; letter-spacing: 2px; font-size: 16px; text-transform: uppercase; }
+#phone.theme-paper .app-header .hbtn { background: #fbf6e8 !important; color: #1a1a1a !important; border: 1.5px solid #1a1a1a !important; border-radius: 0 !important; box-shadow: 2px 2px 0 #1a1a1a !important; }
+#phone.theme-paper .app-body .list-card, #phone.theme-paper .app-body .set-card,
+#phone.theme-paper .app-body .wx-contact, #phone.theme-paper .app-body .ts-theme-card,
+#phone.theme-paper .app-body .wx-char-card, #phone.theme-paper .app-body .routine-card {
+  background: #fbf6e8 !important; color: #1a1a1a !important;
+  border: 1px solid #1a1a1a !important; border-radius: 0 !important;
+  box-shadow: 3px 3px 0 rgba(26, 26, 26, .14) !important;
+}
+#phone.theme-paper .app-body .list-row { border-color: #c9bda2 !important; border-bottom-style: dashed !important; color: #1a1a1a; }
+#phone.theme-paper .app-body input, #phone.theme-paper .app-body select, #phone.theme-paper .app-body textarea {
+  background: #fffdf6 !important; color: #1a1a1a !important;
+  border: 1px solid #1a1a1a !important; border-radius: 0 !important;
+  font-family: Georgia, "SimSun", serif;
+}
+#phone.theme-paper .app-body button:not(.app-icon):not(.hbtn) { border-radius: 0 !important; }
+#phone.theme-paper .set-card h4 { color: #1a1a1a !important; font-family: Georgia, "Songti SC", serif; letter-spacing: 1.5px; border-bottom: 3px double #1a1a1a; padding-bottom: 4px; text-transform: uppercase; }
+#phone.theme-paper .set-card h4::before { content: '■ '; font-size: 10px; }
+#phone.theme-paper .set-note, #phone.theme-paper .set-card label { color: #4a4337; }
+#phone.theme-paper .set-mini-btn, #phone.theme-paper #save-settings, #phone.theme-paper .set-actions button {
+  background: #fbf6e8 !important; color: #1a1a1a !important;
+  border: 1.5px solid #1a1a1a !important; border-radius: 0 !important;
+  box-shadow: 2px 2px 0 #1a1a1a !important; font-weight: 700; font-family: Georgia, "SimSun", serif;
+}
+#phone.theme-paper #save-settings { background: #1a1a1a !important; color: #f4ecd8 !important; }
+#phone.theme-paper .set-tabs { background: #f4ecd8; }
+#phone.theme-paper .set-tabs button { border-radius: 0 !important; border: 1px solid #1a1a1a; background: #fbf6e8; color: #1a1a1a; box-shadow: none; font-family: Georgia, "SimSun", serif; }
+#phone.theme-paper .set-tabs button.active { background: #1a1a1a !important; color: #f4ecd8 !important; border-color: #1a1a1a !important; }
+
+/* 聊天气泡：剪报 */
+#phone.theme-paper .bubble {
+  border-radius: 0 !important;
+  border: 1px solid #1a1a1a !important;
+  box-shadow: 2px 2px 0 rgba(26, 26, 26, .25) !important;
+  color: #1a1a1a !important;
+  font-family: Georgia, "SimSun", serif;
+}
+#phone.theme-paper .msg.them .bubble, #phone.theme-paper .wx-group-msg .bubble { background: #fffdf6 !important; }
+#phone.theme-paper .msg.me .bubble, #phone.theme-paper .wx-group-msg.me .bubble { background: #e8e0c8 !important; }
+
+/* 弹层 / Toast */
+#phone.theme-paper .ss-panel {
+  border-radius: 0 !important;
+  background: #f4ecd8 !important; color: #1a1a1a !important;
+  border-top: 4px double #1a1a1a !important;
+  box-shadow: 0 -6px 0 rgba(26, 26, 26, .18) !important;
+}
+#phone.theme-paper .ss-head { color: #1a1a1a !important; font-family: Georgia, "Songti SC", serif; letter-spacing: 2px; border-bottom: 1px solid #1a1a1a; padding-bottom: 8px; }
+#phone.theme-paper .ss-head button { border-radius: 0 !important; background: #fbf6e8 !important; color: #1a1a1a !important; border: 1px solid #1a1a1a !important; font-weight: 800; }
+#phone.theme-paper .ss-panel [data-xmas-act], #phone.theme-paper .ss-panel [data-outing-place], #phone.theme-paper .ss-panel button[type="button"] {
+  background: #fbf6e8 !important; color: #1a1a1a !important;
+  border: 1px solid #1a1a1a !important; border-radius: 0 !important;
+}
+#phone.theme-paper #toast {
+  border-radius: 0 !important; background: #1a1a1a !important; color: #f4ecd8 !important;
+  border: 1px solid #1a1a1a !important; box-shadow: 3px 3px 0 rgba(26, 26, 26, .35) !important;
+  font-family: Georgia, "SimSun", serif;
+}
+
+/* 锁屏：头版 */
+#phone.theme-paper #lockscreen {
+  background:
+    repeating-linear-gradient(0deg, rgba(26, 26, 26, .028) 0 1px, transparent 1px 4px),
+    radial-gradient(circle at 50% 0%, rgba(255, 255, 255, .55), transparent 55%),
+    linear-gradient(170deg, #efe6cf 0%, #f4ecd8 55%, #e9dfc6 100%) !important;
+  box-shadow: inset 0 0 0 1px #1a1a1a, inset 0 0 0 5px #f4ecd8, inset 0 0 0 6px #1a1a1a;
+}
+#phone.theme-paper #lockscreen::before {
+  content: 'THE DAILY NEWS';
+  position: absolute; left: 50%; top: 22%; transform: translateX(-50%);
+  font-family: Georgia, "Times New Roman", serif; font-weight: 900; font-size: 26px;
+  letter-spacing: 3px; color: #1a1a1a; white-space: nowrap;
+  padding: 4px 10px; border-top: 4px double #1a1a1a; border-bottom: 4px double #1a1a1a;
+}
+#phone.theme-paper #lockscreen::after {
+  content: '轻触翻阅今日报纸'; position: absolute; left: 50%; bottom: 15%; transform: translateX(-50%);
+  font-family: Georgia, "SimSun", serif; font-size: 11px; letter-spacing: 2px; color: #1a1a1a;
+  animation: gbaBlink 1.8s steps(2, start) infinite;
+}
+#phone.theme-paper .lock-time { color: #111 !important; font-family: Georgia, "Times New Roman", serif; font-weight: 900; letter-spacing: 1px; text-shadow: none !important; }
+#phone.theme-paper #lockscreen [class*="lock"], #phone.theme-paper .lock-date { color: #1a1a1a !important; font-family: Georgia, "SimSun", serif; text-shadow: none; }
+#phone.theme-paper #lockscreen svg { stroke: #1a1a1a; }
+#phone.theme-paper img, #phone.theme-paper .wx-avatar, #phone.theme-paper .av { filter: grayscale(1) contrast(1.08) sepia(.28); }
