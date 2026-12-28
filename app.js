@@ -5190,7 +5190,7 @@
     try {
       const n = npcEnsure(name);
       const _mv = mhaVoiceOf(name);
-      if (_mv) { const _ov = loreVoiceOverrideOf(name, name); if (_ov) return '玩家私设覆盖（最高优先级）：' + _ov; return _mv.style || ''; }
+      if (_mv) { const _ov = loreVoiceOverrideOf(name, name); if (_ov) return '玩家私设覆盖（最高优先级）：' + _ov; return String(_mv.style || '').replace(/「[^」]*」/g, '').replace(/[，,]{2,}/g, '，').replace(/^[，,]+|[，,]+$/g, ''); }
       if (n.style) return n.style;
       const c = (state.contacts || []).find(x => x.name === name);
       const isChar = !!(state.char && state.char.name === name);
