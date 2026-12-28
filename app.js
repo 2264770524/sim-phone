@@ -5615,7 +5615,13 @@
         (function () { try { const ce = cityEventToday(); return ce ? '城中最近的事（公开信息）：' + ce.title : ''; } catch (e) { return ''; } })(),
         (function () { try { const grps = (state.customGroups || []).map(g => g.name).filter(Boolean); return grps.length ? '这个世界里的团体/群聊：' + grps.join('、') : ''; } catch (e) { return ''; } })(),
         playerRuleText(),
-        `玩家：${state.player.name || '我'}${state.player.identity ? '，' + state.player.identity : ''}。`
+        `玩家：${state.player.name || '我'}${state.player.identity ? '，' + state.player.identity : ''}。`,
+        (function () {
+          try {
+            if (typeof mhaVoiceOf === 'function' && mhaVoiceOf(name) && !mhaSoftAllowed(name)) return '【最后提醒】严格按上面的角色说话铁律和原作性格说话，不要变成温柔关心/恋爱脑/客服腔；不要把玩家的资料设定（身份、班级、无个性、经历等）原样念出来当台词，除非玩家先提起；关心人也只能用你自己的方式（凶巴巴、嘴硬、别扭地帮忙）。';
+          } catch (e) {}
+          return '';
+        })()
       ].filter(Boolean).join('\n');
       return ctx;
     } catch (e) { return null; }
@@ -6942,8 +6948,8 @@
       (function () { try { return '关系事实：' + relationshipPromptFactFor(state.char.name); } catch (e) { return ''; } })(),
       (function () { try { return relationshipPartnerFact(state.char.name); } catch (e) { return ''; } })(),
       `你怎么称呼他：${stageCallText()}`,
-      `玩家资料：${state.player.name}${state.player.age ? '，' + state.player.age + '岁' : ''}，${state.player.identity}${state.player.hometown ? '，老家' + state.player.hometown : ''}。`,
-      `玩家成长背景：${state.player.background || state.player.bio || ''}`,
+      `玩家资料：${state.player.name}${state.player.age ? '，' + state.player.age + '岁' : ''}，${state.player.identity}${state.player.hometown ? '，老家' + state.player.hometown : ''}。（这只是背景资料，不要在台词里原样复述玩家身份/介绍，除非玩家自己先提起）`,
+      `玩家成长背景：${state.player.background || state.player.bio || ''}（同样只是背景，避免当成台词念出来）`,
       (function () { try { return playerRuleText(); } catch (e) { return ''; } })(),
       `玩家家人：${(state.player.family || []).map(f => `${f.relation}${f.name && f.name !== f.relation ? '(' + f.name + ')' : ''}：${f.desc || ''}`).join('；')}`,
       `玩家亲友：${(state.contacts || []).filter(c => !c.isChar && c.name !== state.char.name).slice(0, 8).map(c => `${c.name}(${c.relation || '朋友'})`).join('、')}`,
@@ -6956,6 +6962,9 @@
     if (memPromises) lines.push(`你们说好但还没做的事（可以适当提起，但别催、别当成账本）：\n${memPromises}`);
     if (gifts) lines.push(`他送过你的东西：${gifts}。你之后可以用上它们（比如用他送的杯子喝水），但不要每次都提。`);
     if (state.meta && state.meta.meetTs) lines.push(`你们认识第 ${meetDays()} 天了。`);
+    try {
+      if (typeof mhaVoiceOf === 'function' && mhaVoiceOf(state.char.name) && !mhaSoftAllowed(state.char.name)) lines.push('【最后提醒 · 角色铁律】你是' + state.char.name + '，必须保持上面的角色说话铁律：' + (mhaVoiceOf(state.char.name).style || '') + ' 不要因为关系好或恋爱就把自己变成温柔软糯的通用恋爱腔；不要复述玩家资料（身份/无个性/班级等）当台词；关心也要用你自己的方式（嘴硬、凶巴巴、别扭地帮忙）。');
+    } catch (e) {}
     lines.push('回复要求：口语化、自然、简短，一般 1~3 句话，像真的在微信上打字那样只发文字；绝对不要写动作、神态、心理描写或旁白，不要用括号、星号、方括号加任何舞台说明（比如「（托腮）」「*笑*」「(沉默)」都不行），不要描写自己做了什么、看了哪里；可以带一点语气词。不要提到自己是 AI、模型或游戏角色。');
     const ur = relOf('c_char');
     if (ur.upset >= 55) lines.push('补充：你现在心里有点委屈/在闹别扭（他刚才回得很敷衍，或者很久没理你）。这条回复要短、收着一点情绪，可以带点小情绪或冷淡，但别骂人、别说分手、别把话堵死；如果他认真解释或道歉，就顺着台阶慢慢软下来。');
