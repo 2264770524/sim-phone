@@ -3343,17 +3343,7 @@
     const _voicePool = (state && state.world)
       ? ['刚才想你了，就发条语音。', '我这边下雨了，你那边呢？', '记得吃饭呀，别又忙忘了。', '今天遇到件挺开心的事，想第一个告诉你。', '晚安，做个好梦。']
       : ['刚才想你了，就发条语音。', '我这边下雨了，你那边呢？', '记得吃饭呀，别又忙忘了。', '今天画了张挺满意的图，想第一个给你看。', '晚安，做个好梦。'];
-    if (Math.random() < 0.1) {
-      (async () => {
-        try {
-          const _customW = !!(state && state.world);
-          let line = '';
-          if (state.settings && state.settings.useLLM) line = await npcThink(state.char.name, `现在是${fmtHM(state.clock)}，你想主动给玩家发一条语音消息`, { user: '请以你的身份写一句语音里说的话（10~25字，口语，必须符合你的性格、年龄、世界观和当下状态；不要温柔套话，不要不符合人设的台词）。只输出这句话。', maxTokens: 50 });
-          if (!line && !_customW) line = pick(_voicePool);
-          if (line) sendCharVoice(line);
-        } catch (e) {}
-      })();
-    }
+    try { npcMaybeProactiveVoice(state.char.name); } catch (e) {}
     if (Math.random() < 0.14) askPlayerFact();
     if (rr.upset >= 55 && state.charSulkDay !== day && Math.random() < 0.5) {
       state.charSulkDay = day;
@@ -3641,6 +3631,7 @@
       maybeNetizenDM(hourNow);
       hourlyLifeNotices(hourNow);
       try { if (typeof round3Hourly === 'function') round3Hourly(hourNow); } catch (e) {}
+      try { if (typeof npcVoiceHourTick === 'function') npcVoiceHourTick(); } catch (e) {}
       try { if (typeof round4Hourly === 'function') round4Hourly(hourNow); } catch (e) {}
       try { if (typeof npcGiftHourTry === 'function') npcGiftHourTry(hourNow); } catch (e) {}
     }
@@ -42068,13 +42059,6 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
       try {
         const _useLLM = !!(state.settings && state.settings.useLLM);
         const _customW = !!(state && state.world);
-        if (Math.random() < 0.22) {
-          let line = '';
-          if (_useLLM) line = await npcThink(state.char.name, '你想主动给玩家发一条语音消息，分享此刻的日常', { user: '请以你的身份写一句语音里说的话（10~25字，口语，贴合你的性格、年龄、世界观和现在正在做的事，不要套话）。只输出这句话。', maxTokens: 50 });
-          if (!line && !_customW) line = pick(R3_CHAR_VOICES);
-          if (line) pushCharVoice(line);
-          return;
-        }
         const sh = pick(R3_CHAR_SHARES);
         let cap = sh.caption, emoji = sh.emoji, grad = sh.grad;
         if (_useLLM && (_customW || Math.random() < 0.5)) {
@@ -42092,6 +42076,85 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
         pushCharImage(grad, emoji, cap);
       } catch (e) {}
     })();
+  }
+  /* ===== 主动语音：按 NPC 状态概率触发（不是固定台词池） ===== */
+  function npcVoiceStateChance(name) {
+    try {
+      if (!name) return { p: 0, why: '' };
+      if (!npcAwakeNow(name)) return { p: 0, why: '' };
+      const n = npcEnsure(name);
+      if (n.voiceAt && state.clock - n.voiceAt < 5 * 3600000) return { p: 0, why: '' };
+      if (name === state.char.name) { try { if (typeof isMuted === 'function' && isMuted('c_char')) return { p: 0, why: '' }; } catch (e) {} }
+      else {
+        const c = (state.contacts || []).find(x => x.name === name);
+        if (!c) return { p: 0, why: '' };
+        try { if (typeof isContactBlocked === 'function' && isContactBlocked(c.id)) return { p: 0, why: '' }; } catch (e) {}
+        try { if (typeof isMuted === 'function' && isMuted(c.id)) return { p: 0, why: '' }; } catch (e) {}
+      }
+      const rel = npcRelationToPlayer(name);
+      const mood = npcMoodOf(name);
+      const h = new Date(state.clock).getHours();
+      let p = 0.05; const why = [];
+      if (mood >= 75) { p += 0.08; why.push('心情很好'); }
+      else if (mood < 35) { p += 0.06; why.push('有点低落，想找人说话'); }
+      if (rel >= 70) { p += 0.08; why.push('很想你'); }
+      else if (rel >= 48) p += 0.03;
+      if (h >= 21 && h < 24) { p += 0.05; why.push('晚上睡前'); }
+      else if (h >= 7 && h < 9) { p += 0.03; why.push('早上刚醒'); }
+      try { const act = npcActivityOf(name) || ''; if (/休息|吃|看剧|散步|闲着|周末|没/.test(act)) { p += 0.04; why.push('正好闲着'); } } catch (e) {}
+      try { if (n.intent) { p += 0.03; why.push('心里想着事'); } } catch (e) {}
+      try { if (npcBusyNow(name)) p -= 0.05; } catch (e) {}
+      try {
+        let recent = false;
+        if (name === state.char.name) recent = (state.chat || []).slice(-3).some(m => m && m.ts && state.clock - m.ts < 30 * 60000);
+        else { const c = (state.contacts || []).find(x => x.name === name); if (c) recent = (((state.contactChats || {})[c.id] || []).slice(-3)).some(m => m && m.ts && state.clock - m.ts < 30 * 60000); }
+        if (recent) { p += 0.05; why.push('刚聊过天'); }
+      } catch (e) {}
+      p = Math.max(0.02, Math.min(0.3, p));
+      return { p, why: why.join('，') };
+    } catch (e) { return { p: 0, why: '' }; }
+  }
+  async function npcMaybeProactiveVoice(name) {
+    try {
+      if (!state.openingDone || state.poweredOff) return false;
+      if (!(state.settings && state.settings.useLLM)) return false;
+      const dk = dayKey(state.clock);
+      if (!state.npcVoiceDay || state.npcVoiceDay.day !== dk) state.npcVoiceDay = { day: dk, n: 0 };
+      if ((state.npcVoiceDay.n || 0) >= 3) return false;
+      const ch = npcVoiceStateChance(name);
+      if (!ch || !ch.p || Math.random() > ch.p) return false;
+      const ctx = buildNpcContext(name);
+      const sys = `${ctx ? ctx.text : ('你是「' + name + '」。')}\n现在是 ${fmtHM(state.clock)}。你现在${ch.why || '有点想说话'}，想主动给玩家发一条语音消息。请只输出 JSON：{"voice":"语音里说的话（8~25字，口语，符合你的性格、年龄、身份和世界观，贴合你此刻的状态，不要套话）"}`;
+      const raw = await llmComplete(sys, '写这条语音里说的话', 90);
+      let d = {};
+      try { d = parseJsonLoose(raw) || {}; } catch (e) { d = {}; }
+      let line = String((d && d.voice) || '').replace(/^["「]|["」]$/g, '').trim();
+      if (!line && typeof raw === 'string' && !/^\s*\{/.test(raw)) line = raw.replace(/^["「]|["」]$/g, '').trim();
+      if (!line) return false;
+      line = line.slice(0, 40);
+      const n = npcEnsure(name);
+      n.voiceAt = state.clock;
+      state.npcVoiceDay.n = (state.npcVoiceDay.n || 0) + 1;
+      try { npcNote(name, `自己主动给玩家发了一条语音：${line.slice(0, 20)}`); } catch (e) {}
+      if (name === state.char.name) sendCharVoice(line);
+      else { const c = (state.contacts || []).find(x => x.name === name); if (!c) return false; notifyContactVoice(c, line, delayMs(800, 1800)); }
+      saveState();
+      return true;
+    } catch (e) { return false; }
+  }
+  function npcVoiceHourTick() {
+    try {
+      if (!state.openingDone || state.poweredOff) return;
+      if (!(state.settings && state.settings.useLLM)) return;
+      const list = [state.char && state.char.name].concat((state.contacts || []).filter(c => !c.isChar).map(c => c.name)).filter(Boolean);
+      const pool = list.filter(nm => { try { return npcAwakeNow(nm); } catch (e) { return false; } });
+      for (let i = 0; i < 3 && pool.length; i++) {
+        const idx = Math.floor(Math.random() * pool.length);
+        const nm = pool.splice(idx, 1)[0];
+        try { if (nm !== state.char.name) { const c = (state.contacts || []).find(x => x.name === nm); if (c && typeof isMuted === 'function' && isMuted(c.id)) continue; } } catch (e) {}
+        npcMaybeProactiveVoice(nm);
+      }
+    } catch (e) {}
   }
   function round3ContactShares(hour) {
     if (state.poweredOff) return;
@@ -42118,18 +42181,6 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
       if (Math.random() > chance) return;
       r3.lastShare[c.id] = day;
       shareSent += 1;
-      if (Math.random() < 0.2) {
-        (async () => {
-          try {
-            const _customW = !!(state && state.world);
-            let line = '';
-            if (state.settings && state.settings.useLLM) line = await npcThink(c.name, `你想主动给玩家发一条语音消息`, { user: '请以你的身份写一句语音里说的话（10~25字，口语，贴合你的性格、身份和现在正在做的事，不要套话）。只输出这句话。', maxTokens: 50 });
-            if (!line && !_customW) line = pick(R3_CONTACT_VOICES[c.id] || R3_GENERIC_VOICE);
-            if (line) notifyContactVoice(c, line, delayMs(1200, 4000));
-          } catch (e) {}
-        })();
-        return;
-      }
       const _isDefShare = !R3_CONTACT_SHARES[c.id];
       const sh = pick(R3_CONTACT_SHARES[c.id] || R3_CONTACT_SHARES._default);
       (async () => {
