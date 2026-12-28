@@ -65,6 +65,17 @@ function normalizeBase(base) {
   return b;
 }
 
+function stampHtmlVersions(html) {
+  try {
+    const v = f => {
+      const st = fs.statSync(path.join(__dirname, f));
+      return Buffer.from(`${f}:${st.size}:${Math.floor(st.mtimeMs)}`).toString('hex').slice(-8);
+    };
+    return html.replace(/app\.css\?v=[^"']*/g, 'app.css?v=' + v('app.css'))
+               .replace(/app\.js\?v=[^"']*/g, 'app.js?v=' + v('app.js'));
+  } catch (e) { return html; }
+}
+
 const gzCache = new Map();
 let updateBusy = false;
 
@@ -409,6 +420,23 @@ const server = http.createServer(async (req, res) => {
       'ETag': etag,
       'Cache-Control': 'no-cache'
     };
+    if (ext === '.html') {
+      const buf = Buffer.from(stampHtmlVersions(fs.readFileSync(filePath, 'utf8')), 'utf8');
+      headers['Cache-Control'] = 'no-store';
+      if (compressible && acceptsGzip) {
+        headers['Content-Encoding'] = 'gzip';
+        headers['Content-Length'] = zlib.gzipSync(buf, { level: 6 }).length;
+        res.writeHead(200, headers);
+        if (req.method === 'HEAD') { res.end(); return; }
+        res.end(zlib.gzipSync(buf, { level: 6 }));
+      } else {
+        headers['Content-Length'] = buf.length;
+        res.writeHead(200, headers);
+        if (req.method === 'HEAD') { res.end(); return; }
+        res.end(buf);
+      }
+      return;
+    }
     if (!compressible || !acceptsGzip) {
       headers['Content-Length'] = st.size;
       res.writeHead(200, headers);

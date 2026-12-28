@@ -3045,6 +3045,8 @@
       const t = await llmComplete(sys, `当前时间 ${fmtHM(state.clock)}，你正在${getRoutine(state.clock).label}。请写一条符合你现在生活状态的${label}内容。`);
       if (t) return t.replace(/^["「]|["」]$/g, '').slice(0, 80);
     } catch (e) {}
+    const _isMhaP = (function () { try { return !!(mhaVoiceOf(state.char.name) && !mhaSoftAllowed(state.char.name)); } catch (e) { return false; } })();
+    if ((state && state.world) || _isMhaP) return '';
     const tpl = pick(charPostPool(kind));
     return tpl[0];
   }
@@ -3052,6 +3054,7 @@
     try { if (typeof npcDecide === 'function' && !npcDecide(state.char.name, 'post')) return; } catch (e) {}
     const nm = state.char.name, av = nm.slice(0, 1), color = '#ff7aa2';
     const text = await genCharPostText(kind);
+    if (!text) return;
     if (kind === 'weibo') {
       const t = pick(charPostPool('weibo'));
       state.weibo.unshift({ author: nm, avatar: av, color, text, time: fmtHM(state.clock), ts: state.clock, likes: Math.floor(Math.random() * 20) + 3, liked: false, reposts: 0, comments: [], image: { grad: t[1], emoji: t[2] } });
@@ -42208,9 +42211,9 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
         const _useLLM = !!(state.settings && state.settings.useLLM);
         const _customW = !!(state && state.world);
         const sh = pick(R3_CHAR_SHARES);
-        let cap = sh.caption, emoji = sh.emoji, grad = sh.grad;
-        if (_useLLM && (_customW || Math.random() < 0.5)) {
-          try {
+        let cap = '', emoji = sh.emoji, grad = sh.grad;
+        try {
+          if (_useLLM) {
             const cx = buildNpcContext(state.char.name);
             const sys = `${cx ? cx.text : ''}\n现在 ${fmtHM(state.clock)}，你想给玩家发一张随手拍的照片分享此刻的日常。只输出 JSON：{"emoji":"一个贴合照片的 emoji","caption":"配文10~25字，口语，必须符合你的性格、年龄和世界观，不要画稿/小柚等设定外内容","grad":"warm|cool|pink|green 四选一"}`;
             const raw = await llmComplete(sys, '写照片和配文', 90);
@@ -42218,9 +42221,11 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
             if (d.caption) cap = String(d.caption).slice(0, 40);
             if (d.emoji) emoji = String(d.emoji).slice(0, 4);
             if (d.grad) grad = ({ warm: 'linear-gradient(135deg,#ffd6a5,#ff9a76)', cool: 'linear-gradient(135deg,#a1c4fd,#c2e9fb)', pink: 'linear-gradient(135deg,#fbc2eb,#a6c1ee)', green: 'linear-gradient(135deg,#d4fc79,#96e6a1)' })[String(d.grad)] || sh.grad;
-          } catch (e) {}
-        }
-        if (_customW && !_useLLM) { /* 无模型的自定义世界不发固定画师图 */ return; }
+          }
+        } catch (e) {}
+        const _isMhaC = (function () { try { return !!(mhaVoiceOf(state.char.name) && !mhaSoftAllowed(state.char.name)); } catch (e) { return false; } })();
+        /* 固定画师配文只给默认世界用；自定义/MHA 世界必须 AI 写，写不出就不发 */
+        if (!cap) { if (_customW || _isMhaC) return; cap = charIsArtist() ? sh.caption : pick(['今天随手拍的。', '记录一下。', '这天气还挺舒服。']); }
         pushCharImage(grad, emoji, cap);
       } catch (e) {}
     })();
