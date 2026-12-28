@@ -7068,7 +7068,7 @@
     if (key) headers['x-api-key'] = key;
     const res = await fetch('/api/chat', {
       method: 'POST', headers,
-      body: JSON.stringify({ messages: [{ role: 'system', content: sys }, ...history], model: cfg.model, baseUrl: cfg.baseUrl, keyOptional: cfg.keyOptional })
+      body: JSON.stringify({ messages: [{ role: 'system', content: sys }, ...history], model: cfg.model, baseUrl: cfg.baseUrl, keyOptional: cfg.keyOptional, timeoutMs: (cfg.label === '公益站' ? 240000 : 120000) })
     });
     if (!res.ok) {
       let msg = 'HTTP ' + res.status;
@@ -7090,7 +7090,8 @@
       model: cfg.model,
       baseUrl: cfg.baseUrl,
       keyOptional: cfg.keyOptional,
-      maxTokens: maxTokens || 500
+      maxTokens: maxTokens || 500,
+      timeoutMs: (cfg.label === '公益站' ? 240000 : 120000)
     };
     if (opts && opts.webSearch) _body.webSearch = true;
     const res = await fetch('/api/chat', {
@@ -43567,5 +43568,26 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
     document.addEventListener('fullscreenchange', sync);
     document.addEventListener('webkitfullscreenchange', sync);
     sync();
+  })();
+  /* 从 URL 参数一键导入模型通道配置：?wbase=&wmodel=&wkey= 或 ?base=&model=&key= */
+  (function applyChannelFromUrl() {
+    try {
+      const q = new URLSearchParams(location.search || '');
+      const base = String(q.get('wbase') || q.get('base') || '').trim();
+      const model = String(q.get('wmodel') || q.get('model') || '').trim();
+      const key = String(q.get('wkey') || q.get('key') || '').trim();
+      if (!base) return;
+      if (!state.settings) state.settings = {};
+      if (!state.settings.welfare || typeof state.settings.welfare !== 'object') state.settings.welfare = { enabled: false, baseUrl: '', model: '', apiKey: '' };
+      state.settings.welfare.enabled = true;
+      state.settings.welfare.baseUrl = base;
+      if (model) state.settings.welfare.model = model;
+      if (key) state.settings.welfare.apiKey = key;
+      state.settings.useLLM = true;
+      saveState();
+      try { toast('已导入模型通道：' + model.replace(/[\u4e00-\u9fa5].*$/, '') + '（可用设置里的「测试连接」验证）', 3200); } catch (e) {}
+      try { history.replaceState(null, '', location.pathname); } catch (e) {}
+      try { renderLlmSettings && renderLlmSettings(); } catch (e) {}
+    } catch (e) {}
   })();
 })();

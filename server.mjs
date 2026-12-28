@@ -287,6 +287,8 @@ const server = http.createServer(async (req, res) => {
       return;
     }
     const requestedMax = Number(body.maxTokens);
+    /* 公益站/大模型（如 gemini 思考型）首字可能 60~120s，允许前端指定更长超时 */
+    const TMO = Math.max(8000, Math.min(300000, Number(body.timeoutMs) || 150000));
     const payload = {
       model: String(body.model || process.env.LLM_MODEL || 'deepseek-chat'),
       messages: body.messages.slice(-40),
@@ -306,7 +308,7 @@ const server = http.createServer(async (req, res) => {
         method: 'POST',
         headers: Object.assign({ 'Content-Type': 'application/json' }, key ? { 'Authorization': `Bearer ${key}` } : {}),
         body: JSON.stringify(payload),
-        signal: AbortSignal.timeout(60_000)
+        signal: AbortSignal.timeout(TMO)
       });
     } catch (err) {
       const timedOut = err && (err.name === 'TimeoutError' || err.name === 'AbortError');
@@ -327,7 +329,7 @@ const server = http.createServer(async (req, res) => {
           method: 'POST',
           headers: Object.assign({ 'Content-Type': 'application/json' }, key ? { 'Authorization': `Bearer ${key}` } : {}),
           body: JSON.stringify(p2),
-          signal: AbortSignal.timeout(60_000)
+          signal: AbortSignal.timeout(TMO)
         });
         const t2 = await up2.text();
         if (up2.ok) { upstream = up2; rawText = t2; payload.model = p2.model; }
@@ -340,7 +342,7 @@ const server = http.createServer(async (req, res) => {
           method: 'POST',
           headers: Object.assign({ 'Content-Type': 'application/json' }, key ? { 'Authorization': `Bearer ${key}` } : {}),
           body: JSON.stringify(payload),
-          signal: AbortSignal.timeout(60_000)
+          signal: AbortSignal.timeout(TMO)
         });
         const tV1 = await upV1.text();
         if (upV1.ok) { upstream = upV1; rawText = tV1; }
@@ -377,7 +379,7 @@ const server = http.createServer(async (req, res) => {
           method: 'POST',
           headers: Object.assign({ 'Content-Type': 'application/json' }, key ? { 'Authorization': `Bearer ${key}` } : {}),
           body: JSON.stringify(p3),
-          signal: AbortSignal.timeout(60_000)
+          signal: AbortSignal.timeout(TMO)
         });
         const t3 = await up3.text();
         const r3 = parseUpstreamJson(t3);
