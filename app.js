@@ -4574,7 +4574,7 @@
       const t = String(text || ''); if (!t || !target) return;
       if (!romanceEligible(PLAYER_REL_ID, target).ok) return;
       if (/(喜欢你|想你了|想你|宝贝|亲爱的|老婆|老公|男朋友|女朋友|对象|心动|好可爱|真好看|想见你|抱抱|喜欢上|在一起|约会|谈恋爱)/.test(t)) {
-        relAttractionAdd(PLAYER_REL_ID, target, /喜欢你|想你了|在一起|谈恋爱|男朋友|女朋友|老婆|老公/.test(t) ? 2 : 1);
+        relAttractionAdd(PLAYER_REL_ID, target, /喜欢你|想你了|在一起|谈恋爱|男朋友|女朋友|老婆|老公/.test(t) ? 3 : 2);
         relTensionAdd(PLAYER_REL_ID, target, -1);
       }
       if (/(滚|别烦|恶心|讨厌你|不想理你)/.test(t)) relTensionAdd(PLAYER_REL_ID, target, 2);
@@ -4618,7 +4618,8 @@
     }
     const relHtml = `<div class="rom-card">
       <div class="rom-head"><b>关系</b><span>${esc(rLabel || '朋友')}${annivLine}</span></div>
-      <div class="rom-meta">好感 ${Math.round(score)} / 100 · 信任 ${Math.round(rel.trust)} · 心动：${romanceAttractionBand(rel.attraction)}${rel.tension >= 25 ? ` · 紧张 ${Math.round(rel.tension)}` : ''}</div>
+      <div class="rom-meta">好感 ${Math.round(score)} / 100 · 信任 ${Math.round(rel.trust)} · 心动 ${Math.round(rel.attraction)} / 100（${romanceAttractionBand(rel.attraction)}） · 紧张 ${Math.round(rel.tension)}</div>
+      <div class="rom-hint">告白条件：好感 ≥45、心动 ≥12、综合分 ≥48（当前 ${Math.round(romanceScoreOf(rel) + 4)} / 48）${rel.tension >= 50 ? '；紧张太高，先「认真谈谈」' : ''}</div>
       ${partnerLine ? `<div class="rom-warn">${partnerLine}</div>` : ''}
       ${!elig.ok ? `<div class="rom-hint">${esc(elig.reason)}</div>` : ''}
       <div class="rom-gifts"><b>最近收到的礼物</b><br>${recentGifts}</div>
@@ -4710,6 +4711,12 @@
       else if (mode === 'probe') outcome = eff >= 42 ? 'ambiguous' : (eff >= 30 ? 'crush' : 'reject_soft');
       else outcome = eff >= 48 ? 'accept' : (eff >= 36 ? 'crush' : 'reject');
       const oldStage = st;
+      const _lack = [];
+      if (r.bond < 45) _lack.push('好感不够（需 ≥45）');
+      if (r.attraction < 12) _lack.push('心动不足（需 ≥12，现在是 ' + Math.round(r.attraction) + '，多聊暧昧的话/送对礼物/时间会涨）');
+      if (r.tension >= 50) _lack.push('紧张太高，先点「💬 认真谈谈」');
+      if (enough && eff < 48) _lack.push('综合分差一点（当前 ' + Math.round(eff) + ' / 需 48）');
+      if (outcome !== 'accept') { try { toast('没有答应：' + (_lack.join('；') || '对方还需要一点时间'), 3000); } catch (e) {} }
       if (outcome === 'accept') {
         r.romance.stage = 'dating'; r.romance.since = state.clock; r.romance.anniv = dayKey(state.clock); r.romance.by = 'player'; r.romance.public = false; r.romance.lastTs = state.clock;
         relAttractionAdd(PLAYER_REL_ID, nm, 5); relTrustAdd(PLAYER_REL_ID, nm, 4); relTensionAdd(PLAYER_REL_ID, nm, -5); relBondAdd(PLAYER_REL_ID, nm, 3);
@@ -32590,6 +32597,21 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
         }
       } catch (e) {}
       try { if (state.publicityRunDay !== _dk) { state.publicityRunDay = _dk; setTimeout(() => { try { playerPublicityTick(); } catch (e) {} }, 3000); } } catch (e) {}
+      try {
+        if (state.romanceGrowDay !== _dk) {
+          state.romanceGrowDay = _dk;
+          const allNames = [state.char && state.char.name].concat((state.contacts || []).filter(c => !c.isChar).map(c => c.name)).filter(Boolean);
+          allNames.forEach(nm => {
+            try {
+              const r = relEnsure(PLAYER_REL_ID, nm);
+              const stg = (r.romance && r.romance.stage) || 'none';
+              if (stg !== 'none' && stg !== 'crush' && stg !== 'ambiguous') return;
+              if (r.bond >= 90 && r.attraction < 30) relAttractionAdd(PLAYER_REL_ID, nm, 2);
+              else if (r.bond >= 75 && r.attraction < 30) relAttractionAdd(PLAYER_REL_ID, nm, 1);
+            } catch (e) {}
+          });
+        }
+      } catch (e) {}
       if (_dow === 1 && state.allowanceDay !== _dk) {
         const si = playerStageInfo();
         if (si.minor && si.livesWithParent) {
