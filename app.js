@@ -1953,7 +1953,8 @@
     if (ov) {
       return `【角色说话铁律 · ${name}】玩家私设覆盖（最高优先级，必须执行）：${ov}。这条私设优先于原作默认语气和任何禁用词规则；如果玩家要求说话带「～」「~」、会撒娇、语气变软或换口癖，就按玩家私设执行，允许使用相应语气词；玩家没改的性格和身份仍按原作。聊天记录里旧的不符合现设定的说法不要模仿，一律按当前设定来。`;
     }
-    return `【角色说话铁律 · ${name}】${mv.style || ''}。不要套用通用恋爱/软萌/客服腔，不要突然吃醋、审问玩家行踪、撒娇或说肉麻话；关心人也按角色自己的方式表达。聊天记录里如果出现你之前说得不像自己的话，不要模仿，一律以这条铁律为准。`;
+    const _cleanStyle = String(mv.style || '').replace(/「[^」]*」/g, '').replace(/[，,]{2,}/g, '，').replace(/^[，,]+|[，,]+$/g, '');
+    return `【角色说话铁律 · ${name}】${_cleanStyle}。不要套用通用恋爱/软萌/客服腔，不要突然吃醋、审问玩家行踪、撒娇或说肉麻话；关心人也按角色自己的方式表达。说话要自然多变：不要反复使用同一个口头禅、同一句短语或同一个开头，不要照搬提示里的任何示例词，连续几条消息要换句式。聊天记录里如果出现你之前说得不像自己的话，不要模仿，一律以这条铁律为准。`;
   }
   const MHA_WORLD_BOOK = [
     { id: 'society', cat: '世界观常识', title: '英雄社会与个性', base: true, keys: ['英雄', '个性', '社会', '职业英雄', '雄英', '学生', '普通人'], text: '故事发生在《我的英雄学院》英雄社会：约八成人类天生拥有「个性」（超能力），职业英雄是受法律许可、可以合法使用个性救人的职业，也有大量没有个性的普通人。雄英高中是全国顶尖的英雄培养学校，社会有职业英雄排名、英雄执照和英雄事务所等制度。' },
@@ -5636,7 +5637,7 @@
         `玩家：${state.player.name || '我'}${state.player.identity ? '，' + state.player.identity : ''}。`,
         (function () {
           try {
-            if (typeof mhaVoiceOf === 'function' && mhaVoiceOf(name) && !mhaSoftAllowed(name)) return '【最后提醒】严格按上面的角色说话铁律和原作性格说话，不要变成温柔关心/恋爱脑/客服腔；不要把玩家的资料设定（身份、班级、无个性、经历等）原样念出来当台词，除非玩家先提起；关心人也只能用你自己的方式（凶巴巴、嘴硬、别扭地帮忙）。';
+            if (typeof mhaVoiceOf === 'function' && mhaVoiceOf(name) && !mhaSoftAllowed(name)) return '【最后提醒】严格按上面的角色说话铁律和原作性格说话，不要变成温柔关心/恋爱脑/客服腔；不要把玩家的资料设定（身份、班级、无个性、经历等）原样念出来当台词，除非玩家先提起；关心人也只能用你自己的方式（凶巴巴、嘴硬、别扭地帮忙）；不要连续重复同一口头禅或同一句式，多条消息要换说法。';
           } catch (e) {}
           return '';
         })()
@@ -6981,7 +6982,7 @@
     if (gifts) lines.push(`他送过你的东西：${gifts}。你之后可以用上它们（比如用他送的杯子喝水），但不要每次都提。`);
     if (state.meta && state.meta.meetTs) lines.push(`你们认识第 ${meetDays()} 天了。`);
     try {
-      if (typeof mhaVoiceOf === 'function' && mhaVoiceOf(state.char.name) && !mhaSoftAllowed(state.char.name)) lines.push('【最后提醒 · 角色铁律】你是' + state.char.name + '，必须保持上面的角色说话铁律：' + (mhaVoiceOf(state.char.name).style || '') + ' 不要因为关系好或恋爱就把自己变成温柔软糯的通用恋爱腔；不要复述玩家资料（身份/无个性/班级等）当台词；关心也要用你自己的方式（嘴硬、凶巴巴、别扭地帮忙）。');
+      if (typeof mhaVoiceOf === 'function' && mhaVoiceOf(state.char.name) && !mhaSoftAllowed(state.char.name)) lines.push('【最后提醒 · 角色铁律】你是' + state.char.name + '，必须保持上面的角色说话铁律：' + (mhaVoiceOf(state.char.name).style || '') + ' 不要因为关系好或恋爱就把自己变成温柔软糯的通用恋爱腔；不要复述玩家资料（身份/无个性/班级等）当台词；关心也要用你自己的方式（嘴硬、凶巴巴、别扭地帮忙）；也不要连续重复同一句口头禅或同一句式（比如连着几条都用同一个开头或同一句『少开玩笑了』），每条都换种说法。');
     } catch (e) {}
     lines.push('回复要求：口语化、自然、简短，一般 1~3 句话，像真的在微信上打字那样只发文字；绝对不要写动作、神态、心理描写或旁白，不要用括号、星号、方括号加任何舞台说明（比如「（托腮）」「*笑*」「(沉默)」都不行），不要描写自己做了什么、看了哪里；可以带一点语气词。不要提到自己是 AI、模型或游戏角色。');
     const ur = relOf('c_char');
@@ -7583,13 +7584,26 @@
     if (_voiceOut) {
       try { pushCharVoice(String(reply).slice(0, 60)); } catch (e) { _voiceOut = false; }
     }
-    if (!_voiceOut) for (let bi = 0; bi < burst.length; bi++) {
+    let _toSend = burst.slice();
+    if (!_voiceOut) {
+      try {
+        const _nr = t => String(t || '').replace(/[^\u4e00-\u9fa5a-zA-Z0-9]/g, '');
+        const _bg = t => { const x = _nr(t), S2 = new Set(); for (let i2 = 0; i2 < x.length - 1; i2++) S2.add(x.slice(i2, i2 + 2)); return S2; };
+        const _sim = (a, b) => { const na = _nr(a), nb = _nr(b); if (!na || !nb) return false; if (na === nb) return true; const A = _bg(a), B = _bg(b); if (Math.min(A.size, B.size) < 3) return false; let inter = 0; A.forEach(x2 => { if (B.has(x2)) inter++; }); const uni = A.size + B.size - inter; return uni > 0 && inter / uni >= 0.5; };
+        const _recent = (state.chat || []).filter(m => m.role === 'assistant').slice(-6).map(m => m.text || '');
+        const _kept = [];
+        for (const cand of _toSend) { if (_kept.some(x => _sim(cand, x)) || _recent.some(x => _sim(cand, x))) continue; _kept.push(cand); }
+        if (_kept.length) _toSend = _kept; else _toSend = dkPickFirst(_toSend);
+      } catch (e) {}
+    }
+    function dkPickFirst(arr) { return [(arr && arr[0]) || '']; }
+    if (!_voiceOut) for (let bi = 0; bi < _toSend.length; bi++) {
       if (bi > 0) {
         setTyping(true, '对方正在输入...');
-        await new Promise(res => setTimeout(res, delayMs(600, 1500) + Math.min(1200, String(burst[bi].length) * 30)));
+        await new Promise(res => setTimeout(res, delayMs(600, 1500) + Math.min(1200, String(_toSend[bi].length) * 30)));
         setTyping(false, '对方正在输入...');
       }
-      let _bt = burst[bi];
+      let _bt = _toSend[bi];
       try { if (typeof npcTrimPhrase === 'function') _bt = npcTrimPhrase(state.char.name, _bt) || _bt; } catch (e) {}
       state.chat.push({ role: 'assistant', text: _bt, time: fmtHM(state.clock), ts: state.clock });
       renderChat(); renderWxList(); saveState();
