@@ -1953,7 +1953,8 @@
     if (ov) {
       return `【角色说话铁律 · ${name}】玩家私设覆盖（最高优先级，必须执行）：${ov}。这条私设优先于原作默认语气和任何禁用词规则；如果玩家要求说话带「～」「~」、会撒娇、语气变软或换口癖，就按玩家私设执行，允许使用相应语气词；玩家没改的性格和身份仍按原作。聊天记录里旧的不符合现设定的说法不要模仿，一律按当前设定来。`;
     }
-    return `【角色说话铁律 · ${name}】${mv.style || ''}。不要套用通用恋爱/软萌/客服腔，不要突然吃醋、审问玩家行踪、撒娇或说肉麻话；关心人也按角色自己的方式表达。聊天记录里如果出现你之前说得不像自己的话，不要模仿，一律以这条铁律为准。`;
+    const _cleanStyle = String(mv.style || '').replace(/「[^」]*」/g, '').replace(/[，,]{2,}/g, '，').replace(/^[，,]+|[，,]+$/g, '');
+    return `【角色说话铁律 · ${name}】${_cleanStyle}。不要套用通用恋爱/软萌/客服腔，不要突然吃醋、审问玩家行踪、撒娇或说肉麻话；关心人也按角色自己的方式表达。说话要自然多变：不要反复使用同一个口头禅、同一句短语或同一个开头，不要照搬提示里的任何示例词，连续几条消息要换句式。聊天记录里如果出现你之前说得不像自己的话，不要模仿，一律以这条铁律为准。`;
   }
   const MHA_WORLD_BOOK = [
     { id: 'society', cat: '世界观常识', title: '英雄社会与个性', base: true, keys: ['英雄', '个性', '社会', '职业英雄', '雄英', '学生', '普通人'], text: '故事发生在《我的英雄学院》英雄社会：约八成人类天生拥有「个性」（超能力），职业英雄是受法律许可、可以合法使用个性救人的职业，也有大量没有个性的普通人。雄英高中是全国顶尖的英雄培养学校，社会有职业英雄排名、英雄执照和英雄事务所等制度。' },
@@ -3283,24 +3284,42 @@
     return Math.round((t - today) / 86400000);
   }
   function askPlayerFact() {
-    const p = state.player || {};
-    if (!state.askedFacts) state.askedFacts = {};
-    const pool = [];
-    if (p.hometown && !state.askedFacts.hometown) pool.push(['hometown', pick([`对了，你老家是${p.hometown}的吧？那边现在冷不冷？`, `你${p.hometown}老家的，冬天是不是比这边冷很多？`])]);
-    if (p.identity && !state.askedFacts.identity) pool.push(['identity', pick([`你做${p.identity}的，平时是不是也这么忙？`, `${p.identity}……那你平时会不会也很累呀。`])]);
-    if (p.age && !state.askedFacts.age) pool.push(['age', `你今年${p.age}岁吧，我记得的。`]);
-    if (Array.isArray(p.family) && p.family.length && !state.askedFacts.family) {
-      const f = p.family[0];
-      pool.push(['family', `对了，你${f.relation}最近还好吗？你之前提过的。`]);
-    }
-    if (p.birthday && !state.askedFacts.birthday) pool.push(['birthday', `你生日是 ${p.birthday} 对不对？我偷偷记下来了。`]);
-    if (!pool.length) return false;
-    const it = pick(pool);
-    state.askedFacts[it[0]] = true;
-    pushAssistant(it[1]);
-    toast(`${state.char.name} 发来了一条消息`, 2200);
-    return true;
+    try {
+      const p = state.player || {};
+      if (!state.askedFacts) state.askedFacts = {};
+      const isMha = (function () { try { return !!(typeof mhaVoiceOf === 'function' && mhaVoiceOf(state.char.name) && !mhaSoftAllowed(state.char.name)); } catch (e) { return false; } })();
+      const customW = !!(state && state.world);
+      const pool = [];
+      if (p.hometown && !state.askedFacts.hometown) pool.push(['hometown', { fact: `玩家的老家是${p.hometown}`, fb: pick([`对了，你老家是${p.hometown}的吧？那边现在冷不冷？`, `你${p.hometown}老家的，冬天是不是比这边冷很多？`]) }]);
+      if (p.identity && !state.askedFacts.identity) pool.push(['identity', { fact: `玩家的身份：${p.identity}`, fb: pick([`你做${p.identity}的，平时是不是也这么忙？`, `你是${p.identity}啊……平时会不会很累。`]) }]);
+      if (p.age && !state.askedFacts.age) pool.push(['age', { fact: `玩家今年 ${p.age} 岁`, fb: `你今年${p.age}岁吧，我记得的。` }]);
+      if (Array.isArray(p.family) && p.family.length && !state.askedFacts.family) {
+        const f = p.family[0];
+        pool.push(['family', { fact: `玩家的${f.relation}（家人）还在，之前提过`, fb: `对了，你${f.relation}最近还好吗？你之前提过的。` }]);
+      }
+      if (p.birthday && !state.askedFacts.birthday) pool.push(['birthday', { fact: `玩家的生日是 ${p.birthday}`, fb: `你生日是 ${p.birthday} 对不对？我偷偷记下来了。` }]);
+      if (!pool.length) return false;
+      const it = pick(pool);
+      state.askedFacts[it[0]] = true;
+      const fact = it[1] && it[1].fact ? it[1].fact : String(it[1]);
+      const fb = it[1] && it[1].fb ? it[1].fb : '';
+      const useAI = !!(state.settings && state.settings.useLLM);
+      if (useAI) {
+        (async () => {
+          try {
+            const line = await npcThink(state.char.name, `你想起关于玩家的一件事（${fact}），想顺口提一句或问一句`, { user: `请以你的身份自然地提起或询问这件事（10~30字，口语，必须完全符合你的性格、年龄和说话风格：${isMha ? '嘴硬、直接、凶一点，绝不温柔关心腔，绝不原样念出资料' : '不要客服腔，不要原样复述资料'}）。只输出这句话。`, maxTokens: 60 });
+            if (line) { pushAssistant(line); toast(`${state.char.name} 发来了一条消息`, 2200); }
+            else if (!customW && !isMha && fb) { pushAssistant(fb); toast(`${state.char.name} 发来了一条消息`, 2200); }
+          } catch (e) {}
+        })();
+      } else if (!customW && !isMha && fb) {
+        pushAssistant(fb);
+        toast(`${state.char.name} 发来了一条消息`, 2200);
+      }
+      return true;
+    } catch (e) { return false; }
   }
+
   const CHAR_SULK_POSTS = [
     ['有些人不用等，等也等不来消息。', 'linear-gradient(135deg,#c7d2fe,#a5b4fc)', '🌧️'],
     ['手机放在手边，一天都没响。', 'linear-gradient(135deg,#e0e7ff,#c7d2fe)', '📱'],
@@ -3343,7 +3362,7 @@
     const _voicePool = (state && state.world)
       ? ['刚才想你了，就发条语音。', '我这边下雨了，你那边呢？', '记得吃饭呀，别又忙忘了。', '今天遇到件挺开心的事，想第一个告诉你。', '晚安，做个好梦。']
       : ['刚才想你了，就发条语音。', '我这边下雨了，你那边呢？', '记得吃饭呀，别又忙忘了。', '今天画了张挺满意的图，想第一个给你看。', '晚安，做个好梦。'];
-    if (Math.random() < 0.1) sendCharVoice(pick(_voicePool));
+    try { npcMaybeProactiveVoice(state.char.name); } catch (e) {}
     if (Math.random() < 0.14) askPlayerFact();
     if (rr.upset >= 55 && state.charSulkDay !== day && Math.random() < 0.5) {
       state.charSulkDay = day;
@@ -3631,6 +3650,7 @@
       maybeNetizenDM(hourNow);
       hourlyLifeNotices(hourNow);
       try { if (typeof round3Hourly === 'function') round3Hourly(hourNow); } catch (e) {}
+      try { if (typeof npcVoiceHourTick === 'function') npcVoiceHourTick(); } catch (e) {}
       try { if (typeof round4Hourly === 'function') round4Hourly(hourNow); } catch (e) {}
       try { if (typeof npcGiftHourTry === 'function') npcGiftHourTry(hourNow); } catch (e) {}
     }
@@ -4491,7 +4511,8 @@
     if (relPairKey(a, b).split('|')[0] === relPairKey(a, b).split('|')[1]) return { ok: false, reason: '不能对自己这样做' };
     if (relFamilyBlocked(a, b)) return { ok: false, reason: '这段关系不适合往恋爱发展' };
     const ages = [a, b].map(x => npcAgeOf(x));
-    if (ages.some(x => x !== null && x < 18)) return { ok: false, reason: '对方年龄还小，不适合进入恋爱线' };
+    /* 高中/雄英学生（15 岁以上）可以正常谈恋爱，仅过小年龄不开放 */
+    if (ages.some(x => x !== null && x < 15)) return { ok: false, reason: '对方年龄还小，还不适合进入恋爱线' };
     return { ok: true, reason: '' };
   }
   function romancePartnerOf(name) {
@@ -4572,7 +4593,7 @@
       const t = String(text || ''); if (!t || !target) return;
       if (!romanceEligible(PLAYER_REL_ID, target).ok) return;
       if (/(喜欢你|想你了|想你|宝贝|亲爱的|老婆|老公|男朋友|女朋友|对象|心动|好可爱|真好看|想见你|抱抱|喜欢上|在一起|约会|谈恋爱)/.test(t)) {
-        relAttractionAdd(PLAYER_REL_ID, target, /喜欢你|想你了|在一起|谈恋爱|男朋友|女朋友|老婆|老公/.test(t) ? 2 : 1);
+        relAttractionAdd(PLAYER_REL_ID, target, /喜欢你|想你了|在一起|谈恋爱|男朋友|女朋友|老婆|老公/.test(t) ? 3 : 2);
         relTensionAdd(PLAYER_REL_ID, target, -1);
       }
       if (/(滚|别烦|恶心|讨厌你|不想理你)/.test(t)) relTensionAdd(PLAYER_REL_ID, target, 2);
@@ -4616,7 +4637,8 @@
     }
     const relHtml = `<div class="rom-card">
       <div class="rom-head"><b>关系</b><span>${esc(rLabel || '朋友')}${annivLine}</span></div>
-      <div class="rom-meta">好感 ${Math.round(score)} / 100 · 信任 ${Math.round(rel.trust)} · 心动：${romanceAttractionBand(rel.attraction)}${rel.tension >= 25 ? ` · 紧张 ${Math.round(rel.tension)}` : ''}</div>
+      <div class="rom-meta">好感 ${Math.round(score)} / 100 · 信任 ${Math.round(rel.trust)} · 心动 ${Math.round(rel.attraction)} / 100（${romanceAttractionBand(rel.attraction)}） · 紧张 ${Math.round(rel.tension)}</div>
+      <div class="rom-hint">告白条件：好感 ≥45、心动 ≥12、综合分 ≥48（当前 ${Math.round(romanceScoreOf(rel) + 4)} / 48）${rel.tension >= 50 ? '；紧张太高，先「认真谈谈」' : ''}</div>
       ${partnerLine ? `<div class="rom-warn">${partnerLine}</div>` : ''}
       ${!elig.ok ? `<div class="rom-hint">${esc(elig.reason)}</div>` : ''}
       <div class="rom-gifts"><b>最近收到的礼物</b><br>${recentGifts}</div>
@@ -4708,6 +4730,11 @@
       else if (mode === 'probe') outcome = eff >= 42 ? 'ambiguous' : (eff >= 30 ? 'crush' : 'reject_soft');
       else outcome = eff >= 48 ? 'accept' : (eff >= 36 ? 'crush' : 'reject');
       const oldStage = st;
+      const _lack = [];
+      if (r.bond < 45) _lack.push('好感不够（需 ≥45）');
+      if (r.attraction < 12) _lack.push('心动不足（需 ≥12，现在是 ' + Math.round(r.attraction) + '，多聊暧昧的话/送对礼物/时间会涨）');
+      if (r.tension >= 50) _lack.push('紧张太高，先点「💬 认真谈谈」');
+      if (enough && eff < 48) _lack.push('综合分差一点（当前 ' + Math.round(eff) + ' / 需 48）');
       if (outcome === 'accept') {
         r.romance.stage = 'dating'; r.romance.since = state.clock; r.romance.anniv = dayKey(state.clock); r.romance.by = 'player'; r.romance.public = false; r.romance.lastTs = state.clock;
         relAttractionAdd(PLAYER_REL_ID, nm, 5); relTrustAdd(PLAYER_REL_ID, nm, 4); relTensionAdd(PLAYER_REL_ID, nm, -5); relBondAdd(PLAYER_REL_ID, nm, 3);
@@ -4728,7 +4755,7 @@
       saveState();
       openNpcInsight(nm);
       const vote = { accept: '对方接受了你的表白，你们正式开始交往', ambiguous: '对方没有明确答应交往，但关系明显更近了一步，气氛变得暧昧', crush: '对方没有直接答应，也没把话说死，表示还需要一点时间', reject_soft: '对方委婉表示现在还没那个意思，想先保持现状', reject: '对方拒绝了你的心意' }[outcome];
-      toast(vote, 2400);
+      toast(vote + ((outcome !== 'accept' && _lack.length) ? '（' + _lack.join('；') + '）' : ''), outcome !== 'accept' ? 3200 : 2400);
       if (outcome === 'accept') romancePushSystem(nm, `💗 你和${nm}开始交往了 · 纪念日 ${r.romance.anniv}`);
       else if (outcome === 'ambiguous') romancePushSystem(nm, `💗 你和${nm}的关系变得有些暧昧`);
       const fact = `玩家在微信里向你${mode === 'probe' ? '试探心意' : '认真告白'}；你的决定和结果：${vote}。请按这个结果、你的性格和你们的关系自然回应；不要改口、不要报数值。`;
@@ -5163,7 +5190,7 @@
     try {
       const n = npcEnsure(name);
       const _mv = mhaVoiceOf(name);
-      if (_mv) { const _ov = loreVoiceOverrideOf(name, name); if (_ov) return '玩家私设覆盖（最高优先级）：' + _ov; return _mv.style || ''; }
+      if (_mv) { const _ov = loreVoiceOverrideOf(name, name); if (_ov) return '玩家私设覆盖（最高优先级）：' + _ov; return String(_mv.style || '').replace(/「[^」]*」/g, '').replace(/[，,]{2,}/g, '，').replace(/^[，,]+|[，,]+$/g, ''); }
       if (n.style) return n.style;
       const c = (state.contacts || []).find(x => x.name === name);
       const isChar = !!(state.char && state.char.name === name);
@@ -5562,6 +5589,28 @@
       return out;
     } catch (e) { return (fallback && fallback[0]) || '嗯，我在。'; }
   }
+  function npcNormText(t) { return String(t || '').replace(/[^\u4e00-\u9fa5a-zA-Z0-9]/g, ''); }
+  function npcTextSimilar(a, b) {
+    try {
+      const na = npcNormText(a), nb = npcNormText(b);
+      if (!na || !nb) return false;
+      if (na === nb) return true;
+      if ((na.length >= 5 && nb.indexOf(na) >= 0) || (nb.length >= 5 && na.indexOf(nb) >= 0)) return true;
+      const bg = t => { const S2 = new Set(); for (let i = 0; i < t.length - 1; i++) S2.add(t.slice(i, i + 2)); return S2; };
+      const A = bg(na), B = bg(nb); if (Math.min(A.size, B.size) < 3) return false;
+      let inter = 0; A.forEach(x => { if (B.has(x)) inter++; });
+      const uni = A.size + B.size - inter;
+      return uni > 0 && inter / uni >= 0.5;
+    } catch (e) { return false; }
+  }
+  function npcRecentOwnTexts(name) {
+    try {
+      if (name === state.char.name) return (state.chat || []).filter(m => m.role === 'assistant').slice(-5).map(m => m.text || '');
+      const c = (state.contacts || []).find(x => x.name === name);
+      if (c) return (((state.contactChats || {})[c.id] || []).filter(m => m.role === 'assistant').slice(-5)).map(m => m.text || '');
+    } catch (e) {}
+    return [];
+  }
   function buildNpcContext(name, opts) {
     try {
       const o = opts || {};
@@ -5607,7 +5656,14 @@
         (function () { try { const ce = cityEventToday(); return ce ? '城中最近的事（公开信息）：' + ce.title : ''; } catch (e) { return ''; } })(),
         (function () { try { const grps = (state.customGroups || []).map(g => g.name).filter(Boolean); return grps.length ? '这个世界里的团体/群聊：' + grps.join('、') : ''; } catch (e) { return ''; } })(),
         playerRuleText(),
-        `玩家：${state.player.name || '我'}${state.player.identity ? '，' + state.player.identity : ''}。`
+        `玩家：${state.player.name || '我'}${state.player.identity ? '，' + state.player.identity : ''}。`,
+        '【反重复】不要重复你最近几条回复的开头、句式、口头禅或比喻；每条消息换一种说法，别把同一句话换个标点再说一遍。',
+        (function () {
+          try {
+            if (typeof mhaVoiceOf === 'function' && mhaVoiceOf(name) && !mhaSoftAllowed(name)) return '【最后提醒】严格按上面的角色说话铁律和原作性格说话，不要变成温柔关心/恋爱脑/客服腔；不要把玩家的资料设定（身份、班级、无个性、经历等）原样念出来当台词，除非玩家先提起；关心人也只能用你自己的方式（凶巴巴、嘴硬、别扭地帮忙）；不要连续重复同一口头禅或同一句式，多条消息要换说法。';
+          } catch (e) {}
+          return '';
+        })()
       ].filter(Boolean).join('\n');
       return ctx;
     } catch (e) { return null; }
@@ -5617,7 +5673,7 @@
     const o = opts || {};
     const ctx = buildNpcContext(name, { recallText: o.recallText || '' });
     const base = ctx ? ctx.text : `你是「${name}」。`;
-    const rules = o.rules || '用口语、简短自然，只输出角色说的话，不要动作括号、不要旁白、不要解释你在扮演。';
+    const rules = (o.rules || '用口语、简短自然，只输出角色说的话，不要动作括号、不要旁白、不要解释你在扮演。') + ' 不要重复你最近说过的句式、开头或口头禅，换新说法。';
     const _mhaV = (typeof mhaVoicePrompt === 'function') ? mhaVoicePrompt(name) : '';
     const sys = `${base}\n${_mhaV ? _mhaV + '\n' : ''}当前场景：${scene || '微信聊天'}\n${rules}`;
     const user = (typeof o.user === 'string' && o.user) ? o.user : '请回应。';
@@ -5668,7 +5724,7 @@
         const rel = npcRelationToPlayer(name);
         if (rel < 40) t += '（和对方还不太熟：别用太亲昵的口头禅或称呼。）';
       } catch (e) {}
-      t += '说话语气可以稍微受这些影响，但别直接报数值、别解释自己在扮演。';
+      t += '说话语气可以稍微受这些影响，但别直接报数值、别解释自己在扮演。不要重复你最近几条回复的开头、句式或口头禅，要换新的说法。';
       try { const _mvp = mhaVoicePrompt(name); if (_mvp) t += '\n' + _mvp; } catch (e) {}
       return t;
     } catch (e) { return ''; }
@@ -6934,8 +6990,8 @@
       (function () { try { return '关系事实：' + relationshipPromptFactFor(state.char.name); } catch (e) { return ''; } })(),
       (function () { try { return relationshipPartnerFact(state.char.name); } catch (e) { return ''; } })(),
       `你怎么称呼他：${stageCallText()}`,
-      `玩家资料：${state.player.name}${state.player.age ? '，' + state.player.age + '岁' : ''}，${state.player.identity}${state.player.hometown ? '，老家' + state.player.hometown : ''}。`,
-      `玩家成长背景：${state.player.background || state.player.bio || ''}`,
+      `玩家资料：${state.player.name}${state.player.age ? '，' + state.player.age + '岁' : ''}，${state.player.identity}${state.player.hometown ? '，老家' + state.player.hometown : ''}。（这只是背景资料，不要在台词里原样复述玩家身份/介绍，除非玩家自己先提起）`,
+      `玩家成长背景：${state.player.background || state.player.bio || ''}（同样只是背景，避免当成台词念出来）`,
       (function () { try { return playerRuleText(); } catch (e) { return ''; } })(),
       `玩家家人：${(state.player.family || []).map(f => `${f.relation}${f.name && f.name !== f.relation ? '(' + f.name + ')' : ''}：${f.desc || ''}`).join('；')}`,
       `玩家亲友：${(state.contacts || []).filter(c => !c.isChar && c.name !== state.char.name).slice(0, 8).map(c => `${c.name}(${c.relation || '朋友'})`).join('、')}`,
@@ -6948,6 +7004,9 @@
     if (memPromises) lines.push(`你们说好但还没做的事（可以适当提起，但别催、别当成账本）：\n${memPromises}`);
     if (gifts) lines.push(`他送过你的东西：${gifts}。你之后可以用上它们（比如用他送的杯子喝水），但不要每次都提。`);
     if (state.meta && state.meta.meetTs) lines.push(`你们认识第 ${meetDays()} 天了。`);
+    try {
+      if (typeof mhaVoiceOf === 'function' && mhaVoiceOf(state.char.name) && !mhaSoftAllowed(state.char.name)) lines.push('【最后提醒 · 角色铁律】你是' + state.char.name + '，必须保持上面的角色说话铁律：' + String(mhaVoiceOf(state.char.name).style || '').replace(/「[^」]*」/g, '').replace(/[，,]{2,}/g, '，') + ' 不要因为关系好或恋爱就把自己变成温柔软糯的通用恋爱腔；不要复述玩家资料（身份/无个性/班级等）当台词；关心也要用你自己的方式（嘴硬、凶巴巴、别扭地帮忙）；也不要连续重复同一句口头禅或同一句式（比如连着几条都用同一个开头或同一句『少开玩笑了』），每条都换种说法。');
+    } catch (e) {}
     lines.push('回复要求：口语化、自然、简短，一般 1~3 句话，像真的在微信上打字那样只发文字；绝对不要写动作、神态、心理描写或旁白，不要用括号、星号、方括号加任何舞台说明（比如「（托腮）」「*笑*」「(沉默)」都不行），不要描写自己做了什么、看了哪里；可以带一点语气词。不要提到自己是 AI、模型或游戏角色。');
     const ur = relOf('c_char');
     if (ur.upset >= 55) lines.push('补充：你现在心里有点委屈/在闹别扭（他刚才回得很敷衍，或者很久没理你）。这条回复要短、收着一点情绪，可以带点小情绪或冷淡，但别骂人、别说分手、别把话堵死；如果他认真解释或道歉，就顺着台阶慢慢软下来。');
@@ -7548,13 +7607,26 @@
     if (_voiceOut) {
       try { pushCharVoice(String(reply).slice(0, 60)); } catch (e) { _voiceOut = false; }
     }
-    if (!_voiceOut) for (let bi = 0; bi < burst.length; bi++) {
+    let _toSend = burst.slice();
+    if (!_voiceOut) {
+      try {
+        const _nr = t => String(t || '').replace(/[^\u4e00-\u9fa5a-zA-Z0-9]/g, '');
+        const _bg = t => { const x = _nr(t), S2 = new Set(); for (let i2 = 0; i2 < x.length - 1; i2++) S2.add(x.slice(i2, i2 + 2)); return S2; };
+        const _sim = (a, b) => { const na = _nr(a), nb = _nr(b); if (!na || !nb) return false; if (na === nb) return true; const A = _bg(a), B = _bg(b); if (Math.min(A.size, B.size) < 3) return false; let inter = 0; A.forEach(x2 => { if (B.has(x2)) inter++; }); const uni = A.size + B.size - inter; return uni > 0 && inter / uni >= 0.5; };
+        const _recent = (state.chat || []).filter(m => m.role === 'assistant').slice(-6).map(m => m.text || '');
+        const _kept = [];
+        for (const cand of _toSend) { if (_kept.some(x => _sim(cand, x)) || _recent.some(x => _sim(cand, x))) continue; _kept.push(cand); }
+        if (_kept.length) _toSend = _kept; else _toSend = dkPickFirst(_toSend);
+      } catch (e) {}
+    }
+    function dkPickFirst(arr) { return [(arr && arr[0]) || '']; }
+    if (!_voiceOut) for (let bi = 0; bi < _toSend.length; bi++) {
       if (bi > 0) {
         setTyping(true, '对方正在输入...');
-        await new Promise(res => setTimeout(res, delayMs(600, 1500) + Math.min(1200, String(burst[bi].length) * 30)));
+        await new Promise(res => setTimeout(res, delayMs(600, 1500) + Math.min(1200, String(_toSend[bi].length) * 30)));
         setTyping(false, '对方正在输入...');
       }
-      let _bt = burst[bi];
+      let _bt = _toSend[bi];
       try { if (typeof npcTrimPhrase === 'function') _bt = npcTrimPhrase(state.char.name, _bt) || _bt; } catch (e) {}
       state.chat.push({ role: 'assistant', text: _bt, time: fmtHM(state.clock), ts: state.clock });
       renderChat(); renderWxList(); saveState();
@@ -7720,8 +7792,18 @@
       const gapDays = rr.lastUserTs ? (state.clock - rr.lastUserTs) / DAY_MS : 0;
       if (gapDays > 3 && rr.upset < 55) sys.push('注：你们已经好几天没联系了，这条回复可以自然带一点生疏或小小的抱怨，但别太冲。');
       const _sysText = sys.filter(Boolean).join('\n');
-      const t = await llmComplete(_sysText, `玩家发来：${text}`, 300);
-      if (t) return t.replace(/^["「]|["」]$/g, '').slice(0, 100);
+      let t = await llmComplete(_sysText, `玩家发来：${text}`, 300);
+      if (t) {
+        let _rep = false;
+        try { _rep = npcRecentOwnTexts(c.name).some(x => npcTextSimilar(t, x)); } catch (e) {}
+        if (_rep) {
+          try {
+            const t2 = await llmComplete(_sysText + '\n【反重复】上一条候选回复和你最近说过的话太像了，换完全不同的开头、句式和措辞，不要重复同一句话。', `玩家发来：${text}`, 300);
+            if (t2 && !npcRecentOwnTexts(c.name).some(x => npcTextSimilar(t2, x))) t = t2;
+          } catch (e) {}
+        }
+        return t.replace(/^["「]|["」]$/g, '').slice(0, 100);
+      }
     } catch (e) {}
     const gapDays2 = rr0(c);
     if (gapDays2 > 3) {
@@ -21026,11 +21108,19 @@ ${_relBriefG ? `\n群友之间的关系与记忆（可自然参考，绝不要�
         const names = (_gm.length ? _gm : [n.mom, n.dad, n.sis]).filter(Boolean);
         if (arr && arr.length && names.length) {
           const items = [];
+          const _gRecent = (_histList || []).slice(-12).map(m => String(m.text || ''));
           arr.slice(0, 4).forEach(x => {
             if (!x || !x.text) return;
             const author = names.includes(String(x.author || '')) ? String(x.author) : names[0];
-            items.push({ author, text: stripActions(String(x.text)).slice(0, 60) });
+            const _txt = stripActions(String(x.text)).slice(0, 60);
+            if (!_txt) return;
+            if (_gRecent.some(r => npcTextSimilar(_txt, r))) return;
+            if (items.some(o => npcTextSimilar(o.text, _txt))) return;
+            items.push({ author, text: _txt });
           });
+          if (!items.length && arr.length) {
+            const x0 = arr[0]; if (x0 && x0.text) items.push({ author: names.includes(String(x0.author || '')) ? String(x0.author) : names[0], text: stripActions(String(x0.text)).slice(0, 60) });
+          }
           if (replyTo && names.includes(replyTo)) {
             const k = items.findIndex(it => it.author === replyTo);
             let hit = k >= 0 ? items.splice(k, 1)[0] : null;
@@ -26058,7 +26148,7 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
       if (r.fams.length) L.push('玩家家庭关系：' + r.fams.join('、') + '。');
       L.push('性别只影响称呼与措辞的细微差别，不限制恋爱对象、也不限制职业与兴趣；不同 NPC 对性别和恋爱有各自看法，按人设表达。');
       L.push('不要动不动就提起玩家的家人（妈妈/爸爸/兄弟姐妹等）；只有话题相关或玩家先提起时才自然带到，不要硬塞。');
-      L.push('请遵守这些身份事实：未成年人不写成成年人（不涉及成年人的恋爱/夜生活/全职工作），称呼与生活内容要贴合年龄；职业/学生身份决定作息、话题、朋友圈与消费水平。');
+      L.push('请遵守这些身份事实：未成年人不写成成年人（不涉及夜生活/饮酒/全职工作），但高中生/雄英学生可以有正常的青春校园恋爱——心动、约会、表白、牵手等纯情互动，按年龄和性格写，不写露骨性内容；称呼与生活内容要贴合年龄；职业/学生身份决定作息、话题、朋友圈与消费水平。');
       L.push(mhaAppKnowledgeForWorld());
       L.push(mhaPlayerProgressForWorld());
       return L.join('\n');
@@ -26312,7 +26402,7 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
     try {
       const sys = '你是生活模拟手机游戏《小手机》的开局生成器。根据玩家输入生成「一整个世界的设定」，只输出一个 JSON 对象，不要 markdown 代码块，不要解释。所有字段都要写完整内容，不要用「……」「...」代替或省略任何字段；所有人物、城市、住处、群名、背景都要贴合玩家输入，不要套用固定模板；城市可以是国内或国外城市（如东京、大阪、纽约）。如果玩家用自然语言描述了 NPC 之间的关系（例如幼驯染、死对头、姐弟、同事）或提到了某个群聊/班群/家族群，一定要体现在 npcRelations 和 groups 里；与玩家关系按玩家输入来定（同学/家人/朋友/邻居/同事等），玩家没有明说恋爱关系时绝对不要自行把角色设定成恋人、暗恋或攻略对象，并保持成员姓名与 family/friends/charName 一致。JSON 字段：{"playerName":"玩家称呼，2到6字","playerAge":数字,"playerIdentity":"玩家身份与处境，30字内","playerGender":"男/女/其他，按玩家输入，未提就合理设定","playerJob":"玩家职业或学生阶段，10字内，如 高中生/大学生/上班族/自由插画师/待业","playerBackground":"玩家家庭背景和成长经历，120到200字","worldview":"世界观设定，100到200字，包含时代、地点、氛围、社会规则、势力或特殊设定，完全贴合玩家输入；若玩家提到动漫/游戏/小说世界，就按原作设定补全","city":"故事发生的城市，2到6字","home":"玩家住处一句话，20字内","family":[{"relation":"妈妈","name":"姓名","desc":"一句人物介绍"}],"friends":[{"relation":"发小","name":"姓名","desc":"一句人物介绍"}],"timeline":[{"age":"童年","title":"事件标题","text":"一句描述"}],"familyGroupName":"家人群名，仅当玩家设定里确实有家人群时才写，否则空字符串","friendsGroupName":"好友群名，仅当玩家设定里确实有好友群时才写，否则空字符串","npcRelations":[{"a":"甲名字","b":"乙名字","score":0到100的整数,"note":"关系说明，如 幼驯染/死对头/同班同学"}],"groups":[{"name":"群聊名称","members":["成员名字"],"messages":[{"author":"成员名字","text":"开场时群里的话"}]}],"charName":"角色名字，2到5字","charPersona":"角色设定，80到150字，包含年龄、职业、性格、与玩家关系","charStyle":"角色的说话风格，20字内，如 爱用～和语气词/句子简短少标点/爱带emoji 等","relation":0到100的整数,"openingMessage":"角色发给玩家的第一条微信消息，30字内，口语化","charPost":"角色发的第一条朋友圈内容，30字内"}。family 至少 2 人，friends 至少 2 人，timeline 至少 3 条；npcRelations 给 2 到 6 对（含角色与其他人、家人之间、朋友之间）；groups 只生成玩家输入里明确提到的群聊（如班群、社团群、公司群、家族群、游戏开黑群等），0 到 2 个，成员用上面的名字，messages 2 到 4 条；玩家没有提到任何群聊、也没有明显属于其身份的群时，groups 填 []，familyGroupName/friendsGroupName 留空，绝对不要自作主张编造「兼职群」「约饭群」「同学群」「闺蜜群」这类默认群聊。如果玩家说「全班」「所有人」「整个班」，groups 的 members 要尽量列全（最多 20 人），可以新造合理的同学名字，并在 friends 里也补几个，避免只有寥寥几个人。';
       _preset0 = detectWorldPreset(prompt);
-      const sysP = sys + (worldPresetPrompt(_preset0) || '') + '\n【玩家身份约束】playerAge / playerGender / playerJob / playerIdentity / family / friends / charName / npcRelations 必须互相自洽：年龄决定学段与职业（如 15-18 岁为高中/职校学生，朋友同学同龄，父母大 22-30 岁；20-30 岁可为大学生或上班族，可有同事/伴侣），性别与称呼一致；不要让未成年玩家拥有成年人的婚姻、全职工作或夜生活；家人/朋友的年龄与身份说明要写进各自的 desc。';
+      const sysP = sys + (worldPresetPrompt(_preset0) || '') + '\n【玩家身份约束】playerAge / playerGender / playerJob / playerIdentity / family / friends / charName / npcRelations 必须互相自洽：年龄决定学段与职业（如 15-18 岁为高中/职校学生，朋友同学同龄，父母大 22-30 岁；20-30 岁可为大学生或上班族，可有同事/伴侣），性别与称呼一致；未成年玩家不能有全职工作、夜生活或饮酒，但高中生/雄英学生可以有正常的校园恋爱（纯情向，不写露骨内容）；家人/朋友的年龄与身份说明要写进各自的 desc。';
       let refText = '';
       const _webOn = !state.settings || state.settings.webSearch !== false;
       const _cfg0 = (typeof llmCfg === 'function') ? llmCfg() : { baseUrl: '' };
@@ -32533,9 +32623,12 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
     if (l.awayUntil && state.clock >= l.awayUntil) {
       l.awayUntil = 0; l.awayReason = '';
       if (!activitySleeping() && Math.random() < 0.6) {
-        setTimeout(() => {
+        setTimeout(async () => {
           if (state.poweredOff || activitySleeping()) return;
-          pushAssistant(pick(['我回来啦～', '刚到家，累是累但心情还不错。', '出门一趟回来，感觉好多了。']));
+          let _line = '';
+          try { if (state.settings && state.settings.useLLM) _line = await npcThink(state.char.name, '你刚出门回来，想发一句微信告诉玩家你回来了', { user: '请以你的身份写一句刚回来的话（8~20字，口语，符合你的性格和世界观，不要软萌腔）。只输出这句话。', maxTokens: 40 }); } catch (e) {}
+          if (!_line && !(state && state.world)) _line = pick(['我回来啦～', '刚到家，累是累但心情还不错。', '出门一趟回来，感觉好多了。']);
+          if (_line) pushAssistant(_line);
           toast(`${state.char.name} 发来了一条消息`, 2200);
         }, 500);
       }
@@ -32588,6 +32681,21 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
         }
       } catch (e) {}
       try { if (state.publicityRunDay !== _dk) { state.publicityRunDay = _dk; setTimeout(() => { try { playerPublicityTick(); } catch (e) {} }, 3000); } } catch (e) {}
+      try {
+        if (state.romanceGrowDay !== _dk) {
+          state.romanceGrowDay = _dk;
+          const allNames = [state.char && state.char.name].concat((state.contacts || []).filter(c => !c.isChar).map(c => c.name)).filter(Boolean);
+          allNames.forEach(nm => {
+            try {
+              const r = relEnsure(PLAYER_REL_ID, nm);
+              const stg = (r.romance && r.romance.stage) || 'none';
+              if (stg !== 'none' && stg !== 'crush' && stg !== 'ambiguous') return;
+              if (r.bond >= 90 && r.attraction < 30) relAttractionAdd(PLAYER_REL_ID, nm, 2);
+              else if (r.bond >= 75 && r.attraction < 30) relAttractionAdd(PLAYER_REL_ID, nm, 1);
+            } catch (e) {}
+          });
+        }
+      } catch (e) {}
       if (_dow === 1 && state.allowanceDay !== _dk) {
         const si = playerStageInfo();
         if (si.minor && si.livesWithParent) {
@@ -40129,6 +40237,15 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
     if (ts <= state.clock + 5 * 60000) { const d2 = new Date(ts); d2.setDate(d2.getDate() + 1); ts = d2.getTime(); }
     return ts;
   }
+  async function apptSaySmart(c, scene, userPrompt, fb, delay) {
+    try {
+      const nm = (c && c.name) || (state.char && state.char.name) || '';
+      let line = '';
+      try { if (state.settings && state.settings.useLLM) line = await npcThink(nm, scene, { user: userPrompt, maxTokens: 60 }); } catch (e) {}
+      if (!line && !(state && state.world)) line = pick(fb || ['……']);
+      if (line) apptSay(c, line, delay || 0);
+    } catch (e) { if (!(state && state.world)) apptSay(c, pick(fb || ['……']), delay || 0); }
+  }
   function apptSay(c, text, delay) {
     if (!c) { try { toast(text, 2400); } catch (e) {} return; }
     if (c.isChar || c.id === 'c_char' || (state.char && c.name === state.char.name)) {
@@ -40254,14 +40371,14 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
       if (!p.reminded && p.dueTs - now <= 30 * 60000 && p.dueTs - now > 0) {
         p.reminded = true;
         pushPhoneNotif('life', '快到见面时间了', `你和${p.withName}约了${promiseTimeLabel(p.dueTs)}在${p.placeName}见，别忘了。`, '生活');
-        apptSay(c, r2pick([`我差不多出门了，${promiseTimeLabel(p.dueTs)}在${p.placeName}见。`, `别忘了我们约的${p.placeName}，我先往那边走了。`]), 1200);
+        apptSaySmart(c, '你和玩家约好了见面，现在快到时间了', `你和${state.player.name}约了${promiseTimeLabel(p.dueTs)}在${p.placeName}见面，现在快到了，请以你的身份发一条微信提醒（10~25字，口语，符合你的性格，不要通用客服提醒）。`, [`我差不多出门了，${promiseTimeLabel(p.dueTs)}在${p.placeName}见。`, `别忘了我们约的${p.placeName}，我先往那边走了。`], 1200);
         saveState();
       }
       if (now > p.dueTs + 35 * 60000) {
         p.status = 'missed'; p.doneTs = now;
         apptAdjust(c, 24);
         addMemoryEvent(`放了${p.withName}鸽子，没去${p.placeName}赴约`);
-        apptSay(c, r2pick([`我在${p.placeName}等了快半小时……你是不是忘了？`, `${p.placeName}这边风好大，我先走了。下次约之前想清楚吧。`, `已读不回，人也不来。行吧，我自己回去了。`]), 300);
+        apptSaySmart(c, '你和玩家约好了见面，但对方没来，你等了半小时', `你在${p.placeName}等了快半小时，${state.player.name}没来也没消息。请以你的身份发一句微信（10~30字，口语，符合你的性格，可以生气/冷淡/嘴硬，不要温柔体贴）。`, [`我在${p.placeName}等了快半小时……你是不是忘了？`, `${p.placeName}这边风好大，我先走了。下次约之前想清楚吧。`, `已读不回，人也不来。行吧，我自己回去了。`], 300);
         pushPhoneNotif('life', '见面失约', `${p.withName}在${p.placeName}没等到你，先走了。`, '生活');
         toast(`💧 ${p.withName}在${p.placeName}没等到你，先走了`, 3200);
         try { renderPromiseCard(); } catch (e) {}
@@ -42053,9 +42170,106 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
     let chance = rel >= 66 ? 0.34 : rel >= 40 ? 0.22 : 0.1;
     if (Math.random() > chance) return;
     r3.lastShare['c_char'] = day;
-    if (Math.random() < 0.22) { pushCharVoice(pick(R3_CHAR_VOICES)); return; }
-    const sh = pick(R3_CHAR_SHARES);
-    pushCharImage(sh.grad, sh.emoji, sh.caption);
+    (async () => {
+      try {
+        const _useLLM = !!(state.settings && state.settings.useLLM);
+        const _customW = !!(state && state.world);
+        const sh = pick(R3_CHAR_SHARES);
+        let cap = sh.caption, emoji = sh.emoji, grad = sh.grad;
+        if (_useLLM && (_customW || Math.random() < 0.5)) {
+          try {
+            const cx = buildNpcContext(state.char.name);
+            const sys = `${cx ? cx.text : ''}\n现在 ${fmtHM(state.clock)}，你想给玩家发一张随手拍的照片分享此刻的日常。只输出 JSON：{"emoji":"一个贴合照片的 emoji","caption":"配文10~25字，口语，必须符合你的性格、年龄和世界观，不要画稿/小柚等设定外内容","grad":"warm|cool|pink|green 四选一"}`;
+            const raw = await llmComplete(sys, '写照片和配文', 90);
+            const d = parseJsonLoose(raw) || {};
+            if (d.caption) cap = String(d.caption).slice(0, 40);
+            if (d.emoji) emoji = String(d.emoji).slice(0, 4);
+            if (d.grad) grad = ({ warm: 'linear-gradient(135deg,#ffd6a5,#ff9a76)', cool: 'linear-gradient(135deg,#a1c4fd,#c2e9fb)', pink: 'linear-gradient(135deg,#fbc2eb,#a6c1ee)', green: 'linear-gradient(135deg,#d4fc79,#96e6a1)' })[String(d.grad)] || sh.grad;
+          } catch (e) {}
+        }
+        if (_customW && !_useLLM) { /* 无模型的自定义世界不发固定画师图 */ return; }
+        pushCharImage(grad, emoji, cap);
+      } catch (e) {}
+    })();
+  }
+  /* ===== 主动语音：按 NPC 状态概率触发（不是固定台词池） ===== */
+  function npcVoiceStateChance(name) {
+    try {
+      if (!name) return { p: 0, why: '' };
+      if (!npcAwakeNow(name)) return { p: 0, why: '' };
+      const n = npcEnsure(name);
+      if (n.voiceAt && state.clock - n.voiceAt < 5 * 3600000) return { p: 0, why: '' };
+      if (name === state.char.name) { try { if (typeof isMuted === 'function' && isMuted('c_char')) return { p: 0, why: '' }; } catch (e) {} }
+      else {
+        const c = (state.contacts || []).find(x => x.name === name);
+        if (!c) return { p: 0, why: '' };
+        try { if (typeof isContactBlocked === 'function' && isContactBlocked(c.id)) return { p: 0, why: '' }; } catch (e) {}
+        try { if (typeof isMuted === 'function' && isMuted(c.id)) return { p: 0, why: '' }; } catch (e) {}
+      }
+      const rel = npcRelationToPlayer(name);
+      const mood = npcMoodOf(name);
+      const h = new Date(state.clock).getHours();
+      let p = 0.05; const why = [];
+      if (mood >= 75) { p += 0.08; why.push('心情很好'); }
+      else if (mood < 35) { p += 0.06; why.push('有点低落，想找人说话'); }
+      if (rel >= 70) { p += 0.08; why.push('很想你'); }
+      else if (rel >= 48) p += 0.03;
+      if (h >= 21 && h < 24) { p += 0.05; why.push('晚上睡前'); }
+      else if (h >= 7 && h < 9) { p += 0.03; why.push('早上刚醒'); }
+      try { const act = npcActivityOf(name) || ''; if (/休息|吃|看剧|散步|闲着|周末|没/.test(act)) { p += 0.04; why.push('正好闲着'); } } catch (e) {}
+      try { if (n.intent) { p += 0.03; why.push('心里想着事'); } } catch (e) {}
+      try { if (npcBusyNow(name)) p -= 0.05; } catch (e) {}
+      try {
+        let recent = false;
+        if (name === state.char.name) recent = (state.chat || []).slice(-3).some(m => m && m.ts && state.clock - m.ts < 30 * 60000);
+        else { const c = (state.contacts || []).find(x => x.name === name); if (c) recent = (((state.contactChats || {})[c.id] || []).slice(-3)).some(m => m && m.ts && state.clock - m.ts < 30 * 60000); }
+        if (recent) { p += 0.05; why.push('刚聊过天'); }
+      } catch (e) {}
+      p = Math.max(0.02, Math.min(0.3, p));
+      return { p, why: why.join('，') };
+    } catch (e) { return { p: 0, why: '' }; }
+  }
+  async function npcMaybeProactiveVoice(name) {
+    try {
+      if (!state.openingDone || state.poweredOff) return false;
+      if (!(state.settings && state.settings.useLLM)) return false;
+      const dk = dayKey(state.clock);
+      if (!state.npcVoiceDay || state.npcVoiceDay.day !== dk) state.npcVoiceDay = { day: dk, n: 0 };
+      if ((state.npcVoiceDay.n || 0) >= 3) return false;
+      const ch = npcVoiceStateChance(name);
+      if (!ch || !ch.p || Math.random() > ch.p) return false;
+      const ctx = buildNpcContext(name);
+      const sys = `${ctx ? ctx.text : ('你是「' + name + '」。')}\n现在是 ${fmtHM(state.clock)}。你现在${ch.why || '有点想说话'}，想主动给玩家发一条语音消息。请只输出 JSON：{"voice":"语音里说的话（8~25字，口语，符合你的性格、年龄、身份和世界观，贴合你此刻的状态，不要套话）"}`;
+      const raw = await llmComplete(sys, '写这条语音里说的话', 90);
+      let d = {};
+      try { d = parseJsonLoose(raw) || {}; } catch (e) { d = {}; }
+      let line = String((d && d.voice) || '').replace(/^["「]|["」]$/g, '').trim();
+      if (!line && typeof raw === 'string' && !/^\s*\{/.test(raw)) line = raw.replace(/^["「]|["」]$/g, '').trim();
+      if (!line) return false;
+      line = line.slice(0, 40);
+      const n = npcEnsure(name);
+      n.voiceAt = state.clock;
+      state.npcVoiceDay.n = (state.npcVoiceDay.n || 0) + 1;
+      try { npcNote(name, `自己主动给玩家发了一条语音：${line.slice(0, 20)}`); } catch (e) {}
+      if (name === state.char.name) sendCharVoice(line);
+      else { const c = (state.contacts || []).find(x => x.name === name); if (!c) return false; notifyContactVoice(c, line, delayMs(800, 1800)); }
+      saveState();
+      return true;
+    } catch (e) { return false; }
+  }
+  function npcVoiceHourTick() {
+    try {
+      if (!state.openingDone || state.poweredOff) return;
+      if (!(state.settings && state.settings.useLLM)) return;
+      const list = [state.char && state.char.name].concat((state.contacts || []).filter(c => !c.isChar).map(c => c.name)).filter(Boolean);
+      const pool = list.filter(nm => { try { return npcAwakeNow(nm); } catch (e) { return false; } });
+      for (let i = 0; i < 3 && pool.length; i++) {
+        const idx = Math.floor(Math.random() * pool.length);
+        const nm = pool.splice(idx, 1)[0];
+        try { if (nm !== state.char.name) { const c = (state.contacts || []).find(x => x.name === nm); if (c && typeof isMuted === 'function' && isMuted(c.id)) continue; } } catch (e) {}
+        npcMaybeProactiveVoice(nm);
+      }
+    } catch (e) {}
   }
   function round3ContactShares(hour) {
     if (state.poweredOff) return;
@@ -42082,10 +42296,6 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
       if (Math.random() > chance) return;
       r3.lastShare[c.id] = day;
       shareSent += 1;
-      if (Math.random() < 0.2) {
-        notifyContactVoice(c, pick(R3_CONTACT_VOICES[c.id] || R3_GENERIC_VOICE), delayMs(1200, 4000));
-        return;
-      }
       const _isDefShare = !R3_CONTACT_SHARES[c.id];
       const sh = pick(R3_CONTACT_SHARES[c.id] || R3_CONTACT_SHARES._default);
       (async () => {
