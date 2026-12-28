@@ -7139,7 +7139,7 @@
     try { npcNote(state.char.name, '玩家在微信说：' + String(text).slice(0, 26)); npcMoodBump(state.char.name, /滚|烦死|别理|闭嘴|傻|丑/.test(text) ? -8 : 1); npcEvent({ type: 'chat', where: '微信私聊', actor: state.player.name || '玩家', text: String(text).slice(0, 60), witnesses: [state.char.name] }); } catch (e) {}
     state.char.lastTopicText = String(text || '').slice(0, 24); state.char.lastTopicAt = state.clock;
     if (_cq) clearQuoteChip();
-    try { if (typeof round4PrivateRelay === 'function') round4PrivateRelay({ id: 'c_char', name: state.char.name, avatar: state.char.name.slice(0, 1), color: '#ff7aa2', isChar: true }, text); } catch (e) {}
+    try { scheduleMentionRelay({ id: 'c_char', name: state.char.name, isChar: true }, text); } catch (e) {}
     if (ur.upset < 55) state.char.relation = clamp(state.char.relation + 1, 0, 100);
     state.stats.mood = clamp(state.stats.mood + 1, 0, 100);
 
@@ -7864,7 +7864,6 @@
     const _pq = (quoteCtx && quoteCtx.kind === 'person') ? { author: quoteCtx.author, text: quoteCtx.text } : null;
     pushContactMsg(c.id, { role: 'user', text, time: fmtHM(state.clock), ts: state.clock, quote: _pq || undefined });
     if (_pq) clearQuoteChip();
-    try { if (typeof round4PrivateRelay === 'function') round4PrivateRelay(c, text); } catch (e) {}
     /* 冷战：连着敷衍又闹别扭，对方会短时间不回消息；道歉能哄好 */
     if (r.coldUntil && state.clock < r.coldUntil && !soft) {
       toast(`${c.name} 还在气头上，没回你`, 2200);
@@ -8098,57 +8097,123 @@
   }
   function findMentionedOtherContact(text, currentId) {
     const t = String(text || '');
-    const aliases = { '妈妈': ['妈妈', '我妈', '母亲', '妈'], '爸爸': ['爸爸', '我爸', '父亲', '爸'], '妹妹': ['妹妹', '我妹', '妹'], '陆野': ['陆野', '陆老板'], '陈默': ['陈默'], '苏晴': ['苏晴'], '房东王阿姨': ['房东', '王阿姨'] };
+    if (!t) return null;
+    const cands = [];
+    if (state.char && state.char.name && currentId !== 'c_char') cands.push({ id: 'c_char', name: state.char.name, isChar: true, obj: state.char });
     for (const c of (state.contacts || [])) {
-      if (c.isChar || c.id === currentId) continue;
-      const list = aliases[c.name] || [c.name];
-      if (list.some(a => a && t.includes(a))) return c;
+      if (!c || c.isChar || c.id === currentId || !c.name) continue;
+      if (state.char && c.name === state.char.name) continue;
+      cands.push({ id: c.id, name: c.name, isChar: false, obj: c });
     }
-    return null;
+    let best = null, bestScore = -1;
+    for (const c of cands) {
+      let aliases = [c.name];
+      try { aliases = aliases.concat(typeof realContactAliases === 'function' ? (realContactAliases(c.name) || []) : []); } catch (e) {}
+      if (c.name.length >= 3) aliases.push(c.name.slice(0, 2));
+      aliases = Array.from(new Set(aliases.filter(a => a && String(a).trim()))).sort((x, y) => y.length - x.length);
+      for (const al of aliases) {
+        const idx = t.indexOf(al);
+        if (idx >= 0) {
+          const score = al.length * 1000 - idx;
+          if (score > bestScore) { bestScore = score; best = c; }
+          break;
+        }
+      }
+    }
+    if (!best) return null;
+    return best.isChar ? { id: 'c_char', name: best.name, isChar: true } : best.obj;
   }
   function isExplicitRelayText(text) {
-    const t = String(text || '');
-    return /(帮我|替我|代我|你帮我|你替我).{0,12}(跟|和|给|向|对).{0,12}(说|讲|转告|带话|带句话|带个话|提一下|问)|(帮我|替我|代我).{0,8}(转告|转达|带话|带句话|带个话)|转告|带个话|带句话|你(去)?(问问|问一下|帮我问)|跟.{0,8}(说一声|讲一声|带个话|带句话)|给.{0,8}(带个话|带句话)|告诉.{0,8}一声/.test(t);
+    const t = String(text || '').trim();
+    if (!t) return false;
+    if (/(帮我|替我|代我).{0,16}(转告|转达|带个?话|带句话|带个话)/.test(t)) return true;
+    if (/(帮我|替我|代我).{0,16}(跟|和|给|向|对).{0,12}(说|讲|转告|转达|带话|带句话|带个话|提一下|提一句|问|问问|问一下)/.test(t)) return true;
+    if (/(帮我|替我|代我).{0,12}(问|问问|问一下|问问看)/.test(t)) return true;
+    if (/^(你)?(去)?(转告|带个话|带句话|帮我问|问问看)/.test(t)) return true;
+    if (/^(你)?(跟|和|给|向|对).{0,10}(转告|转达|带个?话|带句话|说一声|讲一声|提一下|提一句|问一声|问一下|问问)/.test(t)) return true;
+    return false;
+  }
+  function relayExtractBody(text, other) {
+    let body = String(text || '').replace(/\s+/g, ' ').trim();
+    body = body.replace(/^.*?(转告|转达|带个?话|带句话|带个话|说一声|讲一声|提一下|提一句|告诉|问问|问一下|问一声|说说|说|讲|问)/, '');
+    body = body.replace(/^[，,、：:\s]+/, '');
+    let aliases = [other && other.name].filter(Boolean);
+    try { if (typeof realContactAliases === 'function' && other && other.name) aliases = aliases.concat(realContactAliases(other.name) || []); } catch (e) {}
+    if (other && other.name && other.name.length >= 3) aliases.push(other.name.slice(0, 2));
+    aliases = Array.from(new Set(aliases.filter(Boolean))).sort((x, y) => y.length - x.length);
+    for (const al of aliases) { if (body.indexOf(al) === 0) { body = body.slice(al.length); break; } }
+    body = body.replace(/^[，,、：:\s]+/, '').replace(/^(一下|一声|一句|一声说|说|讲)[，,、：:\s]*/, '').trim();
+    return body;
   }
   function scheduleMentionRelay(from, text) {
     if (!from) return;
-    /* 不再因为提到名字就自动转告；只有明确让玩家带话/转告/去问时才真的转达 */
+    /* 私聊默认不外传：只有玩家明确让当前聊天对象带话/转问时才转达 */
     if (!isExplicitRelayText(text)) return;
     const other = findMentionedOtherContact(text, from.id);
-    if (!other) return;
+    if (!other || other.id === from.id || other.name === from.name) return;
     const dk = dayKey(state.clock);
+    const body = relayExtractBody(text, other);
     if (!state.networkRelayDay || typeof state.networkRelayDay !== 'object') state.networkRelayDay = {};
     const key = from.id + '>' + other.id;
-    if (state.networkRelayDay[key] === dk) return;
-    state.networkRelayDay[key] = dk;
+    const stamp = dk + '|' + (body || String(text || '')).slice(0, 32);
+    if (state.networkRelayDay[key] === stamp) return;
+    state.networkRelayDay[key] = stamp;
     saveState();
-    const t = String(text || '').replace(/\s+/g, ' ').trim();
-    /* 把玩家真正要带的话抠出来，而不是只通知“有人提到你了” */
-    let body = t.replace(/^.*?(转告|转达|带个?话|带句话|说一声|讲一声|说说|说|讲|问问|问一下|问|告诉)/, '').replace(/^[，,、：:\s]+/, '');
-    const aliases = (function () { try { return [other.name].concat(typeof realContactAliases === 'function' ? realContactAliases(other.name) : []).filter(Boolean).sort((x, y) => y.length - x.length); } catch (e) { return [other.name]; } })();
-    for (const al of aliases) { if (body.indexOf(al) === 0) { body = body.slice(al.length); break; } }
-    body = body.replace(/^[，,、：:\s]+/, '').replace(/^(说|讲|一声|一下)[，,、：:\s]*/, '').trim();
-    const asking = /问问|问一下|问问他|问问她|问一声/.test(t) || /[？?]|吗|呢|有没有空|是不是|能不能|要不要/.test(body);
-    setTimeout(() => {
+    const raw = String(text || '').replace(/\s+/g, ' ').trim();
+    const asking = /问问|问一下|问一声|问问他|问问她|帮我问/.test(raw) || /[？?]$/.test(body) || /(吗|呢|去不去|是不是|有没有|能不能|要不要|怎么样|为什么|什么|谁|哪|几点|多久|多少)[？?]?$/.test(body);
+    setTimeout(async () => {
       if (activitySleeping()) return;
-      const r2 = relOf(other.id);
-      if (r2.coldUntil && state.clock < r2.coldUntil) return;
-      let line;
-      if (asking) {
-        const q = body ? body.replace(/^[，,、：:\s]+/, '') : '那件事';
-        line = `${from.name}刚问我${q}，你怎么突然问这个？`;
-      } else if (!body) {
-        line = `${from.name}跟我说你找我有事？怎么了。`;
-      } else {
-        const b = body.replace(/^我/, '你');
-        const bb = /^你/.test(b) ? b : '你' + b;
-        const end = /[。.!！~～]$/.test(bb) ? '' : '。';
-        line = `${from.name}跟我说，${bb}${end}知道了。`;
+      const who = other.id === 'c_char' ? state.char : contactById(other.id);
+      if (!who) return;
+      try {
+        const r2 = relOf(other.id);
+        if (r2 && r2.coldUntil && state.clock < r2.coldUntil) return;
+      } catch (e) {}
+      const fromName = String(from.name || '对方');
+      const otherName = String(other.name || who.name || '对方');
+      const pName = state.player.name || '我';
+      const relayText = body || '有空找一下你';
+      let line = '';
+      try {
+        if (state.settings && state.settings.useLLM) {
+          const scene = `${fromName}刚替${pName}带话给${otherName}。`;
+          const askPrompt = `${fromName}替${pName}转问：“${relayText}”。请以${otherName}的口吻，直接给${pName}发一条微信回答或追问，10~35字，口语自然，符合你与${pName}的关系和你的性格；不要写旁白、动作或括号，不要机械复述“${fromName}跟我说”，只输出消息内容。`;
+          const sayPrompt = `${fromName}替${pName}带话：“${relayText}”。请以${otherName}的口吻，直接给${pName}发一条微信回应，10~35字，口语自然，符合你与${pName}的关系和你的性格；自然回应内容，不要机械复述整句，不要写旁白、动作或括号，只输出消息内容。`;
+          line = await npcThink(otherName, scene, { user: asking ? askPrompt : sayPrompt, maxTokens: 90, recallText: relayText });
+        }
+      } catch (e) { console.warn('[relay LLM]', e); }
+      if (!line) {
+        if (asking) {
+          line = pick([
+            `${fromName}刚问我${relayText.slice(0, 28)}，你怎么不自己来问我？`,
+            `听${fromName}说你在问我${relayText.slice(0, 28)}？`,
+            `${fromName}把话带到了，我回头跟他说。`
+          ]);
+        } else {
+          const b = String(relayText || '').replace(/\s+/g, ' ').slice(0, 34);
+          line = pick([
+            `${fromName}把话带到了：“${b}”，我记着了。`,
+            `${fromName}跟我说了：“${b}”。行，我知道了。`,
+            `${fromName}刚跟我提了：“${b}”。知道了。`
+          ]);
+        }
       }
-      pushContactMsg(other.id, { role: 'assistant', text: line, time: fmtHM(state.clock), ts: state.clock }, { incoming: true });
-      toast(`${other.name} 发来了一条消息`, 2200);
+      try {
+        line = sanitizeWorldText(npcTrimPhrase(otherName, stripActions(String(line || ''))));
+      } catch (e) {}
+      if (!line) return;
+      try { npcNote(otherName, `${fromName}转告：${relayText}`.slice(0, 80), fromName); } catch (e) {}
+      try { npcEvent({ type: 'relay', where: '微信', actor: fromName, text: `替${pName}给${otherName}带话：${relayText}`.slice(0, 60), witnesses: [fromName, otherName] }); } catch (e) {}
+      if (other.id === 'c_char' || other.isChar) {
+        if (activitySleeping()) return;
+        pushAssistant(line, { relation: 1 });
+        try { toast(`${state.char.name} 发来了一条消息`, 2200); } catch (e) {}
+      } else {
+        pushContactMsg(other.id, { role: 'assistant', text: line, time: fmtHM(state.clock), ts: state.clock }, { incoming: true });
+        try { toast(`${otherName} 发来了一条消息`, 2200); } catch (e) {}
+      }
       saveState();
-    }, delayMs(6000, 11000));
+    }, delayMs(4500, 8000));
   }
   function scheduleGroupPrivateDM(kind, text) {
     if (activitySleeping()) return;
@@ -41833,6 +41898,7 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
     box.classList.toggle('hidden', !html);
   }
   function round4PrivateRelay(c, text, force) {
+    if (!force) return; /* 默认关闭：私聊内容不再自动搬进群，只有玩家明确要求带话时才转达 */
     if (!c) return;
     const raw = String(text || '').trim();
     if (raw.length < 7 || /^\[.+\]$/.test(raw) || /^https?:\/\//i.test(raw)) return;
