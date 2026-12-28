@@ -333,6 +333,19 @@ const server = http.createServer(async (req, res) => {
         if (up2.ok) { upstream = up2; rawText = t2; payload.model = p2.model; }
       } catch (e2) {}
     }
+    /* 公益站/中转站常见：入口需要 /v1 前缀，用户只填了域名 → 404/400 时自动补 /v1 重试一次 */
+    if (!upstream.ok && (upstream.status === 404 || upstream.status === 400) && !/\/v1$/i.test(base)) {
+      try {
+        const upV1 = await fetch(`${base}/v1/chat/completions`, {
+          method: 'POST',
+          headers: Object.assign({ 'Content-Type': 'application/json' }, key ? { 'Authorization': `Bearer ${key}` } : {}),
+          body: JSON.stringify(payload),
+          signal: AbortSignal.timeout(60_000)
+        });
+        const tV1 = await upV1.text();
+        if (upV1.ok) { upstream = upV1; rawText = tV1; }
+      } catch (eV1) {}
+    }
     if (!upstream.ok) {
       let detail = rawText.slice(0, 400);
       try {
@@ -342,7 +355,8 @@ const server = http.createServer(async (req, res) => {
       const _hint = upstream.status === 402 ? '（账户余额不足：请到 DeepSeek 控制台充值，或在设置里换成其它通道/Key）'
         : upstream.status === 429 ? '（请求过于频繁或额度用尽，稍等一会儿再试）'
         : upstream.status === 401 || upstream.status === 403 ? '（Key 无效或无权限，检查设置里的 Key 与通道）'
-        : upstream.status === 404 ? '（模型名或接口地址不对，检查设置里的模型/BaseURL）'
+        : upstream.status === 404 ? '（模型名或接口地址不对：公益站通常要在 BaseURL 后加 /v1，并确认模型名，如 deepseek-chat / deepseek-v3 / gpt-4o-mini）'
+        : upstream.status === 400 ? '（请求被拒：多半是模型名不存在或参数不被支持，检查设置里的模型名）'
         : upstream.status >= 500 ? '（上游服务暂时不可用，稍后重试）' : '';
       sendJson(res, 502, {
         error: upstream.status === 402 ? 'UPSTREAM_NO_BALANCE' : 'UPSTREAM_ERROR',
