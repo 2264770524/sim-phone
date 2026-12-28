@@ -2,3 +2,4 @@
 index.single.bak
 *.bak
 node_modules/
+.llm_profiles.json

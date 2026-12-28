@@ -4299,6 +4299,27 @@
   }
   document.addEventListener('click', e => {
     try {
+      const t = e.target && e.target.closest ? e.target.closest('#api-preset-save,#api-preset-sync,#api-preset-restore,[data-api-preset-use],[data-api-preset-del]') : null;
+      if (!t) return;
+      e.preventDefault();
+      if (t.id === 'api-preset-save') { apiPresetSave(); return; }
+      if (t.id === 'api-preset-sync') { apiPresetSync(); return; }
+      if (t.id === 'api-preset-restore') { apiPresetRestore(); return; }
+      if (t.hasAttribute('data-api-preset-use')) {
+        const p = apiPresets().find(x => String(x.id) === String(t.getAttribute('data-api-preset-use')));
+        if (p && apiApplyProfile(p)) { renderApiPresets(); toast('已切换：' + p.name, 1800); }
+        return;
+      }
+      if (t.hasAttribute('data-api-preset-del')) {
+        const id = t.getAttribute('data-api-preset-del');
+        state.settings.apiProfiles = apiPresets().filter(x => String(x.id) !== String(id));
+        saveState(); renderApiPresets(); toast('已删除预设', 1400);
+        return;
+      }
+    } catch (err) {}
+  });
+  document.addEventListener('click', e => {
+    try {
       const t = e.target && e.target.closest ? e.target.closest('#update-check-btn,#update-apply-btn') : null;
       if (!t) return;
       e.preventDefault();
@@ -16598,6 +16619,7 @@
     const _wu = $('#set-welfare-url'); if (_wu) _wu.value = _w.baseUrl || '';
     const _wm = $('#set-welfare-model'); if (_wm) _wm.value = _w.model || '';
     const _wk = $('#set-welfare-key'); if (_wk) _wk.value = _w.apiKey || '';
+    try { renderApiPresets(); } catch (e) {}
     const _ro = $('#set-romance-on'); if (_ro) _ro.checked = !!(state.settings && state.settings.romanceEnabled);
     const _wso = $('#set-websearch'); if (_wso) _wso.checked = (state.settings && state.settings.webSearch !== false);
     const _rs = $('#set-romance-target');
@@ -43573,6 +43595,104 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
     document.addEventListener('webkitfullscreenchange', sync);
     sync();
   })();
+  /* ===== API 配置预设：保存/切换/同步到本机服务 ===== */
+  function apiPresets() {
+    try {
+      if (!Array.isArray(state.settings.apiProfiles)) state.settings.apiProfiles = [];
+      return state.settings.apiProfiles;
+    } catch (e) { return []; }
+  }
+  function apiCurrentProfile(name) {
+    const st = state.settings || {};
+    const w = st.welfare || {};
+    const useW = !!(w.enabled && String(w.baseUrl || '').trim());
+    return {
+      id: 'p' + Date.now().toString(36),
+      name: String(name || (useW ? '公益站配置' : '官方配置')).slice(0, 30),
+      mode: useW ? 'welfare' : 'official',
+      baseUrl: useW ? String(w.baseUrl || '') : String(st.baseUrl || ''),
+      model: useW ? String(w.model || st.model || '') : String(st.model || ''),
+      apiKey: useW ? String(w.apiKey || '') : String(st.apiKey || ''),
+      savedAt: Date.now()
+    };
+  }
+  function apiApplyProfile(p) {
+    if (!p) return false;
+    try {
+      if (!state.settings) state.settings = {};
+      if (p.mode === 'welfare') {
+        state.settings.welfare = state.settings.welfare || { enabled: false, baseUrl: '', model: '', apiKey: '' };
+        state.settings.welfare.enabled = true;
+        state.settings.welfare.baseUrl = String(p.baseUrl || '');
+        state.settings.welfare.model = String(p.model || '');
+        state.settings.welfare.apiKey = String(p.apiKey || '');
+      } else {
+        if (state.settings.welfare) state.settings.welfare.enabled = false;
+        state.settings.baseUrl = String(p.baseUrl || 'https://api.deepseek.com');
+        state.settings.model = String(p.model || 'deepseek-chat');
+        state.settings.apiKey = String(p.apiKey || '');
+      }
+      state.settings.useLLM = true;
+      state.settings.activeProfileId = p.id;
+      saveState();
+      try { renderLlmSettings(); } catch (e) {}
+      return true;
+    } catch (e) { return false; }
+  }
+  function renderApiPresets() {
+    const box = document.getElementById('api-preset-list'); if (!box) return;
+    const list = apiPresets();
+    if (!list.length) { box.innerHTML = '<div class="set-note">还没有预设。填好上面的接入后点「保存当前配置为预设」。</div>'; return; }
+    box.innerHTML = list.map(p => {
+      const active = String(p.id) === String(state.settings.activeProfileId || '');
+      const tag = p.mode === 'welfare' ? '公益站' : '官方';
+      const keyTail = p.apiKey ? '…' + String(p.apiKey).slice(-4) : '无 Key';
+      return `<div style="display:flex;align-items:center;gap:6px;border:1px solid #e5e7eb;border-radius:10px;padding:7px 9px;background:${active ? '#f0fdf4' : '#fff'}">
+        <div style="flex:1;min-width:0"><div style="font-size:12.5px;font-weight:600">${esc(p.name)}${active ? ' ✓' : ''}</div><div style="font-size:10.5px;color:#6b7280;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(tag)} · ${esc(p.model || '—')} · ${esc(keyTail)}</div></div>
+        <button type="button" class="set-mini-btn" data-api-preset-use="${esc(p.id)}" style="padding:5px 9px;font-size:11px">用这个</button>
+        <button type="button" class="set-mini-btn" data-api-preset-del="${esc(p.id)}" style="padding:5px 9px;font-size:11px">删除</button>
+      </div>`;
+    }).join('');
+  }
+  function apiPresetSave() {
+    try {
+      const nmEl = document.getElementById('api-preset-name');
+      const name = (nmEl && nmEl.value || '').trim();
+      const p = apiCurrentProfile(name);
+      if (!String(p.baseUrl || '').trim()) { toast('先填好上面的 Base URL 再保存', 2000); return; }
+      const list = apiPresets();
+      const same = list.find(x => x.mode === p.mode && x.baseUrl === p.baseUrl && x.model === p.model && x.apiKey === p.apiKey);
+      if (same) { same.name = name || same.name; same.savedAt = Date.now(); state.settings.activeProfileId = same.id; }
+      else { if (list.length >= 20) list.shift(); list.push(p); state.settings.activeProfileId = p.id; }
+      if (nmEl) nmEl.value = '';
+      saveState(); renderApiPresets();
+      toast('已保存配置预设', 1600);
+    } catch (e) { toast('保存失败', 1400); }
+  }
+  async function apiPresetSync() {
+    const st = document.getElementById('api-preset-status');
+    const set = t => { if (st) st.textContent = t; };
+    set('正在保存到本机服务…');
+    try {
+      const r = await fetch('/api/api-profiles', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ profiles: apiPresets() }) });
+      const d = await r.json();
+      set(d && d.ok ? `已保存 ${d.count} 条预设到本机服务（.llm_profiles.json）` : ('保存失败：' + ((d && d.message) || '未知')));
+    } catch (e) { set('保存失败：连不上本机服务'); }
+  }
+  async function apiPresetRestore() {
+    const st = document.getElementById('api-preset-status');
+    const set = t => { if (st) st.textContent = t; };
+    set('正在从本机服务读取…');
+    try {
+      const r = await fetch('/api/api-profiles');
+      const d = await r.json();
+      const list = (d && Array.isArray(d.profiles)) ? d.profiles : [];
+      if (!list.length) { set('本机服务里还没有保存过预设'); return; }
+      state.settings.apiProfiles = list;
+      saveState(); renderApiPresets();
+      set(`已恢复 ${list.length} 条预设（点「用这个」切换）`);
+    } catch (e) { set('读取失败：连不上本机服务'); }
+  }
   /* 从 URL 参数一键导入模型通道配置：?wbase=&wmodel=&wkey= 或 ?base=&model=&key= */
   (function applyChannelFromUrl() {
     try {

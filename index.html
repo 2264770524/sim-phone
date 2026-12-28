@@ -1737,6 +1737,18 @@
         <div class="field"><label>API Key（公益站很多免 Key，可留空）</label><input id="set-welfare-key" type="password" placeholder="可留空" autocomplete="off"></div>
         <div class="set-note">公益站通常是 one-api / new-api 这类中转，Base URL 填到域名（带不带 /v1 都行），接口固定走 /chat/completions。勾选启用后，聊天、开局、群聊、评论区等所有 AI 功能都走这个地址；Key 留空时请求不带 Authorization。</div>
       </div>
+      <div class="set-card" id="api-preset-card">
+        <h4>API 配置预设</h4>
+        <div class="set-note">把当前接入（官方或公益站）存成一条预设，之后一键切换；也能存到本机服务端，换浏览器/清缓存后恢复。</div>
+        <div id="api-preset-list" style="margin-top:8px;display:flex;flex-direction:column;gap:6px"></div>
+        <div class="field" style="margin-top:10px"><label>预设名称</label><input id="api-preset-name" type="text" placeholder="例如：公益站-快模型" autocomplete="off"></div>
+        <div style="display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap">
+          <button id="api-preset-save" type="button" class="set-mini-btn">💾 保存当前配置为预设</button>
+          <button id="api-preset-sync" type="button" class="set-mini-btn">⬆️ 存到本机服务</button>
+          <button id="api-preset-restore" type="button" class="set-mini-btn">⬇️ 从本机服务恢复</button>
+        </div>
+        <div id="api-preset-status" class="set-note" style="margin-top:6px"></div>
+      </div>
       <div class="set-card">
         <h4>游戏</h4>
         <div class="set-note" style="margin-bottom:10px">时间在这台手机里自己往前走，不用你管它。</div>

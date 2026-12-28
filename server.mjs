@@ -268,6 +268,40 @@ const server = http.createServer(async (req, res) => {
     finally { updateBusy = false; }
   }
 
+  if (url.pathname === '/api/api-profiles') {
+    const profFile = path.join(__dirname, '.llm_profiles.json');
+    try {
+      if (req.method === 'GET') {
+        let list = [];
+        try { if (fs.existsSync(profFile)) list = JSON.parse(fs.readFileSync(profFile, 'utf8')); } catch (e) {}
+        sendJson(res, 200, { ok: true, profiles: Array.isArray(list) ? list : [] });
+        return;
+      }
+      if (req.method === 'POST') {
+        const body = JSON.parse(await readBody(req) || '{}');
+        const list = Array.isArray(body.profiles) ? body.profiles.slice(0, 20) : [];
+        const clean = list.map(x => ({
+          id: String((x && x.id) || '').slice(0, 40) || ('p' + Date.now().toString(36)),
+          name: String((x && x.name) || '配置').slice(0, 30),
+          mode: (x && x.mode) === 'welfare' ? 'welfare' : 'official',
+          baseUrl: String((x && x.baseUrl) || '').slice(0, 300),
+          model: String((x && x.model) || '').slice(0, 120),
+          apiKey: String((x && x.apiKey) || '').slice(0, 300),
+          savedAt: Number((x && x.savedAt) || Date.now())
+        }));
+        fs.writeFileSync(profFile, JSON.stringify(clean, null, 2));
+        try { fs.chmodSync(profFile, 0o600); } catch (e) {}
+        sendJson(res, 200, { ok: true, count: clean.length });
+        return;
+      }
+      if (req.method === 'DELETE') {
+        try { if (fs.existsSync(profFile)) fs.unlinkSync(profFile); } catch (e) {}
+        sendJson(res, 200, { ok: true });
+        return;
+      }
+    } catch (e) { sendJson(res, 500, { ok: false, message: String((e && e.message) || e) }); return; }
+  }
+
   if (url.pathname === '/api/chat' && req.method === 'POST') {
     let body;
     try {
