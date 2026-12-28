@@ -65,6 +65,39 @@ function normalizeBase(base) {
   return b;
 }
 
+function parseUpstreamJson(raw) {
+  const txt = String(raw || '').trim();
+  if (!txt) return { ok: false, why: 'empty' };
+  try { return { ok: true, data: JSON.parse(txt) }; } catch (e) {}
+  /* 上游可能无视 stream:false 返回 SSE：拼出所有 data: 片段里的 JSON */
+  if (/^\s*data:/m.test(txt)) {
+    const parts = [];
+    for (const line of txt.split(/\r?\n/)) {
+      const m = line.match(/^\s*data:\s*(.*)$/);
+      if (!m) continue;
+      const chunk = m[1].trim();
+      if (!chunk || chunk === '[DONE]') continue;
+      try { parts.push(JSON.parse(chunk)); } catch (e) {}
+    }
+    if (parts.length) {
+      const merged = { choices: [{ message: { content: '' } }], model: parts[0].model };
+      for (const pp of parts) {
+        const d = pp && pp.choices && pp.choices[0];
+        const c1 = d && ((d.delta && d.delta.content) || (d.message && d.message.content) || d.text);
+        if (c1) merged.choices[0].message.content += c1;
+      }
+      if (merged.choices[0].message.content) return { ok: true, data: merged, sse: true };
+      return { ok: false, why: 'sse-empty', snippet: txt.slice(0, 200) };
+    }
+  }
+  /* 前后有垃圾字符（BOM、日志前缀、多个 JSON）：截取最外层 {…} */
+  const i = txt.indexOf('{'), j = txt.lastIndexOf('}');
+  if (i >= 0 && j > i) {
+    try { return { ok: true, data: JSON.parse(txt.slice(i, j + 1)) }; } catch (e) {}
+  }
+  return { ok: false, why: 'not-json', snippet: txt.slice(0, 200) };
+}
+
 function stampHtmlVersions(html) {
   try {
     const v = f => {
@@ -306,20 +339,47 @@ const server = http.createServer(async (req, res) => {
         const j = JSON.parse(rawText);
         detail = j?.error?.message || j?.message || detail;
       } catch (e) {}
+      const _hint = upstream.status === 402 ? '（账户余额不足：请到 DeepSeek 控制台充值，或在设置里换成其它通道/Key）'
+        : upstream.status === 429 ? '（请求过于频繁或额度用尽，稍等一会儿再试）'
+        : upstream.status === 401 || upstream.status === 403 ? '（Key 无效或无权限，检查设置里的 Key 与通道）'
+        : upstream.status === 404 ? '（模型名或接口地址不对，检查设置里的模型/BaseURL）'
+        : upstream.status >= 500 ? '（上游服务暂时不可用，稍后重试）' : '';
       sendJson(res, 502, {
-        error: 'UPSTREAM_ERROR',
+        error: upstream.status === 402 ? 'UPSTREAM_NO_BALANCE' : 'UPSTREAM_ERROR',
         status: upstream.status,
-        message: `模型接口返回 ${upstream.status}：${detail}`
+        message: `模型接口返回 ${upstream.status}：${detail}${_hint}`
       });
       return;
     }
-    let data;
-    try {
-      data = JSON.parse(rawText);
-    } catch (e) {
-      sendJson(res, 502, { error: 'UPSTREAM_BAD_JSON', message: '模型接口返回了无法解析的内容' });
+    let parsed = parseUpstreamJson(rawText);
+    if (!parsed.ok) {
+      /* 自动兜底重试一次：去掉联网工具、换回默认模型、关闭流 */
+      try {
+        const p3 = Object.assign({}, payload);
+        delete p3.tools; delete p3.stream_options;
+        p3.stream = false;
+        p3.model = String(process.env.LLM_MODEL || 'deepseek-chat');
+        const up3 = await fetch(`${base}/chat/completions`, {
+          method: 'POST',
+          headers: Object.assign({ 'Content-Type': 'application/json' }, key ? { 'Authorization': `Bearer ${key}` } : {}),
+          body: JSON.stringify(p3),
+          signal: AbortSignal.timeout(60_000)
+        });
+        const t3 = await up3.text();
+        const r3 = parseUpstreamJson(t3);
+        if (up3.ok && r3.ok) { parsed = r3; rawText = t3; payload.model = p3.model; }
+        else if (!parsed.snippet) parsed.snippet = String(t3 || '').slice(0, 200);
+      } catch (e3) {}
+    }
+    if (!parsed.ok) {
+      sendJson(res, 502, {
+        error: 'UPSTREAM_BAD_JSON',
+        message: '模型接口返回了无法解析的内容（' + (parsed.why || 'unknown') + '）',
+        snippet: String(parsed.snippet || rawText || '').slice(0, 240)
+      });
       return;
     }
+    const data = parsed.data;
     const content = data?.choices?.[0]?.message?.content;
     if (typeof content !== 'string' || !content.trim()) {
       sendJson(res, 502, { error: 'EMPTY_CONTENT', message: '模型没有返回可用内容' });

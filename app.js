@@ -7098,8 +7098,15 @@
       body: JSON.stringify(_body)
     });
     if (!res.ok) {
-      let msg = 'HTTP ' + res.status;
-      try { const d = await res.json(); if (d && d.message) msg = d.message; } catch (e) {}
+      let msg = 'HTTP ' + res.status, _code = '';
+      try { const d = await res.json(); if (d && d.message) msg = d.message; _code = (d && d.error) || ''; } catch (e) {}
+      /* 上游偶发返回半截/流式内容：这类错误自动重试一次（换更小的 maxTokens 降低截断概率） */
+      if ((_code === 'UPSTREAM_BAD_JSON' || _code === 'EMPTY_CONTENT') && !(opts && opts._retried)) {
+        try {
+          await new Promise(r2 => setTimeout(r2, 700));
+          return await llmComplete(system, user, Math.min(Number(maxTokens) || 500, 800), Object.assign({}, opts || {}, { _retried: true }));
+        } catch (e2) { throw e2; }
+      }
       if (res.status === 401 || res.status === 403) {
         const _tail = key ? String(key).slice(-4) : '无';
         msg += `（当前通道：${cfg.label || '官方'} · ${cfg.baseUrl} · 模型 ${cfg.model} · Key 尾号 ${_tail}${cfg.label === '公益站' ? '；注意「公益站」开关正开着，填的官方 Key 不会被使用' : ''}。若尾号不对，点「⚡ 一键填入本机 Key」）`;
