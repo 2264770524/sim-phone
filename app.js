@@ -26309,10 +26309,14 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
       ['ob-apikey', 'set-apikey'].forEach(id => { const el = document.getElementById(id); if (el) el.value = k; });
       try {
         if (state && state.settings) {
+          const _w = state.settings.welfare || {};
+          /* 公益站已启用且自己填了 BaseURL + Key 时，不要用本机官方 Key 强行覆盖用户选择 */
+          const _welfareActive = !!(_w.enabled && String(_w.baseUrl || '').trim() && String(_w.apiKey || '').trim());
+          if (_welfareActive) return;
           let changed = false;
           if (String(state.settings.apiKey || '') !== k) { state.settings.apiKey = k; changed = true; }
           /* 本机 Key 存在时：若公益站开着或 Base URL 不是 DeepSeek 官方，自动修回官方通道，避免默认 401 */
-          if (state.settings.welfare && state.settings.welfare.enabled) { state.settings.welfare.enabled = false; changed = true; }
+          if (_w.enabled) { _w.enabled = false; changed = true; }
           if (!/deepseek\.com/i.test(String(state.settings.baseUrl || '')) && /^sk-/.test(k)) { state.settings.baseUrl = 'https://api.deepseek.com'; changed = true; }
           if (!String(state.settings.model || '').trim()) { state.settings.model = 'deepseek-chat'; changed = true; }
           if (changed) { saveState(); try { toast('已用本机 Key 修正模型接入（关闭公益站 / 官方 Base URL）', 2200); } catch (e) {} }

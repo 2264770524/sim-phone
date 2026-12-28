@@ -120,6 +120,13 @@ function runGit(args, timeoutMs = 45000) {
   });
 }
 
+process.on('unhandledRejection', (err) => {
+  try { console.error('[sim-phone] unhandledRejection:', (err && err.message) || err); } catch (e) {}
+});
+process.on('uncaughtException', (err) => {
+  try { console.error('[sim-phone] uncaughtException:', (err && err.message) || err); } catch (e) {}
+});
+
 const server = http.createServer(async (req, res) => {
   if (req.method === 'OPTIONS') {
     res.writeHead(204, {
@@ -318,7 +325,12 @@ const server = http.createServer(async (req, res) => {
       });
       return;
     }
-    let rawText = await upstream.text();
+    let rawText = '';
+    try { rawText = await upstream.text(); }
+    catch (eRead) {
+      sendJson(res, 504, { error: 'UPSTREAM_TIMEOUT', message: '模型接口响应超时（这个站比较慢，稍后再试或换个更快的模型）' });
+      return;
+    }
     if (!upstream.ok && _nativeSearch) {
       /* 联网搜索工具或 deepseek-flash 不可用时，自动降级为普通请求重试一次 */
       try {
