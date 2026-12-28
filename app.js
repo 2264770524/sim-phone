@@ -238,11 +238,59 @@
       food: ['说到吃的我可就不困了，你平时爱吃啥？', '我最近迷上了楼下那家小馄饨。', '奶茶三分糖去冰，谢谢。', '你有没有什么私藏的店呀，推荐一下。', '我做饭只会番茄炒蛋，但它真的很好吃。', '晚上饿了千万别刷美食视频，会出事。'],
       like: ['是杭州的呀？那还挺近的。', '我也喜欢慢慢逛，不赶时间的那种。', '最近天气不错，适合出门晃晃。', '同道中人！我就说我们有共同话题。', '我也是，平时就爱看这类东西，一看就停不下来。', '好巧，我也喜欢这个。'],
       night: ['这个点还没睡呀，都是夜猫子。', '我一般十二点后才进入状态，白天跟没醒一样。', '熬夜一时爽，第二天火葬场。', '明天一定要早睡（今天先算了）。', '晚上安静，脑子反而清醒。', '早点睡吧，别学我。'],
-      default: ['哈哈哈你好有意思。', '真的假的，展开说说？', '嗯嗯，我在听呢。', '我也是这么想的，太巧了。', '被你这么一说，好像还真是。', '好呀好呀，可以多聊聊。', '啊这，哈哈我不知道怎么接了。', '你说得对，听你的。', '有点意外，不过挺开心的。', '然后呢？后来怎么样了？']
+      default: ['哈哈哈你好有意思。', '真的假的，展开说说？', '嗯嗯，我在听呢。', '我也是这么想的，太巧了。', '被你这么一说，好像还真是。', '好呀好呀，可以多聊聊。', '啊这，哈哈我不知道怎么接了。', '你说得对，听你的。', '有点意外，不过挺开心的。', '然后呢？后来怎么样了？'],
+      comfort: ['辛苦了，先歇一会儿吧。', '别硬撑，喝口热的缓一缓。', '听着就累，今天早点休息吧。', '慢慢来，事情总做得完的。', '别太为难自己，身体要紧。']
     }
   };
+  function customNetStylePack(st) {
+    if (st === 'ancient') return {
+      jobs: ['书院学生', '茶肆伙计', '绣坊学徒', '郎中徒弟', '账房先生', '说书人', '货郎', '画师'],
+      habits: ['周末爱去茶肆听书', '爱吃街边小摊和夜宵', '养了一只狸花猫', '喜欢看闲书杂记', '最近在学做点心', '常在灯下看书到半夜', '一到休沐就想出门逛逛', '爱喝桂花酿', '喜欢收集旧书签', '下雨天最开心'],
+      bios: ['记录日常碎片 | 偶尔下厨', '爱逛茶肆和旧书摊', '慢慢生活，慢慢记录', '坐标' + '本地' + '，周末出没于巷口'],
+      food: ['说到吃的我可就不困了，你平时爱吃啥？', '我最近迷上了街口那家馄饨摊。', '桂花酿温一壶，谢谢。', '你有没有什么私藏的铺子呀，推荐一下。', '我做饭只会煮热汤面，但它真的很好吃。', '晚上饿了千万别听人报菜名，会出事。'],
+      like: ['是本地人呀？那还挺近的。', '我也喜欢慢慢逛，不赶时间的那种。', '最近天气不错，适合出门晃晃。', '同道中人！我就说我们有共同话题。', '我也是，平时就爱看这类东西，一看就停不下来。', '好巧，我也喜欢这个。'],
+      photo: ['傍晚的城墙是真好看，随便一看都像画。', '我最近在攒钱想买本画册，有没有推荐呀？', '我脑子里装的全是晚霞和檐角，朋友说我痴。', '下次遇到好看的景我也多看两眼。', '城里哪段路风景好，有什么建议吗？'],
+      night: ['这个点还没睡呀，都是夜猫子。', '我一般过了子时才睡，白天跟没醒一样。', '熬夜一时爽，第二天火葬场。', '明天一定要早睡（今天先算了）。', '夜里安静，脑子反而清醒。', '早点睡吧，别学我。'],
+      art: ['我画画就是三分钟热度，看到好看的还是忍不住想学。', '你平时用什么笔和纸呀？我最近也想试试。', '最近在临摹别人的画，手残但快乐。', '设色真的好难，每次都调成一锅粥。', '我只会画几笔，但我很会欣赏！', '看你画的东西好治愈，今天心情都变好了。'],
+      comfort: ['辛苦了，先坐下喝口茶歇一会儿。', '别硬撑，歇一歇再说。', '听着就累，今天早点回去歇着吧。', '慢慢来，事情总做得完的。', '别太为难自己，身子要紧。']
+    };
+    if (st === 'fantasy') return {
+      jobs: ['冒险者', '炼金学徒', '面包房学徒', '旅店帮工', '佣兵', '抄写员', '药剂师助手', '吟游诗人', '铁匠学徒', '牧场帮手'],
+      habits: ['喜欢在石板集市闲逛', '爱喝热香草饮', '养了一只报信鸟', '爱看旧航海图', '最近在学烤面包', '常在酒馆听吟游诗人弹琴', '一到周末就想出城走走', '爱收集奇怪的石头', '下雨天最喜欢窝在旅店', '喜欢研究草药'],
+      bios: ['记录日常碎片 | 偶尔下厨', '爱逛集市和旧书铺', '慢慢生活，慢慢记录', '周末出没于小馆和广场'],
+      food: ['说到吃的我可就不困了，你平时爱吃啥？', '我最近迷上了集市那家的烤肠。', '来一杯热香草饮，谢谢。', '你有没有什么私藏的小馆呀，推荐一下。', '我做饭只会烤面包，但它真的很好吃。', '晚上饿了千万别听人报菜名，会出事。'],
+      like: ['是本地人呀？那还挺近的。', '我也喜欢慢慢逛，不赶时间的那种。', '最近天气不错，适合出门晃晃。', '同道中人！我就说我们有共同话题。', '我也是，平时就爱看这类东西，一看就停不下来。', '好巧，我也喜欢这个。'],
+      photo: ['傍晚的城墙是真好看，随便一看都像画。', '我最近在攒钱想买一卷旧海图，有没有推荐呀？', '我脑子里装的全是晚霞和尖塔，朋友说我痴。', '下次遇到好看的景我也多看两眼。', '城里哪段路风景好，有什么建议吗？'],
+      night: ['这个点还没睡呀，都是夜猫子。', '我一般过了半夜才睡，白天跟没醒一样。', '熬夜一时爽，第二天火葬场。', '明天一定要早睡（今天先算了）。', '夜里安静，脑子反而清醒。', '早点睡吧，别学我。'],
+      art: ['我画画就是三分钟热度，看到好看的还是忍不住想学。', '你平时用什么笔和羊皮纸呀？我最近也想试试。', '最近在临摹别人的画，手残但快乐。', '设色真的好难，每次都调成一锅粥。', '我只会画几笔，但我很会欣赏！', '看你画的东西好治愈，今天心情都变好了。'],
+      comfort: ['辛苦了，先坐下歇一会儿。', '别硬撑，吃口热的缓一缓。', '听着就累，今天早点回旅店吧。', '慢慢来，事情总做得完的。', '别太为难自己，身体要紧。']
+    };
+    if (st === 'scifi') return {
+      jobs: ['轨道站维修员', '数据标注员', '义体店学徒', '货运调度员', '机甲测试员', '生态舱管理员', '全息广告设计师', '合成食品店员', '星港地勤', '网络巡检员'],
+      habits: ['喜欢在观景舱看星轨', '爱吃合成蛋白棒', '养了一只机械猫', '爱看老地球电影', '最近在调试二手义体', '常在深夜巡逻回来刷终端', '一有空就去下层集市淘零件', '爱喝营养茶', '喜欢收集旧芯片', '下雨天最喜欢待在舱里'],
+      bios: ['记录日常碎片 | 偶尔下厨', '爱逛旧货市集和终端铺', '慢慢生活，慢慢记录', '周末出没于霓虹地下街'],
+      food: ['说到吃的我可就不困了，你平时爱吃啥？', '我最近迷上了楼下那家营养面。', '来一杯合成拿铁，谢谢。', '你有没有什么私藏的店呀，推荐一下。', '我做饭只会热合成食材包，但它真的还行。', '晚上饿了千万别刷美食推送，会出事。'],
+      like: ['是本地人呀？那还挺近的。', '我也喜欢慢慢逛，不赶时间的那种。', '最近天气不错，适合出门晃晃。', '同道中人！我就说我们有共同话题。', '我也是，平时就爱看这类东西，一看就停不下来。', '好巧，我也喜欢这个。'],
+      photo: ['傍晚的霓虹和全息广告牌是真好看，随手拍都出片。', '我最近在攒钱想换个镜头，有没有推荐呀？', '我终端里全是天空和晚霞，朋友说我土。', '下次遇到好看的景我也拍一张发你。', '城市里哪段观景路好，有什么推荐吗？'],
+      night: ['这个点还没睡呀，都是夜猫子。', '我一般过了半夜才进入状态，白天跟没醒一样。', '熬夜一时爽，第二天火葬场。', '明天一定要早睡（今天先算了）。', '夜里安静，脑子反而清醒。', '早点睡吧，别学我。'],
+      art: ['我画点东西就是三分钟热度，看到好看的还是忍不住想学。', '你平时用什么笔刷和光屏呀？我最近也想试试。', '最近在临摹别人的图，手残但快乐。', '配色真的好难，每次都调成一锅粥。', '我只会画几笔，但我很会欣赏！', '看你画的东西好治愈，今天心情都变好了。'],
+      comfort: ['辛苦了，先歇一会儿缓一缓。', '别硬撑，喝口热的。', '听着就累，今天早点回舱休息吧。', '慢慢来，事情总做得完的。', '别太为难自己，身体要紧。']
+    };
+    if (st === 'japanese') return {
+      jobs: ['高中生', '大学生', '便利屋店员', '喫茶店店员', '漫画家助手', '乐队练习生', '花店打工', '面包店学徒', '旧书店店员', '摄影部学生'],
+      habits: ['放学爱去站前商店街', '爱吃章鱼烧', '养了一只猫', '喜欢看少年漫画', '最近在学做便当', '常在深夜听歌', '周末想去东京逛逛', '爱喝抹茶拿铁', '喜欢逛旧书店', '下雨天最开心'],
+      bios: ['记录日常碎片 | 偶尔下厨', '爱逛喫茶店和旧书店', '慢慢生活，慢慢记录', '周末出没于站前商店街'],
+      food: ['说到吃的我可就不困了，你平时爱吃啥？', '我最近迷上了站前那家的章鱼烧。', '来一杯抹茶拿铁，谢谢。', '你有没有什么私藏的店呀，推荐一下。', '我做饭只会做饭团，但它真的很好吃。', '晚上饿了千万别刷美食视频，会出事。'],
+      like: ['是本地人呀？那还挺近的。', '我也喜欢慢慢逛，不赶时间的那种。', '最近天气不错，适合出门晃晃。', '同道中人！我就说我们有共同话题。', '我也是，平时就爱看这类东西，一看就停不下来。', '好巧，我也喜欢这个。'],
+      photo: ['傍晚的电车街是真好看，随便拍都出片。', '我最近在攒钱买相机，有没有推荐呀？', '我相册里全是天空和晚霞，朋友说我土哈哈哈。', '下次遇到好看的景我也拍一张发你。', '手机拍夜景好糊，有什么小技巧吗？'],
+      night: ['这个点还没睡呀，都是夜猫子。', '我一般过了半夜才睡，白天跟没醒一样。', '熬夜一时爽，第二天火葬场。', '明天一定要早睡（今天先算了）。', '晚上安静，脑子反而清醒。', '早点睡吧，别学我。'],
+      art: ['我画画就是三分钟热度，看到好看的还是忍不住想学。', '你平时用什么软件画呀？我最近也想入坑。', '最近在临摹别人的图，手残但快乐。', '配色真的好难，每次都调成一锅粥。', '我只会画火柴人，但我很会欣赏！', '看你画的东西好治愈，今天心情都变好了。'],
+      comfort: ['辛苦了，先歇一会儿吧。', '别硬撑，喝口热的缓一缓。', '听着就累，今天早点休息吧。', '慢慢来，事情总做得完的。', '别太为难自己，身体要紧。']
+    };
+    return null;
+  }
   const NET_RANDOM_ORIG = JSON.parse(JSON.stringify(NET_RANDOM));
-  function applyCustomNetLexicon(city) {
+  function applyCustomNetLexicon(city, styleOverride) {
     const c = String(city || '北京').trim() || '北京';
     const base = NET_RANDOM_ORIG;
     const genericCities = ['北京', '上海', '广州', '深圳', '成都', '重庆', '武汉', '西安', '南京', '苏州', '长沙', '郑州'].filter(x => x !== c);
@@ -256,10 +304,19 @@
     NET_RANDOM.habits = base.habits.map(x => fixCity(x));
     NET_RANDOM.lines = {};
     Object.keys(base.lines).forEach(k => { NET_RANDOM.lines[k] = base.lines[k].map(x => fixCity(x)); });
+    let _st = 'modern'; try { _st = styleOverride || worldStyle(); } catch (e) {}
+    const sp = customNetStylePack(_st);
+    if (sp) {
+      NET_RANDOM.jobs = sp.jobs.slice();
+      NET_RANDOM.habits = sp.habits.slice();
+      NET_RANDOM.bios = {};
+      Object.keys(base.bios).forEach(k => { NET_RANDOM.bios[k] = sp.bios.map(x => x.replace('本地', c)); });
+      ['food', 'like', 'photo', 'night', 'art', 'comfort'].forEach(k => { if (sp[k]) NET_RANDOM.lines[k] = sp[k].map(x => fixCity(x)); });
+    }
   }
   function netRandomLines() {
     const L = NET_RANDOM.lines, out = {};
-    ['art', 'photo', 'food', 'like', 'night', 'default'].forEach(k => {
+    ['art', 'photo', 'food', 'like', 'night', 'comfort', 'default'].forEach(k => {
       const pool = (L[k] || []).slice();
       const arr = [];
       while (arr.length < 4 && pool.length) arr.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
@@ -287,8 +344,9 @@
     if (!state.netCustom || typeof state.netCustom !== 'object') state.netCustom = {};
     const name = netUniqueName(pf);
     const _cust = typeof isCustomWorld === 'function' && isCustomWorld();
-    const age = pick(NET_RANDOM.ages), city = _cust ? worldCity() : pick(NET_RANDOM.cities), job = pick(NET_RANDOM.jobs), habit = pick(NET_RANDOM.habits), tone = pick(NET_RANDOM.tones);
-    const bio = _cust ? pick(['记录日常碎片 | 偶尔下厨', '分享一些好看的小东西', '不专业但很热爱', '慢慢生活，慢慢记录']) : pick(NET_RANDOM.bios[pf]);
+    let _sp = null; try { if (_cust) _sp = customNetStylePack(worldStyle()); } catch (e) {}
+    const age = pick(NET_RANDOM.ages), city = _cust ? worldCity() : pick(NET_RANDOM.cities), job = pick(_sp ? _sp.jobs : NET_RANDOM.jobs), habit = pick(_sp ? _sp.habits : NET_RANDOM.habits), tone = pick(NET_RANDOM.tones);
+    const bio = _cust ? pick((_sp ? _sp.bios.map(x => x.replace('本地', city)) : ['记录日常碎片 | 偶尔下厨', '分享一些好看的小东西', '不专业但很热爱', '慢慢生活，慢慢记录'])) : pick(NET_RANDOM.bios[pf]);
     const id = 'gen_' + Date.now().toString(36) + Math.floor(Math.random() * 46656).toString(36);
     const greet = [];
     const gp = NET_RANDOM.greets.slice();
@@ -370,6 +428,7 @@
     folders: [], desktopHidden: [], files: seedFiles(), fileSeq: 1, cache: { wechatKB: 1280000, appKB: 1840000 }, groupTools: {}, jobs: { skills: {}, history: [], totalShifts: 0, totalEarned: 0 }, permissions: {}, notifMuted: {}, notifDismissed: [], recorder: { recording: false, startTs: 0 },
     mem: { facts: [], events: [], promises: [], pending: 0, lastAt: 0 },
     rel: {},
+    relationships: {},
     lastSeen: 0,
     meta: { meetTs: 0, lastAnniv: '', birthdayWish: '' },
     gifts: [],
@@ -423,7 +482,7 @@
     todos: [],
     settings: {
       baseUrl: 'https://api.deepseek.com', model: 'deepseek-chat', apiKey: '', speed: 1, useLLM: true, wallpaper: 0,
-      welfare: { enabled: false, baseUrl: '', model: '', apiKey: '' }, romanceTarget: '', romanceEnabled: false, webSearch: true,
+      welfare: { enabled: false, baseUrl: '', model: '', apiKey: '' }, romanceTarget: '', romanceEnabled: true, romanceEnabledV2: true, webSearch: true,
       customWallpaper: null, iconSize: 'md', iconShape: 'round', showLabels: true, showBatPct: true, darkMode: false, autoDark: false,
       theme: 'default', ownedThemes: ['default', 'mint'], ringtone: { id: 'morning', start: 0, end: 100 }, fontScale: 'md',
       homeWidgets: ['weather', 'note', 'todo', 'photo', 'music'],
@@ -679,7 +738,7 @@
     { id: 'g5', name: '一盒热可可粉', emoji: '🍫', price: 39, desc: '天气冷的时候冲一杯正好', line: '刚冲了一杯，很浓。你也来一杯吗——虽然隔着手机。' },
     { id: 'g6', name: '小蛋糕', emoji: '🍰', price: 58, desc: '路过看到就顺手买了', line: '切得不太齐，但很好吃，谢谢你。' }
   ];
-  function giftById(id) { return GIFT_LIST.find(g => g.id === id) || null; }
+  function giftById(id) { try { const x = playerGiftCatalog().find(g => g.id === id); if (x) return x; } catch (e) {} return GIFT_LIST.find(g => g.id === id) || null; }
 
   function seedContacts() {
     return [
@@ -1074,7 +1133,9 @@
       if (!merged.settings || typeof merged.settings !== 'object') merged.settings = {};
       if (!merged.settings.welfare || typeof merged.settings.welfare !== 'object') merged.settings.welfare = { enabled: false, baseUrl: '', model: '', apiKey: '' };
       if (typeof merged.settings.romanceTarget !== 'string') merged.settings.romanceTarget = '';
-      if (typeof merged.settings.romanceEnabled !== 'boolean') merged.settings.romanceEnabled = false;
+      if (!merged.settings.romanceEnabledV2) { merged.settings.romanceEnabled = true; merged.settings.romanceEnabledV2 = true; }
+      if (typeof merged.settings.romanceEnabled !== 'boolean') merged.settings.romanceEnabled = true;
+      if (!merged.relationships || typeof merged.relationships !== 'object') merged.relationships = {};
       if (typeof merged.settings.webSearch !== 'boolean') merged.settings.webSearch = true;
       if (typeof merged.settings.darkMode !== 'boolean') merged.settings.darkMode = false;
       if (typeof merged.settings.autoDark !== 'boolean') merged.settings.autoDark = false;
@@ -1567,6 +1628,195 @@
       const arr = p[k] || d[k] || [];
       return Array.isArray(arr) ? arr.slice() : [];
     } catch (e) { return []; }
+  }
+  const MHA_TOPIC_POOLS = {
+    '爆豪胜己': {
+      food: ['吃过了。', '饿了自己去弄。', '别管我。'],
+      tired: ['累了就歇着。', '别硬撑。', '睡你的去。'],
+      romance_close: ['……少说这种话。', '别突然来这套。', '知道了。'],
+      romance_far: ['你没事吧。', '突然说这个干嘛。', '……别胡说。'],
+      work: ['少操心。', '知道了。', '忙你的。'],
+      doing: ['刚练完。', '没干嘛。', '有事说事。'],
+      comment: ['还行。', '看到了。', '别指望我夸你。', '就这样。'],
+      comment_reply: ['嗯。', '说重点。', '知道了。'],
+      image: ['看到了。', '拍得还行。', '……就这样。'],
+      voice: ['听到了。', '说完了？', '嗯。'],
+      share: ['看到了。', '知道了。', '行。'],
+      link: ['没兴趣。', '等会儿看。', '知道了。'],
+      place: ['知道了。', '到时候再说。', '行。'],
+      group_food: ['随便。', '你们定。', '别太辣。'],
+      group_tired: ['早点歇着。', '别硬撑。', '嗯。']
+    },
+    '绿谷出久': {
+      food: ['吃过了，你呢？', '还没，等会儿去吃。', '你也要记得吃饭。'],
+      tired: ['累了就早点休息吧。', '别太勉强自己。', '要不要先歇一会儿？'],
+      romance_close: ['……那个，我也一样。', '突然这么说，我会不好意思的。', '嗯，我记住了。'],
+      romance_far: ['啊、怎么突然说这个……', '那个……谢谢你。', '我、我知道了。'],
+      work: ['辛苦了，别太累。', '记得照顾好自己。', '有什么我能帮上的吗？'],
+      doing: ['刚训练完。', '在整理笔记。', '在想事情，怎么了？'],
+      comment: ['看到了，挺好的。', '这个不错。', '加油！'],
+      comment_reply: ['嗯，我在听。', '原来是这样。', '谢谢你告诉我。'],
+      image: ['看到了，挺好的。', '这张拍得不错。', '谢谢分享。'],
+      voice: ['听到了，怎么了？', '嗯，我在。', '收到。'],
+      share: ['看到了，谢谢。', '我记下了。', '好的。'],
+      link: ['等会儿看看。', '好，我记下了。', '谢谢分享。'],
+      place: ['看起来不错。', '有机会去看看。', '好，我记下了。'],
+      group_food: ['我都可以。', '你们定就好。', '我不挑。'],
+      group_tired: ['辛苦了，早点休息。', '别太勉强。', '嗯，注意身体。']
+    },
+    '轰焦冻': {
+      food: ['吃过了。', '还没。', '荞麦面不错。'],
+      tired: ['累了就休息。', '别硬撑。', '睡一会儿吧。'],
+      romance_close: ['……嗯。', '我知道了。', '……别突然说这个。'],
+      romance_far: ['……怎么突然说这个。', '嗯。', '……谢谢。'],
+      work: ['辛苦了。', '注意休息。', '嗯。'],
+      doing: ['刚训练完。', '在练半冷半燃。', '没做什么。'],
+      comment: ['看到了。', '还行。', '不错。', '嗯。'],
+      comment_reply: ['嗯。', '知道了。', '……然后呢。'],
+      image: ['看到了。', '不错。', '嗯。'],
+      voice: ['听到了。', '嗯。', '然后呢。'],
+      share: ['看到了。', '知道了。', '嗯。'],
+      link: ['等会儿看。', '知道了。', '嗯。'],
+      place: ['知道了。', '有空再说。', '嗯。'],
+      group_food: ['我都可以。', '都行。', '没意见。'],
+      group_tired: ['早点休息。', '别太累。', '嗯。']
+    },
+    '切岛锐儿郎': {
+      food: ['吃过了！', '还没，等会儿去。', '你也别忘了吃！'],
+      tired: ['累了就歇会儿！', '别硬撑啊。', '好好休息！'],
+      romance_close: ['……哦、哦！我知道了！', '突然这么说，我有点不好意思。', '嗯，我记住了！'],
+      romance_far: ['啊？怎么突然说这个！', '……谢谢你！', '我、我知道了！'],
+      work: ['辛苦了！', '别太拼啊。', '有什么要帮忙的吗？'],
+      doing: ['刚训练完！', '在加练。', '没干嘛，怎么了？'],
+      comment: ['看到了，不错！', '挺好的！', '加油！'],
+      comment_reply: ['嗯，我在听！', '原来是这样！', '知道了！'],
+      image: ['看到了，不错！', '这张挺好！', '谢谢分享！'],
+      voice: ['听到了！怎么了？', '嗯，我在！', '收到！'],
+      share: ['看到了，谢谢！', '知道了！', '好！'],
+      link: ['等会儿看！', '知道了！', '好！'],
+      place: ['看起来不错！', '有空去看看！', '好！'],
+      group_food: ['我都行！', '你们定！', '可以！'],
+      group_tired: ['辛苦了，早点休息！', '别太累啊！', '嗯！']
+    },
+    '丽日御茶子': {
+      food: ['吃过了。', '还没呢，等会儿去。', '你也记得吃。'],
+      tired: ['累了就休息一下吧。', '别太勉强自己。', '早点睡吧。'],
+      romance_close: ['……嗯，我也是。', '突然这样说，会害羞的。', '我记住了。'],
+      romance_far: ['诶？怎么突然说这个。', '那个……谢谢你。', '嗯，我知道了。'],
+      work: ['辛苦了。', '别太累了。', '注意身体。'],
+      doing: ['刚训练完。', '在收拾东西。', '没做什么，怎么了？'],
+      comment: ['看到了，挺好的。', '不错呀。', '加油！'],
+      comment_reply: ['嗯嗯，我在听。', '原来是这样。', '知道了。'],
+      image: ['看到了，挺好的。', '拍得不错。', '谢谢分享。'],
+      voice: ['听到了，怎么了？', '嗯，我在。', '收到。'],
+      share: ['看到了，谢谢。', '知道了。', '好。'],
+      link: ['等会儿看。', '知道了。', '谢谢分享。'],
+      place: ['看起来不错。', '有空去看看。', '好。'],
+      group_food: ['我都可以。', '你们定吧。', '我不挑。'],
+      group_tired: ['辛苦了，早点休息。', '别太累了。', '嗯。']
+    },
+    '饭田天哉': {
+      food: ['已经吃过了。', '还没有，稍后去吃。', '请按时吃饭。'],
+      tired: ['请好好休息。', '不要勉强自己。', '早点休息吧。'],
+      romance_close: ['……我明白了。', '请、请不要再说了。', '嗯，我记住了。'],
+      romance_far: ['这、这样吗。', '谢谢你的心意。', '我知道了。'],
+      work: ['辛苦了。', '请注意身体。', '有需要请告诉我。'],
+      doing: ['刚结束训练。', '在整理班级事务。', '有什么事吗？'],
+      comment: ['看到了，很好。', '不错。', '请继续加油。'],
+      comment_reply: ['我明白了。', '请继续。', '记下了。'],
+      image: ['看到了。', '不错。', '谢谢分享。'],
+      voice: ['听到了。', '我在。', '收到。'],
+      share: ['看到了。', '知道了。', '好。'],
+      link: ['稍后查看。', '知道了。', '谢谢。'],
+      place: ['知道了。', '有空再去。', '好。'],
+      group_food: ['我没有意见。', '请你们决定。', '都可以。'],
+      group_tired: ['辛苦了，请早点休息。', '请注意身体。', '嗯。']
+    },
+    '上鸣电气': {
+      food: ['吃了吃了。', '还没，等会儿去。', '你也别饿着。'],
+      tired: ['累了就睡呗。', '别硬撑了。', '歇会儿吧。'],
+      romance_close: ['……啊？突然说这个。', '我、我知道了。', '别、别突然这样啊。'],
+      romance_far: ['诶？怎么突然说这个。', '那个……谢谢？', '啊、知道了。'],
+      work: ['辛苦啦。', '别太累。', '注意休息。'],
+      doing: ['刚训练完。', '没干嘛。', '怎么了？'],
+      comment: ['看到了。', '还行。', '不错。'],
+      comment_reply: ['嗯嗯。', '原来如此。', '知道了。'],
+      image: ['看到了。', '不错啊。', '谢谢分享。'],
+      voice: ['听到了。', '嗯，我在。', '收到。'],
+      share: ['看到了。', '知道了。', '好。'],
+      link: ['等会儿看。', '知道了。', '好。'],
+      place: ['知道了。', '有空再说。', '行。'],
+      group_food: ['我都行。', '你们定。', '可以。'],
+      group_tired: ['辛苦了，早点休息。', '别太累。', '嗯。']
+    },
+    '蛙吹梅雨': {
+      food: ['吃过了。', '还没。', '记得按时吃饭。'],
+      tired: ['累了就休息。', '别勉强自己。', '早点睡。'],
+      romance_close: ['……嗯。', '我知道了。', '别突然说这个。'],
+      romance_far: ['怎么突然说这个。', '嗯。', '谢谢。'],
+      work: ['辛苦了。', '注意休息。', '嗯。'],
+      doing: ['刚训练完。', '在观察大家。', '有什么事？'],
+      comment: ['看到了。', '不错。', '挺好。'],
+      comment_reply: ['嗯。', '然后呢。', '知道了。'],
+      image: ['看到了。', '不错。', '嗯。'],
+      voice: ['听到了。', '嗯。', '知道了。'],
+      share: ['看到了。', '知道了。', '嗯。'],
+      link: ['等会儿看。', '知道了。', '嗯。'],
+      place: ['知道了。', '到时候再说。', '嗯。'],
+      group_food: ['我都可以。', '都行。', '嗯。'],
+      group_tired: ['早点休息。', '别太累。', '嗯。']
+    },
+    '八百万百': {
+      food: ['已经吃过了。', '还没有。', '请记得按时吃饭。'],
+      tired: ['请好好休息。', '不要太勉强自己。', '早点休息吧。'],
+      romance_close: ['……我明白了。', '突然这样说，我会不知道该怎么回答。', '嗯，我记住了。'],
+      romance_far: ['那个……怎么突然说这个。', '谢谢。', '我知道了。'],
+      work: ['辛苦了。', '请保重身体。', '有什么我能帮忙的吗？'],
+      doing: ['刚结束训练。', '在复习。', '有什么事吗？'],
+      comment: ['看到了，很好。', '不错。', '加油。'],
+      comment_reply: ['我明白了。', '原来如此。', '记下了。'],
+      image: ['看到了。', '不错。', '谢谢分享。'],
+      voice: ['听到了。', '我在。', '收到。'],
+      share: ['看到了。', '知道了。', '好。'],
+      link: ['稍后查看。', '知道了。', '谢谢。'],
+      place: ['知道了。', '有空再去。', '好。'],
+      group_food: ['我都可以。', '没有意见。', '你们决定吧。'],
+      group_tired: ['辛苦了，请早点休息。', '请保重身体。', '嗯。']
+    },
+    _default: {
+      food: ['吃过了。', '你吃吧，别管我。', '等会儿再说。'],
+      tired: ['累了就歇着。', '别硬撑。', '早点休息。'],
+      romance_close: ['……我知道了。', '别突然说这种话。', '嗯。'],
+      romance_far: ['怎么突然说这个。', '……谢谢。', '嗯。'],
+      work: ['知道了。', '别太拼。', '注意休息。'],
+      doing: ['在忙手边的事。', '没做什么。', '有事？'],
+      comment: ['看到了。', '还行。', '不错。'],
+      comment_reply: ['嗯。', '知道了。', '……说重点。'],
+      image: ['看到了。', '挺好的。', '嗯。'],
+      voice: ['听到了。', '嗯。', '知道了。'],
+      share: ['看到了。', '知道了。', '嗯。'],
+      link: ['等会儿看。', '知道了。', '嗯。'],
+      place: ['知道了。', '到时候再说。', '行。'],
+      group_food: ['我都可以。', '你们定。', '都行。'],
+      group_tired: ['早点歇着。', '别太累。', '嗯。']
+    }
+  };
+  function mhaSoftAllowed(name) {
+    try {
+      const ov = String((typeof loreVoiceOverrideOf === 'function' ? loreVoiceOverrideOf(name, name) : '') || '');
+      return !!ov && /软|撒娇|温柔|黏|粘|可爱|～|~|波浪/.test(ov);
+    } catch (e) { return false; }
+  }
+  function mhaTopicLine(name, kind, fallback) {
+    try {
+      if (mhaVoiceOf(name) && !mhaSoftAllowed(name)) {
+        const p = MHA_TOPIC_POOLS[name] || {};
+        const d = MHA_TOPIC_POOLS._default || {};
+        const arr = (Array.isArray(p[kind]) && p[kind].length) ? p[kind] : (Array.isArray(d[kind]) ? d[kind] : []);
+        if (arr.length) return pick(arr);
+      }
+    } catch (e) {}
+    return pick((fallback && fallback.length) ? fallback : ['嗯。']);
   }
   /* 音视频通话专用短句：固定开局保留原来的小柚语气，自定义世界不再塞固定开局内容 */
   const MHA_CALL_POOLS = {
@@ -2192,6 +2442,39 @@
       return /爆豪胜己|绿谷出久|轰焦冻|爆豪|绿谷|雄英|UA\b|1-A|1年A|英雄科|职业英雄|我的英雄学院|英雄社会|USJ|海茨同盟|敌联合|敌联盟|切岛锐儿郎|上鸣电气|蛙吹梅雨|丽日御茶子|饭田天哉|八百万百|欧尔麦特|安德瓦|死柄木/.test(String(t || ''));
     } catch (e) { return false; }
   }
+  /* 只有明确的全名或 MHA 世界观词才算开启 MHA 世界；单个“爆豪/绿谷/轰”可能只是玩家玩梗，不触发 */
+  function mhaStrongSignalText(t) {
+    try {
+      return /爆豪胜己|绿谷出久|轰焦冻|切岛锐儿郎|上鸣电气|蛙吹梅雨|丽日御茶子|饭田天哉|八百万百|欧尔麦特|安德瓦|死柄木|我的英雄学院|雄英高中|雄英学园|雄英|英雄科|1年A组|1年A班|1-A|USJ|海茨同盟|敌联合|敌联盟|职业英雄|英雄社会|个性社会/.test(String(t || ''));
+    } catch (e) { return false; }
+  }
+  function worldStyle() {
+    try {
+      if (typeof isCustomWorld === 'function' && !isCustomWorld()) return 'modern';
+      if (state && state.cityPack && state.cityPack.style) return state.cityPack.style;
+      const w = (state && state.world) || {};
+      return (typeof cityWorldStyle === 'function') ? cityWorldStyle(w.city || '', w.worldview || '') : 'modern';
+    } catch (e) { return 'modern'; }
+  }
+  function isNonModernCustom() {
+    try { return typeof isCustomWorld === 'function' && isCustomWorld() && worldStyle() !== 'modern'; } catch (e) { return false; }
+  }
+  /* 固定节日（公历节日/中国节日/圣诞）只在固定世界和现代自定义世界启用；古风/奇幻/科幻/日系自定义世界不再硬过现实中国节日 */
+  function festivalCalendarEnabled() {
+    try { return !isCustomWorld() || worldStyle() === 'modern' || worldStyle() === 'japanese'; } catch (e) { return true; }
+  }
+  function worldClimateMode() {
+    try {
+      if (typeof isCustomWorld === 'function' && !isCustomWorld()) return '';
+      const w = (state && state.world) || {};
+      const s = String(w.worldview || '') + ' ' + String(w.home || '');
+      if (/永冬|终年积雪|极寒|冰封|长冬|永冻|核冬天/.test(s)) return 'eternal_winter';
+      if (/永夏|终年酷热|炎热沙漠|火焰山|长夏/.test(s)) return 'eternal_summer';
+      if (/四季如春|恒春|终年春/.test(s)) return 'eternal_spring';
+      if (/废土|末世|辐射尘|荒原/.test(s)) return 'wasteland';
+      return '';
+    } catch (e) { return ''; }
+  }
   function detectMhaOpening(g) {
     try {
       if (!g) return false;
@@ -2201,7 +2484,7 @@
       (g.groups || []).forEach(gr => { if (!gr) return; parts.push(gr.name); (gr.members || []).forEach(x => parts.push(x)); (gr.messages || []).forEach(m => { if (m) parts.push(m.author, m.text); }); });
       (g.loreEntries || []).forEach(e => { if (e) parts.push(e.target, e.content); });
       (g.npcRelations || []).forEach(r => { if (r) parts.push(r.a, r.b, r.note); });
-      return mhaSignalText(parts.filter(Boolean).join(' '));
+      return mhaStrongSignalText(parts.filter(Boolean).join(' '));
     } catch (e) { return false; }
   }
   function mhaWorldActive() {
@@ -2211,12 +2494,12 @@
       if (w.mhaMode === false) return false;
       /* 旧存档没有 mhaMode 时按明确的 MHA 元素判断；不再因为普通意义上的「个性」二字误触发 */
       const wb = userLoreEntries();
-      if (wb.some(e => mhaSignalText(String(e.target || '') + ' ' + String(e.content || '')))) return true;
-      if (state && state.char && mhaSignalText(String(state.char.name || '') + ' ' + String(state.char.persona || ''))) return true;
-      if ((state.contacts || []).some(c => c && mhaSignalText([c.name, c.realName, c.persona, c.note, c.relation].filter(Boolean).join(' ')))) return true;
+      if (wb.some(e => mhaStrongSignalText(String(e.target || '') + ' ' + String(e.content || '')))) return true;
+      if (state && state.char && mhaStrongSignalText(String(state.char.name || '') + ' ' + String(state.char.persona || ''))) return true;
+      if ((state.contacts || []).some(c => c && mhaStrongSignalText([c.name, c.realName, c.persona, c.note, c.relation].filter(Boolean).join(' ')))) return true;
       let pack = ''; try { pack = JSON.stringify(w.worldPack || '').slice(0, 1800); } catch (e) {}
       const txt = [w.worldview || '', w.city || '', (state.player && state.player.identity) || '', w.home || '', pack].join(' ');
-      return mhaSignalText(txt);
+      return mhaStrongSignalText(txt);
     } catch (e) { return false; }
   }
   function mhaBookPrompt(text, observers, limit, opts) {
@@ -2393,6 +2676,13 @@
       rep(/沈知夏/g, '家人', ['沈知夏']);
       rep(/小满画室|画室/g, studio, ['小满画室', '画室']);
       rep(/孤山公园/g, park, ['孤山']);
+      rep(/西溪|转塘|钱塘江|灵隐寺|灵隐|滨江区|滨江/g, place, ['西溪', '转塘', '钱塘江', '灵隐', '滨江']);
+      rep(/阿岛/g, '朋友', ['阿岛']);
+      rep(/春日散步指南/g, '本地散步笔记', ['春日散步指南']);
+      rep(/奶茶脑袋/g, '甜品脑袋', ['奶茶脑袋']);
+      rep(/栖迟民宿/g, '民宿', ['栖迟民宿']);
+      rep(/画加(?!上|入|进|到|起|上)/g, '约稿平台', ['画加']);
+      rep(/阿杰|林林/g, '朋友', ['阿杰', '林林']);
       return t;
     } catch (e) { return text; }
   }
@@ -2794,6 +3084,18 @@
       const sys = `${_cx ? _cx.text : ('你是' + state.char.name + '，' + state.char.persona + '。')}\n${stageTone()}你现在${r.status}。请用角色口吻写一条社交平台评论，15~35字，口语化自然，只输出评论内容，不要引号，只发评论文字，不要动作、神态、括号旁白`;
       const t = await llmComplete(sys, `帖子内容：${postText}\n${hint || ''}`);
       if (t) return npcTrimPhrase(state.char.name, t.replace(/^["「]|["」]$/g, '').slice(0, 80));
+    } catch (e) {}
+    try {
+      const _nmC = (state.char && state.char.name) || '';
+      if (mhaVoiceOf(_nmC) && !mhaSoftAllowed(_nmC)) return mhaTopicLine(_nmC, /回复这条评论/.test(String(hint || '')) ? 'comment_reply' : 'comment', ['看到了。', '还行。', '不错。']);
+      if (state && state.world) {
+        const _per = String(state.char.persona || '');
+        if (/高冷|冷淡|暴躁|火爆|话少|寡言|内敛|傲娇/.test(_per) && !/软|撒娇|温柔|可爱|粘|黏/.test(_per)) return pick(['看到了。', '还行。', '不错。']);
+        try {
+          const _wsC = worldStyle();
+          if (_wsC && _wsC !== 'modern' && _wsC !== 'japanese') return pick(['看到了。', '不错。', '挺好的。', '记下了。']);
+        } catch (e) {}
+      }
     } catch (e) {}
     if (typeof charRomanceOn === 'function' && !charRomanceOn()) return pick(['不错。', '看到了。', '挺好的。', '支持一下。', '这个可以。']);
     return pick(['好棒！', '看着就很喜欢～', '给你点赞！', '下次带上我一起呀', '今天也很有生活气息']);
@@ -4098,29 +4400,231 @@
     '你们是挺熟的朋友了。你会主动找他、会惦记他，但只是朋友之间的照应，不要撒娇、不要说想他爱他、不要吃醋。',
     '你们是彼此很重要的朋友或伙伴。你会很在意他，但保持朋友的分寸，不要写成恋爱关系，不要用恋人才用的称呼或台词。'
   ];
+  const PLAYER_REL_ID = '__player__';
+  const ROMANCE_STAGE_LABEL = { none: '', crush: '有点心动', ambiguous: '暧昧中', dating: '交往中', stable: '稳定交往', cooling: '冷战', ex: '前任' };
+  function isPlayerRelId(id) { return id === PLAYER_REL_ID || id === 'player' || id === '玩家'; }
+  function relPersonLabel(id) { return isPlayerRelId(id) ? (state.player.name || '你') : String(id || ''); }
+  function relPairKey(a, b) {
+    let A = isPlayerRelId(a) ? PLAYER_REL_ID : String(a || '').trim();
+    let B = isPlayerRelId(b) ? PLAYER_REL_ID : String(b || '').trim();
+    if (A !== PLAYER_REL_ID && B !== PLAYER_REL_ID && A > B) { const t = A; A = B; B = t; }
+    return A + '|' + B;
+  }
+  function relBaseBond(a, b) {
+    const A = isPlayerRelId(a) ? PLAYER_REL_ID : a, B = isPlayerRelId(b) ? PLAYER_REL_ID : b;
+    const other = A === PLAYER_REL_ID ? B : B === PLAYER_REL_ID ? A : '';
+    if (other) {
+      if (other === state.char.name) return Number(state.char.relation) || 0;
+      const c = (state.contacts || []).find(x => x.name === other);
+      if (c) { try { return Number(relOf(c.id).score) || 0; } catch (e) { return 50; } }
+      return 50;
+    }
+    try { return Number(npcRelOf(A, B).score) || 50; } catch (e) { return 50; }
+  }
+  function relWriteBaseBond(a, b, val) {
+    const A = isPlayerRelId(a) ? PLAYER_REL_ID : a, B = isPlayerRelId(b) ? PLAYER_REL_ID : b;
+    const v = clamp(Number(val) || 0, 0, 100);
+    const other = A === PLAYER_REL_ID ? B : B === PLAYER_REL_ID ? A : '';
+    if (other) {
+      if (other === state.char.name) { state.char.relation = v; return v; }
+      const c = (state.contacts || []).find(x => x.name === other);
+      if (c) { const r = relOf(c.id); r.score = v; return v; }
+      return v;
+    }
+    try { const r = npcRelOf(A, B); r.score = v; r.lastAt = state.clock; } catch (e) {}
+    return v;
+  }
+  function relEnsure(a, b) {
+    if (!state.relationships || typeof state.relationships !== 'object') state.relationships = {};
+    let A = isPlayerRelId(a) ? PLAYER_REL_ID : String(a || '').trim();
+    let B = isPlayerRelId(b) ? PLAYER_REL_ID : String(b || '').trim();
+    if (A !== PLAYER_REL_ID && B === PLAYER_REL_ID) { const t = A; A = B; B = t; }
+    if (A !== PLAYER_REL_ID && B !== PLAYER_REL_ID && A > B) { const t = A; A = B; B = t; }
+    const key = relPairKey(A, B);
+    let r = state.relationships[key];
+    if (!r || typeof r !== 'object') r = state.relationships[key] = {};
+    r.a = A; r.b = B;
+    r.bond = clamp(Number(relBaseBond(A, B)) || 0, 0, 100);
+    if (typeof r.trust !== 'number' || !isFinite(r.trust)) r.trust = clamp(50 + (r.bond - 50) * 0.4, 25, 85);
+    if (typeof r.attraction !== 'number' || !isFinite(r.attraction)) r.attraction = 0;
+    if (typeof r.tension !== 'number' || !isFinite(r.tension)) r.tension = 0;
+    r.trust = clamp(r.trust, 0, 100); r.attraction = clamp(r.attraction, 0, 100); r.tension = clamp(r.tension, 0, 100);
+    if (!Array.isArray(r.gifts)) r.gifts = [];
+    if (!Array.isArray(r.dates)) r.dates = [];
+    if (!Array.isArray(r.memories)) r.memories = [];
+    if (!r.romance || typeof r.romance !== 'object') r.romance = { stage: 'none', since: 0, anniv: '', by: '', public: false, lastTs: 0, rejectCount: 0 };
+    if (!ROMANCE_STAGE_LABEL.hasOwnProperty(r.romance.stage)) r.romance.stage = 'none';
+    return r;
+  }
+  function relBondAdd(a, b, delta) {
+    const r = relEnsure(a, b);
+    const v = relWriteBaseBond(a, b, r.bond + (Number(delta) || 0));
+    r.bond = v;
+    return v;
+  }
+  function relTrustAdd(a, b, delta) { const r = relEnsure(a, b); r.trust = clamp(r.trust + (Number(delta) || 0), 0, 100); return r.trust; }
+  function relAttractionAdd(a, b, delta) { const r = relEnsure(a, b); r.attraction = clamp(r.attraction + (Number(delta) || 0), 0, 100); return r.attraction; }
+  function relTensionAdd(a, b, delta) { const r = relEnsure(a, b); r.tension = clamp(r.tension + (Number(delta) || 0), 0, 100); return r.tension; }
+  function npcAgeOf(name) {
+    if (isPlayerRelId(name)) return Number(state.player && state.player.age) || null;
+    const c = (state.contacts || []).find(x => x && x.name === name);
+    const txt = [name === (state.char && state.char.name) ? (state.char && state.char.persona) : '', c && c.relation, c && c.persona, c && c.note, c && c.desc].filter(Boolean).join(' ');
+    const m = txt.match(/(\d{1,2})\s*岁/);
+    if (m) return Number(m[1]);
+    try { if (typeof isMhaStudentName === 'function' && isMhaStudentName(name)) return 16; } catch (e) {}
+    return null;
+  }
+  function relFamilyBlocked(a, b) {
+    const ids = [isPlayerRelId(a) ? PLAYER_REL_ID : a, isPlayerRelId(b) ? PLAYER_REL_ID : b];
+    const relTxt = ids.map(n => {
+      if (isPlayerRelId(n)) return '';
+      const c = (state.contacts || []).find(x => x && x.name === n);
+      return c ? [c.relation, c.group, c.note].filter(Boolean).join(' ') : '';
+    }).join(' ');
+    if (/妈妈|母亲|爸爸|父亲|妹妹|姐姐|哥哥|弟弟|女儿|儿子|爷爷|奶奶|外婆|外公|家人|亲人|监护人/.test(relTxt)) return true;
+    const cs = ids.filter(n => !isPlayerRelId(n)).map(n => (state.contacts || []).find(x => x && x.name === n)).filter(Boolean);
+    if (cs.length === 2 && cs.every(c => /家人/.test(String(c.group || '')))) return true;
+    return false;
+  }
+  function romanceEligible(a, b) {
+    if (!state.settings || state.settings.romanceEnabled === false) return { ok: false, reason: '恋爱线已在设置里关闭' };
+    if (relPairKey(a, b).split('|')[0] === relPairKey(a, b).split('|')[1]) return { ok: false, reason: '不能对自己这样做' };
+    if (relFamilyBlocked(a, b)) return { ok: false, reason: '这段关系不适合往恋爱发展' };
+    const ages = [a, b].map(x => npcAgeOf(x));
+    if (ages.some(x => x !== null && x < 18)) return { ok: false, reason: '对方年龄还小，不适合进入恋爱线' };
+    return { ok: true, reason: '' };
+  }
+  function romancePartnerOf(name) {
+    const id = isPlayerRelId(name) ? PLAYER_REL_ID : name;
+    try {
+      const map = state.relationships || {};
+      for (const k of Object.keys(map)) {
+        const r = map[k]; if (!r || !r.romance) continue;
+        if (r.a !== id && r.b !== id) continue;
+        if (/^(dating|stable|cooling)$/.test(r.romance.stage || '')) return r.a === id ? r.b : r.a;
+      }
+    } catch (e) {}
+    return '';
+  }
+  function romanceStateOf(a, b) { return relEnsure(a, b).romance.stage || 'none'; }
+  function romanceLabelOf(a, b) {
+    const r = relEnsure(a, b);
+    const st = (r.romance && r.romance.stage) || 'none';
+    return ROMANCE_STAGE_LABEL[st] || (r.attraction >= 20 ? '有点好感' : '朋友');
+  }
+  function romanceScoreOf(a, b) {
+    const r = typeof a === 'object' && a ? a : relEnsure(a, b);
+    return r.attraction * 0.5 + r.trust * 0.25 + r.bond * 0.25 - r.tension * 0.45;
+  }
+  function romanceAttractionBand(n) {
+    if (n >= 55) return '很明显';
+    if (n >= 30) return '有些心动';
+    if (n >= 15) return '有一点';
+    return '还没有';
+  }
+  function charRomanceOn() {
+    try {
+      const t = String((state.char && state.char.persona) || '') + ' ' + String((state.player && state.player.identity) || '') + ' ' + String((state.player && state.player.background) || '');
+      return /(男友|女友|恋人|暗恋|暧昧|约会|告白|喜欢上|心动|婚|老公|老婆|对象|情侣|男朋|女朋|cp)/i.test(t);
+    } catch (e) { return false; }
+  }
+  function romancePromptFact(a, b) {
+    const r = relEnsure(a, b);
+    const st = (r.romance && r.romance.stage) || 'none';
+    const other = (isPlayerRelId(a) ? b : a);
+    const legacy = (other === (state.char && state.char.name)) && charRomanceOn();
+    if (st === 'dating' || st === 'stable') {
+      const anniv = r.romance.anniv ? `，纪念日是 ${r.romance.anniv}` : '';
+      return `你们已经正式交往${anniv}。你们是恋人，可以自然表达亲近和在乎，但仍然严格按你的性格说话，不要变成通用恋爱脑，不要突然改口或套用别人的恋爱模板。`;
+    }
+    if (st === 'ambiguous') return '你们之间有些暧昧，但还没有正式确认关系。你可以在细节里表现出在意、试探或别扭，但不要直接以“男朋友/女朋友/老公/老婆”自居，也不要把话说死；按你的性格推进。';
+    if (st === 'cooling') return '你们正在冷战/闹矛盾，关系有点僵。说话收着一点、别假装什么都没发生；对方认真解释或道歉时，按你的性格慢慢给台阶，不要一下子全原谅。';
+    if (st === 'ex') return '你们已经分手，是前任关系。可以残留在意或尴尬，但不要自动复合、不要用恋人的称呼；按你的性格保持距离或试探。';
+    if (st === 'crush') return '你心里对对方有一点说不清的好感，但还没有说破或确认关系。可以比朋友多一点在意和试探，但不要直接告白、不要叫恋人，按你的性格自然表现。';
+    if (legacy) return '按你的角色设定，你们之间本来就有恋爱或暧昧关系；以角色设定为准，但不要擅自推进到新的关系阶段。';
+    if (r.attraction >= 20) return '你们目前是朋友/熟人，还没有在恋爱。你心里对对方有一点好感或在意，但还没到表白和确认关系的地步；不要自行把对方当成恋人，不要突然告白、吃醋或叫亲密称呼。';
+    return '你们目前是朋友/熟人，没有在恋爱。不要自行把对方当成恋人，不要突然告白、吃醋或撒娇；恋爱只能由明确的告白/关系事件推进。';
+  }
+  function relationshipPromptFactFor(name) { return romancePromptFact(PLAYER_REL_ID, name); }
+  function relationshipPartnerFact(name) {
+    try {
+      const p = romancePartnerOf(name);
+      if (!p || isPlayerRelId(p)) return '';
+      return `你目前和「${p}」在交往，这件事你自己清楚；除非合适，不要主动到处说，也不要假装不知道。`;
+    } catch (e) { return ''; }
+  }
+  function relPushMemory(a, b, text) {
+    const t = String(text || '').trim().slice(0, 70); if (!t) return;
+    try {
+      const r = relEnsure(a, b);
+      r.memories.push({ text: t, day: dayLabel(state.clock), ts: state.clock });
+      if (r.memories.length > 20) r.memories.splice(0, r.memories.length - 20);
+      const A = isPlayerRelId(a) ? PLAYER_REL_ID : a, B = isPlayerRelId(b) ? PLAYER_REL_ID : b;
+      if (A === PLAYER_REL_ID || B === PLAYER_REL_ID) {
+        const other = A === PLAYER_REL_ID ? B : A;
+        if (other === state.char.name) { try { addMemoryEvent(t); } catch (e) {} }
+        else { const c = (state.contacts || []).find(x => x.name === other); if (c) { const R = relOf(c.id); if (!Array.isArray(R.mem)) R.mem = []; if (R.mem.indexOf(t) < 0) R.mem.push(t); if (R.mem.length > 14) R.mem = R.mem.slice(-14); } }
+      } else { try { addNpcMemory(A, B, t); } catch (e) {} }
+    } catch (e) {}
+  }
+  function romanceObserveChat(target, text) {
+    try {
+      const t = String(text || ''); if (!t || !target) return;
+      if (!romanceEligible(PLAYER_REL_ID, target).ok) return;
+      if (/(喜欢你|想你了|想你|宝贝|亲爱的|老婆|老公|男朋友|女朋友|对象|心动|好可爱|真好看|想见你|抱抱|喜欢上|在一起|约会|谈恋爱)/.test(t)) {
+        relAttractionAdd(PLAYER_REL_ID, target, /喜欢你|想你了|在一起|谈恋爱|男朋友|女朋友|老婆|老公/.test(t) ? 2 : 1);
+        relTensionAdd(PLAYER_REL_ID, target, -1);
+      }
+      if (/(滚|别烦|恶心|讨厌你|不想理你)/.test(t)) relTensionAdd(PLAYER_REL_ID, target, 2);
+    } catch (e) {}
+  }
   function romanceTarget() {
     try { return String((state.settings && state.settings.romanceTarget) || '').trim(); } catch (e) { return ''; }
   }
   function isRomanceTarget(name) {
     try { const t = romanceTarget(); return !!t && t === String(name || '').trim(); } catch (e) { return false; }
   }
-  function romanceModeOn() { try { return !!(state.settings && state.settings.romanceEnabled); } catch (e) { return false; } }
+  function romanceModeOn() { try { return state.settings && state.settings.romanceEnabled !== false; } catch (e) { return true; } }
   function npcDetailLevel(name) {
     if (!romanceModeOn()) return 'full';
+    if (!romanceTarget()) return 'full';
     return isRomanceTarget(name) ? 'rich' : 'lite';
   }
   function npcInsightHtml(name) {
     const n = npcEnsure(name);
     const c = (state.contacts || []).find(x => x.name === name);
     const isChar = state.char && state.char.name === name;
-    const score = isChar ? (state.char.relation || 0) : (c ? relOf(c.id).score : 50);
-    const stage = isChar ? stageTone() : (c ? CONTACT_TONE[contactTier(score)] : '');
+    const rel = relEnsure(PLAYER_REL_ID, name);
+    const score = rel.bond;
+    const stage = relationshipShortTone(name);
     const accounts = Object.keys(NPC_APP_LABEL).filter(a => n.accounts && n.accounts[a]).map(a => NPC_APP_LABEL[a] + '：' + n.accounts[a]);
     const knows = Object.keys(NPC_APP_LABEL).filter(a => n.knowsPlayerOn && n.knowsPlayerOn[a]).map(a => NPC_APP_LABEL[a]);
     const mems = (n.memories || []).slice(-6).map(m => '· ' + (m.text || m)).join('<br>') || '暂无';
     const heard = (n.heard || []).slice(-4).map(m => `· ${m.text}（听${m.from || '别人'}说的 · 转述可能不准）`).join('<br>');
+    const rStage = rel.romance.stage || 'none';
+    const rLabel = romanceLabelOf(PLAYER_REL_ID, name);
+    const p = romancePartnerOf(PLAYER_REL_ID);
+    const partnerLine = p && p !== name ? `你目前和「${esc(relPersonLabel(p))}」在交往` : '';
+    const annivLine = (rStage === 'dating' || rStage === 'stable') && rel.romance.anniv ? ` · 纪念日 ${esc(rel.romance.anniv)}` : '';
+    const recentGifts = rel.gifts.slice(-3).reverse().map(g => `· ${esc(g.emoji || '🎁')} ${esc(g.name || '')}（${esc(g.fitLabel || '收下')}）`).join('<br>') || '暂无';
+    const elig = romanceEligible(PLAYER_REL_ID, name);
+    let buttons = '';
+    if (rStage === 'dating' || rStage === 'stable' || rStage === 'cooling') {
+      buttons = `<button type="button" class="rom-btn" data-romance-act="talk" data-romance-name="${esc(name)}">💬 认真谈谈</button><button type="button" class="rom-btn danger" data-romance-act="breakup" data-romance-name="${esc(name)}">💔 提分手</button>`;
+    } else if (elig.ok && !partnerLine) {
+      buttons = `<button type="button" class="rom-btn" data-romance-act="probe" data-romance-name="${esc(name)}">🌱 试探心意</button><button type="button" class="rom-btn main" data-romance-act="confess" data-romance-name="${esc(name)}">💗 认真告白</button>`;
+    }
+    const relHtml = `<div class="rom-card">
+      <div class="rom-head"><b>关系</b><span>${esc(rLabel || '朋友')}${annivLine}</span></div>
+      <div class="rom-meta">好感 ${Math.round(score)} / 100 · 信任 ${Math.round(rel.trust)} · 心动：${romanceAttractionBand(rel.attraction)}${rel.tension >= 25 ? ` · 紧张 ${Math.round(rel.tension)}` : ''}</div>
+      ${partnerLine ? `<div class="rom-warn">${partnerLine}</div>` : ''}
+      ${!elig.ok ? `<div class="rom-hint">${esc(elig.reason)}</div>` : ''}
+      <div class="rom-gifts"><b>最近收到的礼物</b><br>${recentGifts}</div>
+      ${buttons ? `<div class="rom-actions">${buttons}</div>` : ''}
+    </div>`;
     return `<div style="padding:2px 12px 10px;font-size:13px;line-height:1.8">
-      <div><b>${esc(name)}</b>${isRomanceTarget(name) ? ' · 💗 攻略对象（细腻模式）' : (romanceModeOn() ? ' · 简化模式' : '')}</div>
+      <div><b>${esc(name)}</b>${isRomanceTarget(name) ? ' · 💗 重点对象' : (romanceModeOn() && romanceTarget() ? ' · 简化模式' : '')}</div>
+      ${relHtml}
       <div>相处感觉：${esc(stage || '—')}</div>
       <div>当前状态：${esc(isChar ? getRoutine(state.clock).status : (c ? (c.relation || '') : ''))}</div>
       <div>最近心事：${esc(npcIntentOf(name) || '—')}</div>
@@ -4147,6 +4651,135 @@
     if (!name) return;
     try { openGtSheet('专属信息 · ' + name, npcInsightHtml(name)); } catch (e) { toast('打开失败', 1200); }
   }
+  function romancePushLine(to, line) {
+    const text = sanitizeWorldText(String(line || '').trim()).slice(0, 120); if (!text) return;
+    if (to === (state.char && state.char.name)) {
+      try { if (typeof activitySleeping === 'function' && activitySleeping()) return; } catch (e) {}
+      pushAssistant(text, { relation: 0 });
+      try { toast(`${to} 发来了一条消息`, 1800); } catch (e) {}
+    } else {
+      const c = (state.contacts || []).find(x => x.name === to);
+      if (!c) return;
+      pushContactMsg(c.id, { role: 'assistant', text, time: fmtHM(state.clock), ts: state.clock }, { incoming: true });
+      const open = currentApp === 'wechat' && currentPersonId === c.id && !$('#wx-person-pane').classList.contains('hidden');
+      if (!open) { try { toast(`${c.name} 发来了一条消息`, 1600); } catch (e) {} }
+    }
+  }
+  function romancePushSystem(to, text) {
+    if (!text) return;
+    const msg = { role: 'system', text, time: fmtHM(state.clock), ts: state.clock };
+    if (to === (state.char && state.char.name)) {
+      if (!Array.isArray(state.chat)) state.chat = [];
+      state.chat.push(msg); if (state.chat.length > 150) state.chat = state.chat.slice(-150);
+      try { renderChat(); } catch (e) {}
+    } else {
+      const c = (state.contacts || []).find(x => x.name === to);
+      if (c) try { pushContactMsg(c.id, msg); } catch (e) {}
+    }
+  }
+  async function romanceAiLine(to, facts, fallback) {
+    try {
+      if (state.settings && state.settings.useLLM) {
+        const line = await npcThink(to, facts.scene || '微信聊天', {
+          user: facts.user || '请按你的身份自然回应，只输出微信文字。',
+          rules: `保持角色身份，口语，10~45字，只输出会发在微信里的文字；不要动作括号、旁白、心理描写，不要报好感/心动数值。${romancePromptFact(PLAYER_REL_ID, to)} 现在发生的事实：${facts.fact || ''}。${facts.extra || ''}`,
+          maxTokens: 80
+        });
+        if (line) return line;
+      }
+    } catch (e) { console.warn('[romance] AI line failed', e); }
+    return typeof fallback === 'function' ? fallback() : fallback;
+  }
+  async function romanceConfess(to, mode) {
+    try {
+      const nm = String(to || '').trim(); if (!nm) return;
+      const elig = romanceEligible(PLAYER_REL_ID, nm);
+      if (!elig.ok) { toast(elig.reason, 2200); return; }
+      const r = relEnsure(PLAYER_REL_ID, nm);
+      const st = r.romance.stage || 'none';
+      if (st === 'dating' || st === 'stable') { toast('你们已经在交往了', 1800); return; }
+      if (st === 'cooling') { toast('你们还在冷战，先把矛盾说开吧', 2200); return; }
+      const cur = romancePartnerOf(PLAYER_REL_ID);
+      if (cur && cur !== nm) { toast(`你已经和${relPersonLabel(cur)}在交往了，先处理好现在的关系`, 2600); return; }
+      const eff = romanceScoreOf(r) + (mode === 'confess' ? 4 : 0) + (st === 'ambiguous' ? 10 : 0) + (st === 'ex' ? -8 : 0) - (r.tension >= 50 ? 15 : 0);
+      const enough = r.bond >= 45 && r.attraction >= 12;
+      let outcome;
+      if (!enough) outcome = 'reject';
+      else if (mode === 'probe') outcome = eff >= 42 ? 'ambiguous' : (eff >= 30 ? 'crush' : 'reject_soft');
+      else outcome = eff >= 48 ? 'accept' : (eff >= 36 ? 'crush' : 'reject');
+      const oldStage = st;
+      if (outcome === 'accept') {
+        r.romance.stage = 'dating'; r.romance.since = state.clock; r.romance.anniv = dayKey(state.clock); r.romance.by = 'player'; r.romance.public = false; r.romance.lastTs = state.clock;
+        relAttractionAdd(PLAYER_REL_ID, nm, 5); relTrustAdd(PLAYER_REL_ID, nm, 4); relTensionAdd(PLAYER_REL_ID, nm, -5); relBondAdd(PLAYER_REL_ID, nm, 3);
+        relPushMemory(PLAYER_REL_ID, nm, `你认真向${nm}告白，${nm}答应了，你们开始交往`);
+      } else if (outcome === 'ambiguous') {
+        r.romance.stage = 'ambiguous'; r.romance.lastTs = state.clock; r.romance.by = 'player';
+        relAttractionAdd(PLAYER_REL_ID, nm, 3); relTensionAdd(PLAYER_REL_ID, nm, -2);
+        relPushMemory(PLAYER_REL_ID, nm, `你试探了${nm}的心意，你们之间开始有些暧昧`);
+      } else if (outcome === 'crush') {
+        if (oldStage === 'ambiguous') r.romance.stage = 'ambiguous'; else r.romance.stage = 'crush';
+        r.romance.lastTs = state.clock; relAttractionAdd(PLAYER_REL_ID, nm, 1);
+        relPushMemory(PLAYER_REL_ID, nm, `${nm}没有立刻回应你的心意，说还需要一点时间`);
+      } else {
+        r.romance.lastTs = state.clock; r.romance.rejectCount = (r.romance.rejectCount || 0) + 1;
+        relTensionAdd(PLAYER_REL_ID, nm, mode === 'confess' ? 5 : 2); relAttractionAdd(PLAYER_REL_ID, nm, -1);
+        relPushMemory(PLAYER_REL_ID, nm, `你向${nm}${mode === 'probe' ? '试探心意' : '告白'}，但没有得到回应`);
+      }
+      saveState();
+      openNpcInsight(nm);
+      const vote = { accept: '对方接受了你的表白，你们正式开始交往', ambiguous: '对方没有明确答应交往，但关系明显更近了一步，气氛变得暧昧', crush: '对方没有直接答应，也没把话说死，表示还需要一点时间', reject_soft: '对方委婉表示现在还没那个意思，想先保持现状', reject: '对方拒绝了你的心意' }[outcome];
+      toast(vote, 2400);
+      if (outcome === 'accept') romancePushSystem(nm, `💗 你和${nm}开始交往了 · 纪念日 ${r.romance.anniv}`);
+      else if (outcome === 'ambiguous') romancePushSystem(nm, `💗 你和${nm}的关系变得有些暧昧`);
+      const fact = `玩家在微信里向你${mode === 'probe' ? '试探心意' : '认真告白'}；你的决定和结果：${vote}。请按这个结果、你的性格和你们的关系自然回应；不要改口、不要报数值。`;
+      const fb = outcome === 'accept' ? ['……你认真的？好。那我们试试。', '嗯。那就……在一起吧。']
+        : outcome === 'ambiguous' ? ['你这么说……我一时不知道该怎么接。先别急着要答案，行吗？', '……你对谁都这么说话吗。', '再让我想想。']
+        : outcome === 'crush' ? ['我还没准备好。给我一点时间，可以吗？', '……现在说这些有点突然，先别逼我回答。']
+        : outcome === 'reject_soft' ? ['我大概明白你的意思……但现在还是先当朋友吧。', '抱歉，我现在没往那边想。']
+        : ['抱歉，我只把你当成朋友。', '这件事……我没办法答应你。'];
+      const line = await romanceAiLine(nm, { scene: '微信聊天', fact, user: '请只输出你会发在微信里的那句话。' }, () => pick(fb));
+      romancePushLine(nm, line);
+      saveState();
+    } catch (e) { console.warn('[romance] confess failed', e); toast('现在没法进行这段对话', 1600); }
+  }
+  async function romanceTalk(to) {
+    try {
+      const nm = String(to || '').trim(); const r = relEnsure(PLAYER_REL_ID, nm);
+      if (r.tension < 15) { toast('你们最近没什么需要摊开说的', 1800); return; }
+      const before = r.tension;
+      relTensionAdd(PLAYER_REL_ID, nm, -18); relTrustAdd(PLAYER_REL_ID, nm, 2);
+      if (r.romance.stage === 'cooling' && r.tension <= 30) { r.romance.stage = 'dating'; relPushMemory(PLAYER_REL_ID, nm, `你和${nm}把话说开，和好了`); }
+      else relPushMemory(PLAYER_REL_ID, nm, `你和${nm}认真谈了一次，气氛缓和了一些`);
+      saveState(); openNpcInsight(nm);
+      const fact = `玩家认真和你谈了一次，想把最近的不愉快说开；你的紧张从 ${Math.round(before)} 缓和了。按你的性格回应，不要立刻像没事人一样，但可以给台阶。`;
+      const line = await romanceAiLine(nm, { scene: '微信聊天', fact }, () => pick(['……行，我也有话没说完。这次就好好说开吧。', '我听着。你继续说。', '嗯。先说说你是怎么想的。']));
+      romancePushLine(nm, line); saveState();
+    } catch (e) { toast('现在没法进行这段对话', 1600); }
+  }
+  function romanceBreakupSheet(to) {
+    const nm = String(to || ''); if (!nm) return;
+    const html = `<div style="padding:10px 14px 18px;font-size:13px;line-height:1.75">
+      <div>要和「${esc(nm)}」提分手吗？这件事会留下记录，之后要修复关系不会太容易。</div>
+      <div style="display:flex;gap:8px;margin-top:14px"><button type="button" class="rom-btn danger" data-romance-act="breakup-do" data-romance-name="${esc(nm)}">确定，提分手</button><button type="button" class="rom-btn" data-romance-act="cancel">再想想</button></div>
+    </div>`;
+    openGtSheet('💔 提分手', html);
+  }
+  async function romanceBreakupDo(to) {
+    try {
+      const nm = String(to || ''); const r = relEnsure(PLAYER_REL_ID, nm);
+      if (!/^(dating|stable|cooling)$/.test(r.romance.stage || '')) { toast('你们现在没有在交往', 1800); return; }
+      r.romance.stage = 'ex'; r.romance.brokeAt = state.clock; r.romance.public = false;
+      relTensionAdd(PLAYER_REL_ID, nm, 12); relTrustAdd(PLAYER_REL_ID, nm, -8); relBondAdd(PLAYER_REL_ID, nm, -4);
+      relPushMemory(PLAYER_REL_ID, nm, `你向${nm}提出分手，你们结束了这段关系`);
+      saveState();
+      try { openNpcInsight(nm); } catch (e) {}
+      romancePushSystem(nm, `💔 你和${nm}分手了`);
+      const fact = '玩家正式向你提出了分手，你们现在是前任关系。请按你的性格、你们的关系和具体原因自然回应；可以难过、生气、冷静或挽留，但不要辱骂，不要立刻复合。';
+      const line = await romanceAiLine(nm, { scene: '微信聊天', fact }, () => pick(['……你想好了就行。', '好，我知道了。', '既然是你决定的，那就这样吧。']));
+      romancePushLine(nm, line);
+      saveState();
+    } catch (e) { toast('操作失败', 1400); }
+  }
   function openNpcArchive() {
     try {
       const names = [];
@@ -4157,7 +4790,8 @@
         try {
           const rel = Math.round(npcRelationToPlayer(nm));
           const tag = nm === state.char.name ? '角色' : ((state.contacts || []).some(c => c.name === nm) ? '联系人' : '网友/其他');
-          return `<button type="button" data-npc-view="${esc(nm)}" style="display:block;width:100%;text-align:left;border:0;border-bottom:1px solid #eef0f3;background:transparent;padding:8px 2px;font-family:inherit;font-size:13px;cursor:pointer"><b>${esc(nm)}</b> <span style="color:#9aa0a6;font-size:11px">${tag} · 好感 ${rel} · ${esc(npcMoodLabel(nm))} · ${esc(npcStatusOf(nm) || '')}</span><br><span style="color:#6b7280;font-size:11.5px">${esc(npcStyleOf(nm) || '')}${npcIntentOf(nm) ? ' · 心事：' + esc(npcIntentOf(nm)) : ''}</span></button>`;
+          const rl = romanceLabelOf(PLAYER_REL_ID, nm);
+          return `<button type="button" data-npc-view="${esc(nm)}" style="display:block;width:100%;text-align:left;border:0;border-bottom:1px solid #eef0f3;background:transparent;padding:8px 2px;font-family:inherit;font-size:13px;cursor:pointer"><b>${esc(nm)}</b> <span style="color:#9aa0a6;font-size:11px">${tag} · 好感 ${rel}${rl && rl !== '朋友' ? ' · ' + esc(rl) : ''} · ${esc(npcMoodLabel(nm))} · ${esc(npcStatusOf(nm) || '')}</span><br><span style="color:#6b7280;font-size:11.5px">${esc(npcStyleOf(nm) || '')}${npcIntentOf(nm) ? ' · 心事：' + esc(npcIntentOf(nm)) : ''}</span></button>`;
         } catch (e) { return ''; }
       }).join('')}</div>`;
       openGtSheet('NPC 档案（' + names.length + '）', html);
@@ -4165,8 +4799,18 @@
   }
   document.addEventListener('click', e => {
     try {
-      const t = e.target && e.target.closest ? e.target.closest('[data-npc-archive],[data-npc-view]') : null;
+      const t = e.target && e.target.closest ? e.target.closest('[data-npc-archive],[data-npc-view],[data-romance-act]') : null;
       if (!t) return;
+      if (t.hasAttribute('data-romance-act')) {
+        const act = t.getAttribute('data-romance-act');
+        const nm = t.getAttribute('data-romance-name') || '';
+        if (act === 'cancel') { closeGtSheet(); return; }
+        if (act === 'probe') { romanceConfess(nm, 'probe'); return; }
+        if (act === 'confess') { romanceConfess(nm, 'confess'); return; }
+        if (act === 'talk') { romanceTalk(nm); return; }
+        if (act === 'breakup') { romanceBreakupSheet(nm); return; }
+        if (act === 'breakup-do') { romanceBreakupDo(nm); return; }
+      }
       if (t.hasAttribute('data-npc-archive')) { openNpcArchive(); return; }
       const nm = t.getAttribute('data-npc-view');
       if (nm) openNpcInsight(nm);
@@ -4175,30 +4819,37 @@
   function renderRomanceTargetInfo() {
     const box = $('#romance-target-info'); if (!box) return;
     const on = romanceModeOn(), t = romanceTarget();
-    if (!on) { box.innerHTML = '当前：未启用攻略对象 —— 所有 NPC 都按完整细腻度对话。'; return; }
-    if (!t) { box.innerHTML = '已启用但没选攻略对象 —— 所有 NPC 走简化提示词（省 token）。'; return; }
+    if (!on) { box.innerHTML = '当前：恋爱线已关闭 —— NPC 不会主动告白或进入新的恋爱关系；已有的交往与前任记录仍会保留。'; return; }
+    if (!t) { box.innerHTML = '恋爱线已开启，未指定重点对象 —— 所有 NPC 都会按你们真实的关系状态对话。'; return; }
     const c = (state.contacts || []).find(x => x.name === t);
     const isChar = state.char && state.char.name === t;
     const score = isChar ? (state.char.relation || 0) : (c ? relOf(c.id).score : 50);
-    const stage = isChar ? stageTone() : (c ? CONTACT_TONE[contactTier(score)] : '');
+    const stage = relationshipShortTone(name);
+    const rl = romanceLabelOf(PLAYER_REL_ID, t);
     const mems = (isChar ? (state.char.memories || []) : []).concat(c ? (relOf(c.id).mem || []) : []).slice(-5);
-    box.innerHTML = `<div style="margin-top:6px"><b>💗 专属信息 · ${esc(t)}</b></div>
-      <div>好感 / 关系值：<b>${Math.round(score)}</b> / 100</div>
-      <div>关系阶段：${esc(stage || '—')}</div>
+    box.innerHTML = `<div style="margin-top:6px"><b>💗 重点对象 · ${esc(t)}</b></div>
+      <div>关系状态：${esc(rl || '朋友')} · 好感 ${Math.round(score)} / 100</div>
+      <div>相处感觉：${esc(stage || '—')}</div>
       <div>当前状态：${esc(isChar ? getRoutine(state.clock).status : '—')}</div>
       <div>TA 记得的事：${esc(mems.map(m => (m && m.text) || m).join('；') || '暂无')}</div>
-      <div style="opacity:.7">其他 NPC 使用简化提示词（省 token）</div>`;
+      <div style="opacity:.7">重点对象只影响 AI 细腻程度，不影响其他人能否发展关系。</div>`;
   }
-  function charRomanceOn() {
+  function relationshipShortTone(name) {
     try {
-      if (romanceTarget()) return romanceTarget() === (state.char && state.char.name);
-      if (romanceModeOn()) return false;
-      const t = String((state.char && state.char.persona) || '') + ' ' + String((state.player && state.player.identity) || '') + ' ' + String((state.player && state.player.background) || '');
-      if (/(男友|女友|恋人|暗恋|暧昧|约会|告白|喜欢上|心动|婚|老公|老婆|对象|情侣|男朋|女朋|cp)/i.test(t)) return true;
-      return !(state && state.world);
-    } catch (e) { return true; }
+      const nm = name || (state.char && state.char.name);
+      const r = relEnsure(PLAYER_REL_ID, nm);
+      const st = (r.romance && r.romance.stage) || 'none';
+      if (st === 'dating' || st === 'stable') return '你们正在交往。可以按自己的性格表达亲近和在乎，记得你们是恋人，但不要变成通用恋爱脑或软萌模板。';
+      if (st === 'cooling') return '你们正在冷战/闹矛盾，气氛有点僵，说话会收着一点。';
+      if (st === 'ex') return '你们已经分手了，现在是前任关系，别再自动用恋人的方式相处。';
+      if (st === 'ambiguous' || st === 'crush') return '你们之间有些说不清的气氛，还没正式确认关系。';
+      if (nm === (state.char && state.char.name)) return (charRomanceOn() ? STAGE_TONE : STAGE_TONE_PLAIN)[relStage()] || '';
+      const c = (state.contacts || []).find(x => x && x.name === nm);
+      if (c) return CONTACT_TONE[contactTier(r.bond)] || '';
+      return '';
+    } catch (e) { return ''; }
   }
-  function stageTone() { try { return (charRomanceOn() ? STAGE_TONE : STAGE_TONE_PLAIN)[relStage()] || ''; } catch (e) { return ''; } }
+  function stageTone() { return relationshipShortTone(state.char && state.char.name); }
   const STAGE_TONE = [
     '你们刚加上微信，还不熟。你对他有点好奇但很有分寸：不打听私事、不撒娇、不说想你，说话客气，回得也不快。',
     '你们聊过几次，慢慢熟了。你开始主动说自己的事（画稿、吃什么、天气），会用语气词，偶尔开个小玩笑，但还是不太敢太直接。',
@@ -4287,15 +4938,159 @@
     freelance: ['稿子赶不完', '在谈一个新的单子', '想换个安静点的地方工作', '作息有点乱', '在整理作品集', '在等尾款'],
     other: []
   };
+  function npcWorldStyleKey(name) {
+    try {
+      if (!isCustomWorld(state)) return 'modern';
+      if (mhaWorldActive()) {
+        if (name) return (typeof npcPhoneStyleOf === 'function' ? npcPhoneStyleOf(name) : 'mha') || 'japanese';
+        return 'mha';
+      }
+      const s = worldStyle();
+      return (s === 'ancient' || s === 'fantasy' || s === 'scifi' || s === 'japanese') ? s : 'modern';
+    } catch (e) { return 'modern'; }
+  }
+  function isMhaStudentName(name) {
+    try {
+      if (!mhaVoiceOf(name) && MHA_1A_ROSTER.indexOf(name) < 0) return false;
+      if (MHA_1A_ROSTER.indexOf(name) >= 0) return true;
+      const c = (state.contacts || []).find(x => x.name === name);
+      const per = name === (state.char && state.char.name) ? String(state.char.persona || '') : (c ? [c.relation, c.persona, c.note].filter(Boolean).join(' ') : '');
+      if (/老师|教师|校长|护士|职业英雄|欧尔麦特|相泽|麦克|午夜|恢复女郎|格兰特里诺/.test(per + ' ' + name)) return false;
+      return /雄英|英雄科|学生|高中|1年A班/.test(per);
+    } catch (e) { return false; }
+  }
+  const NPC_INTENT_STYLE = {
+    ancient: ['在攒钱想添件冬衣', '这几天没睡踏实', '在琢磨要不要去邻城走一趟', '想找个人去茶肆听书', '在整理旧书', '在准备书院的月课', '想学做一道新点心', '打算把院子收拾一遍', '在挑一支新笔', '想养一盆兰草', '有点想出去走走', '在补一段旧曲谱', '最近开始早睡', '想给家里添一盆炭火'],
+    fantasy: ['在攒钱买一瓶药水', '在准备公会考核', '在打听一条旧传闻', '在整理行囊', '想找个人去集市逛逛', '在练一种新术式', '在修一件旧法器', '想学做一道炖菜', '打算把房间收拾一遍', '有点想去城外看看', '在接一个委托', '最近总梦见一片旧森林'],
+    scifi: ['在攒信用点换配件', '在等一趟补给船', '在整理站内记录', '在检查维生装置', '想找个人去观景台坐坐', '在调整作业日程', '在补一份旧数据', '最近开始早睡', '在检修一台旧终端', '在打听下一班航线的消息'],
+    japanese: ['在准备随堂测验', '在整理社团的事', '想找个人去吃拉面', '在攒钱买新耳机', '最近睡眠不太好', '周末想去街上逛逛', '在帮忙准备文化祭', '在补假期作业', '想去看一场新上映的电影', '在挑新的文具'],
+    mha: ['在准备下一次实战训练', '在琢磨怎么把个性用得更稳', '想找时间去训练场加练', '在整理英雄分析笔记', '在攒钱买新的训练装备', '在准备小测验', '最近想早点睡但总拖到很晚', '在打听下次训练课的内容', '想把护具再调一下', '在整理宿舍和教室的东西']
+  };
+  const NPC_SCHEDULE_STYLE = {
+    ancient: ['上午在书院听课', '下午要抄书', '晚上在灯下温书', '上午要去铺子里帮忙', '下午掌柜交代了活', '今天要去集市采买', '下午约了人去茶肆', '今天没什么特别安排', '傍晚要回家帮忙做饭', '要去邻街送一趟东西'],
+    fantasy: ['上午去公会接委托', '下午要出城采药', '今天要去集市补给', '上午在工坊帮忙', '下午约了人练手', '晚上去小馆打听消息', '要整理行囊准备出发', '今天没什么特别安排', '要去神殿送东西', '下午帮人修一件旧物'],
+    scifi: ['上午要做例行检修', '下午轮值', '今天要去补给站取货', '上午在终端前整理数据', '下午有作业要交', '要去观景台透气', '晚上有一班短途航行', '今天没什么特别安排', '下午帮人修一下旧设备'],
+    japanese: ['上午有课', '下午要参加社团', '晚上要写作业', '今天要去便利店打工', '下午约了朋友', '要准备随堂测验', '今天没什么特别安排', '放学后要值日', '要去图书馆查资料', '晚上约了人一起吃饭'],
+    mha: ['上午有英雄科课程', '下午是实战训练课', '放学后要自主训练', '今天要整理训练笔记', '上午普通科目，下午训练', '今天有模拟训练', '要去训练场加练', '今天没什么特别安排', '晚上要和同学复盘训练', '下午有救援训练']
+  };
+  function npcActivityLabelForStyle(rk, label, sk) {
+    const map = {
+      ancient: { sleep: '睡觉', breakfast: '吃早饭', drawing: '做手边的事', lunch: '吃午饭 / 小憩', work: '处理手边的事', dinner: '吃晚饭', free: '灯下闲坐', wash: '准备歇下' },
+      fantasy: { sleep: '睡觉', breakfast: '吃早饭', drawing: '做手边的事', lunch: '吃午饭 / 歇脚', work: '处理手边的事', dinner: '吃晚饭', free: '在窗边发呆', wash: '准备歇下' },
+      scifi: { sleep: '睡觉', breakfast: '吃早饭', drawing: '处理手边的事', lunch: '吃午饭 / 小憩', work: '处理手边的事', dinner: '吃晚饭', free: '在舱室里歇着', wash: '准备休息' },
+      japanese: { sleep: '睡觉', breakfast: '吃早饭', drawing: '做手边的事', lunch: '吃午饭 / 午休', work: '处理手边的事', dinner: '吃晚饭', free: '自由时间', wash: '准备睡觉' },
+      mha: { sleep: '睡觉', breakfast: '吃早饭', drawing: '上课 / 校内事务', lunch: '午休 / 吃午饭', work: '训练课 / 校内事务', dinner: '吃晚饭', free: '自由时间', wash: '准备睡觉' }
+    };
+    return (map[sk] && map[sk][rk]) || label;
+  }
+  const NPC_ACTIVITY_STYLE = {
+    ancient: {
+      student: h => h < 8 ? '晨起 / 吃早饭' : h < 12 ? '在书院听课' : h < 14 ? '吃午饭 / 小憩' : h < 18 ? '在书院读书' : h < 20 ? '吃晚饭' : h < 23 ? '灯下抄书 / 温习' : '准备歇下',
+      elder: h => h < 8 ? '吃早饭' : h < 11 ? '洒扫院子 / 做家务' : h < 14 ? '做午饭' : h < 17 ? '院中歇息 / 做针线' : h < 20 ? '做晚饭' : h < 23 ? '灯下闲坐' : '准备歇下',
+      worker: h => h < 8 ? '吃早饭 / 出门' : h < 12 ? '在铺子里忙' : h < 14 ? '吃午饭 / 午休' : h < 18 ? '在铺子里忙' : h < 20 ? '收工吃晚饭' : h < 23 ? '在家歇息' : '准备歇下',
+      freelance: h => h < 9 ? '吃早饭' : h < 12 ? '在案前赶工' : h < 14 ? '吃午饭' : h < 18 ? '在案前做活' : h < 20 ? '吃晚饭' : h < 23 ? '灯下歇息' : '准备歇下'
+    },
+    fantasy: {
+      student: h => h < 8 ? '晨起 / 吃早饭' : h < 12 ? '在学堂听课' : h < 14 ? '吃午饭 / 小憩' : h < 18 ? '在练术式 / 看书' : h < 20 ? '吃晚饭' : h < 23 ? '整理笔记 / 值日' : '准备歇下',
+      elder: h => h < 8 ? '吃早饭' : h < 11 ? '打理院子 / 晒药草' : h < 14 ? '做午饭' : h < 17 ? '在廊下歇息' : h < 20 ? '做晚饭' : h < 23 ? '炉边闲坐' : '准备歇下',
+      worker: h => h < 8 ? '吃早饭 / 出门' : h < 12 ? '在工坊 / 铺子里忙' : h < 14 ? '吃午饭 / 午休' : h < 18 ? '在店里招呼客人' : h < 20 ? '收工吃晚饭' : h < 23 ? '在家歇息' : '准备歇下',
+      freelance: h => h < 9 ? '吃早饭' : h < 12 ? '在房内赶工' : h < 14 ? '吃午饭' : h < 18 ? '接委托 / 做手作' : h < 20 ? '吃晚饭' : h < 23 ? '在灯下歇息' : '准备歇下'
+    },
+    scifi: {
+      student: h => h < 8 ? '起床 / 吃早饭' : h < 12 ? '在教室上课' : h < 14 ? '吃午饭 / 午休' : h < 18 ? '在训练室 / 自习' : h < 20 ? '吃晚饭' : h < 23 ? '整理作业 / 检查设备' : '准备休息',
+      elder: h => h < 8 ? '吃早饭' : h < 11 ? '整理内务 / 养花' : h < 14 ? '做午饭' : h < 17 ? '在观景窗边休息' : h < 20 ? '做晚饭' : h < 23 ? '听旧广播' : '准备休息',
+      worker: h => h < 8 ? '吃早饭 / 去值班' : h < 12 ? '值班 / 检修设备' : h < 14 ? '吃午饭 / 午休' : h < 18 ? '值班 / 处理事务' : h < 20 ? '下班吃晚饭' : h < 23 ? '在舱室休息' : '准备休息',
+      freelance: h => h < 9 ? '吃早饭' : h < 12 ? '在终端前赶工' : h < 14 ? '吃午饭' : h < 18 ? '处理委托 / 调试设备' : h < 20 ? '吃晚饭' : h < 23 ? '放松休息' : '准备休息'
+    },
+    japanese: {
+      student: h => h < 8 ? '起床 / 吃早饭' : h < 12 ? '在学校上课' : h < 14 ? '午休 / 吃午饭' : h < 18 ? '上课 / 社团活动' : h < 20 ? '吃晚饭' : h < 23 ? '写作业 / 在家休息' : '准备睡觉',
+      elder: h => h < 8 ? '吃早饭' : h < 11 ? '做家务 / 买东西' : h < 14 ? '做午饭' : h < 17 ? '看电视 / 午休' : h < 20 ? '做晚饭' : h < 23 ? '在家休息' : '准备睡觉',
+      worker: h => h < 8 ? '吃早饭 / 通勤' : h < 12 ? '上班' : h < 14 ? '午休 / 吃午饭' : h < 18 ? '上班' : h < 20 ? '下班吃晚饭' : h < 23 ? '在家休息' : '准备睡觉',
+      freelance: h => h < 9 ? '吃早饭' : h < 12 ? '在家工作' : h < 14 ? '吃午饭' : h < 18 ? '在家工作' : h < 20 ? '吃晚饭' : h < 23 ? '放松休息' : '准备睡觉'
+    },
+    mha: {
+      student: h => h < 8 ? '起床 / 吃早饭' : h < 12 ? '在雄英上课' : h < 14 ? '午休 / 吃午饭' : h < 18 ? '上课 / 训练课' : h < 20 ? '吃晚饭 / 回宿舍' : h < 23 ? '写作业 / 自主训练' : '准备睡觉',
+      worker: h => h < 8 ? '吃早饭' : h < 12 ? '在校内 / 事务所忙' : h < 14 ? '午休 / 吃午饭' : h < 18 ? '上课 / 处理校内事务' : h < 20 ? '吃晚饭' : h < 23 ? '在家休息' : '准备睡觉',
+      elder: h => h < 8 ? '吃早饭' : h < 12 ? '在校园附近散步' : h < 14 ? '吃午饭' : h < 18 ? '在休息室歇着' : h < 20 ? '吃晚饭' : h < 23 ? '在家休息' : '准备睡觉'
+    }
+  };
+  const NPC_SLEEP_STYLE = {
+    ancient: ['已经熄灯躺下了，帐子放了下来', '睡下了，呼吸慢慢匀下来', '已经歇下，屋里只留了一点月光'],
+    fantasy: ['已经熄灯躺下了，窗缝里透进一点月光', '睡下了，呼吸慢慢匀下来', '已经歇下，炉火只剩一点余温'],
+    scifi: ['已经关灯躺下了，舱内指示灯调暗了', '睡下了，呼吸慢慢匀下来', '已经歇下，终端屏幕也暗了'],
+    japanese: ['已经关灯躺下了，手机放在枕边', '睡下了，呼吸慢慢匀下来', '已经钻进被窝，眼睛闭上了'],
+    mha: ['已经关灯躺下了，手机放在床头', '睡下了，呼吸慢慢匀下来', '已经钻进被窝，眼睛闭上了']
+  };
+  const NPC_STATUS_POOL_STYLE = {
+    ancient: {
+      art: ['案上铺着半张纸，笔搁在砚边', '刚研好墨，正对着画稿看了一会儿', '把调好的颜色一样样摆回碟里', '窗边光线正好，笔还没落下'],
+      work: ['刚把手头的账理完，正靠着窗边歇口气', '手里的活刚收尾，端茶喝了一口', '刚把桌上的东西归置好', '门口刚有人来过，现在安静下来了'],
+      study: ['书页摊在案上，正压着书签', '刚把今天抄的书收好', '窗边的灯还亮着，书翻到一半', '刚放下笔，正揉着发酸的手腕'],
+      food: ['灶上还温着一壶水', '刚把柜台擦干净，碗碟倒扣在架子上', '店里刚安静下来，把桌椅摆正', '刚清点完剩下的原料'],
+      shop: ['刚把货架理齐，正站在门口透口气', '柜台上的账本刚合上', '刚补完一批货，筐子收在门后', '刚送走一位熟客，正把零钱放回抽屉'],
+      elder: ['院里的衣裳收了，正慢慢叠好', '刚把菜洗好放在篮子里', '手边的茶还温着，坐在窗边晒太阳', '刚散完步回来，正换鞋'],
+      home: ['桌上的书翻到一半，正压着书签', '刚把房间收拾出一块空地，坐下来歇一下', '窗开着一点，风把帘子吹起一角', '刚洗完手，正擦着指尖的水']
+    },
+    fantasy: {
+      art: ['案上摊着半卷羊皮纸，墨还没干', '刚把画具收进木盒，指尖沾了一点颜料', '窗台的光落在卷轴上，正对着线条看', '把调好的颜色摆回架子上'],
+      work: ['刚把手头的活收尾，正靠着门框歇口气', '柜台上还摊着账本，刚合上', '刚把工具一样样挂回墙上', '炉火刚添过柴，屋里暖了一点'],
+      study: ['书页摊在案上，旁边压着一支羽毛笔', '刚把今天记的笔记合上', '窗边的灯亮着，书翻到一半', '刚放下笔，正按了按发酸的手腕'],
+      food: ['灶上炖着东西，热气从锅边冒出来', '刚把柜台擦干净，杯子倒扣在架子上', '店里刚安静下来，把桌椅摆正', '刚清点完剩下的原料'],
+      shop: ['刚把货架理齐，正站在门口透口气', '柜台上的账本刚合上', '刚补完一批货，木箱收在门后', '刚送走一位熟客，正把零钱放回抽屉'],
+      elder: ['院里的药草收了，正慢慢摊开晾好', '刚把菜洗好放在篮子里', '手边的茶还温着，坐在廊下晒太阳', '刚散完步回来，正换鞋'],
+      home: ['窗台上的灯亮着，杯子还温着', '刚把房间收拾出一块空地，坐下来歇一下', '窗开着一点，风把帘子吹起一角', '刚洗完手，正擦着指尖的水']
+    },
+    scifi: {
+      art: ['光屏上铺着半张线稿，笔停在边上', '刚把画具收回盒里，指尖沾了点颜料', '终端的光落在桌面上，正对着图看', '把调好的色板存好，靠回椅背'],
+      work: ['刚把手头的数据整理完，正靠着椅背歇口气', '终端还亮着，手边放着一杯温水', '刚把工具归位，坐下看一眼时间', '值班台刚安静下来，窗外没什么动静'],
+      study: ['课本摊在桌上，屏幕还亮着', '刚把今天的笔记保存好', '窗边的灯亮着，书翻到一半', '刚放下笔，正活动发酸的手腕'],
+      food: ['灶上还温着一壶水', '刚把台面擦干净，杯子倒扣在架上', '店里刚安静下来，把椅子摆正', '刚清点完剩下的原料'],
+      shop: ['刚把货架理齐，正站在门口透口气', '柜台上的账本刚合上', '刚补完一批货，箱子收在门后', '刚送走一位熟客，正把零钱放回抽屉'],
+      elder: ['窗台上的绿植刚浇过，叶子上还挂着水', '刚把菜洗好放在台面上', '手边的茶还温着，坐在观景窗边晒太阳', '刚散完步回来，正换鞋'],
+      home: ['光屏还亮着，杯子里的水剩一半', '刚把房间收拾出一块空地，坐下来歇一下', '窗外的光落在桌面上，风从通风口轻轻吹过', '刚洗完手，正擦着指尖的水']
+    },
+    japanese: {
+      art: ['画具摊在桌上，笔还没收', '刚把草稿收进文件夹', '窗边光线正好，正对着画看', '把调色盘擦干净，靠回椅背'],
+      work: ['刚把手头的事收尾，端着水喝了一口', '桌面刚整理好，坐下歇一会儿', '刚回完几条消息，手还搭在键盘边', '窗外天色变了，起身看一眼'],
+      study: ['课本摊在桌上，笔记本写到一半', '刚把笔袋合上', '教室的窗开着，风把书页吹动', '刚把昨天的错题看了一遍'],
+      food: ['刚把台面擦完，杯子倒扣在架子上', '店里刚安静下来，把椅子摆正', '刚清点完剩下的原料', '水壶刚烧开，热气冒出来'],
+      shop: ['刚把货架理齐，站在门口透口气', '收银台边的零钱理好了', '刚补完货，纸箱收在门后', '刚送走一位客人，正把东西归位'],
+      elder: ['阳台的衣服收了，正慢慢叠好', '刚把菜洗好放在篮子里', '电视开着，声音不大，靠着沙发歇脚', '刚散完步回来，正换鞋'],
+      home: ['房间刚收拾过，空气清爽了一点', '桌上的书翻到一半，压着书签', '窗开着一点，风把窗帘吹起一角', '刚洗完手，正擦着指尖的水']
+    },
+    mha: {
+      study: ['课本摊在桌上，英雄分析本还翻开着', '刚训练完，正坐在场边缓一口气', '刚把训练服换下来，水还没喝完', '教室里刚安静下来，笔记写到一半', '刚把训练记录写完，笔搁在桌角', '正把护具一件件收进包里', '刚从训练场回来，头发还带着汗', '课桌边放着水杯，正活动发酸的手腕'],
+      work: ['刚把手边的事收尾，正靠着桌边歇口气', '刚巡查完一圈，回到休息室坐下', '桌上摊着文件，手里端着茶', '刚处理完一件事，看了眼时间'],
+      home: ['刚从外面回来，正把外套挂好', '房间刚收拾过，坐下歇一会儿', '窗开着一点，风吹进来', '刚洗完手，正擦着指尖的水']
+    }
+  };
+  const MHA_STATUS_DEFAULT = ['课本摊在桌上，笔记写到一半', '刚结束训练，正坐在场边缓一口气', '走廊里刚安静下来，正靠着窗歇脚', '水杯刚拧开，手边摊着英雄分析本'];
+  const NPC_WIDGET_LINE_STYLE = {
+    ancient: ['今天的日头正好', '先把案上的事做完', '茶还温着，不着急', '等会儿去院中走走'],
+    fantasy: ['先把手里的事做完', '窗边的光正好', '等会儿去街上看看', '今天也慢慢来'],
+    scifi: ['终端还亮着，先把这页看完', '今天的系统提示很少', '等会儿去观景台透口气', '先把手里的事收个尾'],
+    japanese: ['今天按自己的节奏来', '等会儿去便利店买点东西', '先把这页书看完', '天气看起来还不错'],
+    japaneseElder: ['家里安安静静的，慢慢来', '等会儿出去走两圈', '今天天气还不错', '先把茶泡上'],
+    mha: ['今天也 Plus Ultra', '先把训练计划做完', '等会儿还要去训练场', '别磨蹭，先动起来']
+  };
+  const MHA_WIDGET_STAFF = ['校内巡视完了，终于能坐一会儿', '下午还有教职员会议', '办公桌刚整理过', '今天校内还算安静'];
+  const MHA_WIDGET_CHAR = {
+    '爆豪胜己': ['训练场刚清完，手还有点热', '护手得再调一遍', '今天手感还行', '别磨蹭'],
+    '绿谷出久': ['训练笔记还差一页', '今天也要加油', '刚整理完英雄分析本', '等会儿去训练场'],
+    '轰焦冻': ['左半边的霜还没化开', '想吃荞麦面了', '今天还算安静', '训练记录写完了'],
+    '切岛锐儿郎': ['今天也想练得更硬派', '头发得重新弄一下', '训练不能偷懒', '男子汉就要坚持']
+  };
   function npcTraitClass(name) {
     try {
       const isChar = name === state.char.name;
       const c = (state.contacts || []).find(x => x.name === name);
-      const t = (isChar ? String(state.char.persona || '') : (c ? [c.relation, c.persona, c.note].filter(Boolean).join(' ') : '')) + ' ' + (c ? String(c.relation || '') : '');
-      if (/高中|大学|学生|同学|少年|雄英/.test(t)) return 'student';
-      if (/妈妈|母亲|爸爸|父亲|阿姨|叔叔|奶奶|爷爷|长辈|房东/.test(t)) return 'elder';
-      if (/上班|职员|同事|白领|打工|老板|社畜/.test(t)) return 'worker';
-      if (/自由|接稿|画师|插画|设计|作家|独立/.test(t)) return 'freelance';
+      const t = [name, (isChar ? String(state.char.persona || '') : (c ? [c.relation, c.persona, c.note, c.desc].filter(Boolean).join(' ') : '')), (c ? String(c.relation || '') : '')].filter(Boolean).join(' ');
+      try { if (isMhaStudentName(name)) return 'student'; if (mhaVoiceOf(name) && mhaWorldActive()) return 'worker'; } catch (e) {}
+      if (/老师|教师|班主任|校长|护士|职业英雄|医生|郎中|先生(?![留])/.test(t) && !/学生|同学|学徒|读书/.test(t)) return 'worker';
+      if (/高中|大学|学生|同学|少年|雄英|书院|学堂|私塾|读书|学徒|上课/.test(t)) return 'student';
+      if (/妈妈|母亲|爸爸|父亲|阿姨|叔叔|奶奶|爷爷|祖母|祖父|长辈|房东/.test(t)) return 'elder';
+      if (/上班|职员|同事|白领|打工|老板|社畜|掌柜|伙计|跑堂|茶肆|铺子|绣坊|站员/.test(t)) return 'worker';
+      if (/自由|接稿|画师|插画|设计|作家|独立|画匠|绘师|绣娘|手艺人|匠人|佣兵|冒险者/.test(t)) return 'freelance';
       return 'other';
     } catch (e) { return 'other'; }
   }
@@ -4313,12 +5108,16 @@
         return n.intent;
       }
       const dk = dayKey(state.clock);
-      if (!n.intent || !n.intentUntil || Number(n.intentUntil) < state.clock) {
+      const _sk = npcWorldStyleKey(name);
+      const _stylePool = (_sk !== 'modern' && NPC_INTENT_STYLE[_sk]) ? NPC_INTENT_STYLE[_sk] : null;
+      if (!n.intent || !n.intentUntil || Number(n.intentUntil) < state.clock || n.intentV !== 3 || n.intentWorld !== _sk) {
         const cls = npcTraitClass(name);
-        let _base = NPC_INTENT_POOL.slice();
-        if (cls === 'elder') _base = _base.filter(x => !/换工作|换专业|考试|作品|减肥/.test(x));
-        if (cls === 'student') _base = _base.filter(x => !/换工作|换专业/.test(x));
-        const cands = _base.concat(NPC_INTENT_BY_CLASS[cls] || []);
+        let _base = _stylePool ? _stylePool.slice() : NPC_INTENT_POOL.slice();
+        if (!_stylePool) {
+          if (cls === 'elder') _base = _base.filter(x => !/换工作|换专业|考试|作品|减肥/.test(x));
+          if (cls === 'student') _base = _base.filter(x => !/换工作|换专业/.test(x));
+        }
+        const cands = _stylePool ? _base : _base.concat(NPC_INTENT_BY_CLASS[cls] || []);
         const used = {};
         try { Object.keys(state.npcs || {}).forEach(k => { const o = state.npcs[k]; if (k !== name && o && o.intentDay === dk && o.intent) used[o.intent] = 1; }); } catch (e) {}
         let h = fanHash(String(name) + dk) % cands.length;
@@ -4326,6 +5125,8 @@
         for (let i2 = 0; i2 < cands.length; i2++) { const c2 = cands[(h + i2) % cands.length]; if (!used[c2]) { picked = c2; break; } }
         n.intent = picked || cands[h];
         n.intentDay = dk;
+        n.intentV = 3;
+        n.intentWorld = _sk;
         const days = 2 + (fanHash('dur:' + name + dk) % 4);
         n.intentUntil = state.clock + days * 86400000;
       }
@@ -4414,19 +5215,26 @@
   function npcScheduleOf(name) {
     try {
       const n = npcEnsure(name); const dk = dayKey(state.clock);
-      if (n.schDay !== dk || !n.schedule || n.schV !== 2) {
+      const _sk = npcWorldStyleKey(name);
+      if (n.schDay !== dk || !n.schedule || n.schV !== 3 || n.schWorld !== _sk) {
         const cls = npcTraitClass(name);
-        const cands = NPC_SCHEDULE_POOL.concat(NPC_SCHEDULE_BY_CLASS[cls] || []);
+        let _sp = NPC_SCHEDULE_STYLE[_sk];
+        if (_sk === 'mha' && !isMhaStudentName(name)) _sp = ['上午去校内巡查', '下午有教职员会议', '今天要处理校内事务', '下午有训练课要盯', '今晚要整理校务记录', '今天没什么特别安排'];
+        if (_sp && (_sk === 'ancient' || _sk === 'fantasy' || _sk === 'scifi' || _sk === 'japanese') && cls !== 'student') {
+          const _f = _sp.filter(x => !/作业|温书|随堂测验|放学|图书馆|书院听课|背书|笔记|社团|课堂/.test(x));
+          if (_f.length) _sp = _f;
+        }
+        const cands = _sp ? _sp.slice() : NPC_SCHEDULE_POOL.concat(NPC_SCHEDULE_BY_CLASS[cls] || []);
         const used = {};
         try { Object.keys(state.npcs || {}).forEach(k => { const o = state.npcs[k]; if (k !== name && o && o.schDay === dk && o.schedule) used[o.schedule] = 1; }); } catch (e) {}
         let h = fanHash('sch:' + name + dk) % cands.length, picked = '';
         for (let i2 = 0; i2 < cands.length; i2++) { const c2 = cands[(h + i2) % cands.length]; if (!used[c2]) { picked = c2; break; } }
-        n.schDay = dk; n.schedule = picked || cands[h]; n.schV = 2;
+        n.schDay = dk; n.schedule = picked || cands[h]; n.schV = 3; n.schWorld = _sk;
       }
       return n.schedule || '';
     } catch (e) { return ''; }
   }
-  function npcBusyNow(name) { try { return /面试|开会|上课|加班|医院|出差|满课|实验课/.test(npcScheduleOf(name)); } catch (e) { return false; } }
+  function npcBusyNow(name) { try { return /面试|开会|上课|加班|医院|出差|满课|实验课|听课|授课|守店|坐堂|出诊|训练课|模拟训练|值日|公会任务/.test(npcScheduleOf(name)); } catch (e) { return false; } }
   function npcStatePrompt(name) {
     try { const it = npcIntentOf(name); return it ? `你最近心里装着的事：${it}（合适才自然带到，别硬说）。` : ''; } catch (e) { return ''; }
   }
@@ -4444,11 +5252,23 @@
   }
   function npcActivityOf(name) {
     try {
-      if (name === state.char.name) return getRoutine(state.clock).label;
+      const _sk = npcWorldStyleKey(name);
+      if (name === state.char.name) {
+        const _r = getRoutine(state.clock);
+        return _sk === 'modern' ? _r.label : npcActivityLabelForStyle(_r.key, _r.label, _sk);
+      }
       const c = (state.contacts || []).find(x => x.name === name);
       const h = new Date(state.clock).getHours();
       if (c && !contactAwake(c, h)) return '睡觉';
       const cls = npcTraitClass(name);
+      if (_sk !== 'modern' && NPC_ACTIVITY_STYLE[_sk]) {
+        const tbl = NPC_ACTIVITY_STYLE[_sk];
+        let key = cls;
+        if (_sk === 'mha') key = isMhaStudentName(name) ? 'student' : (cls === 'elder' ? 'elder' : 'worker');
+        else if (cls === 'other') key = 'worker';
+        if (tbl[key]) return tbl[key](h);
+        if (tbl.student) return tbl.student(h);
+      }
       const table = {
         student: h < 8 ? '吃早餐' : h < 12 ? '上课' : h < 14 ? '食堂吃午饭' : h < 18 ? '上课' : h < 20 ? '吃晚饭' : h < 23 ? '写作业 / 在宿舍' : '准备睡觉',
         elder: h < 8 ? '吃早饭' : h < 11 ? '买菜 / 做家务' : h < 14 ? '做午饭' : h < 17 ? '看电视 / 午休' : h < 20 ? '做晚饭' : h < 23 ? '看电视 / 散步' : '准备睡觉',
@@ -4559,15 +5379,23 @@
     try {
       const label = String(npcActivityOf(name) || '');
       const h = new Date(state.clock).getHours(), slot = npcDaySlot(state.clock);
+      const _sk = npcWorldStyleKey(name);
       let pool = null;
-      if (/睡觉/.test(label)) pool = NPC_STATUS_SLEEP;
-      if (!pool && NPC_STATUS_MHA[name]) pool = NPC_STATUS_MHA[name];
-      if (!pool) {
-        let cat = 'home';
-        try { cat = (npcPhoneProfile(name).cat) || 'home'; } catch (e) {}
-        pool = NPC_STATUS_POOL[cat] || NPC_STATUS_POOL.home;
+      let cat = 'home';
+      try { cat = (npcPhoneProfile(name).cat) || 'home'; } catch (e) {}
+      if (/睡觉/.test(label)) pool = NPC_SLEEP_STYLE[_sk] || NPC_STATUS_SLEEP;
+      if (!pool && _sk === 'mha' && NPC_STATUS_MHA[name]) pool = NPC_STATUS_MHA[name];
+      if (!pool && _sk === 'mha') {
+        if (isMhaStudentName(name) || mhaVoiceOf(name)) pool = (NPC_STATUS_POOL_STYLE.mha[cat] || NPC_STATUS_POOL_STYLE.mha.study);
+        else if (cat === 'study' && (mhaWorldActive() || npcPhoneMhaHints(name))) pool = MHA_STATUS_DEFAULT;
+        else pool = NPC_STATUS_POOL_STYLE.japanese[cat] || NPC_STATUS_POOL_STYLE.japanese.home;
       }
-      if (!pool || !pool.length) pool = NPC_STATUS_POOL.home;
+      if (!pool && _sk !== 'modern' && NPC_STATUS_POOL_STYLE[_sk]) {
+        const st = NPC_STATUS_POOL_STYLE[_sk];
+        pool = st[cat] || st.home || st.study || st.work;
+      }
+      if (!pool) pool = NPC_STATUS_POOL[cat] || NPC_STATUS_POOL.home;
+      if (!pool || !pool.length) pool = (NPC_STATUS_POOL_STYLE[_sk] && NPC_STATUS_POOL_STYLE[_sk].home) || NPC_STATUS_POOL.home;
       const seed = Math.abs(fanHash('npcstatus:' + name + ':' + dayKey(state.clock) + ':' + slot + ':' + label));
       const box = state.npcStatus && state.npcStatus[name];
       let out = pool[seed % pool.length];
@@ -4579,7 +5407,14 @@
     try {
       let cat = 'home';
       try { cat = (npcPhoneProfile(name).cat) || 'home'; } catch (e) {}
-      const pool = NPC_WIDGET_LINE_POOL[cat] || NPC_WIDGET_LINE_POOL.home;
+      const _sk = npcWorldStyleKey(name);
+      const isMhaP = (function () { try { return mhaVoiceOf(name) || npcPhoneMhaHints(name); } catch (e) { return false; } })();
+      let pool = null;
+      if (_sk === 'mha' && isMhaP) pool = MHA_WIDGET_CHAR[name] || (isMhaStudentName(name) ? NPC_WIDGET_LINE_STYLE.mha : MHA_WIDGET_STAFF);
+      else if (_sk === 'mha') pool = NPC_WIDGET_LINE_STYLE.japanese;
+      else if (_sk === 'japanese' && cat === 'elder') pool = NPC_WIDGET_LINE_STYLE.japaneseElder;
+      else if (_sk !== 'modern' && NPC_WIDGET_LINE_STYLE[_sk]) pool = NPC_WIDGET_LINE_STYLE[_sk];
+      if (!pool) pool = NPC_WIDGET_LINE_POOL[cat] || NPC_WIDGET_LINE_POOL.home;
       const d = new Date(state.clock);
       return pool[Math.abs(fanHash('npcwidget:' + name + ':' + dayKey(state.clock) + ':' + npcDaySlot(state.clock))) % pool.length];
     } catch (e) { return '先把手边的事做完，再想别的'; }
@@ -4642,6 +5477,7 @@
     const h = new Date(state.clock).getHours();
     let cat = 'home';
     try { cat = (npcPhoneProfile(name).cat) || 'home'; } catch (e) {}
+    const _custWorld = (function () { try { return isCustomWorld(state); } catch (e) { return false; } })();
     const out = [];
     const _mvSp = (function () { try { if (!mhaVoiceOf(name)) return null; if (loreVoiceOverrideOf(name, name)) return null; return mhaSpeakPoolOf(name, kind); } catch (e) { return null; } })();
     if (_mvSp) {
@@ -4659,14 +5495,15 @@
     if (kind === 'busy_excuse' || kind === 'missed_message' || kind === 'busy_reply') {
       NPC_SPEAK_BUSY_PLAIN.forEach(x => out.push(x));
     } else if (kind === 'missed_call') {
-      addCat(NPC_SPEAK_CAT);
+      if (!_custWorld) addCat(NPC_SPEAK_CAT);
       out.push('刚才手上不方便接，现在回你。', '手机静音了没听见，怎么了？', '刚腾出手就看见未接来电了。');
       if (personaKind && NPC_SPEAK_PERSONA[personaKind]) NPC_SPEAK_PERSONA[personaKind].forEach(x => out.push(x));
     } else if (kind === 'away') {
       out.push('在外面办点事，回去再慢慢跟你说。', '现在不太方便看手机，等我回去回你。', '人还在外头，手边没腾出来。');
       if (personaKind && NPC_SPEAK_PERSONA[personaKind]) NPC_SPEAK_PERSONA[personaKind].forEach(x => out.push(x));
     } else if (kind === 'in_busy') {
-      addCat(NPC_SPEAK_CAT);
+      if (!_custWorld) addCat(NPC_SPEAK_CAT);
+      else out.push('手边的事刚收尾，现在能回你。', '刚停下来，怎么了？');
       out.push('手边还有一点收尾，等会儿好好跟你说。', '刚好停下手，能回你两句。');
       if (personaKind && NPC_SPEAK_PERSONA[personaKind]) NPC_SPEAK_PERSONA[personaKind].forEach(x => out.push(x));
     } else if (kind === 'plain_away') {
@@ -4685,7 +5522,8 @@
       else if (h < 9) out.push('早呀，刚醒没多久。');
     } else if (kind === 'ambient') {
       if (personaKind && NPC_SPEAK_PERSONA[personaKind]) NPC_SPEAK_PERSONA[personaKind].forEach(x => out.push(x));
-      addCat(NPC_SPEAK_CAT);
+      if (!_custWorld) addCat(NPC_SPEAK_CAT);
+      else out.push('手边的事刚忙完，正歇一会儿。', '刚停下来，喘口气。');
     } else if (kind === 'ack') {
       out.push('嗯嗯，我在听。', '然后呢？', '好呀。', '我记下了。', '原来是这样。', '你接着说。');
       if (personaKind && NPC_SPEAK_PERSONA[personaKind]) out.push(NPC_SPEAK_PERSONA[personaKind][0]);
@@ -4705,7 +5543,8 @@
   function npcSpeakLine(name, kind, fallback, opts) {
     try {
       const pool = npcSpeakCandidates(name, kind, opts);
-      const flat = (fallback || []).filter(x => x && !/刚才在忙|刚在忙|忙完才看到|在忙自己的事|忙手上的活/.test(x));
+      let flat = (fallback || []).filter(x => x && !/刚才在忙|刚在忙|忙完才看到|在忙自己的事|忙手上的活/.test(x));
+      try { if (pool.length && mhaVoiceOf(name) && !mhaSoftAllowed(name)) flat = []; } catch (e) {}
       const cands = pool.length ? pool.slice() : [];
       flat.forEach(x => { if (cands.indexOf(x) < 0) cands.push(x); });
       if (!cands.length) cands.push('嗯，我在。');
@@ -4758,6 +5597,8 @@
         ctx.intent ? '最近心里装着的事：' + ctx.intent + '。' : '',
         ctx.schedule ? '今天要做的事：' + ctx.schedule + '。' : '',
         ctx.knowsText ? '平台账号认知：' + ctx.knowsText : '',
+        (function () { try { return '你和玩家目前的关系：' + romancePromptFact(PLAYER_REL_ID, name); } catch (e) { return ''; } })(),
+        (function () { try { return relationshipPartnerFact(name); } catch (e) { return ''; } })(),
         ctx.relBrief ? '你身边的关系与记忆：' + ctx.relBrief : '',
         ctx.memories.length ? '你记得：' + ctx.memories.join('；') : '',
         ctx.heard.length ? '你听说：' + ctx.heard.join('；') : '',
@@ -6065,10 +6906,10 @@
           `角色设定：${state.char.persona}`,
           (function () { try { return mhaVoicePrompt(state.char.name); } catch (e) { return ''; } })(),
           `玩家：${state.player.name}，${state.player.identity || ''}`,
-          `关系：${STAGE_TONE_PLAIN[relStage()] || ''}`,
+          `关系：${STAGE_TONE_PLAIN[relStage()] || ''} ${(function () { try { return relationshipPromptFactFor(state.char.name); } catch (e) { return ''; } })()}`,
           (function () { try { const wv = worldViewText(); return wv ? '世界观：' + wv : ''; } catch (e) { return ''; } })(),
           (function () { try { return npcInnerPrompt(state.char.name); } catch (e) { return ''; } })(),
-          mhaAppKnowledgeText(),
+          mhaAppKnowledgeForWorld(),
           '只发微信文字，口语、简短（1~2 句），不要动作括号或心理描写，不要套路台词；只按角色设定和已知信息说话。不要主动报备自己刚才在做什么（如「刚在xxx / 手机没看 / 才看到消息 / 刚腾出手」），玩家没直接问就直接接话。'
         ].join('\n');
       }
@@ -6086,10 +6927,12 @@
       `角色名：${state.char.name}`,
       `角色设定：${state.char.persona}`,
       (function () { const wv = worldViewText(); return wv ? '世界观设定（所有角色都活在这个世界里，说话办事要符合它）：' + wv : ''; })(),
-      '补充规则（重要）：只按上面的角色设定和身份相处。不要自行把玩家当成你的「攻略对象」或恋人，不要突然告白、吃醋、撒娇（除非角色设定本身就是恋爱关系），也不要说套路的固定台词；关系怎么发展由玩家决定。',
+      '补充规则（重要）：只按上面的角色设定和身份相处，不要套用通用恋爱模板，不要说套路化固定台词。你们的关系状态以下面的“关系事实”为准；没有发生的告白、交往、分手不能由你自行编造或推进。',
       (function () { try { return mhaVoicePrompt(state.char.name); } catch (e) { return ''; } })(),
       '你是一个有自己生活的人：你只知道你们私聊里说过的事、你自己经历的事；不要假装知道玩家和别人私聊或群里的内容，也不要替别人传话。做任何事之前先想清楚以你的身份和能力做不做得到。微信里只发纯文字，不要用括号写表情、动作或心理。',
       `你们现在的关系（自己体会，绝对不要在对话里说出「关系值」「好感度」「亲密度」这类词）：${stageTone()}`,
+      (function () { try { return '关系事实：' + relationshipPromptFactFor(state.char.name); } catch (e) { return ''; } })(),
+      (function () { try { return relationshipPartnerFact(state.char.name); } catch (e) { return ''; } })(),
       `你怎么称呼他：${stageCallText()}`,
       `玩家资料：${state.player.name}${state.player.age ? '，' + state.player.age + '岁' : ''}，${state.player.identity}${state.player.hometown ? '，老家' + state.player.hometown : ''}。`,
       `玩家成长背景：${state.player.background || state.player.bio || ''}`,
@@ -6128,8 +6971,7 @@
       if (_acctLine) lines.push('平台账号认知：' + _acctLine);
       lines.push('性别说明：玩家的性别只影响称呼与措辞的细微差别，不影响可选的恋爱对象，也不影响职业与身份；不同 NPC 对性别、恋爱、同性/异性关系有各自不同的看法（有人传统、有人開明、有人调侃、有人不在意），请按你的角色性格与经历自然表达，不要千篇一律。');
       const _rt = romanceTarget();
-      if (_rt && _rt !== state.char.name) lines.push(`注意：玩家的攻略对象是「${_rt}」，不是你。你和玩家只是${state.char.relation >= 60 ? '朋友' : '普通认识的人'}，不要往恋爱方向写，不要吃醋或表白。`);
-      else if (_rt && _rt === state.char.name && romanceModeOn()) lines.push('补充：你是玩家的攻略对象（专属细腻模式）。请对小细节敏感：他有没有及时回、记不记得你说过的事、语气有没有变化，好感会因这些小细节起伏，回复里可以有细微的情绪变化；但不要报好感数值，不要套路化告白。');
+      if (_rt === state.char.name && romanceModeOn()) lines.push('补充：玩家把你看作重点对象（专属细腻模式）。请对小细节敏感——他有没有及时回、记不记得你说过的事、语气有没有变化；但一切仍以你们真实的关系事实和你的性格为准，不要报好感数值，不要突然跳到没有发生过的关系阶段。');
     } catch (e) {}
     return lines.join('\n');
   }
@@ -6172,7 +7014,8 @@
       throw new Error(msg);
     }
     const data = await res.json();
-    return stripActions(String(data.content || ''));
+    const _t0 = stripActions(String(data.content || ''));
+    return (typeof sanitizeWorldText === 'function') ? sanitizeWorldText(_t0) : _t0;
   }
   async function llmComplete(system, user, maxTokens, opts) {
     if (!state.settings.useLLM) throw new Error('LLM disabled');
@@ -6202,8 +7045,10 @@
       throw new Error(msg);
     }
     const data = await res.json();
-    const text = stripActions(String(data.content || ''));
+    let text = stripActions(String(data.content || ''));
+    if (!text && (maxTokens || 500) < 400) return llmComplete(system, user, 900, opts);
     if (!text) throw new Error('empty');
+    if (typeof sanitizeWorldText === 'function') text = sanitizeWorldText(text);
     return text;
   }
   function parseJsonLoose(text) {
@@ -6352,24 +7197,28 @@
     const rr = relOf(c.id);
     const rel = customContactRelKind(c);
     const p = c.persona || c.note || '';
+    const _mhaC = (function () { try { return !!mhaVoiceOf(c.name) && !mhaSoftAllowed(c.name); } catch (e) { return false; } })();
     if (rr.upset >= 55 && !isApology(t)) return coldReply(c);
     if (/钱|转账|红包/.test(t)) {
+      if (_mhaC) return mhaTopicLine(c.name, 'share', ['嗯。', '知道了。', '收到了。']);
       if (rel === 'elder') return pick(['心意收到了，钱你自己留着用。', '不用给我转，自己够花就行。']);
       if (rel === 'younger') return pick(['谢谢！我收下啦。', '哇，真的给我呀？谢谢！']);
       if (rel === 'landlord') return pick(['收到了，谢谢。', '嗯，收到了，房租的事不急。']);
       return pick(['收到啦，谢谢你。', '谢啦，回头我请你。']);
     }
-    if (isApology(t)) return pick(['……好吧，这次就算了。', '嗯，我没生气了。', '知道了，下不为例。', '其实我也没真生气。']);
+    if (isApology(t)) return _mhaC ? mhaTopicLine(c.name, 'comment_reply', ['嗯。', '知道了。', '这次算了。']) : pick(['……好吧，这次就算了。', '嗯，我没生气了。', '知道了，下不为例。', '其实我也没真生气。']);
     try { const _rlc = rumorLocalLine(c.name, t) || aftermathLocalLine(c.name, t); if (_rlc) return _rlc; } catch (e) {}
-    if (/吃|饭|外卖|饿/.test(t)) return pick(['吃过了，你也别忘了吃。', '别老凑合，记得按时吃饭。', '我这边也准备吃了。']);
-    if (/累|困|睡|晚安/.test(t)) return pick(['那你早点歇着。', '别太累，身体要紧。', '困了就睡会儿，晚安。']);
-    if (/谢谢|麻烦/.test(t)) return pick(['客气什么。', '小事。', '不用谢。']);
+    if (/吃|饭|外卖|饿/.test(t)) return _mhaC ? mhaTopicLine(c.name, 'food', ['吃过了，你也别忘了吃。', '我也正准备吃。']) : pick(['吃过了，你也别忘了吃。', '别老凑合，记得按时吃饭。', '我这边也准备吃了。']);
+    if (/累|困|睡|晚安/.test(t)) return _mhaC ? mhaTopicLine(c.name, 'tired', ['那你早点歇着。', '别太累。']) : pick(['那你早点歇着。', '别太累，身体要紧。', '困了就睡会儿，晚安。']);
+    if (/谢谢|麻烦/.test(t)) return _mhaC ? mhaTopicLine(c.name, 'share', ['嗯。', '知道了。', '没事。']) : pick(['客气什么。', '小事。', '不用谢。']);
     if (/在吗|干嘛|在忙|做什么|做什么呢|最近怎么样/.test(t)) {
+      if (_mhaC) return npcSpeakLine(c.name, 'greet', ['在。怎么了？']);
       if (rel === 'elder') return pick(['家里都挺好，你顾好自己。', '我还行，你最近怎么样？', '别惦记我，忙你的。']);
       if (rel === 'younger') return pick(['在呢，怎么啦？', '我最近还行呀，你呢？', '刚忙完，正想找你呢。']);
       const _st = npcStatusOf(c.name).replace(/[。！!]$/,'');
       return _st + (rel === 'work' || rel === 'landlord' ? '，有事吗？' : '，怎么了？');
     }
+    if (_mhaC) return npcSpeakLine(c.name, 'ack', ['嗯。', '知道了。']);
     const fl = customPersonaLine(customPersonaKind(p));
     if (rel === 'elder') return pick(['吃了吗？别老凑合。', '最近还好吧？别太累。', '有事就跟家里说。']);
     if (rel === 'younger') return pick(['怎么啦？', '好呀好呀！', '我这边挺好的。']);
@@ -6384,24 +7233,38 @@
     const t = String(text || '');
     const r = getRoutine(state.clock);
     const _nm = (state.char && state.char.name) || '';
+    const _isMha = (function () { try { return !!mhaVoiceOf(_nm) && !mhaSoftAllowed(_nm); } catch (e) { return false; } })();
     if (typeof charIsAway === 'function' && charIsAway()) return npcSpeakLine(_nm, 'away', ['我在外面，晚点回你。', '现在不太方便看手机，回去说。']);
     if (state.crisis && state.crisis.active) return pick(['……嗯。', '我想一个人待会儿。', '先这样吧。']);
     const rr = relOf('c_char');
-    if (rr.upset >= 55 && !isApology(t)) return pick(['……嗯。', '哦。', '先这样吧。', '回头再说。']);
+    if (rr.upset >= 55 && !isApology(t)) return _isMha ? mhaTopicLine(_nm, 'comment_reply', ['……嗯。', '先这样。', '回头再说。']) : pick(['……嗯。', '哦。', '先这样吧。', '回头再说。']);
     if (r.mode === 'sleep') return npcSpeakLine(_nm, 'sleep', ['我睡了，明早再说。']);
     const fl = customPersonaLine(customPersonaKind(customCharacterPersona()));
     if (/在忙|干嘛|做什么|干什么/.test(t)) {
       if (r.mode === 'busy') return npcSpeakLine(_nm, 'in_busy', ['在忙手头的事，晚点跟你说。', '现在有点事，等我一下。']);
       const _st = npcStatusOf(_nm).replace(/[。！!]$/,'');
+      if (_isMha && !(typeof NPC_STATUS_MHA !== 'undefined' && NPC_STATUS_MHA[_nm])) return mhaTopicLine(_nm, 'doing', ['在忙手边的事，你呢？']);
       return _st + '，你呢？';
     }
     if (r.mode === 'busy') return npcSpeakLine(_nm, 'busy_reply', ['在忙点事，晚点细聊。', '手上还有事，等我一下下。']);
     try { const _rlch = rumorLocalLine(state.char.name, t) || aftermathLocalLine(state.char.name, t); if (_rlch) return _rlch; } catch (e) {}
-    if (/饿|吃|饭|外卖|面/.test(t)) return pick(['去吃啊，别饿着自己。', '我也正准备吃呢。', '记得吃点热的，别凑合。']);
-    if (/累|困|睡|晚安/.test(t)) return pick(['累了就歇会儿。', '困了就早点睡，别硬撑。', '晚安，明天见。']);
-    if (/想你|喜欢|爱|抱|亲|贴贴/.test(t)) return state.char.relation >= 60 ? pick(['……突然这么说，我会害羞的。', '我也想你。', '那你可要说话算话。']) : pick(['唔……你这么说我有点不知道怎么接。', '真的吗？那我记住了。', '嘿嘿。']);
+    if (/饿|吃|饭|外卖|面/.test(t)) {
+      const _fb = ['去吃啊，别饿着自己。', '我也正准备吃呢。', '记得吃点热的，别凑合。'];
+      return _isMha ? mhaTopicLine(_nm, 'food', _fb) : pick(_fb);
+    }
+    if (/累|困|睡|晚安/.test(t)) {
+      const _fb = ['累了就歇会儿。', '困了就早点睡，别硬撑。', '晚安，明天见。'];
+      return _isMha ? mhaTopicLine(_nm, 'tired', _fb) : pick(_fb);
+    }
+    if (/想你|喜欢|爱|抱|亲|贴贴/.test(t)) {
+      if (_isMha) return state.char.relation >= 60 ? mhaTopicLine(_nm, 'romance_close', ['……嗯，我知道了。', '别突然说这种话。']) : mhaTopicLine(_nm, 'romance_far', ['怎么突然说这个。', '……谢谢。']);
+      return state.char.relation >= 60 ? pick(['……突然这么说，我会害羞的。', '我也想你。', '那你可要说话算话。']) : pick(['唔……你这么说我有点不知道怎么接。', '真的吗？那我记住了。', '嘿嘿。']);
+    }
     if (/在吗|你好|嗨|早安|早上好|晚上好/.test(t)) return npcSpeakLine(_nm, 'greet', ['在的，今天怎么样？', '我在呀，刚坐下来。', '嗨，等你好久了。']);
-    if (/工作|上班|打工|钱|工资/.test(t)) return pick(['辛苦啦，也要顾着身体。', '今天也努力了，早点休息。', '别太拼了。']);
+    if (/工作|上班|打工|钱|工资/.test(t)) {
+      const _fb = ['辛苦啦，也要顾着身体。', '今天也努力了，早点休息。', '别太拼了。'];
+      return _isMha ? mhaTopicLine(_nm, 'work', _fb) : pick(_fb);
+    }
     if (state.stats.hunger < 30) return '你是不是还没吃饭？先吃点东西再聊。';
     if (state.stats.energy < 30) return '你听起来好累，要不要去睡一会儿。';
     return npcSpeakLine(_nm, 'ack', ['嗯嗯，然后呢？', '我在听，你慢慢说。', '哈哈，是这样吗。', '我记着呢。']);
@@ -6436,9 +7299,10 @@
       const c = contactByName(nm);
       const p = c ? (c.persona || c.note || '') : (nm === state.char.name ? customCharacterPersona() : '');
       const fl = customPersonaLine(customPersonaKind(p));
-      if (/吃|饭|外卖/.test(t)) return pick(['我都可以，你们定。', '想吃点热乎的。', '别太辣就行。']);
-      if (/累|忙|加班/.test(t)) return pick(['辛苦啦，早点歇着。', '别太拼了。', '忙完记得吃饭。']);
-      if (/谢谢|麻烦/.test(t)) return pick(['客气啥。', '小事。']);
+      const _mhaM = (function () { try { return !!mhaVoiceOf(nm) && !mhaSoftAllowed(nm); } catch (e) { return false; } })();
+      if (/吃|饭|外卖/.test(t)) return _mhaM ? mhaTopicLine(nm, 'group_food', ['我都可以，你们定。', '刚吃过。你们去的话我跟着。']) : pick(['我都可以，你们定。', '想吃点热乎的。', '别太辣就行。']);
+      if (/累|忙|加班/.test(t)) return _mhaM ? mhaTopicLine(nm, 'group_tired', ['早点歇着。', '别太拼了。']) : pick(['辛苦啦，早点歇着。', '别太拼了。', '忙完记得吃饭。']);
+      if (/谢谢|麻烦/.test(t)) return _mhaM ? mhaTopicLine(nm, 'share', ['嗯。', '知道了。', '没事。']) : pick(['客气啥。', '小事。']);
       if (fl && /在忙|干嘛|最近|怎么样/.test(t)) return npcSpeakLine(nm, 'in_busy', [fl]);
       return npcSpeakLine(nm, 'group_ack', ['哈哈，可以呀。', '我听着呢。', '这个我赞同。', '回头细说？', '嗯嗯，我在。']);
     };
@@ -6591,7 +7455,7 @@
     const input = $('#wx-input');
     const text = input.value.trim();
     if (!text) return;
-    try { noteNpcMention(state.char.name, text); notePlayerAccountMention(state.char.name, text); } catch (e) {}
+    try { noteNpcMention(state.char.name, text); notePlayerAccountMention(state.char.name, text); romanceObserveChat(state.char.name, text); } catch (e) {}
     input.value = '';
     try { renderImeBar('#wx-input', '#wx-ime-bar'); } catch (e) {}
     if (state.drafts) state.drafts.char = '';
@@ -6630,7 +7494,7 @@
     try { npcNote(state.char.name, '玩家在微信说：' + String(text).slice(0, 26)); npcMoodBump(state.char.name, /滚|烦死|别理|闭嘴|傻|丑/.test(text) ? -8 : 1); npcEvent({ type: 'chat', where: '微信私聊', actor: state.player.name || '玩家', text: String(text).slice(0, 60), witnesses: [state.char.name] }); } catch (e) {}
     state.char.lastTopicText = String(text || '').slice(0, 24); state.char.lastTopicAt = state.clock;
     if (_cq) clearQuoteChip();
-    try { if (typeof round4PrivateRelay === 'function') round4PrivateRelay({ id: 'c_char', name: state.char.name, avatar: state.char.name.slice(0, 1), color: '#ff7aa2', isChar: true }, text); } catch (e) {}
+    try { scheduleMentionRelay({ id: 'c_char', name: state.char.name, isChar: true }, text); } catch (e) {}
     if (ur.upset < 55) state.char.relation = clamp(state.char.relation + 1, 0, 100);
     state.stats.mood = clamp(state.stats.mood + 1, 0, 100);
 
@@ -6826,10 +7690,10 @@
       const _storyC = (function () { try { return customStoryPromptFor(c.name); } catch (e) { return ''; } })();
       const _targetLine = (function () {
         try {
-          if (isRomanceTarget(c.name)) return '玩家把你当作攻略对象（专属细腻模式）：请对小细节敏感——他有没有及时回、记不记得你说过的事、语气变化，好感会随之细微起伏，回复里可以有细小情绪变化；按你的性格回应，可以心动、别扭、试探，也可以拒绝或装傻，但不要突然变成恋人、不要报好感数值。';
-          const rt = romanceTarget();
-          if (rt && rt !== c.name) return `注意：玩家的攻略对象是「${rt}」，不是你。不要往恋爱方向写，也不要吃醋。`;
-          return '';
+          const lines = ['关系事实：' + romancePromptFact(PLAYER_REL_ID, c.name)];
+          const _partnerFact = relationshipPartnerFact(c.name); if (_partnerFact) lines.push(_partnerFact);
+          if (isRomanceTarget(c.name) && romanceModeOn()) lines.push('玩家把你看作重点对象（专属细腻模式）：可以对小细节更敏感，但一切以真实关系事实和你的性格为准，不要报好感数值，不要突然跳到没有发生过的关系阶段。');
+          return lines.join('\n');
         } catch (e) { return ''; }
       })();
       const call = contactCall(c, rr.score);
@@ -6848,7 +7712,7 @@
         _targetLine || '',
         (function () { const wv = worldViewText(); return wv ? '世界观设定（说话办事要符合它）：' + wv : ''; })(),
         hist ? `你们最近的聊天记录：\n${hist}` : '',
-        '补充规则：按这个人本来的身份和性格说话，不要自行把玩家当成攻略对象或恋人，不要突然表白、吃醋或说套路的固定台词，除非设定本身就是恋爱关系。你只知道你们之间的聊天和自己经历的事，不要假装知道玩家和别人私聊或群里的内容，也不要替别人传话。微信里只发纯文字，不要用括号写动作、表情或心理。',
+        '补充规则：按这个人本来的身份和性格说话，不要套用通用恋爱模板或固定台词。你们的关系状态以“关系事实”为准；没有发生过的告白、交往、分手不要自行编造或推进。你只知道你们之间的聊天和自己经历的事，不要假装知道玩家和别人私聊或群里的内容，也不要替别人传话。微信里只发纯文字，不要用括号写动作、表情或心理。',
         '请用这个联系人的口吻回复一条微信消息，口语化、简短，10到40字，只输出会发在微信里的文字；不要动作、神态、心理描写和括号旁白，不要引号，不要说明你是AI。'
       ];
       const facts = (state.playerFacts || []).slice(-6).map(f => '· ' + f.text).join('\n');
@@ -6891,7 +7755,8 @@
     videoCall.transcript = [];
     ov.classList.remove('hidden');
     const setSub = () => {
-      if (isCustomWorld(state)) {
+      const _aiOn = !!(state.settings && state.settings.useLLM);
+      if (isCustomWorld(state) || _aiOn) {
         const desc = isChar
           ? [`${name}那边的镜头晃了一下。`, `${name}往镜头前靠近了些。`, '画面安静了一小会儿。']
           : [`${name}把镜头稳住了。`, '画面那头安静了一会儿。'];
@@ -6919,7 +7784,7 @@
       const vin0 = $('#vc-input'); if (vin0) vin0.value = '';
       const vcr1 = $('#vc-input-row'); if (vcr1) vcr1.style.display = 'flex';
       pushFeedLine('vc-feed', '视频接通了。', 'sys');
-      if (isCustomWorld(state)) {
+      if (isCustomWorld(state) || (state.settings && state.settings.useLLM)) {
         setTimeout(() => {
           if (videoCall && videoCall.connected && videoCall.name === name) vcAiReact('[动作] 视频刚刚接通，你先自然地开口说第一句', { kind: 'open' });
         }, delayMs(700, 1500));
@@ -6937,7 +7802,7 @@
           videoCall.nextAmbientTs = Date.now() + delayMs(25000, 50000);
           if (!videoCall.lastTalkAt || Date.now() - videoCall.lastTalkAt > 10000) {
             videoCall.lastTalkAt = Date.now();
-            if (isCustomWorld(state)) {
+            if (isCustomWorld(state) || (state.settings && state.settings.useLLM)) {
               vcAiReact('[动作] 视频里安静了一会儿，对方看着镜头，自然找句话或问一句', { kind: 'idle' });
             } else {
               pushFeedLine('vc-feed', isChar
@@ -6958,7 +7823,9 @@
     setTimeout(async () => {
       if (!videoCall || !videoCall.connected || videoCall.name !== name) return;
       let reply = '';
-      try { reply = await callLLMReply(isChar, name, hint, { history: videoCall.transcript || [], mode: 'video', kind: _kind }); } catch (e) {}
+      try {
+        if (state.settings && state.settings.useLLM) reply = await callLLMReply(isChar, name, hint, { history: videoCall.transcript || [], mode: 'video', kind: _kind });
+      } catch (e) { console.warn('[video-call LLM]', e); }
       if (!reply) reply = callLocalLine(name, _kind, isChar, 'video');
       if (!videoCall || !videoCall.connected || videoCall.name !== name) return;
       pushFeedLine('vc-feed', reply, 'them');
@@ -7306,6 +8173,7 @@
     if (typeof isContactBlocked === 'function' && isContactBlocked(c.id)) { toast(`你还没把${c.name}从黑名单里放出来`, 2200); return; }
     const text = input.value.trim();
     if (!text) return;
+    try { romanceObserveChat(c.name, text); } catch (e) {}
     if (typeof boundaryQuietOne === 'function' && boundaryQuietOne(c.id) && Math.random() < 0.75) {
       input.value = '';
       pushContactMsg(c.id, { role: 'user', text: '嗯', time: fmtHM(state.clock), ts: state.clock });
@@ -7352,7 +8220,6 @@
     const _pq = (quoteCtx && quoteCtx.kind === 'person') ? { author: quoteCtx.author, text: quoteCtx.text } : null;
     pushContactMsg(c.id, { role: 'user', text, time: fmtHM(state.clock), ts: state.clock, quote: _pq || undefined });
     if (_pq) clearQuoteChip();
-    try { if (typeof round4PrivateRelay === 'function') round4PrivateRelay(c, text); } catch (e) {}
     /* 冷战：连着敷衍又闹别扭，对方会短时间不回消息；道歉能哄好 */
     if (r.coldUntil && state.clock < r.coldUntil && !soft) {
       toast(`${c.name} 还在气头上，没回你`, 2200);
@@ -7586,57 +8453,123 @@
   }
   function findMentionedOtherContact(text, currentId) {
     const t = String(text || '');
-    const aliases = { '妈妈': ['妈妈', '我妈', '母亲', '妈'], '爸爸': ['爸爸', '我爸', '父亲', '爸'], '妹妹': ['妹妹', '我妹', '妹'], '陆野': ['陆野', '陆老板'], '陈默': ['陈默'], '苏晴': ['苏晴'], '房东王阿姨': ['房东', '王阿姨'] };
+    if (!t) return null;
+    const cands = [];
+    if (state.char && state.char.name && currentId !== 'c_char') cands.push({ id: 'c_char', name: state.char.name, isChar: true, obj: state.char });
     for (const c of (state.contacts || [])) {
-      if (c.isChar || c.id === currentId) continue;
-      const list = aliases[c.name] || [c.name];
-      if (list.some(a => a && t.includes(a))) return c;
+      if (!c || c.isChar || c.id === currentId || !c.name) continue;
+      if (state.char && c.name === state.char.name) continue;
+      cands.push({ id: c.id, name: c.name, isChar: false, obj: c });
     }
-    return null;
+    let best = null, bestScore = -1;
+    for (const c of cands) {
+      let aliases = [c.name];
+      try { aliases = aliases.concat(typeof realContactAliases === 'function' ? (realContactAliases(c.name) || []) : []); } catch (e) {}
+      if (c.name.length >= 3) aliases.push(c.name.slice(0, 2));
+      aliases = Array.from(new Set(aliases.filter(a => a && String(a).trim()))).sort((x, y) => y.length - x.length);
+      for (const al of aliases) {
+        const idx = t.indexOf(al);
+        if (idx >= 0) {
+          const score = al.length * 1000 - idx;
+          if (score > bestScore) { bestScore = score; best = c; }
+          break;
+        }
+      }
+    }
+    if (!best) return null;
+    return best.isChar ? { id: 'c_char', name: best.name, isChar: true } : best.obj;
   }
   function isExplicitRelayText(text) {
-    const t = String(text || '');
-    return /(帮我|替我|代我|你帮我|你替我).{0,12}(跟|和|给|向|对).{0,12}(说|讲|转告|带话|带句话|带个话|提一下|问)|(帮我|替我|代我).{0,8}(转告|转达|带话|带句话|带个话)|转告|带个话|带句话|你(去)?(问问|问一下|帮我问)|跟.{0,8}(说一声|讲一声|带个话|带句话)|给.{0,8}(带个话|带句话)|告诉.{0,8}一声/.test(t);
+    const t = String(text || '').trim();
+    if (!t) return false;
+    if (/(帮我|替我|代我).{0,16}(转告|转达|带个?话|带句话|带个话)/.test(t)) return true;
+    if (/(帮我|替我|代我).{0,16}(跟|和|给|向|对).{0,12}(说|讲|转告|转达|带话|带句话|带个话|提一下|提一句|问|问问|问一下)/.test(t)) return true;
+    if (/(帮我|替我|代我).{0,12}(问|问问|问一下|问问看)/.test(t)) return true;
+    if (/^(你)?(去)?(转告|带个话|带句话|帮我问|问问看)/.test(t)) return true;
+    if (/^(你)?(跟|和|给|向|对).{0,10}(转告|转达|带个?话|带句话|说一声|讲一声|提一下|提一句|问一声|问一下|问问)/.test(t)) return true;
+    return false;
+  }
+  function relayExtractBody(text, other) {
+    let body = String(text || '').replace(/\s+/g, ' ').trim();
+    body = body.replace(/^.*?(转告|转达|带个?话|带句话|带个话|说一声|讲一声|提一下|提一句|告诉|问问|问一下|问一声|说说|说|讲|问)/, '');
+    body = body.replace(/^[，,、：:\s]+/, '');
+    let aliases = [other && other.name].filter(Boolean);
+    try { if (typeof realContactAliases === 'function' && other && other.name) aliases = aliases.concat(realContactAliases(other.name) || []); } catch (e) {}
+    if (other && other.name && other.name.length >= 3) aliases.push(other.name.slice(0, 2));
+    aliases = Array.from(new Set(aliases.filter(Boolean))).sort((x, y) => y.length - x.length);
+    for (const al of aliases) { if (body.indexOf(al) === 0) { body = body.slice(al.length); break; } }
+    body = body.replace(/^[，,、：:\s]+/, '').replace(/^(一下|一声|一句|一声说|说|讲)[，,、：:\s]*/, '').trim();
+    return body;
   }
   function scheduleMentionRelay(from, text) {
     if (!from) return;
-    /* 不再因为提到名字就自动转告；只有明确让玩家带话/转告/去问时才真的转达 */
+    /* 私聊默认不外传：只有玩家明确让当前聊天对象带话/转问时才转达 */
     if (!isExplicitRelayText(text)) return;
     const other = findMentionedOtherContact(text, from.id);
-    if (!other) return;
+    if (!other || other.id === from.id || other.name === from.name) return;
     const dk = dayKey(state.clock);
+    const body = relayExtractBody(text, other);
     if (!state.networkRelayDay || typeof state.networkRelayDay !== 'object') state.networkRelayDay = {};
     const key = from.id + '>' + other.id;
-    if (state.networkRelayDay[key] === dk) return;
-    state.networkRelayDay[key] = dk;
+    const stamp = dk + '|' + (body || String(text || '')).slice(0, 32);
+    if (state.networkRelayDay[key] === stamp) return;
+    state.networkRelayDay[key] = stamp;
     saveState();
-    const t = String(text || '').replace(/\s+/g, ' ').trim();
-    /* 把玩家真正要带的话抠出来，而不是只通知“有人提到你了” */
-    let body = t.replace(/^.*?(转告|转达|带个?话|带句话|说一声|讲一声|说说|说|讲|问问|问一下|问|告诉)/, '').replace(/^[，,、：:\s]+/, '');
-    const aliases = (function () { try { return [other.name].concat(typeof realContactAliases === 'function' ? realContactAliases(other.name) : []).filter(Boolean).sort((x, y) => y.length - x.length); } catch (e) { return [other.name]; } })();
-    for (const al of aliases) { if (body.indexOf(al) === 0) { body = body.slice(al.length); break; } }
-    body = body.replace(/^[，,、：:\s]+/, '').replace(/^(说|讲|一声|一下)[，,、：:\s]*/, '').trim();
-    const asking = /问问|问一下|问问他|问问她|问一声/.test(t) || /[？?]|吗|呢|有没有空|是不是|能不能|要不要/.test(body);
-    setTimeout(() => {
+    const raw = String(text || '').replace(/\s+/g, ' ').trim();
+    const asking = /问问|问一下|问一声|问问他|问问她|帮我问/.test(raw) || /[？?]$/.test(body) || /(吗|呢|去不去|是不是|有没有|能不能|要不要|怎么样|为什么|什么|谁|哪|几点|多久|多少)[？?]?$/.test(body);
+    setTimeout(async () => {
       if (activitySleeping()) return;
-      const r2 = relOf(other.id);
-      if (r2.coldUntil && state.clock < r2.coldUntil) return;
-      let line;
-      if (asking) {
-        const q = body ? body.replace(/^[，,、：:\s]+/, '') : '那件事';
-        line = `${from.name}刚问我${q}，你怎么突然问这个？`;
-      } else if (!body) {
-        line = `${from.name}跟我说你找我有事？怎么了。`;
-      } else {
-        const b = body.replace(/^我/, '你');
-        const bb = /^你/.test(b) ? b : '你' + b;
-        const end = /[。.!！~～]$/.test(bb) ? '' : '。';
-        line = `${from.name}跟我说，${bb}${end}知道了。`;
+      const who = other.id === 'c_char' ? state.char : contactById(other.id);
+      if (!who) return;
+      try {
+        const r2 = relOf(other.id);
+        if (r2 && r2.coldUntil && state.clock < r2.coldUntil) return;
+      } catch (e) {}
+      const fromName = String(from.name || '对方');
+      const otherName = String(other.name || who.name || '对方');
+      const pName = state.player.name || '我';
+      const relayText = body || '有空找一下你';
+      let line = '';
+      try {
+        if (state.settings && state.settings.useLLM) {
+          const scene = `${fromName}刚替${pName}带话给${otherName}。`;
+          const askPrompt = `${fromName}替${pName}转问：“${relayText}”。请以${otherName}的口吻，直接给${pName}发一条微信回答或追问，10~35字，口语自然，符合你与${pName}的关系和你的性格；不要写旁白、动作或括号，不要机械复述“${fromName}跟我说”，只输出消息内容。`;
+          const sayPrompt = `${fromName}替${pName}带话：“${relayText}”。请以${otherName}的口吻，直接给${pName}发一条微信回应，10~35字，口语自然，符合你与${pName}的关系和你的性格；自然回应内容，不要机械复述整句，不要写旁白、动作或括号，只输出消息内容。`;
+          line = await npcThink(otherName, scene, { user: asking ? askPrompt : sayPrompt, maxTokens: 90, recallText: relayText });
+        }
+      } catch (e) { console.warn('[relay LLM]', e); }
+      if (!line) {
+        if (asking) {
+          line = pick([
+            `${fromName}刚问我${relayText.slice(0, 28)}，你怎么不自己来问我？`,
+            `听${fromName}说你在问我${relayText.slice(0, 28)}？`,
+            `${fromName}把话带到了，我回头跟他说。`
+          ]);
+        } else {
+          const b = String(relayText || '').replace(/\s+/g, ' ').slice(0, 34);
+          line = pick([
+            `${fromName}把话带到了：“${b}”，我记着了。`,
+            `${fromName}跟我说了：“${b}”。行，我知道了。`,
+            `${fromName}刚跟我提了：“${b}”。知道了。`
+          ]);
+        }
       }
-      pushContactMsg(other.id, { role: 'assistant', text: line, time: fmtHM(state.clock), ts: state.clock }, { incoming: true });
-      toast(`${other.name} 发来了一条消息`, 2200);
+      try {
+        line = sanitizeWorldText(npcTrimPhrase(otherName, stripActions(String(line || ''))));
+      } catch (e) {}
+      if (!line) return;
+      try { npcNote(otherName, `${fromName}转告：${relayText}`.slice(0, 80), fromName); } catch (e) {}
+      try { npcEvent({ type: 'relay', where: '微信', actor: fromName, text: `替${pName}给${otherName}带话：${relayText}`.slice(0, 60), witnesses: [fromName, otherName] }); } catch (e) {}
+      if (other.id === 'c_char' || other.isChar) {
+        if (activitySleeping()) return;
+        pushAssistant(line, { relation: 1 });
+        try { toast(`${state.char.name} 发来了一条消息`, 2200); } catch (e) {}
+      } else {
+        pushContactMsg(other.id, { role: 'assistant', text: line, time: fmtHM(state.clock), ts: state.clock }, { incoming: true });
+        try { toast(`${otherName} 发来了一条消息`, 2200); } catch (e) {}
+      }
       saveState();
-    }, delayMs(6000, 11000));
+    }, delayMs(4500, 8000));
   }
   function scheduleGroupPrivateDM(kind, text) {
     if (activitySleeping()) return;
@@ -8364,7 +9297,7 @@
     wbAiSearching = true;
     try {
       toast(`正在搜「${kw}」…`, 1400);
-      const sys = `你在为一个社交平台模拟器生成微博用户搜索结果。玩家搜「${kw}」，请生成 2 到 3 个可能搜到的用户，只输出 JSON 数组：[{"name":"昵称","bio":"简介15字内","followers":数字,"post":"他们发的一条微博正文，30字内"}]。名字要和搜索词相关或合理。${/英雄兽|chimi|爆吉|爆炸蛋子|绿谷|爆豪|轰|新秀杯|精灵球/.test(kw) ? ' 玩家搜的内容与手机游戏《口袋柜柜》相关：' + mhaAppBriefText() + ' 生成的用户应是柜柜玩家/图鉴博主/攻略号，微博内容严格符合这些设定。' : ''}`;
+      const sys = `你在为一个社交平台模拟器生成微博用户搜索结果。玩家搜「${kw}」，请生成 2 到 3 个可能搜到的用户，只输出 JSON 数组：[{"name":"昵称","bio":"简介15字内","followers":数字,"post":"他们发的一条微博正文，30字内"}]。名字要和搜索词相关或合理。${/英雄兽|chimi|爆吉|爆炸蛋子|绿谷|爆豪|轰|新秀杯|精灵球/.test(kw) ? ' 玩家搜的内容与手机游戏《口袋柜柜》相关：' + mhaAppBriefForWorld() + ' 生成的用户应是柜柜玩家/图鉴博主/攻略号，微博内容严格符合这些设定；若这不是 MHA 世界观，只把雄英/MHA 角色当游戏角色，不要写成现实人物。' : ''}`;
       const raw = await llmComplete(sys, `搜索词：${kw}`, 400);
       const arr = parseLooseArray(raw) || [];
       let added = 0;
@@ -8473,9 +9406,12 @@
       if (activitySleeping()) return;
       const idx = (post.comments || []).indexOf(parentComment);
       if (idx < 0) return;
-      const text = isChar ? pick(['哈哈，被你发现了。', '嗯嗯，你说得对。', '好呀～听你的。', '我也这么觉得。'])
-        : isContact ? pick(['哈哈，行。', '嗯嗯，知道啦。', '可不是嘛。', '说得对。'])
-        : pick(['哈哈，你说得对。', '嗯嗯，我也这么觉得。', '同感～', '你懂我！', '谢谢你也这么想～']);
+      let text;
+      if ((isChar || isContact) && (function () { try { return mhaVoiceOf(nm) && !mhaSoftAllowed(nm); } catch (e) { return false; } })()) {
+        text = mhaTopicLine(nm, 'comment_reply', ['嗯。', '知道了。', '说得对。']);
+      } else if (isChar) text = pick(['哈哈，被你发现了。', '嗯嗯，你说得对。', '好呀～听你的。', '我也这么觉得。']);
+      else if (isContact) text = pick(['哈哈，行。', '嗯嗯，知道啦。', '可不是嘛。', '说得对。']);
+      else text = pick(['哈哈，你说得对。', '嗯嗯，我也这么觉得。', '同感～', '你懂我！', '谢谢你也这么想～']);
       if (!Array.isArray(parentComment.replies)) parentComment.replies = [];
       parentComment.replies.push({ author: nm, avatar: nm.slice(0, 1), color: isChar ? '#ff7aa2' : isContact ? '#60a5fa' : '#0ea5e9', text, toAuthor: meName, time: fmtHM(state.clock), ts: state.clock, likes: 0, liked: false });
       if (kind === 'weibo') { renderWeibo(); if (typeof currentWb !== 'undefined' && currentWb >= 0) renderWbDetail(); }
@@ -8710,8 +9646,7 @@
   function xhsWorldCtx() {
     let w = (state && state.world) || {};
     let packText = ''; try { packText = JSON.stringify(w.worldPack || '').slice(0, 1800); } catch (e) {}
-    const m = new Date(state.clock || Date.now()).getMonth() + 1;
-    const season = m >= 3 && m <= 5 ? '春' : m >= 6 && m <= 8 ? '夏' : m >= 9 && m <= 11 ? '秋' : '冬';
+    let season = '冬'; try { season = worldSeasonText(state.clock).replace(/季$/, ''); } catch (e) {}
     let contactsText = ''; try { contactsText = (state.contacts || []).map(c => (c && ((c.name || '') + (c.relation ? '（' + c.relation + '）' : '') + (c.persona || '') + (c.note || ''))) || '').join('；').slice(0, 600); } catch (e) {}
     return {
       city: worldCity() || '杭州',
@@ -8968,7 +9903,7 @@
       w,
       `认识的角色：${xhsKnownListText()}。`,
       isSearch ? `玩家在小红书搜索「${qq}」，请生成 4 篇与搜索词直接相关、同时完全贴合上面世界观的笔记。每篇标题或正文必须自然出现「${qq}」或其近义内容；不要套通用模板，要有具体场景、地点、人物反应。` : '玩家点了「随便看看」，没有输入搜索词，请完全按世界观随机生成 4 篇不同主题的笔记，覆盖不同场景，不要重复已有标题。',
-      hero ? '如果内容涉及《口袋柜柜》/英雄兽，请严格按以上设定：8只英雄兽、爱吃的食物、新秀杯、体育祭、雄英校园地图等；若涉及角色，尊重原作称呼和性格（绿谷出久叫爆豪胜己“小胜”，爆豪胜己叫绿谷出久“废久”、叫轰焦冻“半边混蛋”；轰焦冻话少）。如果上面给了「角色当前设定（玩家私设优先级最高）」，必须先服从私设：私设说谁是女生就必须用女生称呼和「她」，私设说过的关系/经历/喜好不能再用原作默认覆盖。' : '不要出现杭州/小柚/阿岛等固定世界词，除非世界观里本来就有。',
+      hero ? '如果内容涉及《口袋柜柜》/英雄兽，请严格按以上设定：8只英雄兽、爱吃的食物、新秀杯、体育祭、雄英校园地图等；若涉及角色，尊重原作称呼和性格（绿谷出久叫爆豪胜己“小胜”，爆豪胜己叫绿谷出久“废久”、叫轰焦冻“半边混蛋”；轰焦冻话少）。如果上面给了「角色当前设定（玩家私设优先级最高）」，必须先服从私设：私设说谁是女生就必须用女生称呼和「她」，私设说过的关系/经历/喜好不能再用原作默认覆盖。' : (isCustomWorld() ? '不要出现杭州/小柚/阿岛等固定世界词，除非世界观里本来就有。手机里装着《口袋柜柜》这款以《我的英雄学院》为题材的同人像素收集小游戏（仅作为手机游戏存在，雄英/MHA角色只是游戏角色，不是这个世界里的真实人物或真实地点）；4 篇里最多 1 篇可以作为普通游戏聊到它，其余按正常生活内容。' : '不要出现杭州/小柚/阿岛等固定世界词，除非世界观里本来就有。'),
       '只输出一个 JSON 数组，不要 markdown、不要解释、不要写“好的”。每个元素字段：{"author":"作者名，10字内","title":"标题，10~24字","content":"正文，50~110字，口语化有具体细节","emoji":"一个贴合内容的emoji","likes":100到50000的整数,"bio":"陌生博主简介，20字内","comments":[{"author":"评论者名","text":"评论25字内"}]}。4 篇里至少 2 篇作者来自认识的角色列表，其余可以是陌生博主。',
       recentTitles ? `已有标题（尽量别重复）：${recentTitles}` : ''
     ].filter(Boolean).join('\n');
@@ -9159,10 +10094,68 @@
       renderXhsShop();
     }
   }
+  function ensureXhsNearbyNotes() {
+    try {
+      if (!isCustomWorld()) return;
+      if (state.xhsNearbySeeded) return;
+      if (!Array.isArray(state.xhs)) state.xhs = [];
+      if (state.xhs.some(n => n && n.nearby)) { state.xhsNearbySeeded = true; return; }
+      state.xhsNearbySeeded = true;
+      const city = worldCity() || '本地';
+      const st = worldStyle();
+      let p = null; try { p = currentCityPack(); } catch (e) {}
+      const places = [];
+      if (p) {
+        [p.street, p.park, p.cafe, p.river, p.book].forEach(x => { if (x && x.name) places.push(x.name); });
+      }
+      if (!places.length) places.push(city);
+      const names = ((state.contacts || []).map(c => c && c.name).filter(Boolean));
+      if (state.char && state.char.name) names.push(state.char.name);
+      const authors = names.length ? names.concat(['邻座阿岚', '散步的路人', '街角小周']) : ['邻座阿岚', '散步的路人', '街角小周'];
+      const seen = new Set((state.xhs || []).map(n => String((n && n.title) || '').trim()));
+      const season = worldSeasonText(state.clock);
+      const titles = st === 'ancient' || st === 'fantasy'
+        ? ['在%s待了一下午', '%s的%s，去%s走了走', '%s随手记', '傍晚的%s']
+        : st === 'scifi'
+        ? ['%s夜跑记录', '%s的%s，去%s转了转', '%s随手拍', '夜里路过%s']
+        : ['%s散步随手记', '%s的%s，去%s走了走', '%s打卡', '周末去了趟%s'];
+      const bodies = st === 'ancient'
+        ? ['傍晚沿着%s慢慢走，风里带着草木气，路过小摊买了点吃的。不赶时间真舒服。', '%s人不多，找了个地方坐了会儿，听旁边人闲聊，一下午就过去了。', '随手记一笔今天的%s，没什么大事，就是天气不错。']
+        : st === 'fantasy'
+        ? ['傍晚在%s转了一圈，风里带着烤面包和草药的香气，顺手记一下。', '%s今天挺安静，找了个角落坐了会儿，看人来人往。', '随手记一笔今天的%s，没什么大事，就是天气不错。']
+        : st === 'scifi'
+        ? ['夜里的%s灯牌一闪一闪，风道刚开，走一圈挺舒服。', '%s今天人不算多，站在观景口发了会儿呆。', '随手拍了几张%s的霓虹，回头再慢慢修。']
+        : ['%s天气不错，去走了一圈，随手拍了几张。不赶时间真舒服。', '%s今天人不算多，找了个地方坐了会儿，吹吹风挺舒服。', '随手记一笔今天的%s，没什么大事，就是天气不错。'];
+      let made = 0;
+      for (let i = 0; i < 4; i++) {
+        const place = places[i % places.length];
+        const tpl = titles[i % titles.length];
+        let title = tpl.replace('%s', place);
+        if (title.indexOf('%s') >= 0) title = title.replace('%s', season).replace('%s', place);
+        if (seen.has(title)) title = title + '（' + (i + 1) + '）';
+        if (seen.has(title)) continue;
+        seen.add(title);
+        const c = pick(XHS_COVERS);
+        const likeCount = Math.floor(Math.random() * 5200) + 180;
+        const bodyTpl = bodies[i % bodies.length];
+        const content = bodyTpl.indexOf('%s') >= 0 ? bodyTpl.replace('%s', place) : bodyTpl;
+        state.xhs.push({
+          cover: c[0], emoji: c[1], title, author: pick(authors), likes: formatCount(likeCount),
+          likeCount, collectCount: Math.round(likeCount * 0.5), liked: false, collected: false,
+          nearby: true, location: place, content,
+          gallery: [{ grad: c[0], emoji: c[1] }, { grad: pick(XHS_COVERS)[0], emoji: pick(XHS_COVERS)[1] }],
+          comments: [{ author: pick(authors), text: pick(['有空一起去', '收藏了', '看着不错', '周末就去']), time: fmtHM(state.clock), ts: state.clock, likes: Math.floor(Math.random() * 10), liked: false }]
+        });
+        made++;
+      }
+      if (made) saveState();
+    } catch (e) { console.warn('[xhs] nearby seed failed:', e); }
+  }
   function xhsFiltered() {
     if (window.__lifeInit && typeof algoEnsure === 'function' && xhsTopTab === 'discover' && !String(xhsQuery || '').trim() && state.algo && state.algo.xhs && state.algo.xhs.enabled !== false) {
       try { algoEnsure('xhs'); } catch (e) {}
     }
+    if (xhsTopTab === 'nearby' && isCustomWorld()) ensureXhsNearbyNotes();
     const all = state.xhs.map((n, i) => ({ n, i })).filter(({ n }) => n && typeof n === 'object');
     const q = String(xhsQuery || '').trim();
     if (xhsViewMode === 'random') return all.filter(({ n }) => n.randomTag && n.randomTag === xhsRandomTag);
@@ -9289,8 +10282,11 @@
   function contactByName(name) { return (state.contacts || []).find(c => c.name === name || c.realName === name); }
   async function generateXhsBatchViaLLM() {
     const knownList = (state.contacts || []).map(c => `${c.name}（${c.relation || '朋友'}${c.note ? '，' + c.note.slice(0, 20) : ''}）`).join('；');
-    const sys = `你是小红书内容生成器。生成 4 篇风格真实的中文小红书笔记。作者规则：至少 2 篇作者来自下面认识的角色列表，至少 2 篇作者是虚构的陌生博主；认识的角色名必须原样使用。每篇：标题 10~22 字，正文 40~90 字，口语化，有具体生活细节，不要 markdown。手机游戏《口袋柜柜》最近很流行（${mhaAppBriefText().slice(0, 180)}……），4 篇里最多可以有 1 篇是柜柜图鉴/投喂反应/新秀杯攻略，其余按正常生活内容。只输出一个 JSON 数组，不要解释。每个元素字段：{"author":"作者名","known":true或false,"title":"标题","content":"正文","emoji":"一个贴合内容的emoji","style":0到5的整数,"likes":100到50000的整数,"bio":"仅陌生博主需要，20字内简介","comments":[{"author":"评论者名","text":"评论内容"}]}`;
-    const user = `认识的角色：${knownList}\n玩家：${state.player.name}，${state.player.identity}\n当前是 12 月冬天，城市${worldCity()}。请生成 4 篇小红书笔记。`;
+    const _appLine = mhaWorldActive()
+      ? `手机游戏《口袋柜柜》最近很流行（${mhaAppBriefText().slice(0, 180)}……），4 篇里最多可以有 1 篇是柜柜图鉴/投喂反应/新秀杯攻略，其余按正常生活内容。`
+      : `手机里装着《口袋柜柜》这款以《我的英雄学院》为题材的同人像素收集小游戏（仅作为手机里的游戏存在；雄英高中、绿谷出久、爆豪胜己、轰焦冻等只是游戏角色，不是这个世界里的真实人物或真实地点）。4 篇里最多 1 篇可以作为普通游戏聊到它，不要写成现实新闻或让游戏角色以真人身份出现，其余按正常生活内容。`;
+    const sys = `你是小红书内容生成器。生成 4 篇风格真实的中文小红书笔记。作者规则：至少 2 篇作者来自下面认识的角色列表，至少 2 篇作者是虚构的陌生博主；认识的角色名必须原样使用。每篇：标题 10~22 字，正文 40~90 字，口语化，有具体生活细节，不要 markdown。${_appLine}只输出一个 JSON 数组，不要解释。每个元素字段：{"author":"作者名","known":true或false,"title":"标题","content":"正文","emoji":"一个贴合内容的emoji","style":0到5的整数,"likes":100到50000的整数,"bio":"仅陌生博主需要，20字内简介","comments":[{"author":"评论者名","text":"评论内容"}]}`;
+    const user = `认识的角色：${knownList}\n玩家：${state.player.name}，${state.player.identity}\n当前是${worldSeasonText(state.clock)}，城市${worldCity()}。请生成 4 篇小红书笔记。`;
     const raw = await llmComplete(sys, user, 1500);
     const arr = parseLooseArray(raw);
     if (!arr || !arr.length) return 0;
@@ -9438,8 +10434,11 @@
     const h = fanHash(f.id || f.name);
     let gender = (h % 100) < 68 ? 'f' : 'm';
     let age = 18 + (h % 15);
-    let city = NET_RANDOM.cities[(h >> 3) % NET_RANDOM.cities.length];
-    let job = pick(NET_RANDOM.jobs);
+    const _custFan = typeof isCustomWorld === 'function' && isCustomWorld();
+    const _fanStyle = _custFan ? worldStyle() : '';
+    const _fanSp = _custFan ? customNetStylePack(_fanStyle) : null;
+    let city = _custFan ? worldCity() : NET_RANDOM.cities[(h >> 3) % NET_RANDOM.cities.length];
+    let job = pick(_fanSp ? _fanSp.jobs : NET_RANDOM.jobs);
     let interest = 'life';
     if (f.npc) {
       gender = /爸爸|陆野|陈默/.test(f.name) ? 'm' : 'f';
@@ -9455,6 +10454,7 @@
           else if (u.persona) { const m = String(u.persona).match(/(\d{2})岁/); if (m) age = Number(m[1]); }
         }
       } catch (e) {}
+      if (_custFan) city = worldCity();
     }
     f.attrs = { gender, age, city, job, interest, pubLiked: ((h >> 5) % 100) < 70, pubFav: ((h >> 7) % 100) < 55 };
     return f.attrs;
@@ -10520,6 +11520,14 @@
     try { if (typeof renderLifeRound2Cards === 'function') renderLifeRound2Cards(); } catch (e) {}
     try { if (typeof renderRoomCareCard === 'function') renderRoomCareCard(); } catch (e) {}
   }
+  function homePlaceWord(kind) {
+    const st = worldStyle();
+    if (st === 'ancient') return kind === 'market' ? '东市菜摊' : kind === 'store' ? '巷口杂货铺' : kind === 'pharmacy' ? '城南药铺' : '家';
+    if (st === 'fantasy') return kind === 'market' ? '石板集市' : kind === 'store' ? '行囊杂货铺' : kind === 'pharmacy' ? '药草铺' : '家';
+    if (st === 'scifi') return kind === 'market' ? '自动食材站' : kind === 'store' ? '无人便利店' : kind === 'pharmacy' ? '医疗补给站' : '家';
+    if (st === 'japanese') return kind === 'market' ? '商店街菜摊' : kind === 'store' ? '便利屋' : kind === 'pharmacy' ? '药妆店' : '家';
+    return kind === 'market' ? '楼下菜场' : kind === 'store' ? '便利店' : kind === 'pharmacy' ? '药房' : '家';
+  }
   function homeAction(kind) {
     const h = ensureHomeState(), b = ensureBodyState();
     if (typeof healthAction === 'function' && (kind === 'pharmacy' || kind === 'clinic' || kind === 'rest')) { healthAction(kind); return; }
@@ -10534,10 +11542,10 @@
     };
     if (kind === 'buy') {
       if (state.money < 25) return toast('余额不够买菜了', 1600);
-      state.money -= 25; addBill('买菜 · 楼下菜场', -25, '🥬');
+      state.money -= 25; const _mk = homePlaceWord('market'); addBill('买菜 · ' + _mk, -25, '🥬');
       const kinds = ['egg', 'veg', 'meat', 'noodle'];
       kinds.sort(() => Math.random() - 0.5).slice(0, 2 + Math.floor(Math.random() * 2)).forEach(k => { h.fridge[k] = (h.fridge[k] || 0) + 1 + (Math.random() < 0.35 ? 1 : 0); });
-      lifeTrace('meal', '去楼下菜场买了菜 · ¥25', { money: 25, place: '楼下菜场', tags: ['买菜', '菜场', '做饭', '冰箱'], tone: 'neutral', weight: 1, detail: '买的菜', sourceKey: 'life:shop:grocery' });
+      lifeTrace('meal', `去${_mk}买了菜 · ¥25`, { money: 25, place: _mk, tags: ['买菜', '菜场', '做饭', '冰箱'], tone: 'neutral', weight: 1, detail: '买的菜', sourceKey: 'life:shop:grocery' });
       toast('买了菜放进冰箱，够做两顿', 1800);
     } else if (kind === 'cook') {
       if (total < 2) return toast('冰箱里的食材不够做一顿', 1600);
@@ -10547,7 +11555,7 @@
       state.stats.energy = clamp((state.stats.energy || 0) + 6, 0, 100);
       advanceMinutes(35);
       lifeTrace('meal', '在家做了顿热饭', { place: '家', tags: ['做饭', '厨房', '吃饭', '在家'], tone: 'warm', weight: 1, detail: '自己做的热饭', sourceKey: 'life:meal:home' });
-      addLifePostable({ kind: 'meal', sourceKey: 'post:meal:home', title: '在家做了顿热饭', text: pick(['今天没点外卖，自己下厨做了顿热饭，厨房里终于有点烟火气了。', '给自己做了顿热饭，卖相居然还行。', '忙完坐下来吃口热的，感觉整个人都缓过来了。']), grad: 'linear-gradient(135deg,#fdba74,#f97316)', emoji: '🍳', topics: ['#记录生活'] });
+      addLifePostable({ kind: 'meal', sourceKey: 'post:meal:home', title: '在家做了顿热饭', text: (isNonModernCustom() ? pick(['今天没凑合，自己下厨做了顿热饭，屋里终于有点烟火气了。', '给自己做了顿热饭，卖相居然还行。', '忙完坐下来吃口热的，感觉整个人都缓过来了。']) : pick(['今天没点外卖，自己下厨做了顿热饭，厨房里终于有点烟火气了。', '给自己做了顿热饭，卖相居然还行。', '忙完坐下来吃口热的，感觉整个人都缓过来了。'])), grad: 'linear-gradient(135deg,#fdba74,#f97316)', emoji: '🍳', topics: ['#记录生活'] });
       h.roommateNote = pick(['你做饭的香味飘到客厅了，室友问你是不是放了葱。', '室友说今天厨房归你，记得关火。']);
       toast('🍳 做了顿热饭，饱腹 +45 · 心情 +5', 2000);
     } else if (kind === 'lunchbox') {
@@ -10555,8 +11563,8 @@
       if (h.lunchbox) return toast('今天的便当已经装好了', 1500);
       consume(2); h.lunchbox = true; h.lunchboxDay = dayKey(state.clock);
       lifeTrace('meal', '多做了点饭，装好了明天的便当', { place: '家', tags: ['便当', '带饭', '上班', '做饭'], tone: 'neutral', weight: 1, detail: '便当', sourceKey: 'life:meal:lunchbox' });
-      addLifePostable({ kind: 'meal', sourceKey: 'post:meal:lunchbox', title: '装好了明天的便当', text: pick(['多做了点菜，顺手装成明天的便当，明天的午饭稳了。', '明天的便当装好了，比点外卖踏实一点。', '给自己装了份便当，明天带到店里去。']), grad: 'linear-gradient(135deg,#fcd34d,#84cc16)', emoji: '🍱', topics: ['#记录生活'] });
-      toast('🍱 便当装好了，下一班带去能省一顿外卖', 2000);
+      addLifePostable({ kind: 'meal', sourceKey: 'post:meal:lunchbox', title: '装好了明天的便当', text: pick(['多做了点菜，顺手装成明天的便当，明天的午饭稳了。', '明天的便当装好了，比随便凑合踏实一点。', '给自己装了份便当，明天带到店里去。']), grad: 'linear-gradient(135deg,#fcd34d,#84cc16)', emoji: '🍱', topics: ['#记录生活'] });
+      toast('🍱 便当装好了，明天带去能省一顿饭钱', 2000);
     } else if (kind === 'eye') {
       if (b.eyeDrops <= 0) return toast('眼药水用完了，去补个护理包', 1600);
       b.eyeDrops -= 1;
@@ -10573,15 +11581,15 @@
       toast('💊 吃了感冒药，感冒好了些', 1800);
     } else if (kind === 'care') {
       if (state.money < 35) return toast('余额不够买护理包', 1600);
-      state.money -= 35; addBill('药房 · 护理包', -35, '🧴');
+      state.money -= 35; const _ph = homePlaceWord('pharmacy'); addBill(_ph + ' · 护理包', -35, '🧴');
       b.eyeDrops += 1; b.solution += 1; b.coldMeds += 1;
-      lifeTrace('health', '去药房补了护理包 · ¥35', { money: 35, place: '药房', tags: ['药房', '眼药水', '感冒药', '护理'], tone: 'neutral', weight: 1, social: false, sourceKey: 'life:health:care' });
+      lifeTrace('health', `去${_ph}补了护理包 · ¥35`, { money: 35, place: _ph, tags: ['药房', '眼药水', '感冒药', '护理'], tone: 'neutral', weight: 1, social: false, sourceKey: 'life:health:care' });
       toast('🧴 护理包买回来了：眼药水、护理液、感冒药各 +1', 1900);
     } else if (kind === 'umbrella') {
       if (h.umbrella) return toast('包里已经有一把伞了', 1500);
       if (state.money < 18) return toast('余额不够买伞了', 1600);
-      state.money -= 18; addBill('便利店 · 折叠伞', -18, '☂️'); h.umbrella = true;
-      lifeTrace('daily', '在便利店买了把折叠伞 · ¥18', { money: 18, place: '便利店', tags: ['下雨', '雨伞', '出门', '天气'], tone: 'neutral', weight: 1, detail: '买了把伞', sourceKey: 'life:umbrella' });
+      state.money -= 18; const _sv = homePlaceWord('store'); addBill(_sv + ' · 折叠伞', -18, '☂️'); h.umbrella = true;
+      lifeTrace('daily', `在${_sv}买了把伞 · ¥18`, { money: 18, place: _sv, tags: ['下雨', '雨伞', '出门', '天气'], tone: 'neutral', weight: 1, detail: '买了把伞', sourceKey: 'life:umbrella' });
       toast('☂️ 买了一把折叠伞，以后下雨出门不会淋湿了', 2000);
     } else if (kind === 'weather') {
       openApp('weather'); return;
@@ -10592,8 +11600,17 @@
     const h = ensureHomeState(), b = ensureBodyState(), dk = dayKey(state.clock);
     if (h.lastHomeNoteDay === dk) return;
     h.lastHomeNoteDay = dk;
-    if (Math.random() < 0.45) h.roommateNote = pick(['室友把晾在阳台的衣服帮你收进来了，叠在沙发边。', '室友说这个月网费他先垫了，你回头记得转他。', '室友半夜煮了泡面，问你要不要也来一口。', '室友在冰箱上贴了张便签：剩的半个西瓜记得吃。']);
-    if (Math.random() < 0.30) h.landlordNote = pick(['房东把楼道灯修好了，顺便提醒你天冷关窗。', '房东在群里说下周要抄水表，家里留个人。', '房东说下个月水电可能会涨几块，让你心里有个数。']);
+    const _ws = worldStyle();
+    if (Math.random() < 0.45) {
+      if (_ws === 'ancient' || _ws === 'fantasy') h.roommateNote = pick(['同住的人把院里晾的衣裳帮你收进来了，叠在榻边。', '同住的人说这个月的柴火钱他先垫了，你回头记得补上。', '同住的人夜里煮了碗热汤，问你要不要也来一口。', '同住的人在灶台边留了张字条：锅里的点心记得吃。']);
+      else if (_ws === 'scifi') h.roommateNote = pick(['同住的人顺手把你晾在循环阳台的衣服收进来了，放在沙发上。', '同住的人说这个月的循环水费他先垫了，你回头记得转他。', '同住的人半夜煮了碗营养面，问你要不要也来一口。', '同住的人在冷藏柜上贴了张便签：剩的半盒合成点心记得吃。']);
+      else h.roommateNote = pick(['室友把晾在阳台的衣服帮你收进来了，叠在沙发边。', '室友说这个月网费他先垫了，你回头记得转他。', '室友半夜煮了泡面，问你要不要也来一口。', '室友在冰箱上贴了张便签：剩的半个西瓜记得吃。']);
+    }
+    if (Math.random() < 0.30) {
+      if (_ws === 'ancient' || _ws === 'fantasy') h.landlordNote = pick(['房东把巷口那盏灯修好了，顺便提醒你天冷关窗。', '房东托人带话，说月底来收这个月的租钱，家里留个人。', '房东说下个月柴炭可能会涨几文，让你心里有个数。']);
+      else if (_ws === 'scifi') h.landlordNote = pick(['房东把楼道感应灯修好了，顺便提醒你天冷关好气密窗。', '房东在群里说下周要检修循环水表，家里留个人。', '房东说下个月能源费可能会涨一点，让你心里有个数。']);
+      else h.landlordNote = pick(['房东把楼道灯修好了，顺便提醒你天冷关窗。', '房东在群里说下周要抄水表，家里留个人。', '房东说下个月水电可能会涨几块，让你心里有个数。']);
+    }
     if (b.cold === 0 && (b.sleepDebt >= 3 || Math.random() < 0.12) && Math.random() < 0.42) {
       b.cold = 1;
       pushPhoneNotif('life', '生活提醒', '早上起来嗓子有点疼，像是感冒了。去生活 App 里吃点感冒药，别硬扛着上班。', '生活');
@@ -11255,11 +12272,11 @@
   };
   let _xmasAct = null;
   let _xw = null;
-  function isXmasDay(ts) { try { const d = new Date(ts || state.clock); return d.getMonth() === 11 && d.getDate() === 25; } catch (e) { return false; } }
-  function isXmasEveOrDay(ts) { try { const d = new Date(ts || state.clock); return d.getMonth() === 11 && (d.getDate() === 24 || d.getDate() === 25); } catch (e) { return false; } }
+  function isXmasDay(ts) { try { if (!festivalCalendarEnabled()) return false; const d = new Date(ts || state.clock); return d.getMonth() === 11 && d.getDate() === 25; } catch (e) { return false; } }
+  function isXmasEveOrDay(ts) { try { if (!festivalCalendarEnabled()) return false; const d = new Date(ts || state.clock); return d.getMonth() === 11 && (d.getDate() === 24 || d.getDate() === 25); } catch (e) { return false; } }
   function xmasHash(str) { let h = 0; for (const ch of String(str || '')) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; }
   function xmasDateLabel(ts) {
-    try { const d = new Date(ts || state.clock); const md = (d.getMonth() + 1) + '-' + d.getDate(); if (md === '12-24') return '平安夜'; if (md === '12-25') return '圣诞节'; } catch (e) {}
+    try { if (!festivalCalendarEnabled()) return ''; const d = new Date(ts || state.clock); const md = (d.getMonth() + 1) + '-' + d.getDate(); if (md === '12-24') return '平安夜'; if (md === '12-25') return '圣诞节'; } catch (e) {}
     return '';
   }
   function xmasSnowAllowed() {
@@ -11271,6 +12288,7 @@
   }
   function xmasTimePhase(ts) {
     try {
+      if (!festivalCalendarEnabled()) return null;
       const d = new Date(ts || state.clock); const m = d.getMonth() + 1, day = d.getDate(), h = d.getHours();
       if (m === 12 && day === 24) {
         if (h < 18) return { key: 'eveDay', tag: '平安夜', short: '平安夜 · 白天', line: '平安夜白天，街上已经有人捧着小礼盒，店里在往窗户上贴装饰。' };
@@ -11407,7 +12425,7 @@
     } catch (e) {}
     return out;
   }
-  function xmasAfterglowWindow(ts) { try { const d = new Date(ts || state.clock); return d.getMonth() === 11 && (d.getDate() === 26 || d.getDate() === 27); } catch (e) { return false; } }
+  function xmasAfterglowWindow(ts) { try { if (!festivalCalendarEnabled()) return false; const d = new Date(ts || state.clock); return d.getMonth() === 11 && (d.getDate() === 26 || d.getDate() === 27); } catch (e) { return false; } }
   function xmasAfterglowCardHtml() {
     try {
       if (!xmasAfterglowWindow()) return '';
@@ -13425,10 +14443,10 @@
   function npcIncomeClass(name) {
     const txt = npcIncomeProfileText(name);
     if (/退休|离休|养老金|奶奶|爷爷|外婆|外公/.test(txt)) return 'elder';
-    if (/店主|老板|店长|经营|开了?[^，。；\s]{0,8}(?:店|馆|铺|公司|工作室)|咖啡馆|咖啡店|花店|酒馆|餐厅|创业|个体户|摊主|做生意/.test(txt)) return 'business';
-    if (/程序员|工程师|设计师|教师|老师|护士|医生|公务员|会计|职员|白领|上班|打工|运营|销售|编辑|记者|律师|木工|师傅|司机|店员|同事|广告公司/.test(txt)) return 'worker';
-    if (/自由职业|自由插画|插画师|画师|接稿|撰稿|独立摄影|摄影师|自媒体|博主|音乐人|作家|剪辑|自由设计/.test(txt)) return 'freelance';
-    if (/学生|读研|研究生|本科|高中|留学|博士|硕士|在读|大[一二三四]|校园|宿舍/.test(txt)) return 'student';
+    if (/店主|老板|店长|掌柜|经营|开了?[^，。；\s]{0,8}(?:店|馆|铺|公司|工作室)|咖啡馆|咖啡店|花店|酒馆|餐厅|茶肆|茶馆|酒肆|书肆|铺子|创业|个体户|摊主|做生意/.test(txt)) return 'business';
+    if (/程序员|工程师|设计师|教师|先生|老师|护士|医生|郎中|伙计|跑堂|学徒|店员|绣坊|职员|白领|上班|打工|运营|销售|编辑|记者|律师|木工|师傅|司机|同事|广告公司|站员/.test(txt)) return 'worker';
+    if (/自由职业|自由插画|插画师|画师|画匠|绘师|绣娘|接稿|撰稿|独立摄影|摄影师|自媒体|博主|音乐人|作家|剪辑|自由设计|手艺人|匠人/.test(txt)) return 'freelance';
+    if (/学生|读研|研究生|本科|高中|留学|博士|硕士|在读|大[一二三四]|校园|宿舍|书院|学堂|私塾|读书|雄英/.test(txt)) return 'student';
     if (/妈妈|母亲|爸爸|父亲|阿姨|叔叔|长辈|房东|老师/.test(txt)) return 'elder';
     return 'other';
   }
@@ -13621,7 +14639,10 @@
     const elder = cls === 'elder' || /爸爸|父亲|妈妈|母亲|长辈|阿姨|叔叔|爷爷|奶奶|退休|老师|房东/.test(text);
     const warm = /温柔|可爱|黏|软|元气|开朗|爽朗|热情/.test(text);
     let pool;
-    if (trigger === 'birthday') {
+    if (trigger === 'return') {
+      const last = w.returnFor ? `「${w.returnFor}」` : '你的礼物';
+      pool = [`上次你送我的${last}我挺喜欢的，这个也给你挑了一份。`, `你上次送我东西，我也不能白收，给你带了这个。`, `看到这个的时候想到你上次送我的${last}，就顺手买下来了。`];
+    } else if (trigger === 'birthday') {
       pool = ['生日快乐。想了半天，还是想送你点实在的。', '生日快乐，看到这个觉得挺适合你。', '生日总得有个礼物，挑了个我觉得你会喜欢的。'];
     } else if (trigger === 'payday') {
       if (cls === 'student') pool = ['这周生活费剩了点，给你带了个小东西。', '省了点零花钱，看到这个觉得你会喜欢。'];
@@ -13734,7 +14755,7 @@
       if (!Array.isArray(w.giftHistory)) w.giftHistory = [];
       w.giftHistory.unshift(item.name);
       if (w.giftHistory.length > 12) w.giftHistory.length = 12;
-      w.cooldownUntil = state.clock + (8 + Math.floor(Math.random() * 8)) * DAY_MS;
+      w.cooldownUntil = state.clock + (trigger === 'return' ? (3 + Math.floor(Math.random() * 3)) : (8 + Math.floor(Math.random() * 8))) * DAY_MS;
       const note = npcGiftIntroLine(nm, item, w, trigger, ratio, after);
       const heft = npcGiftHeft(item, w, ratio);
       const gid = uid('ng');
@@ -13806,6 +14827,7 @@
     if (!state || !state.openingDone) return null;
     const h = typeof hour === 'number' ? hour : new Date(state.clock).getHours();
     if (h < 8) return null;
+    try { playerGiftReturnTick(); } catch (e) {}
     if (typeof isXmasEveOrDay === 'function' && isXmasEveOrDay()) { try { return npcAppleTry(h); } catch (e) { return null; } }
     const g = npcGiftEnsureState();
     const today = dayKey(state.clock);
@@ -15709,6 +16731,33 @@
     secrets: ['其实不太会吃辣，但一直嘴硬说能吃', '偷偷在学画画，还没敢发出来', '有点怕狗，但从来不说', '最近在戒奶茶，第三天就失败了'],
     hobbies: ['周末喜欢骑车去江边', '爱逛二手书店', '喜欢做手冲咖啡', '在追一部老剧', '喜欢拍云和晚霞']
   };
+  function customNetDetailPool(st) {
+    if (st === 'ancient') return {
+      families: ['家里有个在书院念书的弟弟', '和爹娘住，天天被催早睡', '一个人租了个小院，养了盆兰草', '爹娘在乡下，偶尔托人带信', '和同乡合住，院里总有人来串门'],
+      troubles: ['最近在纠结要不要换个营生', '在攒钱，想年底出趟远门', '手头的活快到期了有点急', '和好友闹了点小别扭', '最近老睡不好，白天没精神'],
+      secrets: ['其实不太会喝酒，但一直嘴硬说能喝', '偷偷在学画，还没敢拿给人看', '有点怕狗，但从来不说', '最近在戒甜食，第三天就失败了'],
+      hobbies: ['休沐喜欢去河边走走', '爱逛旧书摊', '喜欢煮一壶热茶', '在听一出连台戏', '喜欢看云和晚霞']
+    };
+    if (st === 'fantasy') return {
+      families: ['家里有个在学徒的弟弟', '和家里人住，天天被催早睡', '一个人租了间小屋，养了盆草药', '家人在乡下，偶尔托人带信', '和同住的人合住，屋里总有人来串门'],
+      troubles: ['最近在纠结要不要换个差事', '在攒钱，想年底出趟远门', '手头的委托快到期了有点急', '和好友闹了点小别扭', '最近老睡不好，白天没精神'],
+      secrets: ['其实不太会喝酒，但一直嘴硬说能喝', '偷偷在学画，还没敢拿给人看', '有点怕狗，但从来不说', '最近在戒甜食，第三天就失败了'],
+      hobbies: ['周末喜欢出城走走', '爱逛石板集市的旧书摊', '喜欢烤面包和煮热饮', '在听吟游诗人讲连载故事', '喜欢看云和晚霞']
+    };
+    if (st === 'scifi') return {
+      families: ['家里有个在上学的弟弟', '和家里人住，天天被催早睡', '一个人租了个小舱，养了盆绿植', '家人不在本城，偶尔发消息', '和同住的人合住，屋里总有人来串门'],
+      troubles: ['最近在纠结要不要换岗位', '在攒钱，想年底出趟远门', '项目快截止了有点焦虑', '和好友闹了点小别扭', '最近老失眠，白天没精神'],
+      secrets: ['其实不太会吃辣，但一直嘴硬说能吃', '偷偷在学画，还没敢发出来', '有点怕狗，但从来不说', '最近在戒合成甜饮，第三天就失败了'],
+      hobbies: ['周末喜欢去观景舱看星轨', '爱逛旧货市集淘零件', '喜欢调合成饮品', '在追一部老地球片子', '喜欢拍云和晚霞']
+    };
+    if (st === 'japanese') return {
+      families: ['家里有个上初中的弟弟', '和爸妈住，天天被催早睡', '一个人租房住，养了盆绿萝', '父母在老家，偶尔打电话', '和室友合租，室友总带朋友回来'],
+      troubles: ['最近在纠结要不要换兼职', '在攒钱，想年底出去一趟', '作业/项目快截止了有点焦虑', '和好朋友闹了点小别扭', '最近老失眠，白天没精神'],
+      secrets: ['其实不太会吃辣，但一直嘴硬说能吃', '偷偷在学画画，还没敢发出来', '有点怕狗，但从来不说', '最近在戒奶茶，第三天就失败了'],
+      hobbies: ['周末喜欢骑车去河边', '爱逛旧书店', '喜欢去喫茶店喝抹茶拿铁', '在追一部老番', '喜欢拍云和晚霞']
+    };
+    return null;
+  }
   /* 网友的熟悉度：聊得越多，设定越具体（不到程度就不生成，省 token） */
   function netCloseness(u) {
     const ent = u && state.netChats ? state.netChats[u.id] : null;
@@ -15720,13 +16769,17 @@
     if (!state.netDetails || typeof state.netDetails !== 'object') state.netDetails = {};
     if (!state.netDetails[u.id]) state.netDetails[u.id] = {};
     const d = state.netDetails[u.id];
+    const _cust = typeof isCustomWorld === 'function' && isCustomWorld();
+    const _dp = _cust ? customNetDetailPool(worldStyle()) : null;
+    const _pool = _dp || NET_DETAIL_POOL;
+    const _sp = _cust ? customNetStylePack(worldStyle()) : null;
     if (!d.age) d.age = 19 + Math.floor(Math.random() * 10);
-    if (!d.city) d.city = pick(NET_RANDOM.cities);
-    if (!d.job) d.job = pick(NET_RANDOM.jobs);
-    if (!d.hobby) d.hobby = pick(NET_DETAIL_POOL.hobbies);
-    if (!d.family) d.family = pick(NET_DETAIL_POOL.families);
-    if (!d.trouble) d.trouble = pick(NET_DETAIL_POOL.troubles);
-    if (!d.secret) d.secret = pick(NET_DETAIL_POOL.secrets);
+    if (!d.city) d.city = _cust ? worldCity() : pick(NET_RANDOM.cities);
+    if (!d.job) d.job = pick(_sp ? _sp.jobs : NET_RANDOM.jobs);
+    if (!d.hobby) d.hobby = pick(_pool.hobbies);
+    if (!d.family) d.family = pick(_pool.families);
+    if (!d.trouble) d.trouble = pick(_pool.troubles);
+    if (!d.secret) d.secret = pick(_pool.secrets);
     return d;
   }
   function netPersonaForPrompt(u) {
@@ -15785,14 +16838,19 @@
       const hint = playerFactHint(0.14);
       if (hint) return hint;
     }
-    if (/微信|加个|加一下|联系方式/.test(t)) return pick(['好呀，我微信就叫这个名字，你搜搜看～', '可以呀，不过先在这儿聊着我也挺开心的。']);
+    if (/微信|加个|加一下|联系方式|传讯/.test(t)) {
+      const _ws = worldStyle();
+      if (_ws === 'ancient' || _ws === 'fantasy') return pick(['好呀，下回在街口碰面，我告诉你我住哪条巷。', '可以呀，不过先在这儿聊着我也挺开心的。']);
+      return pick(['好呀，我微信就叫这个名字，你搜搜看～', '可以呀，不过先在这儿聊着我也挺开心的。']);
+    }
     if (/画|稿|插画|设计|线条|配色|色稿|接稿/.test(t) && L.art) return pick(L.art);
     if (/拍|照片|摄影|相机|晚霞|机位|修图/.test(t) && L.photo) return pick(L.photo);
-    if (/吃|饭|奶茶|咖啡|喝|外卖|夜宵/.test(t) && L.food) return pick(L.food);
-    if (/猫|狗|宠物|年糕/.test(t) && L.like) return pick(L.like);
-    if (/杭州|西湖|哪里|散步|公园|好玩|路线|景点/.test(t) && L.like) return pick(L.like);
+    if (/吃|饭|奶茶|茶|咖啡|喝|外卖|夜宵|饿/.test(t) && L.food) return pick(L.food);
+    if (/猫|狗|宠物/.test(t) && L.like) return pick(L.like);
+    const _placeHit = (function () { try { const _c = worldCity(); return isCustomWorld() ? ((_c && t.indexOf(_c) >= 0) || /哪里|散步|公园|好玩|路线|景点|附近/.test(t)) : /杭州|西湖|哪里|散步|公园|好玩|路线|景点/.test(t); } catch (e) { return /哪里|散步|公园|好玩|路线|景点/.test(t); } })();
+    if (_placeHit && L.like) return pick(L.like);
     if (/晚|睡|失眠|熬夜|夜|困/.test(t) && L.night) return pick(L.night);
-    if (/累|烦|难受|不开心|甲方|压力/.test(t) && L.art) return pick(L.art);
+    if (/累|烦|难受|不开心|压力/.test(t)) return pick(L.comfort || NET_RANDOM.lines.comfort || ['辛苦了，先歇一会儿吧。', '别硬撑，喝口热的缓一缓。', '慢慢来，事情总做得完的。']);
     if (/哈哈|你好|嗨|在吗|认识|早上好|晚上好|早安|晚安/.test(t)) return pick(L.default || ['你好呀～', '嗨！没想到你会来私信我。', '在的在的，怎么啦？']);
     if (L.default) return pick(L.default);
     return pick(['嗯嗯，我在听。', '哈哈，你说得对。', '然后呢？', '有机会多聊聊～']);
@@ -16743,6 +17801,130 @@
 
   /* ================= 礼物 ================= */
   let giftTarget = 'char';
+  let giftFilterMode = 'all';
+  const WORLD_GIFT_ALT = [
+    { name: '一束时令鲜花', emoji: '💐', cost: 38, tier: 0, desc: '挑了一束开得正好的花', tags: ['花', 'romantic', 'plant'], intimate: true },
+    { name: '一盒精致点心', emoji: '🍬', cost: 26, tier: 0, desc: '油纸包着，还是新鲜做的', tags: ['food', 'sweet', '甜品'] },
+    { name: '一盒好茶', emoji: '🍵', cost: 48, tier: 0, desc: '包得清清爽爽，可以慢慢喝', tags: ['tea', 'quiet', 'home'] },
+    { name: '一本旧书', emoji: '📖', cost: 42, tier: 0, desc: '书页有些旧，内容却很好', tags: ['book', 'quiet'] },
+    { name: '一支好用的笔', emoji: '🖋️', cost: 36, tier: 0, desc: '握着手感很顺', tags: ['creative', 'practical', 'stationery'] },
+    { name: '一条暖和披肩', emoji: '🧣', cost: 88, tier: 1, desc: '风大的时候披上刚好', tags: ['fashion', 'home', 'practical'] },
+    { name: '一盆小绿植', emoji: '🪴', cost: 32, tier: 0, desc: '摆在窗边很有生气', tags: ['plant', 'home'] },
+    { name: '一枚手作书签', emoji: '🔖', cost: 22, tier: 0, desc: '手工刻的，样子很别致', tags: ['book', 'creative', 'quiet'] },
+    { name: '一盒香囊', emoji: '🎐', cost: 45, tier: 0, desc: '味道淡淡的，能放很久', tags: ['home', 'romantic', 'quiet'], intimate: true },
+    { name: '一个平安符', emoji: '🧧', cost: 30, tier: 0, desc: '求个平平安安，图个心意', tags: ['romantic', 'home', 'cute'], intimate: true },
+    { name: '一套茶具', emoji: '🫖', cost: 168, tier: 2, desc: '有空的时候慢慢泡一壶', tags: ['tea', 'home', 'quiet'] },
+    { name: '一把折扇', emoji: '🪭', cost: 96, tier: 1, desc: '扇面干净，题了几个小字', tags: ['art', 'creative', 'fashion'] },
+    { name: '一盒上等墨锭', emoji: '🖌️', cost: 138, tier: 2, desc: '写字画画都用得上', tags: ['art', 'creative', 'stationery'] },
+    { name: '一盒蜜饯果子', emoji: '🍯', cost: 34, tier: 0, desc: '酸酸甜甜的，闲时含一颗', tags: ['food', 'sweet', '甜品'] },
+    { name: '一匹细棉布', emoji: '🧵', cost: 78, tier: 1, desc: '料子柔软，做点什么正合适', tags: ['practical', 'home', 'fashion'] },
+    { name: '一支木簪', emoji: '🪮', cost: 112, tier: 1, desc: '打磨得很光，样式素净', tags: ['fashion', 'romantic', 'cute'], intimate: true },
+    { name: '一个小铜铃', emoji: '🔔', cost: 28, tier: 0, desc: '挂在门边，风一吹就响', tags: ['home', 'cute'] },
+    { name: '一份手作糕点', emoji: '🥮', cost: 40, tier: 0, desc: '刚出炉的，还带着热气', tags: ['food', 'sweet', '甜品'] },
+    { name: '一盆兰草', emoji: '🌿', cost: 128, tier: 2, desc: '叶子修长，摆在案头很雅致', tags: ['plant', 'home', 'quiet'] },
+    { name: '一个皮质小袋', emoji: '👛', cost: 156, tier: 2, desc: '装些零碎东西很方便', tags: ['practical', 'fashion'] }
+  ];
+  function playerGiftCatalog() {
+    try {
+      const custom = (typeof isCustomWorld === 'function' && isCustomWorld(state));
+      const style = (typeof worldStyle === 'function') ? worldStyle() : '';
+      const base = (custom && /ancient|fantasy/.test(style)) ? WORLD_GIFT_ALT : NPC_GIFT_CATALOG;
+      return base.map((it, i) => ({ id: (custom && /ancient|fantasy/.test(style) ? 'wg' : 'pg') + i, name: it.name || it.title, emoji: it.emoji || '🎁', price: Number(it.cost || it.price) || 0, cost: Number(it.cost || it.price) || 0, desc: it.desc || '', tags: Array.isArray(it.tags) ? it.tags.slice() : [], tier: Number(it.tier) || 0, intimate: !!it.intimate }));
+    } catch (e) { return GIFT_LIST.map(g => ({ ...g, tags: [], tier: 0 })); }
+  }
+  const GIFT_LIKE_RE = [
+    [/画|插画|美术|设计|涂鸦/, ['art']],
+    [/咖啡/, ['咖啡']],
+    [/奶茶/, ['奶茶']],
+    [/巧克力|热可可/, ['甜品']],
+    [/甜|蛋糕|点心|曲奇|糖/, ['sweet']],
+    [/猫/, ['猫']],
+    [/狗/, ['狗']],
+    [/拍照|摄影|拍立得/, ['拍照']],
+    [/音乐|听歌|唱片/, ['music']],
+    [/书|阅读|看小说/, ['book']],
+    [/运动|健身|跑步/, ['sport']],
+    [/游戏|番剧|追剧|电影/, ['game', 'movie']],
+    [/花|植物|绿植|盆栽/, ['花', 'plant']],
+    [/茶/, ['tea']]
+  ];
+  function giftPrefsOf(target) {
+    if (isPlayerRelId(target)) {
+      const bits = [state.player && state.player.job, state.player && state.player.identity, state.player && state.player.bio, state.player && state.player.background].filter(Boolean).join(' ');
+      const likeTags = [];
+      GIFT_LIKE_RE.forEach(([re, tags]) => { if (re.test(bits)) tags.forEach(t => { if (likeTags.indexOf(t) < 0) likeTags.push(t); }); });
+      const likes = [];
+      GIFT_LIKE_RE.forEach(([re]) => { const m = bits.match(re); if (m) likes.push(m[0]); });
+      return { likesText: likes.join('、'), tabooText: '', likeTags, tabooTags: [], isPlayer: true };
+    }
+    let tr = { likes: '', taboo: '', birthday: '' };
+    try { tr = npcTraitsOf(target) || tr; } catch (e) {}
+    let personaTxt = '';
+    try {
+      if (state.char && state.char.name === target) personaTxt = String(state.char.persona || '') + ' ' + String(state.char.style || '');
+      else { const c = (state.contacts || []).find(x => x && x.name === target); if (c) personaTxt = [c.relation, c.persona, c.note, c.signature].filter(Boolean).join(' '); }
+    } catch (e) {}
+    const likeTags = [], tabooTags = [];
+    const lt = String(tr.likes || '') + ' ' + personaTxt;
+    GIFT_LIKE_RE.forEach(([re, tags]) => { if (re.test(lt)) tags.forEach(t => { if (likeTags.indexOf(t) < 0) likeTags.push(t); }); });
+    const extraLikes = [];
+    GIFT_LIKE_RE.forEach(([re]) => { const m = personaTxt.match(re); if (m && m[0] && String(tr.likes || '').indexOf(m[0]) < 0 && extraLikes.indexOf(m[0]) < 0) extraLikes.push(m[0]); });
+    return { likesText: [String(tr.likes || ''), extraLikes.join('、')].filter(Boolean).join('、'), tabooText: String(tr.taboo || ''), likeTags, tabooTags, birthday: tr.birthday || '' };
+  }
+  function giftTextOf(item) { return [item && item.name, item && item.desc, ((item && item.tags) || []).join(' ')].join(' '); }
+  function giftPrefHit(item, prefs) {
+    const blob = giftTextOf(item); const tags = Array.isArray(item.tags) ? item.tags : [];
+    if (prefs.likesText && prefs.likesText.split(/[、,，\s]+/).some(x => x.length >= 1 && blob.indexOf(x) >= 0)) return true;
+    if ((prefs.likeTags || []).some(t => tags.indexOf(t) >= 0)) return true;
+    return false;
+  }
+  function giftCompatibility(target, item) {
+    const r = relEnsure(PLAYER_REL_ID, target);
+    const prefs = giftPrefsOf(target);
+    const blob = giftTextOf(item);
+    const taboo = !!(prefs.tabooText && blob.indexOf(prefs.tabooText) >= 0);
+    const hit = giftPrefHit(item, prefs);
+    const st = (r.romance && r.romance.stage) || 'none';
+    const intimate = !!item.intimate || ((item.tags || []).indexOf('romantic') >= 0);
+    const repeat = (r.gifts || []).some(g => g && g.giftId === item.id && state.clock - (g.ts || 0) < 7 * DAY_MS);
+    const price = Number(item.price || item.cost) || 0;
+    const pressure = !taboo && ((intimate && r.bond < 55 && !/^(dating|stable)$/.test(st)) || (price >= 300 && r.bond < 60) || (price >= 600 && r.bond < 80));
+    const md = todayMD(state.clock);
+    const birthday = (target === (state.char && state.char.name) ? charBirthday() : (prefs.birthday || '')) === md;
+    const anniv = /^(dating|stable)$/.test(st) && r.romance.anniv === dayKey(state.clock);
+    const occasion = birthday ? 'birthday' : (anniv ? 'anniv' : '');
+    let grade = 'normal';
+    if (taboo) grade = 'mismatch';
+    else if (pressure) grade = 'pressure';
+    else if (repeat) grade = 'repeat';
+    else if (hit) grade = 'hit';
+    const label = { hit: '很合心意', normal: '收下了', repeat: '又是同款', pressure: '有点压力', mismatch: '不太合适' }[grade];
+    const d = { bond: 0, attraction: 0, trust: 0, tension: 0 };
+    if (grade === 'hit') { d.bond = occasion ? 7 : 5; d.trust = 1; d.tension = -2; try { if (romanceEligible(PLAYER_REL_ID, target).ok && r.bond >= 45) d.attraction = 2; } catch (e) {} }
+    else if (grade === 'normal') { d.bond = occasion ? 3 : 2; d.tension = -1; }
+    else if (grade === 'repeat') { d.bond = 1; }
+    else if (grade === 'pressure') { d.bond = 1; d.tension = 4; }
+    else { d.bond = -2; d.tension = 4; }
+    if (occasion === 'birthday' && (grade === 'hit' || grade === 'normal')) d.bond += 2;
+    return { grade, label, hit, taboo, pressure, repeat, occasion, birthday, anniv, delta: d, reason: taboo ? `踩到忌口：${prefs.tabooText}` : (pressure ? '礼物太贵重/太亲密，关系还没到' : (repeat ? '最近送过同款' : (hit ? '合 TA 的心意' : '普通礼物'))) };
+  }
+  function giftTraitsLine(t) {
+    const rel = relEnsure(PLAYER_REL_ID, t.name);
+    const prefs = giftPrefsOf(t.name);
+    if (!prefs.isPlayer && rel.bond < 35) return '关系还不够熟，只知道一点表面喜好 · 送礼不要太贸然';
+    const like = prefs.likesText || '还不清楚';
+    const tab = prefs.tabooText ? ` · 忌口/不喜欢：${prefs.tabooText}` : '';
+    return `<b>${esc(t.name)}</b> 喜欢：${esc(like)}${esc(tab)}${rel.bond >= 55 ? ' · 关系够近，可以在卡片里附一句心里话' : ''}`;
+  }
+  function giftFallbackLine(fit) {
+    return {
+      hit: pick(['这个我真的很喜欢，谢谢你。', '……你居然记得我喜欢这个。', '我会好好用的，谢谢你。']),
+      normal: pick(['谢谢你，我收下了。', '还让你破费了，谢谢。', '收到啦，谢谢你想着我。']),
+      repeat: pick(['又是这个呀……上次的还没用完呢。谢谢你啦。', '你这是把同款买了个遍吗？谢谢你啦。']),
+      pressure: pick(['这个……太贵重了，我收着有点压力。', '谢谢你，但下次真的不用送这么好的。']),
+      mismatch: pick(['这个……我可能不太用得上，不过还是谢谢你。', '谢谢你，不过这个我确实不太习惯。'])
+    }[fit.grade] || '谢谢你，我收下了。';
+  }
   function giftTargetInfo() {
     if (giftTarget && giftTarget !== 'char') {
       const c = contactById(giftTarget);
@@ -16752,6 +17934,8 @@
   }
   function openGiftPane(target) {
     giftTarget = (target && target !== 'char' && contactById(target)) ? target : 'char';
+    giftFilterMode = 'all';
+    const note = $('#wx-gift-note'); if (note) note.value = '';
     renderGiftGrid();
     const p = $('#wx-gift-pane'); if (p) p.classList.remove('hidden');
   }
@@ -16762,63 +17946,79 @@
     const hint = $('#wx-gift-hint');
     if (hint) hint.textContent = `余额 ¥${state.money.toFixed(2)} · 送给${t.name}，挑一份合适的吧`;
     const title = $('#wx-gift-title'); if (title) title.textContent = `送给${t.name}的礼物`;
-    grid.innerHTML = GIFT_LIST.map(g => `
+    const traits = $('#wx-gift-traits'); if (traits) traits.innerHTML = giftTraitsLine(t);
+    const all = playerGiftCatalog().map(g => ({ g, fit: giftCompatibility(t.name, g) }));
+    const sorted = all.slice().sort((a, b) => {
+      const rank = x => x.fit.grade === 'hit' ? 0 : x.fit.grade === 'normal' ? 1 : x.fit.grade === 'pressure' ? 2 : x.fit.grade === 'repeat' ? 3 : 4;
+      const d = rank(a) - rank(b); return d || (a.g.price - b.g.price) || (a.g.tier - b.g.tier);
+    });
+    const list = sorted.filter(x => giftFilterMode === 'all' ? true : (giftFilterMode === 'budget' ? x.g.price <= 100 : x.fit.grade === 'hit'));
+    grid.innerHTML = list.map(({ g, fit }) => `
       <div class="gift-card" data-gift="${g.id}">
         <div class="g-ico">${g.emoji}</div>
         <div class="g-name">${esc(g.name)}</div>
         <div class="g-desc">${esc(g.desc)}</div>
         <div class="g-price">¥${g.price}</div>
-      </div>`).join('');
+        ${fit.grade === 'hit' ? '<div class="g-badge">💗 合 TA 心意</div>' : (fit.grade === 'pressure' ? '<div class="g-badge" style="background:#fff7ed;color:#b45309">有点贵重</div>' : '')}
+      </div>`).join('') || '<div style="padding:18px;text-align:center;color:#9aa0a6;font-size:12px;grid-column:1/-1">这个筛选下没有合适的礼物</div>';
   }
   async function giveGift(id) {
     const g = giftById(id);
     if (!g) return;
     const t = giftTargetInfo();
     if (state.money < g.price) return toast('余额不够了');
+    const fit = giftCompatibility(t.name, g);
+    const noteEl = $('#wx-gift-note'); const note = noteEl ? String(noteEl.value || '').trim().slice(0, 60) : '';
     state.money -= g.price;
     addBill(`礼物 · ${g.name}`, -g.price, g.emoji);
+    const rel = relEnsure(PLAYER_REL_ID, t.name);
+    const d = fit.delta;
+    const afterBond = relBondAdd(PLAYER_REL_ID, t.name, d.bond);
+    if (d.trust) relTrustAdd(PLAYER_REL_ID, t.name, d.trust);
+    if (d.attraction) relAttractionAdd(PLAYER_REL_ID, t.name, d.attraction);
+    if (d.tension) relTensionAdd(PLAYER_REL_ID, t.name, d.tension);
+    if (t.c) { const rr = relOf(t.c.id); rr.upset = Math.max(0, (rr.upset || 0) - (fit.grade === 'mismatch' || fit.grade === 'pressure' ? 0 : 4)); rr.lastUserTs = state.clock; }
+    const rec = { giftId: g.id, name: g.name, emoji: g.emoji, price: g.price, day: dayKey(state.clock), ts: state.clock, to: t.name, fit: fit.grade, fitLabel: fit.label, note, occasion: fit.occasion };
     if (!Array.isArray(state.gifts)) state.gifts = [];
-    state.gifts.push({ id: g.id, name: g.name, emoji: g.emoji, day: dayKey(state.clock), to: t.name });
-    if (t.isChar) {
-      state.char.relation = clamp((state.char.relation || 0) + 3, 0, 100);
-    } else if (t.c) {
-      const rr = relOf(t.c.id);
-      rr.score = clamp((rr.score || 0) + 3, 0, 100);
-      rr.upset = Math.max(0, (rr.upset || 0) - 4);
-      rr.lastUserTs = state.clock;
+    state.gifts.push(rec); rel.gifts.push(rec);
+    if (rel.gifts.length > 40) rel.gifts = rel.gifts.slice(-40);
+    if (Array.isArray(state.char.memories)) state.char.memories.push({ text: `玩家送了你${g.name}（${fit.label}）`, ts: state.clock });
+    try { addMemoryFact(`你送过${t.name}${g.name}（${fit.label}）`); } catch (e) {}
+    if (t.isChar) try { addMemoryEvent(`送${t.name}一份${g.name}（${fit.label}）`); } catch (e) {}
+    relPushMemory(PLAYER_REL_ID, t.name, `你送了${t.name}一份${g.name}（${fit.label}）${note ? '，卡片写着：' + note : ''}`);
+    try { npcRememberInteraction(t.name, 'gift', `玩家送了你一份礼物：${g.emoji}${g.name}，${fit.label}${note ? '，附言：' + note : ''}`); } catch (e) {}
+    let returnScheduled = false;
+    if (fit.grade === 'hit' && afterBond >= 60) {
+      try { const w = npcGiftEnsureWallet(t.name); if (w && !w.returnDue) { w.returnFor = g.name; w.returnForAt = state.clock; w.returnDue = state.clock + 2 * 3600000; returnScheduled = true; } } catch (e) {}
     }
-    if (t.isChar) {
-      try { addMemoryFact(`你送过${t.name}${g.name}`); } catch (e) {}
-      try { addMemoryEvent(`送${t.name}一份${g.name}`); } catch (e) {}
-    }
-    try { npcRememberInteraction(t.name, 'gift', `玩家送了你一份礼物：${g.emoji}${g.name}，你收下了`); } catch (e) {}
     renderAlipay(); updateStatsUI();
     $('#wx-gift-pane').classList.add('hidden');
-    const sysMsg = { role: 'system', text: `你送给了${t.name}一份礼物：${g.emoji} ${g.name}`, time: fmtHM(state.clock), ts: state.clock };
+    if (noteEl) noteEl.value = '';
+    const sysText = `你送给了${t.name}一份礼物：${g.emoji} ${g.name}${note ? ` · 卡片：“${note}”` : ''}`;
+    const sysMsg = { role: 'system', text: sysText, time: fmtHM(state.clock), ts: state.clock };
     if (t.isChar) {
-      state.chat.push(sysMsg);
-      if (state.chat.length > 150) state.chat = state.chat.slice(-150);
+      state.chat.push(sysMsg); if (state.chat.length > 150) state.chat = state.chat.slice(-150);
       renderChat();
-    } else if (t.c) {
-      pushContactMsg(t.c.id, sysMsg);
-    }
+    } else if (t.c) pushContactMsg(t.c.id, sysMsg);
     renderWxList(); saveState();
-    toast(`${t.name} 收到了你的礼物`, 1800);
+    toast(`${t.name} 收到了你的礼物 · ${fit.label}`, 2200);
     const targetId = t.id, targetName = t.name, isChar = t.isChar;
     setTimeout(async () => {
+      const fallback = giftFallbackLine(fit);
       let line = '';
       try {
         if (state.settings && state.settings.useLLM) {
-          line = await npcThink(targetName, `玩家送了你一份礼物：${g.emoji}${g.name}（${g.desc}）。`, {
-            user: '请以你的身份自然回应收到礼物，10~35字，口语化；可以表达喜欢或不好意思，符合你们的关系与你的性格；不要旁白。只输出消息文字。',
-            maxTokens: 60
+          line = await npcThink(targetName, `玩家送了你一份礼物：${g.emoji}${g.name}（${g.desc}）${note ? '，卡片上写着：' + note : ''}`, {
+            user: '请以你的身份自然回应收到礼物，10~35字，口语化；符合你们的关系与你的性格；不要旁白。只输出消息文字。',
+            rules: `按你的性格和你们真实的关系回应这份礼物，不要写成通用客服感谢。事实：这份礼物对你来说“${fit.label}”（${fit.reason}）${note ? `；对方附言：“${note}”` : ''}。${note ? '如果附言自然，可以顺带回应一句。' : ''}只输出微信文字，不要动作括号、不要报数值。`,
+            maxTokens: 70
           });
         }
       } catch (e) {}
-      line = sanitizeWorldText(line || g.line);
+      line = sanitizeWorldText(line || fallback);
       if (isChar) {
         if (activitySleeping()) return;
-        pushAssistant(line, { relation: 1 });
+        pushAssistant(line, { relation: 0 });
         try { toast(`${state.char.name} 发来了一条消息`, 1800); } catch (e) {}
       } else {
         const c = contactById(targetId);
@@ -16829,6 +18029,30 @@
         }
       }
     }, delayMs(900, 1600));
+  }
+  function pickReturnGiftForPlayer(giver) {
+    try {
+      const w = npcGiftEnsureWallet(giver); if (!w) return null;
+      const usable = Math.min(npcGiftBudget(giver), Math.max(0, w.balance - w.weekly * 0.35));
+      const cands = playerGiftCatalog().filter(g => g.price <= usable + 0.01 && (!w.giftHistory || w.giftHistory.indexOf(g.name) < 0));
+      if (!cands.length) return null;
+      const prefs = giftPrefsOf(PLAYER_REL_ID);
+      const scored = cands.map(g => ({ g, sc: (giftPrefHit(g, prefs) ? 5 : 1) + (g.tier === 1 ? 1 : 0) - Math.abs(g.price - Math.min(usable, 80)) / 200 }));
+      scored.sort((a, b) => b.sc - a.sc);
+      return scored[0].g;
+    } catch (e) { return null; }
+  }
+  function playerGiftReturnTick() {
+    try {
+      const map = state.npcWallets || {};
+      Object.keys(map).forEach(nm => {
+        const w = map[nm]; if (!w || !w.returnDue || state.clock < w.returnDue) return;
+        w.returnDue = 0;
+        const item = pickReturnGiftForPlayer(nm); if (!item) return;
+        const res = npcGiftDeliverTo(nm, { trigger: 'return', item: { name: item.name, emoji: item.emoji, cost: item.price, tier: item.tier, desc: item.desc, tags: item.tags } });
+        if (res) { try { relPushMemory(PLAYER_REL_ID, nm, `${nm}给你回了一份礼物：${item.name}`); } catch (e) {} saveState(); }
+      });
+    } catch (e) {}
   }
 
   /* ================= 纪念日 / 生日 ================= */
@@ -17357,7 +18581,7 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
   const OLD_FEST_IDS = { xmasEve: 1, xmas: 1, nye: 1, newyear: 1, valentine: 1 };
   function mdOf(ts) { const d = new Date(ts); return pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
   function ymdOf(ts) { const d = new Date(ts); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
-  function festivalOfDay(ts) { return FESTIVALS[ymdOf(ts)] || FESTIVALS[mdOf(ts)] || null; }
+  function festivalOfDay(ts) { if (!festivalCalendarEnabled()) return null; const f = FESTIVALS[ymdOf(ts)] || FESTIVALS[mdOf(ts)] || null; if (f && isCustomWorld() && worldStyle() === 'japanese' && ['xmasEve', 'xmas', 'nye', 'newyear', 'valentine'].indexOf(f.id) < 0) return null; return f; }
   function ensureFestMakeup() { if (!Array.isArray(state.pendingFestivalMakeup)) state.pendingFestivalMakeup = []; return state.pendingFestivalMakeup; }
   function festivalWindow(fest, dayTs) {
     const d = new Date(dayTs); d.setHours(0, 0, 0, 0);
@@ -18413,6 +19637,13 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     $('#wx-gift-grid').addEventListener('click', e => {
       const card = e.target.closest('[data-gift]');
       if (card) giveGift(card.dataset.gift);
+    });
+    const giftFilters = $('#wx-gift-filters');
+    if (giftFilters) giftFilters.addEventListener('click', e => {
+      const b = e.target.closest('[data-gift-filter]'); if (!b) return;
+      giftFilterMode = b.getAttribute('data-gift-filter') || 'all';
+      giftFilters.querySelectorAll('.gift-filter').forEach(x => x.classList.toggle('on', x === b));
+      renderGiftGrid();
     });
     /* sms */
     $('#sms-list').addEventListener('click', e => {
@@ -19602,6 +20833,14 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     { grad: 'linear-gradient(135deg,#c4b5fd,#8b5cf6)', emoji: '🎵' },
     { grad: 'linear-gradient(135deg,#fde68a,#fbbf24)', emoji: '🐱' }
   ];
+  const GROUP_IMG_EMOJI_DESC = { '🍜': '一碗热腾腾的面', '🌇': '傍晚的城市夕阳', '🌿': '一片绿植和草地', '☁️': '天空和云', '☕': '一杯咖啡', '🎨': '画材和画作', '🍰': '一块蛋糕甜点', '🎵': '音乐相关的东西', '🐱': '一只猫', '📷': '一张随手拍的照片' };
+  function groupImgDesc(payload) {
+    const p = String((payload && (payload.desc || payload.prompt)) || '').trim();
+    if (p && GROUP_IMG_EMOJI_DESC[p]) return GROUP_IMG_EMOJI_DESC[p];
+    if (p && !/^[\p{Extended_Pictographic}\s\uFE0F]+$/u.test(p)) return p.slice(0, 60);
+    const em = String((payload && payload.emoji) || '').trim();
+    return GROUP_IMG_EMOJI_DESC[em] || (em ? `一张带「${em}」画面的图片` : '一张图片');
+  }
   function renderBadges() {
     $$('[data-badge]').forEach(el => {
       const k = el.dataset.badge;
@@ -19754,7 +20993,7 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
           if (m.type === 'vote') body2 = '[群投票] ' + (m.text || '');
           else if (m.type === 'jielong') body2 = '[群接龙] ' + (m.text || '');
           else if (m.type === 'pay') body2 = '[群收款] ' + (m.text || '');
-          else if (m.type === 'image') body2 = '[图片]';
+          else if (m.type === 'image') body2 = '[图片：' + String(m.desc || m.prompt || m.emoji || '画面').slice(0, 36) + ']';
           else if (m.type === 'money') body2 = '[转账/红包] ' + (m.text || '');
           else body2 = (m.text || '');
           return `${who}（${tag}）：${body2}`;
@@ -19774,7 +21013,15 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
         })();
         const sys = `你在写一个微信群「${_gname}」的聊天记录。群成员：${members}。玩家是「${_meName}」。聊天记录每行格式是「发言人（玩家/群友）：内容」——严格分清是谁说的，不要张冠李戴；除玩家外的发言人都是群友。${replyTo ? `玩家这条消息是专门回复「${replyTo}」的：必须让 ${replyTo} 先回一条，其他 1~2 人随后可以插话，但大家都能看到。` : '根据玩家刚发的消息写 2 到 3 条群友回复。'}用 JSON 数组输出，格式：[{"author":"发言人","text":"发言"}]，author 必须是列出的群成员名字之一。只能让列出的群成员发言；绝对不能提到不在群成员名单里的任何人（比如某人的发小、家人、别的群的人、别的朋友），除非玩家在这条消息里先提到了这个人；也不要动不动就提玩家的家人。要求：口语化、每条 6~25 字；各人说话要像本人；不是每个人都要回；按各自本来的身份和性格说话，不要自行把谁当成玩家的攻略对象或恋人，不要突然表白、吃醋或说套路台词；除非关系设定本来就是恋爱；不要解释。每个群友只知道自己在这个群里看到的话、和玩家的私聊以及自己经历过的事，不要假装知道别的群或别人的私聊内容，也不要替别人传话；不要用括号写动作、表情或心理。群友之间的关系会影响你们怎么接话：关系好的人会顺着对方说、互相帮腔；关系差的人可能不接对方的话或者顶一句（别每句都吵）。群里的接龙、群收款、群投票、转发的图片和转账记录你都看得到，可以按自己的性格自然地回应、参加或拒绝（比如要不要接龙、要不要付钱，量力而行）。${worldViewText() ? '\n世界观设定（所有群友都在这个世界里，说话要符合它）：' + worldViewText() : ''}${(function () { try { const gl = groupLorePrompt((_gm.length ? _gm : [n.mom, n.dad, n.sis]).filter(Boolean), t + ' ' + _gname); return gl ? '\n' + gl : ''; } catch (e) { return ''; } })()}
 ${_relBriefG ? `\n群友之间的关系与记忆（可自然参考，绝不要直接念出分数或一次全念出来）：\n${_relBriefG}` : ''}`;
-        const raw = await llmComplete(sys, `最近聊天：\n${hist}\n\n${replyTo ? `玩家「${_meName}」指定回复「${replyTo}」并说：${t}` : `玩家「${_meName}」说：${t}`}\n请生成群友回复。`, 400);
+        let _askLine;
+        if (opts && opts.kind === 'image') {
+          _askLine = `玩家「${_meName}」在群里发了一张图片，画面大概是：${String(opts.imageDesc || t || '一张图片').slice(0, 80)}。请让群友根据这张图片自然回应（认出来、夸、调侃、问在哪拍的/是什么等），不要假装没看到图片。`;
+        } else if (opts && opts.kind === 'pay') {
+          _askLine = `玩家「${_meName}」在群里发起了群收款「${opts.payTitle || '群收款'}」：总金额 ¥${opts.payTotal || ''}，人均 ¥${opts.payPer || ''}，需要 ${(opts.payNames || []).join('、') || '群友'} 付款。请让群友按各自人设自然回应（有人爽快答应、有人问明细/嫌贵、有人说晚点转，不要所有人都马上答应），并让 2~3 人接话。`;
+        } else {
+          _askLine = `${replyTo ? `玩家「${_meName}」指定回复「${replyTo}」并说：${t}` : `玩家「${_meName}」说：${t}`}`;
+        }
+        const raw = await llmComplete(sys, `最近聊天：\n${hist}\n\n${_askLine}\n请生成群友回复。`, 400);
         const arr = parseLooseArray(raw);
         const names = (_gm.length ? _gm : [n.mom, n.dad, n.sis]).filter(Boolean);
         if (arr && arr.length && names.length) {
@@ -19801,6 +21048,22 @@ ${_relBriefG ? `\n群友之间的关系与记忆（可自然参考，绝不要�
           }
         }
       } catch (e) { console.warn('[group] LLM 失败，用本地台词:', e); }
+    }
+    if (opts && (opts.kind === 'image' || opts.kind === 'pay')) {
+      const _me00 = state.player.name || '我';
+      let _ms = [];
+      try { _ms = (groupMemberNames(kind) || []).filter(n => n && n !== _me00); } catch (e) {}
+      if (!_ms.length) return plan;
+      const _a1 = _ms[fanHash(String(kind) + String(opts.kind)) % _ms.length] || _ms[0];
+      const _a2 = _ms.length > 1 ? (_ms[(fanHash(String(kind) + String(opts.kind)) + 1) % _ms.length] || _a1) : '';
+      if (opts.kind === 'image') {
+        add(_a1, pick(['图看到了，拍得挺好看。', '这张图不错啊。', '我看到了，在哪拍的？', '已保存，挺有感觉的。']), delayMs(900, 1500));
+        if (_a2 && _a2 !== _a1) add(_a2, pick(['我也看到了，哈哈。', '这张发我一份。', '确实挺好看的。']), delayMs(1400, 2300));
+      } else {
+        add(_a1, pick([`行，${opts.payPer ? '¥' + opts.payPer : '我那份'}我待会儿转。`, '收到，我晚点转你。', '可以，我这就转。']), delayMs(900, 1500));
+        if (_a2 && _a2 !== _a1) add(_a2, pick(['我先转啦。', '等一下，我看看余额。', '怎么突然要收钱，买什么了？']), delayMs(1500, 2400));
+      }
+      return plan;
     }
     if (state && state.world) {
       customGroupPlan(kind, t, replyTo, add);
@@ -19838,6 +21101,21 @@ ${_relBriefG ? `\n群友之间的关系与记忆（可自然参考，绝不要�
     }
     if (!plan.length) add(n.mom, '嗯嗯，回头说。', 900);
     return plan;
+  }
+  async function groupDeliverPlan(kind, plan) {
+    for (const step of (plan || [])) {
+      if (!step || !step.text) continue;
+      await new Promise(res => setTimeout(res, step.delay || 900));
+      const list = (typeof r4GroupList === 'function' ? r4GroupList(kind) : groupListByKey(kind));
+      if (!list) continue;
+      const author = step.author || '群友';
+      const rp = { author, avatar: author.slice(0, 1), color: step.color || colorOf(author), text: String(step.text), time: fmtHM(state.clock), ts: state.clock };
+      list.push(rp);
+      if (list.length > 80) list.splice(0, list.length - 80);
+      if (currentApp === 'wechat' && currentGroup === kind) { try { renderGroupChat(); } catch (e) {} }
+      try { renderWxList(); } catch (e) {}
+      saveState();
+    }
   }
   /* 群里也会自己说话：妈早上发早安、妹妹晚上吐槽 */
   function groupAmbient(hour) {
@@ -20212,9 +21490,9 @@ ${_relBriefG ? `\n群友之间的关系与记忆（可自然参考，绝不要�
         const _mod = cx.mode === 'video' ? '打视频电话' : '通电话';
         sys = `${_pcx ? _pcx.text : ('你是' + name + '。')}\n你正在和${state.player.name}${_mod}，请用口语、简短（10到25字）地回应，只输出你说的话，不要动作、神态或括号描写。${hist ? '\n通话记录：\n' + hist : ''}`;
       }
-      const t = await llmComplete(sys, !text ? '请先开口说第一句。' : (/^\[动作\]/.test(text) ? text : `${cx.mode === 'video' ? '视频里' : '电话里'}对方说：${text}`), 120);
+      const t = await llmComplete(sys, !text ? '请先开口说第一句。' : (/^\[动作\]/.test(text) ? text : `${cx.mode === 'video' ? '视频里' : '电话里'}对方说：${text}`), 220);
       if (t) return sanitizeWorldText(npcTrimPhrase(name, stripActions(t)));
-    } catch (e) {}
+    } catch (e) { console.warn('[callLLMReply]', e); }
     if (cx.role) {
       if (/快递|外卖/.test(cx.role + cx.intent)) return pick(['好的，那我放门口/驿站了，您记得拿。', '行，那我一会儿再送一趟。', '好的，知道了，谢谢您。']);
       if (/推销|销售|中介|保险|贷款/.test(cx.role + cx.intent)) return pick(['好的，那我不打扰您了，有需要再联系。', '理解的，那祝您生活愉快。']);
@@ -20304,7 +21582,7 @@ ${_relBriefG ? `\n群友之间的关系与记忆（可自然参考，绝不要�
         if (!callState || !callState.answered || callState.ended) return;
         const _nm = callState.name, _ic = callState.isChar;
         let _open = '';
-        if (isCustomWorld(state)) { try { _open = await callLLMReply(_ic, _nm, '', { mode: 'voice', kind: 'open' }); } catch (e) {} }
+        if (isCustomWorld(state) || (state.settings && state.settings.useLLM)) { try { _open = await callLLMReply(_ic, _nm, '', { mode: 'voice', kind: 'open' }); } catch (e) { console.warn('[voice-call LLM]', e); } }
         if (!callState || !callState.answered || callState.ended || callState.name !== _nm) return;
         pushFeedLine('call-feed', _open || callLocalLine(_nm, 'open', _ic, 'voice'), 'them');
       }, delayMs(500, 1200));
@@ -20320,7 +21598,7 @@ ${_relBriefG ? `\n群友之间的关系与记忆（可自然参考，绝不要�
         callState.nextAmbientTs = Date.now() + delayMs(25000, 50000);
         if (!callState.lastTalkAt || Date.now() - callState.lastTalkAt > 10000) {
           callState.lastTalkAt = Date.now();
-          if (isCustomWorld(state)) {
+          if (isCustomWorld(state) || (state.settings && state.settings.useLLM)) {
             const _nm = callState.name, _ic = callState.isChar;
             callLLMReply(_ic, _nm, '[动作] 电话里安静了一会儿，对方自然找句话或问一句', { history: callState.transcript || [], mode: 'voice', kind: 'idle' }).then(reply => {
               if (!callState || callState.ended || !callState.answered || callState.name !== _nm) return;
@@ -20518,7 +21796,25 @@ ${_relBriefG ? `\n群友之间的关系与记忆（可自然参考，绝不要�
   ];
   function xmasTakeoutOn() { try { return isXmasEveOrDay(); } catch (e) { return false; } }
   function takeoutList() {
-    const base = FOOD_MENU.slice();
+    let base = FOOD_MENU.slice();
+    if (isCustomWorld()) {
+      try {
+        const p = currentCityPack();
+        const st = worldStyle();
+        if (p && p.foods && p.foods.length && p.foods.some(x => !/番茄肥牛|炸鸡|芋泥奶茶|小馄饨|轻食沙拉|番茄牛腩/.test(String(x)))) {
+          const restPool = [p.street && p.street.name, p.cafe && p.cafe.name, p.store && p.store.name].filter(Boolean);
+          const drink = (p.cafeMenu && p.cafeMenu[0]) || p.foods[0];
+          const names = [p.foods[0], p.foods[1] || p.foods[0], drink, p.foods[2] || p.foods[0], p.foods[3] || p.foods[0], p.foods[0]];
+          const emojiPool = st === 'ancient' ? ['🍜', '🍡', '🍵', '🥟', '🥮', '🍵'] : st === 'fantasy' ? ['🍲', '🍢', '🥛', '🥖', '🍞', '🍎'] : st === 'scifi' ? ['🍜', '🥟', '🥤', '🍙', '🥛', '🍫'] : st === 'japanese' ? ['🍜', '🍙', '🍵', '🍡', '🥪', '🍛'] : ['🍜', '🥟', '🥤', '🍱', '🥗', '🍛'];
+          base = base.map((x, i) => Object.assign({}, x, {
+            name: names[i % names.length],
+            rest: restPool[i % Math.max(1, restPool.length)] || x.rest,
+            emoji: emojiPool[i % emojiPool.length],
+            desc: st === 'ancient' || st === 'fantasy' ? '现做的，趁热吃' : st === 'scifi' ? '合成食材现做，趁热' : '现做的，热乎'
+          }));
+        }
+      } catch (e) {}
+    }
     const xmas = XMAS_TAKEOUT.map(x => (state && state.world && x.id === 'xm_turkey') ? Object.assign({}, x, { rest: '街角咖啡馆 · 圣诞限定' }) : x);
     return xmasTakeoutOn() ? xmas.concat(base) : base;
   }
@@ -20541,6 +21837,13 @@ ${_relBriefG ? `\n群友之间的关系与记忆（可自然参考，绝不要�
     renderServices();
   }
   function svcPickRider() {
+    const st = worldStyle();
+    if (st === 'ancient' || st === 'fantasy') {
+      return { name: pick(['脚夫老王', '跑腿小李', '铺子伙计阿强', '送食的小陈', '街坊小周', '老赵']), phone: '——', avatar: pick(['🧺', '📦', '🧑‍🍳']), rating: (4.6 + Math.random() * 0.4).toFixed(1), orderNo: '#' + String(Math.floor(Math.random() * 9000 + 1000)) };
+    }
+    if (st === 'scifi') {
+      return { name: pick(['配送员王', '小李-07', '阿强', '陈师傅', '小周', '老赵']), phone: '138****' + String(1000 + Math.floor(Math.random() * 8999)), avatar: pick(['🛵', '🤖', '📦']), rating: (4.6 + Math.random() * 0.4).toFixed(1), orderNo: '#' + String(Math.floor(Math.random() * 9000 + 1000)) };
+    }
     return { name: pick(['王师傅', '小李', '阿强', '陈哥', '小周', '老赵']), phone: '138****' + String(1000 + Math.floor(Math.random() * 8999)), avatar: pick(['🛵', '🏍️', '🧑‍🍳']), rating: (4.6 + Math.random() * 0.4).toFixed(1), orderNo: '#' + String(Math.floor(Math.random() * 9000 + 1000)) };
   }
   function svcPickDriver() {
@@ -20694,7 +21997,9 @@ ${_relBriefG ? `\n群友之间的关系与记忆（可自然参考，绝不要�
     const rider = svcPickRider();
     const slowNote = [rainSlow ? '🌧️ 雨天路滑，配送比平时慢一些，骑手已经在赶了。' : '', xmasSlow ? ('🎄 ' + (xph ? xph.short + '，' : '圣诞夜，') + '商家出餐和配送都会慢一些，骑手已经在赶了。') : ''].filter(Boolean).join(' ');
     if (xmasSlow) { try { xmasTraceMark('takeout', null, { name: it.name, emoji: it.emoji }); } catch (e) {} }
-    const order = { id: uid('food'), itemId, name: it.name, emoji: it.emoji, price: it.price, packFee, paid: it.price + packFee, status: 'cooking', createdTs: state.clock, readyAt: state.clock + 60000, createdReal: Date.now(), etaMs, rainSlow, xmasSlow, rider, tip: 0, rated: 0, note: slowNote, chat: [{ from: 'them', text: `您好，我是${rider.name}，已接单，正在赶去商家取餐～` }] };
+    const _stOrd = worldStyle();
+    const _ordMsg = (_stOrd === 'ancient' || _stOrd === 'fantasy') ? `您好，我是${rider.name}，这就去铺子里取您要的吃食～` : `您好，我是${rider.name}，已接单，正在赶去商家取餐～`;
+    const order = { id: uid('food'), itemId, name: it.name, emoji: it.emoji, price: it.price, packFee, paid: it.price + packFee, status: 'cooking', createdTs: state.clock, readyAt: state.clock + 60000, createdReal: Date.now(), etaMs, rainSlow, xmasSlow, rider, tip: 0, rated: 0, note: slowNote, chat: [{ from: 'them', text: _ordMsg }] };
     state.foodOrders.unshift(order);
     if (state.foodOrders.length > 12) state.foodOrders = state.foodOrders.slice(0, 12);
     renderServices(); updateStatsUI(); saveState(); if (typeof renderDynamicIsland === 'function') renderDynamicIsland();
@@ -22430,17 +23735,21 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
       if (state.poweredOff) return;
       if (kind === 'char') {
         if (activitySleeping()) return;
-        const line = p.kind === 'image' ? pick(['这张好好看！你拍的吗？', '哇，氛围感好足，我存下来了。', '又拍到好看的了，分享欲满分～'])
-          : p.kind === 'link' ? pick(['这个链接我点开看了，有点意思。', '你发的我看看～', '收藏了，回头细看。'])
-          : p.kind === 'place' ? pick(['这家我知道！看起来不错，下次一起去呀。', '好地方，记下了，周末要不要一起去？', '看着好舒服，我也想去逛逛了。'])
-          : pick(['收到啦～', '谢谢分享！', '看到啦，嘿嘿。']);
+        const _topic = p.kind === 'image' ? 'image' : p.kind === 'link' ? 'link' : p.kind === 'place' ? 'place' : 'share';
+        const _fb = p.kind === 'image' ? ['这张好好看！你拍的吗？', '哇，氛围感好足，我存下来了。', '又拍到好看的了，分享欲满分～']
+          : p.kind === 'link' ? ['这个链接我点开看了，有点意思。', '你发的我看看～', '收藏了，回头细看。']
+          : p.kind === 'place' ? ['这家我知道！看起来不错，下次一起去呀。', '好地方，记下了，周末要不要一起去？', '看着好舒服，我也想去逛逛了。']
+          : ['收到啦～', '谢谢分享！', '看到啦，嘿嘿。'];
+        const line = mhaTopicLine(state.char.name, _topic, _fb);
         pushAssistant(line);
         toast(`${state.char.name} 发来了一条消息`, 1800);
       } else if (Math.random() < 0.6) {
         const c = contactById(cid); if (!c) return;
-        const line = p.kind === 'image' ? pick(['收到啦，拍得真好看！', '这张不错呀，存了。', '哇，谢谢分享～'])
-          : p.kind === 'place' ? pick(['这个地方好，改天一起去！', '收到，我记下了～', '正好我也想去那儿。'])
-          : pick(['收到，谢谢分享～', '看到啦！', '好呀，我看看。']);
+        const _topic = p.kind === 'image' ? 'image' : p.kind === 'link' ? 'link' : p.kind === 'place' ? 'place' : 'share';
+        const _fb = p.kind === 'image' ? ['收到啦，拍得真好看！', '这张不错呀，存了。', '哇，谢谢分享～']
+          : p.kind === 'place' ? ['这个地方好，改天一起去！', '收到，我记下了～', '正好我也想去那儿。']
+          : ['收到，谢谢分享～', '看到啦！', '好呀，我看看。'];
+        const line = mhaTopicLine(c.name, _topic, _fb);
         pushContactMsg(cid, { role: 'assistant', text: line, time: fmtHM(state.clock), ts: state.clock }, { incoming: true });
       }
     }, delayMs(1600, 3200));
@@ -22725,16 +24034,27 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
     const m = new Date(ts || state.clock).getMonth() + 1;
     const table = { 12: ['winter', '冬'], 1: ['winter', '冬'], 2: ['winter', '冬'], 3: ['spring', '春'], 4: ['spring', '春'], 5: ['spring', '春'], 6: ['summer', '夏'], 7: ['summer', '夏'], 8: ['summer', '夏'], 9: ['autumn', '秋'], 10: ['autumn', '秋'], 11: ['autumn', '秋'] };
     const t = table[m] || ['winter', '冬'];
+    const mode = worldClimateMode();
+    if (mode === 'eternal_winter') return { key: 'winter', name: '冬', month: m, climate: mode };
+    if (mode === 'eternal_summer') return { key: 'summer', name: '夏', month: m, climate: mode };
+    if (mode === 'eternal_spring') return { key: 'spring', name: '春', month: m, climate: mode };
+    if (mode === 'wasteland') return { key: 'autumn', name: '荒', month: m, climate: mode };
     return { key: t[0], name: t[1], month: m };
   }
   function weatherTempAt(ts, rain) {
-    const d = new Date(ts), h = d.getHours(), m = d.getMonth() + 1, k = seasonOf(ts).key;
+    const d = new Date(ts), h = d.getHours(), m = d.getMonth() + 1;
+    const mode = worldClimateMode();
+    const k = seasonOf(ts).key;
     /* 按月份细调：12-2 月冷、7-8 月热，3-5 与 9-11 月过渡 */
     let curve;
     if (k === 'winter') curve = [3, 2, 1, 1, 2, 3, 4, 6, 8, 9, 10, 9, 9, 8, 7, 6, 5, 4, 3, 2, 2, 1, 0, -1];
     else if (k === 'spring') curve = [11, 10, 10, 9, 10, 12, 14, 16, 18, 20, 22, 21, 21, 20, 18, 16, 14, 13, 12, 12, 11, 10, 10, 9];
     else if (k === 'summer') curve = [26, 25, 25, 25, 26, 28, 30, 32, 34, 35, 36, 34, 34, 33, 32, 31, 30, 29, 28, 27, 27, 26, 26, 25];
     else curve = [12, 11, 11, 12, 13, 15, 17, 19, 21, 23, 22, 21, 20, 19, 18, 16, 15, 14, 13, 12, 11, 11, 11, 12];
+    if (mode === 'eternal_winter') return Math.round(curve[h] - 15 - (rain ? 3 : 0));
+    if (mode === 'eternal_summer') return Math.round(curve[h] + 13 - (rain ? 3 : 0));
+    if (mode === 'eternal_spring') return Math.round(curve[h] - (rain ? 3 : 0));
+    if (mode === 'wasteland') return Math.round(curve[h] + 2 - (rain ? 3 : 0));
     let t = curve[h];
     if (m === 12 || m === 1 || m === 2) t -= (m === 1 ? 3 : m === 12 ? 1 : 2);
     if (m === 7 || m === 8) t += (m === 7 ? 3 : 2);
@@ -22750,8 +24070,17 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
     const snow = (baseRain && temp <= 2) || xmasWhite;
     const cond = rain ? (snow ? (xmasWhite ? '🌨️ 圣诞小雪' : '🌨️ 小雪') : '🌧️ 小雨') : (sea.key === 'summer' && h >= 10 && h < 16 ? '☀️ 晴' : ((h >= 6 && h < 18) ? '⛅ 多云' : '🌙 晴间多云'));
     let tip;
+    const _ws = worldStyle();
     if (xmasWhite) tip = '圣诞夜下起了小雪，路滑，出门注意脚下和保暖。';
     else if (rain) tip = snow ? '下雪了，路滑，出门注意脚下和保暖。' : '下雨了，出门记得带伞，路上慢一点。';
+    else if (_ws === 'ancient' || _ws === 'fantasy') {
+      const _cm = worldClimateMode();
+      if (_cm === 'eternal_winter') tip = (h < 18 ? '风雪常年不化，出门裹紧厚衣裳，别在外头久留。' : '夜里更冷，早些回去烤火。');
+      else if (_cm === 'eternal_summer') tip = (h >= 10 && h < 16 ? '日头毒辣，正午少在外头走动。' : '夜里也闷热，找个阴凉处歇着。');
+      else tip = sea.key === 'winter' ? (h < 7 ? '天冷得厉害，添件厚衣裳，手炉别离身。' : h < 18 ? '日头难得暖和，可以出门晒晒太阳。' : '入夜风冷，早些回去歇着。') : sea.key === 'summer' ? (h >= 10 && h < 16 ? '日头正毒，正午少在外头走动。' : '夜里闷热，河边风还算凉快。') : sea.key === 'spring' ? (h < 9 ? '清晨微凉，添件薄衫。' : '春和不冷不热，适合出去走走。') : (h < 9 ? '晨间带凉，添件外衣。' : h < 18 ? '天高气爽，风里带着草木气。' : '夜里凉了，回去路上添件衣裳。');
+    }
+    else if (_ws === 'scifi') tip = sea.key === 'winter' ? (h < 7 ? '外面气温很低，防护外套和手套带上。' : h < 18 ? '难得放晴，可以出去透透气。' : '夜间降温，回舱路上注意保暖。') : sea.key === 'summer' ? (h >= 10 && h < 16 ? '城市穹顶下闷热，尽量避开正午出门。' : '夜里风道开了，还算舒服。') : sea.key === 'spring' ? (h < 9 ? '清晨微凉，加件薄外套。' : '气候适宜，适合出去走走。') : (h < 9 ? '早晨偏凉，记得穿件外套。' : h < 18 ? '空气干爽，风里有些机油味。' : '晚上降温了，注意保暖。');
+    else if (_ws === 'japanese') tip = sea.key === 'winter' ? (h < 7 ? '清晨很冷，围巾手套都带上。' : h < 18 ? '冬日难得有太阳，可以出去晒晒。' : '晚上冷得快，早点回去。') : sea.key === 'summer' ? (h >= 10 && h < 16 ? '午后很晒，尽量避开大太阳出门。' : '夏夜有点闷，晚风还算舒服。') : sea.key === 'spring' ? (h < 9 ? '春晨微凉，加件薄外套。' : '春天不冷不热，适合出去走走。') : (h < 9 ? '秋晨凉，记得穿外套。' : h < 18 ? '秋高气爽，风里有点凉意。' : '晚上降温了，回去路上注意保暖。');
     else if (sea.key === 'winter') tip = (h < 7 ? '清晨很冷，围巾手套都带上。' : h < 18 ? '冬日难得有太阳，可以出去晒晒。' : '晚上冷得快，早点回家。');
     else if (sea.key === 'summer') tip = (h >= 10 && h < 16 ? '午后很晒，尽量避开大太阳出门。' : '夏夜有点闷，晚风还算舒服。');
     else if (sea.key === 'spring') tip = (h < 9 ? '春晨微凉，加件薄外套。' : '春天不冷不热，适合出去走走。');
@@ -23135,7 +24464,15 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
     return ambientText(c, hour);
   }
   async function contactAutoPost(c) {
-    const texts = ['今天心情不错，随手记录一下。', '忙里偷闲，出来透透气。', '生活嘛，慢慢来就好。', '今天也认真生活了。'];
+    const _psAP = (typeof npcPhoneStyleOf === 'function') ? npcPhoneStyleOf(c.name) : '';
+    const _textsByStyle = {
+      ancient: ['今日天晴，随手记上一笔。', '忙里得闲，在院里坐一会儿。', '日子慢慢过，也挺好。', '今天也认真过了。'],
+      fantasy: ['今天天气不错，随手记一下。', '忙完手里的活，出来透透气。', '日子慢慢来就好。', '今天也算认真过了。'],
+      scifi: ['今天状态还不错。', '轮值的间隙歇一会儿。', '按部就班，也挺好。', '今天也把该做的做完了。'],
+      japanese: ['今天心情不错，随手记一下。', '忙里偷闲，出来透透气。', '慢慢来就好。', '今天也认真生活了。'],
+      mha: ['今天状态还行。', '训练间隙喘口气。', '先把该做的做完。', '今天也算没白过。']
+    };
+    const texts = _textsByStyle[_psAP] || ['今天心情不错，随手记录一下。', '忙里偷闲，出来透透气。', '生活嘛，慢慢来就好。', '今天也认真生活了。'];
     const grads = ['linear-gradient(135deg,#fbc2eb,#a6c1ee)', 'linear-gradient(135deg,#d4fc79,#96e6a1)', 'linear-gradient(135deg,#ffecd2,#fcb69f)', 'linear-gradient(135deg,#a1c4fd,#c2e9fb)'];
     const emojis = ['🌤️', '🌿', '☕', '🌇'];
     const i = Math.floor(Math.random() * texts.length);
@@ -23154,10 +24491,10 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
       for (let k = 0; k < n; k++) {
         const o = others.splice(Math.floor(Math.random() * others.length), 1)[0];
         if (!o) break;
-        post.comments.push({ author: o.name, text: pick(['不错不错。', '赞一个！', '看着真舒服。', '生活气息拉满。', '改天带我一个。']), time: fmtHM(state.clock), ts: state.clock });
+        post.comments.push({ author: o.name, text: (function () { try { return mhaVoiceOf(o.name) && !mhaSoftAllowed(o.name) ? mhaTopicLine(o.name, 'comment', ['看到了。', '还行。', '不错。']) : pick(['不错不错。', '赞一个！', '看着真舒服。', '生活气息拉满。', '改天带我一个。']); } catch (e) { return pick(['不错不错。', '赞一个！', '看着真舒服。']); } })(), time: fmtHM(state.clock), ts: state.clock });
         post.likes += 1;
       }
-      if (Math.random() < 0.45) { post.comments.push({ author: state.char.name, text: pick(['好看呀～', '今天也很认真生活呢。', '这张拍得不错。']), time: fmtHM(state.clock), ts: state.clock }); post.likes += 1; }
+      if (Math.random() < 0.45) { post.comments.push({ author: state.char.name, text: (function () { try { return mhaVoiceOf(state.char.name) && !mhaSoftAllowed(state.char.name) ? mhaTopicLine(state.char.name, 'comment', ['看到了。', '还行。', '不错。']) : pick(['好看呀～', '今天也很认真生活呢。', '这张拍得不错。']); } catch (e) { return pick(['好看呀～', '今天也很认真生活呢。', '这张拍得不错。']); } })(), time: fmtHM(state.clock), ts: state.clock }); post.likes += 1; }
     }
     state.moments.unshift(post);
     state.badges.moments = (state.badges.moments || 0) + 1;
@@ -23442,7 +24779,11 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
         reply = await npcThink(state.char.name, scene, { user: '请用你的口吻简短回应，15到35字，贴合你们的关系和刚才的内容，只输出回复。', maxTokens: 70 });
       }
     } catch (e) {}
-    reply = sanitizeWorldText(reply || (kind === 'image' ? pick(['这张图好好看！是你拍的吗？', '哇，我喜欢这个画面～', '收到图片啦，存下来当壁纸。']) : pick(['听到你的声音啦，嘿嘿。', '语音收到～今天也要开心呀。', '嗯嗯，我听着呢。'])));
+    if (!reply) {
+      const _fb = kind === 'image' ? ['这张图好好看！是你拍的吗？', '哇，我喜欢这个画面～', '收到图片啦，存下来当壁纸。'] : ['听到你的声音啦，嘿嘿。', '语音收到～今天也要开心呀。', '嗯嗯，我听着呢。'];
+      reply = mhaTopicLine(state.char.name, kind === 'image' ? 'image' : 'voice', _fb);
+    }
+    reply = sanitizeWorldText(reply);
     setTyping(false);
     state.chat.push({ role: 'assistant', text: reply, time: fmtHM(state.clock), ts: state.clock });
     state.char.relation = clamp(state.char.relation + 1, 0, 100);
@@ -23480,7 +24821,7 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
       if (String(b.dataset.chatImg).startsWith('p')) {
         const p = state.photos[Number(String(b.dataset.chatImg).slice(1))];
         if (!p) return;
-        payload = { svg: p.svg, emoji: '📷', grad: '#e5e7eb', prompt: p.prompt };
+        payload = { svg: p.svg, emoji: '📷', grad: '#e5e7eb', prompt: p.prompt || p.title || '一张照片' };
       } else {
         const im = WB_IMAGES[Number(b.dataset.chatImg)];
         if (!im) return;
@@ -23690,7 +25031,10 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
     dyLoadingMore = true;
     try {
       const authors = [state.char.name, ...(state.contacts || []).filter(c => !c.isChar).map(c => c.name), ...netPoolBase().filter(u => u.platform === 'douyin').map(u => u.name), '柜柜图鉴君'].filter(Boolean);
-      const sys = `你在为生活模拟游戏里的抖音生成 3 条推荐短视频。世界观：${worldViewText() || '现代都市'}；城市：${worldCity()}；可用作者（只能从中选）：${authors.slice(0, 11).join('、')}；玩家：${state.player.name}。这个世界流行手机游戏《口袋柜柜》：${mhaAppBriefText().slice(0, 220)}…… 3 条里最多 1 条可以是柜柜相关（投喂反应、新秀杯、收服实况）。只输出 JSON 数组：[{"author":"作者名","text":"视频字幕/文案，20字内","emoji":"一个emoji","music":"BGM/原声名","likes":数字,"comments":[{"author":"评论者名字","text":"评论10字内"},{"author":"评论者名字","text":"评论"}]}]。内容要贴合世界观和城市，别套固定模板。`;
+      const _dyApp = mhaWorldActive()
+        ? `这个世界流行手机游戏《口袋柜柜》：${mhaAppBriefText().slice(0, 220)}…… 3 条里最多 1 条可以是柜柜相关（投喂反应、新秀杯、收服实况）。`
+        : `玩家手机里装着《口袋柜柜》这款以《我的英雄学院》为题材的同人像素收集小游戏（只是游戏，雄英/MHA 角色只是游戏角色，不是现实人物）；3 条里最多 1 条可以作为普通游戏内容提到它，不要当成现实事件。`;
+      const sys = `你在为生活模拟游戏里的抖音生成 3 条推荐短视频。世界观：${worldViewText() || '现代都市'}；城市：${worldCity()}；可用作者（只能从中选）：${authors.slice(0, 11).join('、')}；玩家：${state.player.name}。${_dyApp}只输出 JSON 数组：[{"author":"作者名","text":"视频字幕/文案，20字内","emoji":"一个emoji","music":"BGM/原声名","likes":数字,"comments":[{"author":"评论者名字","text":"评论10字内"},{"author":"评论者名字","text":"评论"}]}]。内容要贴合世界观和城市，别套固定模板。`;
       const raw = await llmComplete(sys, '生成抖音推荐视频', 900);
       const arr = parseLooseArray(raw) || [];
       let added = 0;
@@ -23901,8 +25245,11 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
   let wbGeneratingBatch = false;
   async function generateWeiboBatchViaLLM() {
     const knownList = (state.contacts || []).map(c => `${c.name}（${c.relation || '朋友'}）`).join('；');
-    const sys = '你是微博内容生成器。生成 4 条真实风格的中文微博，作者规则：至少 2 条作者来自下面认识的角色，至少 2 条作者是虚构的陌生博主；认识的角色名必须原样使用。每条：正文 25~70 字，口语化，有生活细节，可以带 emoji，不要 markdown。这个世界流行手机游戏《口袋柜柜》（' + mhaAppBriefText().slice(0, 200) + '……），4 条里最多 1 条可以聊到它（新秀杯、投喂反应等），其余按正常生活内容。只输出 JSON 数组，不要解释。元素字段：{"author":"作者名","known":true或false,"text":"正文","emoji":"一个贴合内容的emoji","style":0到5的整数,"likes":100到50000的整数,"bio":"陌生博主 20字内简介","comments":[{"author":"评论者","text":"评论"}]}';
-    const user = `认识的角色：${knownList}\n当前是 12 月冬天，城市${worldCity()}。请生成 4 条微博。`;
+    const _wbApp = mhaWorldActive()
+      ? '这个世界流行手机游戏《口袋柜柜》（' + mhaAppBriefText().slice(0, 200) + '……），4 条里最多 1 条可以聊到它（新秀杯、投喂反应等），其余按正常生活内容。'
+      : '玩家手机里装着《口袋柜柜》这款以《我的英雄学院》为题材的同人像素收集小游戏（只是游戏，雄英/MHA 角色只是游戏角色，不是现实人物）；4 条里最多 1 条可以作为普通游戏聊到它，不要写成现实事件。';
+    const sys = '你是微博内容生成器。生成 4 条真实风格的中文微博，作者规则：至少 2 条作者来自下面认识的角色，至少 2 条作者是虚构的陌生博主；认识的角色名必须原样使用。每条：正文 25~70 字，口语化，有生活细节，可以带 emoji，不要 markdown。' + _wbApp + '只输出 JSON 数组，不要解释。元素字段：{"author":"作者名","known":true或false,"text":"正文","emoji":"一个贴合内容的emoji","style":0到5的整数,"likes":100到50000的整数,"bio":"陌生博主 20字内简介","comments":[{"author":"评论者","text":"评论"}]}';
+    const user = `认识的角色：${knownList}\n当前是${worldSeasonText(state.clock)}，城市${worldCity()}。请生成 4 条微博。`;
     const raw = await llmComplete(sys, user, 1500);
     const arr = parseLooseArray(raw);
     if (!arr || !arr.length) return 0;
@@ -24656,6 +26003,28 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
   function mhaAppBriefText() {
     return '《口袋柜柜》是玩家手机里的虚拟掌机风收集对战 App（开局有雄英高中领取第一只英雄兽的先导剧情和搭档登记，玩家本人叫绿谷出久/爆豪胜己/轰焦冻时会有各自专属剧情），地图舞台是雄英高中（1-A宿舍、雄英主校舍、后山林间、雄英体育场），草丛遇野生英雄兽，可投喂、聊天、用精灵球/高级球收服、对战；偶有头目、地上拾取物、每日委托和雄英校园彩蛋（欧尔麦特、相泽消太、校训碑 Plus Ultra、1年A组教室、食堂午餐英雄、USJ 13号）。8 只英雄兽为爆炸蛋子（爆破，爆豪搭档，爱辣）、绿谷羊（草，绿谷搭档，爱猪排饭）、轰猫（冰，轰焦冻搭档，爱荞麦面）、切岛狗（岩）、爆吉（爆破，爆豪搭档，爱辣）、麻chimi（草，小绿谷，爱猪排饭）、猴chimi（爆破，小爆豪，爱辣）、轰chimi（冰，小轰，爱荞麦面）；属性为爆破/草/冰/岩/格斗循环克制；性格有六种，最多带 3 只，每只 7 招（出战带 4 招），状态只有蓄爆/护盾/灼烧/迟缓/破甲；有皮肤系统不做进化（原色、雄英校服、夜间训练、新秀杯冠军）；新秀杯是 5 连胜（小森、阿铁、凛、炎司、决赛爆豪胜己），首冠奖 ¥260+高级球×2；雄英体育祭是障碍赛跑→骑马战→1对1淘汰战（决赛爆豪胜己）三项连战，首冠奖 ¥300+高级球×2+称号；图鉴里程碑奖励和每日委托可在雄英研究所/图鉴领取；训练家绿谷出久在后山林间、爆豪胜己在雄英主校舍、轰焦冻在雄英体育场；支持彩色/黑白双画风；玩家手机上装着这个 App。';
   }
+  function mhaAppBriefForWorld() {
+    if (mhaWorldActive()) return mhaAppBriefText();
+    return '《口袋柜柜》是手机里一款以《我的英雄学院》为题材的像素风英雄兽收集对战小游戏（同人游戏，仅作为手机里的游戏存在；雄英高中、绿谷出久、爆豪胜己、轰焦冻等只是游戏角色，不是这个世界里的真实人物或真实地点）。玩法是在 2D 像素地图草丛里遇到野生英雄兽，投喂、聊天、用精灵球收服、对战，有八只英雄兽和新秀杯。';
+  }
+  function mhaAppKnowledgeForWorld() {
+    if (mhaWorldActive()) return mhaAppKnowledgeText();
+    return '【手机里的常驻小游戏《口袋柜柜》】玩家手机里装着《口袋柜柜》：一款以《我的英雄学院》为题材的像素风英雄兽收集对战小游戏（只是手机里的同人游戏，不是这个世界的真实事件；雄英高中、绿谷出久、爆豪胜己、轰焦冻等只作为游戏角色存在，不要把他们当成现实里的同学、朋友或真实地点，也不要说他们在这个世界里上学或生活）。你知道它大概有八只英雄兽、投喂、精灵球收服、新秀杯这些玩法；别人聊起时自然当作普通手机游戏接话，别人没提就不要主动硬聊，不要主动报玩家进度或编造不存在的系统。';
+  }
+  function mhaPlayerProgressForWorld() {
+    if (mhaWorldActive()) return mhaPlayerProgressText();
+    return '【玩家《口袋柜柜》近况】普通 NPC 最多只大概知道玩家在玩这款手机小游戏，不知道玩家的具体队伍、战绩和皮肤细节；除非玩家自己当面说过或公开发过动态。不要假装看过玩家的手机、队伍或对局，不要主动报数值或提进度，别人问起再自然带一句。';
+  }
+  function worldSeasonText(ts) {
+    try {
+      const m = worldClimateMode();
+      if (m === 'eternal_winter') return '长冬';
+      if (m === 'eternal_summer') return '长夏';
+      if (m === 'eternal_spring') return '常春';
+      if (m === 'wasteland') return '荒季';
+      return seasonOf(ts).name + '季';
+    } catch (e) { return '当季'; }
+  }
   function mhaPlayerProgressText() {
     try {
       const m = state.mha;
@@ -24690,8 +26059,8 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
       L.push('性别只影响称呼与措辞的细微差别，不限制恋爱对象、也不限制职业与兴趣；不同 NPC 对性别和恋爱有各自看法，按人设表达。');
       L.push('不要动不动就提起玩家的家人（妈妈/爸爸/兄弟姐妹等）；只有话题相关或玩家先提起时才自然带到，不要硬塞。');
       L.push('请遵守这些身份事实：未成年人不写成成年人（不涉及成年人的恋爱/夜生活/全职工作），称呼与生活内容要贴合年龄；职业/学生身份决定作息、话题、朋友圈与消费水平。');
-      L.push(mhaAppKnowledgeText());
-      L.push(mhaPlayerProgressText());
+      L.push(mhaAppKnowledgeForWorld());
+      L.push(mhaPlayerProgressForWorld());
       return L.join('\n');
     } catch (e) { return ''; }
   }
@@ -24722,12 +26091,14 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
       let extra = '';
       let country = '';
       try { if (isPack && state.cityPack.style === 'japanese') country = '日本'; else { const cb = cityBriefOf(city); if (cb) country = cb.split('·')[0]; } } catch (e) {}
-      if (mo === 12) extra = '街上已经挂起圣诞装饰，各家店在做年末活动。';
+      if (!festivalCalendarEnabled()) extra = '';
+      else if (mo === 12) extra = '街上已经挂起圣诞装饰，各家店在做年末活动。';
       else if (mo === 1 || mo === 2) extra = '快到新年了，商场和车站人多起来。';
       else if (mo === 4 && /日本/.test(country)) extra = '樱花开了，公园里全是拍照的人。';
       else if (mo === 8 && /日本/.test(country)) extra = '夏天花火大会的消息到处都是。';
       else if (mo === 10) extra = '长假快到了，车票和景点都紧张。';
-      const season = (mo >= 3 && mo <= 5) ? '春天' : (mo >= 6 && mo <= 8) ? '夏天' : (mo >= 9 && mo <= 11) ? '秋天' : '冬天';
+      const _sea = seasonOf(state.clock);
+      const season = _sea.climate === 'wasteland' ? '荒季' : (_sea.name + '天');
       const ev = { day: dk, city, country, season, title: title + (extra ? '。' + extra : '') };
       state.cityEvent = ev;
       return ev;
@@ -25494,7 +26865,7 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
     fresh.worldBook = { userEntries: loreDedupe((g.loreEntries || []).map(e => loreNormalizeEntry(e, { source: 'opening' })).filter(Boolean)) };
     try { fresh.cityPack = buildCustomCityPack({ city: fresh.world.city, home: fresh.world.home, worldview: fresh.world.worldview, identity: g.playerIdentity, job: g.playerJob, name: g.playerName }); } catch (e) { fresh.cityPack = null; }
     try { fresh.rumors = []; fresh.aftermaths = []; fresh.npcCircles = []; } catch (e) {}
-    applyCustomNetLexicon(fresh.world.city);
+    applyCustomNetLexicon(fresh.world.city, fresh.cityPack && fresh.cityPack.style);
     try { applyCustomPlaceLexicon(fresh.world.city, fresh.world.home, fresh.cityPack); } catch (e) {}
     try { applyCustomCityLexicon(fresh.world.city, fresh.cityPack); } catch (e) {}
     try { applyCustomMusicLexicon(g.charName, fresh.cityPack); } catch (e) {}
@@ -25636,7 +27007,7 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
   }
 
   /* ================= 看别人的手机：NPC 手机内容（本地兜底 + 可选 AI） ================= */
-  const NPC_PHONE_VER = 2;
+  const NPC_PHONE_VER = 3;
   const NPC_PHONE_GRADS = [
     'radial-gradient(circle at 80% 12%, rgba(255,120,170,.42), transparent 52%), linear-gradient(165deg,#1c2044,#111427 58%,#2a1637)',
     'radial-gradient(circle at 18% 16%, rgba(56,189,248,.36), transparent 50%), linear-gradient(165deg,#0f2740,#0d1626 58%,#152a3d)',
@@ -25900,6 +27271,369 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
     elder: [['🥬', '菜市场', '-34.50'], ['🍲', '调料', '-12.00'], ['💊', '药店', '-28.00'], ['🚌', '公交出行', '-2.00']],
     home: [['🛒', '超市', '-42.30'], ['🍜', '晚饭', '-22.00'], ['📦', '取快递', '-0.00'], ['🧹', '日用品', '-19.90']]
   };
+  function npcPhoneStyleOf(name) {
+    try {
+      if (!isCustomWorld(state)) return '';
+      if (mhaWorldActive()) return (mhaVoiceOf(name) || npcPhoneMhaHints(name)) ? 'mha' : 'japanese';
+      const st = worldStyle();
+      return (st === 'ancient' || st === 'fantasy' || st === 'scifi' || st === 'japanese') ? st : '';
+    } catch (e) { return ''; }
+  }
+  const NPC_PHONE_STYLE_CONTENT = {
+    ancient: {
+      study: {
+        widgets: ['{act}，书页还摊在案上', '今天要把先生留的功课抄完', '刚把墨磨好，准备静下心看书', '窗边的日头偏了，书才翻过半'],
+        moments: [['把今天先生讲的段落又抄了一遍，纸边都沾了墨。', '📖'], ['案头的茶凉了才想起来喝。', '🍵'], ['院里那株兰草今天开了两朵小花。', '🌿'], ['邻家送来一碟新做的点心，配茶正好。', '🍡'], ['天色暗得早，得点灯再看一会儿书。', '🕯️']],
+        weibo: [['今日背书，背到第三段又绕回第一段。', '📖'], ['先生留的功课比预想的厚。', '📜'], ['傍晚在廊下站了一会儿，风里有点桂花味。', '🌿'], ['书到用时方恨少，先抄十遍再说。', '🖌️']],
+        xhs: [
+          { t: '案头抄书的一点小心得', b: '先读一遍再动笔，抄到不熟的地方停下来自己顺一遍。墨别蘸太满，纸边不容易花。', e: '📜' },
+          { t: '窗边读书的小地方', b: '把书案挪到窗边，光落在纸上不刺眼。旁边放一盏清茶，坐久了也不觉得闷。', e: '🍵' },
+          { t: '书院月课前的温习顺序', b: '先把先生讲过的段落过一遍，再挑两三处不熟的细看。不要贪多，记牢比看快更要紧。', e: '📖' }
+        ],
+        douyin: [['书院里背书的一天', '背到最后只剩嘴在动', '📖'], ['案头磨墨的小讲究', '水少一点，墨才细', '🖌️'], ['廊下听雨看书', '今天难得清静', '🌧️']],
+        gallery: [['📖', '摊开的书页', '书案'], ['🖌️', '搁在砚边的笔', '窗边'], ['🍵', '喝了一半的茶', '案头'], ['🌿', '院里的兰草', '廊下'], ['🌙', '夜里的灯火', '窗边'], ['📜', '抄好的一页', '桌上']],
+        memo: [['今日功课', '1. 背完先生指定的三段\n2. 抄书两页\n3. 把昨日的功课交上去'], ['想添的东西', '一锭新墨、几张厚一点的纸。旧的还能用，不急。'], ['今天记一笔', '在廊下背了会儿书，比闷在屋里记得牢。']],
+        browser: [
+          { i: '📖', t: '这段书怎么断句', s: '翻书', b: '对照了几种注本，先把句子拆开再读，意思顺了很多。', tm: '今天 10:20' },
+          { i: '🖌️', t: '磨墨要磨到什么程度', s: '记下', b: '「重按轻推，水少而墨浓」，试了试果然细。', tm: '昨天' },
+          { i: '🍵', t: '入秋该喝什么茶', s: '翻书', b: '记下两种温和的茶，配点心不伤胃。', tm: '前天' }
+        ],
+        sms: [['同窗', '明日休沐，可同去茶肆坐坐？', '📜'], ['书院', '月课定于三日后，请备好纸笔。', '📖'], ['邻家', '新做的点心给你留了一碟，晚点来取。', '🍡']]
+      },
+      life: {
+        widgets: ['{act}，手边的事刚收尾', '今天铺子里还算清静', '院里的衣裳晒出去了', '等会儿去街口买点东西'],
+        moments: [['把院子扫了一遍，落叶装了一筐。', '🍂'], ['铺子里来了位熟客，聊了好一会儿。', '🍵'], ['晚上煮了一锅热汤，屋里都暖了。', '🍲'], ['隔壁送来一点新摘的菜，回赠了两个饼。', '🥬'], ['天色暗下来，把门口的灯点上了。', '🏮']],
+        weibo: [['今日把铺子收拾了一遍，柜台亮堂不少。', '🧹'], ['街口新来了个卖糖人的，围了不少孩子。', '🍬'], ['傍晚的风凉了，坐在门口喝茶正好。', '🍵'], ['忙了一天，收工的时候天已经黑透了。', '🏮']],
+        xhs: [
+          { t: '院角种点小葱，做饭最方便', b: '找个破陶盆装土，撒点籽，平时浇点水就行。做汤时掐一把，比去买省事。', e: '🌿' },
+          { t: '煮一锅暖身的汤', b: '萝卜切大块，放两片姜，小火慢慢煨。出锅前放盐，喝完身上暖。', e: '🍲' },
+          { t: '铺子里的记账小办法', b: '每日收工前把进出记清楚，零钱单独放一格。日子久了，一眼就能看出哪项花得多。', e: '🧾' }
+        ],
+        douyin: [['街口小铺的一天', '开门、擦柜台、等熟客', '🏮'], ['院子里晒的衣裳', '风一吹就干了', '👕'], ['晚上煮的一锅汤', '热乎的最舒服', '🍲']],
+        gallery: [['🏮', '门口亮起的灯', '铺子门口'], ['🍵', '今天的茶', '案头'], ['🥬', '刚买的菜', '篮子里'], ['🌿', '院角的小葱', '院中'], ['🌙', '夜里的街', '门外'], ['📦', '刚收的货', '柜台后']],
+        memo: [['明日要做的事', '1. 把柜台后的货理一理\n2. 去街口买点米和盐\n3. 把院里的衣裳收进来'], ['想添的东西', '一把新茶壶、两双厚些的鞋。旧的还能将就。'], ['今日记一笔', '收工比平时早，坐在门口歇了一会儿。']],
+        browser: [
+          { i: '🍲', t: '汤怎么炖更入味', s: '翻书', b: '先把食材焯一遍，再放姜慢慢炖，最后放盐。', tm: '今天 11:20' },
+          { i: '🌿', t: '院角的菜怎么浇水', s: '记下', b: '清早或傍晚浇，别在正午太阳大的时候浇。', tm: '昨天' },
+          { i: '🧾', t: '账本怎么记清楚', s: '翻书', b: '每天收工前记一次，收入支出分两列，零钱另放。', tm: '前天' }
+        ],
+        sms: [['茶肆', '你要的那包茶叶到了，得空来取。', '🍵'], ['邻家', '明日一起去街口采买？', '🥬'], ['里正', '近日天凉，夜里记得关好门窗。', '📢']]
+      }
+    },
+    fantasy: {
+      study: {
+        widgets: ['{act}，书页还摊在案上', '今天要把笔记整理完', '刚把墨调好，准备继续写', '窗外的灯亮起来了，书才翻了一半'],
+        moments: [['今天把笔记重新抄了一遍，字还是有点乱。', '📜'], ['药草晒在窗台，屋里都是清苦的味道。', '🌿'], ['隔壁工坊的锤子响了一下午，居然也听习惯了。', '🔨'], ['昨晚梦见了会发光的小兽，醒来只记得尾巴。', '✨'], ['集市上买了个便宜的小木雕，摆在桌角。', '🪵']],
+        weibo: [['今天的课比想的难，笔记记了三页还不够。', '📜'], ['练了一下午的术式，终于能把光稳稳托住了。', '✨'], ['傍晚去集市转了一圈，买到两样新鲜材料。', '🧺'], ['公会的新委托贴在门口，围了不少人。', '📌']],
+        xhs: [
+          { t: '整理笔记的小办法', b: '把常用的符号写在页边，复习的时候一眼就能找到。别抄太满，留点空补新的。', e: '📜' },
+          { t: '初学小术式的手感', b: '别急着求快，先把最基础的那一步练稳。手稳了，后面的光才不乱晃。', e: '✨' },
+          { t: '窗台晒药草', b: '摊薄一点，翻面勤一些。下雨天就收进屋，别让潮气闷坏。', e: '🌿' }
+        ],
+        douyin: [['在学堂记笔记的一天', '先生讲得快，手都跟不上', '📜'], ['第一次点亮小术式', '虽然只有一点点光', '✨'], ['集市上的奇怪摊位', '卖的东西都叫不出名字', '🧺']],
+        gallery: [['📜', '摊开的笔记', '书桌'], ['🌿', '晒着的药草', '窗台'], ['🪵', '便宜的小木雕', '桌角'], ['✨', '晚上练的一点光', '院子'], ['🧺', '集市买的东西', '桌上'], ['🌙', '窗外的夜色', '窗边']],
+        memo: [['今日要做的', '1. 把今日的笔记整理完\n2. 去集市买两样材料\n3. 练一会儿基础术式'], ['想添的东西', '新的羊皮纸、一小罐墨。旧纸还剩几张。'], ['今天记一笔', '练术式比昨天稳了一点。']],
+        browser: [
+          { i: '📜', t: '旧笔记怎么整理', s: '翻书', b: '按日期和主题分开，页边留空写疑问。过一阵再看会顺很多。', tm: '今天 10:20' },
+          { i: '🌿', t: '药草怎么晒不返潮', s: '记录', b: '摊薄、通风、勤翻，阴雨天收进干燥的屋里。', tm: '昨天' },
+          { i: '✨', t: '基础术式的发力顺序', s: '翻书', b: '先稳住呼吸，再引动，最后慢慢收束。急不得。', tm: '前天' }
+        ],
+        sms: [['学堂', '明日的课改在午后，记得带齐纸笔。', '📜'], ['公会', '新委托已贴出，有空来登记。', '📌'], ['旧友', '周末集市同去？听说有新摊位。', '🧺']]
+      },
+      life: {
+        widgets: ['{act}，手边的事刚收尾', '今天铺子里还算清静', '炉火刚添过柴', '等会儿去集市补点东西'],
+        moments: [['炉子上一直温着汤，屋里暖得不想动。', '🍲'], ['集市上换到一双很结实的旧靴子。', '🥾'], ['今天试了个新配方，味道居然还不错。', '🥘'], ['门口来了只瘦巴巴的小猫，喂了点吃的。', '🐈'], ['傍晚收摊，把灯一盏盏点上。', '🏮']],
+        weibo: [['今天把铺子里的架子重新摆了一遍。', '🧺'], ['集市上人多，差点把要买的东西忘了。', '🛍️'], ['新到的材料成色不错，今晚可以试做一次。', '🌿'], ['收工后喝了碗热汤，一天的乏都散了。', '🍲']],
+        xhs: [
+          { t: '小店备料的一点经验', b: '能提前弄的都先准备好，忙起来才不会手忙脚乱。材料别一次进太多，新鲜的更好。', e: '🧺' },
+          { t: '一锅炖菜的做法', b: '先炒香再加水，小火慢慢炖。最后放盐，喜欢的话撒点香草。', e: '🥘' },
+          { t: '把铺子门口收拾干净', b: '门面清清爽爽，客人也更愿意停下来看看。灯要亮，招牌别歪。', e: '🏮' }
+        ],
+        douyin: [['小铺开门前的一天', '扫地、擦架子、摆货', '🧺'], ['集市上买到的好东西', '便宜又结实', '🛍️'], ['收工后的一碗热汤', '喝完就困了', '🍲']],
+        gallery: [['🏮', '门口亮着的灯', '铺子'], ['🍲', '刚炖好的汤', '炉边'], ['🧺', '备好的材料', '柜台后'], ['🐈', '门口的小猫', '台阶'], ['🛍️', '集市买的东西', '桌上'], ['🌙', '收工后的街', '门外']],
+        memo: [['明日要做的', '1. 把货架整理一遍\n2. 去集市补点材料\n3. 把门口的灯擦一擦'], ['想添的东西', '一口厚底的锅、两盏新灯芯。旧的还能用。'], ['今日记一笔', '今天客人不少，收工晚了点。']],
+        browser: [
+          { i: '🥘', t: '炖菜怎么更入味', s: '翻书', b: '先把香味炒出来，再小火慢炖，盐最后放。', tm: '今天 11:20' },
+          { i: '🧺', t: '进货怎么挑成色', s: '记下', b: '看颜色、闻味道，别只图便宜。小批量先试。', tm: '昨天' },
+          { i: '🌿', t: '香草怎么保存', s: '翻书', b: '晒干挂通风处，别受潮；用之前捏碎更出味。', tm: '前天' }
+        ],
+        sms: [['供货商', '明日一早新货送到，记得留人接。', '🧺'], ['邻居', '借你的那口锅我洗好了，晚点送过去。', '🍲'], ['集市', '新摊位明日开市，来逛逛？', '🛍️']]
+      }
+    },
+    scifi: {
+      study: {
+        widgets: ['{act}，屏幕还亮着', '今天要把作业交上去', '刚把手边的资料整理完', '等会儿去训练室 / 自习'],
+        moments: [['今天在训练室待得有点久，出来天都暗了。', '🛰️'], ['补给站新到了一批小零食，抢了一包。', '🍫'], ['终端又更新了，界面变了半天没找到按钮。', '🖥️'], ['观景台今天能看到很远的灯带。', '🌌'], ['同屋借走了我的充电线，到现在还没还。', '🔌']],
+        weibo: [['今天的训练记录比昨天好看了一点点。', '📈'], ['作业写到最后才发现题目看错了。', '📝'], ['夜幕后的观景台很安静，适合发呆。', '🌌'], ['补给站排队排了二十分钟。', '⏱️']],
+        xhs: [
+          { t: '训练后怎么放松', b: '先把呼吸放慢，再做一点拉伸。别一结束就瘫着，第二天更难受。', e: '🧘' },
+          { t: '屋里收纳的小办法', b: '常用的放顺手位置，零碎的装进一个盒子。桌面空出来，心里也松快。', e: '🗂️' },
+          { t: '夜间学习的小灯光', b: '调成暖一点、暗一点，别让屏幕太刺眼。每隔一会儿看看远处。', e: '💡' }
+        ],
+        douyin: [['训练室的一天', '练到最后腿都不是自己的了', '🛰️'], ['观景台上的夜色', '今天灯光特别清楚', '🌌'], ['补给站新零食开箱', '包装看着比味道好', '🍫']],
+        gallery: [['🖥️', '亮着的终端', '桌面'], ['🌌', '观景台外的灯带', '观景台'], ['🍫', '补给站的小零食', '桌上'], ['📝', '摊开的作业', '书桌'], ['🛰️', '训练室的记录', '屏幕'], ['🌙', '夜色里的舱室', '窗边']],
+        memo: [['今日安排', '1. 把作业交上去\n2. 去训练室练一会儿\n3. 检查设备电量'], ['想买的东西', '新的数据线、一盒小零食。旧的还能用。'], ['今日记一笔', '训练比昨天稳了一点。']],
+        browser: [
+          { i: '📝', t: '作业怎么整理才不乱', s: '搜索', b: '先列提纲再写，别一开始就抠细节。留点时间检查。', tm: '今天 10:20' },
+          { i: '🛰️', t: '训练后的拉伸动作', s: '收藏', b: '几个简单的拉伸，重点放在肩背和腿部。', tm: '昨天' },
+          { i: '🔌', t: '设备怎么省电', s: '搜索', b: '调低亮度、关掉不用的后台，充电别等到彻底没电。', tm: '前天' }
+        ],
+        sms: [['站内通知', '今日例行检修，部分区域暂停使用。', '📢'], ['同学', '明日的作业你写到哪了？', '📝'], ['补给站', '你要的东西到了，记得来取。', '📦']]
+      },
+      life: {
+        widgets: ['{act}，手边的事刚收尾', '今天站里还算清静', '终端刚安静下来', '等会儿去补给站看看'],
+        moments: [['今天值班的时候把台面重新收拾了一遍。', '🧹'], ['补给站来了新货，排队的人不少。', '📦'], ['窗外过去一趟运输船，灯亮了一路。', '🛰️'], ['下了班煮了碗热的，吃完就困了。', '🍜'], ['在观景台坐了一会儿，什么也没想。', '🌌']],
+        weibo: [['今日值班平安无事，就是有点困。', '⏱️'], ['补给站新到的水果贵得离谱，还是买了。', '🍎'], ['把工位上的旧东西清了一箱出来。', '📦'], ['晚上风很大，窗外的灯晃得厉害。', '🌬️']],
+        xhs: [
+          { t: '值班时怎么记清楚', b: '手边放一张小纸，做完一项划一项。交班时对照一遍，不容易漏。', e: '📋' },
+          { t: '一个人煮碗热汤面', b: '水开下面，加点青菜和蛋。出锅前放一点盐，简单但热乎。', e: '🍜' },
+          { t: '把工位收拾得舒服一点', b: '常用的放手边，不用的收进抽屉。加一盏暖一点的小灯，夜里看着不刺眼。', e: '💡' }
+        ],
+        douyin: [['站里值班的一天', '检查、记录、等交班', '📋'], ['补给站开箱', '新货看着都不便宜', '📦'], ['下班后的热汤面', '比什么大餐都实在', '🍜']],
+        gallery: [['📋', '值班记录', '台面'], ['📦', '补给站的新货', '桌上'], ['🌌', '观景台的夜色', '窗边'], ['🍜', '今晚的汤面', '桌上'], ['💡', '工位的小灯', '桌角'], ['🛰️', '窗外路过的船', '窗边']],
+        memo: [['明日安排', '1. 把值班记录交上去\n2. 去补给站取东西\n3. 检查一下设备'], ['想买的东西', '一盒热饮、新的记录本。都不急。'], ['今日记一笔', '交班比平时早，去观景台坐了一会儿。']],
+        browser: [
+          { i: '🍜', t: '汤面怎么更好吃', s: '搜索', b: '先用一点油炒香配料，再冲热水下面，味道更足。', tm: '今天 11:20' },
+          { i: '📋', t: '交班记录怎么写清楚', s: '收藏', b: '按项目分条，写清时间、内容和未尽事项。', tm: '昨天' },
+          { i: '💡', t: '夜间怎么护眼', s: '搜索', b: '灯别太亮，屏幕别太暗，每隔一会儿看看远处。', tm: '前天' }
+        ],
+        sms: [['站务', '明日轮值表已更新，请查看。', '📢'], ['同事', '交班记录我放台面上了。', '📋'], ['邻居', '明日同去补给站？', '📦']]
+      }
+    },
+    japanese: {
+      study: {
+        widgets: ['{act}，课本还摊在桌上', '今天的作业还没写完', '刚放学回来，包还没收', '等会儿还要去社团'],
+        moments: [['今天课堂上的小测有点悬，希望没写错。', '📚'], ['放学路上看见一只胖猫，蹲在便利店门口。', '🐈'], ['社团活动结束得比平时晚。', '🎒'], ['晚上写的作业比想象中多。', '📝'], ['明天要交的东西总算收进书包了。', '✅']],
+        weibo: [['今天的课听完只想趴一会儿。', '📚'], ['社团前辈说下次要加练，有点紧张。', '🎒'], ['放学路上的晚霞很好看。', '🌇'], ['写完一页作业，奖励自己玩十分钟。', '📱']],
+        xhs: [
+          { t: '放学后怎么安排时间', b: '先把作业里最不想做的写掉，剩下的就顺了。别把手机放太近。', e: '📚' },
+          { t: '书包整理的小办法', b: '每天回家把不用带的拿出来，常用的放外层。第二天出门不用翻半天。', e: '🎒' },
+          { t: '便宜又顶饿的早餐', b: '饭团加一杯热饮，赶时间也吃得完。', e: '🍙' }
+        ],
+        douyin: [['放学后的社团日常', '练到天都黑了', '🎒'], ['书包里到底装了多少东西', '翻出来一桌', '📚'], ['便利店门口那只猫', '每天都蹲同一个位置', '🐈']],
+        gallery: [['📚', '摊开的课本', '桌上'], ['🎒', '挂着挂件的书包', '椅背上'], ['🐈', '便利店的猫', '店门口'], ['🌇', '放学路上的晚霞', '天桥'], ['🍙', '今天的早饭', '桌上'], ['📝', '写满的笔记', '书桌']],
+        memo: [['近期要做的事', '1. 周三前交作业\n2. 准备下周的小测\n3. 社团要带的东西别忘'], ['想买的东西', '新的笔记本、一盒笔芯。旧的还能用。'], ['今天的小目标', '十二点前睡。至少今天做到。']],
+        browser: [
+          { i: '📚', t: '笔记怎么整理比较好', s: '搜索', b: '先记要点，回家再补细节。颜色别用太多。', tm: '今天 16:20' },
+          { i: '🎒', t: '社团要带什么', s: '收藏', b: '换洗衣服、水壶、毛巾，还有明天要交的表。', tm: '昨天' },
+          { i: '🍙', t: '简单早饭怎么做', s: '搜索', b: '饭团、鸡蛋、热汤，提前一点起来就来得及。', tm: '前天' }
+        ],
+        sms: [['学校', '明日的课表有调整，请查看通知。', '📢'], ['同学', '作业写到哪了？', '📝'], ['便利店', '本周会员积分已到账。', '🏪']]
+      },
+      life: {
+        widgets: ['{act}，手边的事刚收尾', '今天店里还算清静', '等会儿去买点东西', '先把手边的事收个尾'],
+        moments: [['今天下班/下课路上买了杯热饮。', '☕'], ['便利店的新品味道一般。', '🍙'], ['家里把房间收拾了一遍，心情也跟着好了。', '🧹'], ['晚上煮了碗面，加了个蛋。', '🍜'], ['外面的风有点凉，路灯亮得很早。', '🌇']],
+        weibo: [['今天也没干什么大事，但过得还行。', '🌇'], ['便利店的热饮换新了。', '☕'], ['把拖了好几天的事做完了。', '✅'], ['下班/下课的时候天已经黑了。', '🌙']],
+        xhs: [
+          { t: '一个人的简单晚饭', b: '煮个面或者炒个饭，热乎就行。吃完把碗洗了，一天就算结束。', e: '🍜' },
+          { t: '房间收拾的顺序', b: '先扔垃圾，再收桌面，最后拖地。别一开始就整理柜子，容易半途而废。', e: '🧹' },
+          { t: '通勤/上学包里常备的东西', b: '纸巾、折叠伞、充电线、一瓶水。不占地方，但少一样就麻烦。', e: '🎒' }
+        ],
+        douyin: [['下班/放学后的一人食', '简单弄一下', '🍜'], ['便利店新品试吃', '看着比吃着好', '🍙'], ['今天收拾房间', '收拾完只想躺着', '🧹']],
+        gallery: [['🌇', '傍晚的街', '路上'], ['🍜', '今天的晚饭', '桌上'], ['🧹', '刚收拾完的房间', '屋里'], ['☕', '热饮', '桌上'], ['🐈', '路边的猫', '街角'], ['🌙', '夜里的灯', '窗边']],
+        memo: [['近期要做的事', '1. 把快到期的账单交了\n2. 房间里的旧东西清一清\n3. 周末出去走走'], ['想买的东西', '一双舒服的鞋、一个新的杯子。旧的还能用。'], ['今天记一笔', '把拖延很久的小事做了，心里轻了一点。']],
+        browser: [
+          { i: '🍜', t: '快手晚饭怎么做', s: '搜索', b: '面、蛋、青菜，一锅就能搞定。', tm: '今天 18:20' },
+          { i: '🧹', t: '房间怎么收拾快', s: '收藏', b: '先分类再收纳，别把所有东西都摊开。', tm: '昨天' },
+          { i: '🌇', t: '周末去哪里走走', s: '搜索', b: '附近公园和商店街都不远，适合慢慢逛。', tm: '前天' }
+        ],
+        sms: [['便利店', '本周会员积分已到账。', '🏪'], ['朋友', '周末有空出来吃个饭？', '🍚'], ['学校/公司', '明日的安排有调整，请查看。', '📢']]
+      },
+      elder: {
+        widgets: ['{act}，家里安安静静的', '今天天气还不错', '等会儿出门散散步', '刚把家里收拾了一圈'],
+        moments: [['阳台的花今天开了。', '🪴'], ['早上去商店街买了点新鲜菜。', '🥬'], ['下午看了会儿电视，差点睡着。', '📺'], ['老街坊送来一点自己做的小菜。', '🍲'], ['傍晚出去走了两圈，风有点凉。', '🌇']],
+        weibo: [['今天天气好，把被子拿出去晒了。', '☀️'], ['商店街新开了家小店，看着挺热闹。', '🏪'], ['年纪大了，睡得早起得也早。', '🌅'], ['晚上煮了锅热汤，屋里都暖了。', '🍲']],
+        xhs: [
+          { t: '萝卜汤怎么炖得软和', b: '切大块，放两片姜，小火慢慢炖。出锅前放一点盐就够了。', e: '🍲' },
+          { t: '阳台的花过冬', b: '天冷了搬进屋里靠窗放，少浇一点水，等太阳好的时候再开窗。', e: '🪴' },
+          { t: '商店街挑菜的小窍门', b: '叶子挺、根部新鲜的更嫩。别一次买太多，吃新鲜的更好。', e: '🥬' }
+        ],
+        douyin: [['早上逛商店街', '人慢慢多起来了', '🥬'], ['阳台的花开了', '每天看看心情好', '🪴'], ['晚上炖一锅汤', '简单又暖身', '🍲']],
+        gallery: [['🪴', '阳台的花', '窗边'], ['🍲', '今天的汤', '厨房'], ['🥬', '刚买的菜', '桌上'], ['☀️', '窗边的太阳', '客厅'], ['🐈', '路过的猫', '门口'], ['📺', '开着的电视', '卧室']],
+        memo: [['要买的东西', '盐、酱油、鸡蛋。\n顺便把门口的报纸收进来。'], ['周末的安排', '孩子说要回来吃饭，准备点他们爱吃的。'], ['今天记一笔', '出去走了两圈，腿脚松快不少。']],
+        browser: [
+          { i: '🔎', t: '冬天膝盖怕冷怎么办', s: '搜索', b: '注意保暖、别久坐，晚上用热水泡脚。', tm: '今天 09:30' },
+          { i: '🍲', t: '萝卜汤怎么炖', s: '收藏', b: '先焯一下，再和姜一起慢慢炖，最后放盐。', tm: '昨天' },
+          { i: '🪴', t: '花谢了要剪吗', s: '搜索', b: '剪掉开败的花，能省点养分。', tm: '前天' }
+        ],
+        sms: [['街坊', '明日一起去商店街转转？', '🛒'], ['便利店', '本周会员积分已到账。', '🏪'], ['老朋友', '周末有空一起来喝茶？', '🍵']]
+      }
+    },
+    mha: {
+      study: {
+        widgets: ['{act}，课本和英雄分析本还摊在桌上', '今天还要去训练场', '等会儿要去食堂', '先把作业和训练记录收个尾'],
+        moments: [['今天的训练比想象中累，回宿舍只想先坐一会儿。', '💥'], ['食堂今天的猪排饭不错。', '🍚'], ['英雄分析本又写满了一页。', '📓'], ['训练场那边的风有点大。', '🌬️'], ['明天有小测，今晚得看一会儿书。', '📚']],
+        weibo: [['今天的训练课终于结束了。', '💥'], ['写完分析笔记，手都酸了。', '📓'], ['雄英的走廊今天很安静。', '🏫'], ['放学后又去训练场练了一会儿。', '🏃']],
+        xhs: [
+          { t: '训练后怎么恢复', b: '先把呼吸放慢，再做一点拉伸。别一结束就躺着，第二天会更难受。', e: '🧘' },
+          { t: '英雄分析笔记怎么记', b: '先记对方出招前的动作，再记自己的应对。页边留空，回头补想法。', e: '📓' },
+          { t: '去训练场前的准备', b: '水壶、毛巾、护具，再检查一遍手套。别到地方才发现少带东西。', e: '🎒' }
+        ],
+        douyin: [['雄英训练课的一天', '练到最后腿都在抖', '💥'], ['食堂今天的午饭', '猪排饭果然不错', '🍚'], ['写完英雄分析本', '一页又满了', '📓']],
+        gallery: [['💥', '训练场的角落', '雄英训练场'], ['🍚', '今天的午饭', '食堂'], ['📓', '写满的分析本', '桌上'], ['🏫', '雄英的走廊', '主校舍'], ['🌇', '放学时的操场', '窗边'], ['🎒', '训练包', '椅背上']],
+        memo: [['近期要做的事', '1. 把英雄分析笔记补完\n2. 训练前检查护具\n3. 准备下周的小测'], ['想买的东西', '新的笔记本、一盒笔芯。旧的还能用。'], ['今天的小目标', '训练别偷懒，晚上早点睡。']],
+        browser: [
+          { i: '📓', t: '训练记录怎么整理', s: '搜索', b: '按项目分条，先记问题和改进办法，别写太长。', tm: '今天 17:20' },
+          { i: '💥', t: '基础训练后的拉伸', s: '收藏', b: '重点放在肩背和腿部，动作慢一点。', tm: '昨天' },
+          { i: '📚', t: '小测前怎么复习', s: '搜索', b: '先看错题，再快速过一遍重点。', tm: '前天' }
+        ],
+        sms: [['雄英教务', '明日的课程安排有调整，请查看公告。', '🏫'], ['1年A班', '明日的训练课别迟到。', '💥'], ['雄英小卖部', '新到的运动饮料已经上架。', '🥤']]
+      },
+      home: {
+        widgets: ['{act}，手边的事刚收尾', '今天校内还算清静', '等会儿去食堂 / 休息室', '先把手边的事收个尾'],
+        moments: [['今天在校园里走了一圈，风有点凉。', '🏫'], ['食堂今天人不少。', '🍚'], ['把桌上的东西收拾了一遍。', '🧹'], ['傍晚的操场很安静。', '🌇'], ['等会儿准备早点休息。', '🛏️']],
+        weibo: [['今天也平平安安过去了。', '🏫'], ['雄英的傍晚很安静。', '🌇'], ['把拖了一阵的事做完了。', '✅'], ['窗外天色暗得越来越早。', '🌙']],
+        xhs: [
+          { t: '把房间收拾得舒服一点', b: '桌面留空，常用的放顺手位置，加一盏暖一点的灯。', e: '🧹' },
+          { t: '一个人吃饭也要吃好', b: '热汤、饭和一点青菜，不用复杂但别凑合。', e: '🍚' },
+          { t: '睡前放松的小办法', b: '把屏幕调暗一点，肩膀慢慢放松，别一直想明天的事。', e: '🛏️' }
+        ],
+        douyin: [['校园里安静的一天', '风有点凉', '🏫'], ['收拾房间', '收拾完心情都好了', '🧹'], ['傍晚的操场', '站着发了会儿呆', '🌇']],
+        gallery: [['🏫', '校园一角', '走廊'], ['🌇', '傍晚的操场', '窗边'], ['🍚', '今天的饭', '桌上'], ['🧹', '收拾好的桌面', '屋里'], ['🌙', '夜色', '窗边']],
+        memo: [['近期要做的事', '1. 把房间收拾一下\n2. 交一下快到期的账单\n3. 周末出去走走'], ['想买的东西', '一双舒服的鞋、一个新的杯子。旧的还能用。'], ['今天记一笔', '把拖延了很久的小事做了。']],
+        browser: [
+          { i: '🍚', t: '简单晚饭怎么做', s: '搜索', b: '热汤、饭和一点青菜，简单但吃得舒服。', tm: '今天 18:20' },
+          { i: '🧹', t: '房间怎么收拾快', s: '收藏', b: '先分类再收纳，别把所有东西摊开。', tm: '昨天' },
+          { i: '🌇', t: '校园哪里适合散步', s: '搜索', b: '操场边和主校舍外的步道都可以。', tm: '前天' }
+        ],
+        sms: [['雄英', '近期校园夜间门禁照常执行。', '🏫'], ['朋友', '周末出来吃个饭？', '🍚'], ['便利店', '本周积分已到账。', '🏪']]
+      }
+    }
+  };
+  const MHA_PHONE_CHAR_EXTRA = {
+    '爆豪胜己': {
+      sigs: ['别磨蹭', '没空听废话', '做完再说', '少来烦我'],
+      moments: [['训练场刚清完，手感还行。', '💥'], ['护手又磨坏了一副，得再调。', '🧤'], ['食堂今天的辣味还行。', '🌶️'], ['早上跑了五公里，风太大。', '🏃']],
+      weibo: [['训练记录重新算了一遍，还是慢了。', '💥'], ['别把鞋放在门口挡路。', '🧤'], ['今天的手感比昨天好一点。', '💥'], ['废久又在那儿磨磨蹭蹭。', '💢']]
+    },
+    '绿谷出久': {
+      sigs: ['今天也要 Plus Ultra', '先把笔记记完', '一步一步来', '再练一组'],
+      moments: [['今天把训练视频又看了一遍，发现好多能改的地方。', '📓'], ['食堂的猪排饭还是很好吃。', '🍚'], ['英雄分析本又写满一页。', '📓'], ['早上差点起晚，幸好跑得快。', '⏰']],
+      weibo: [['今天的训练记录写完了，明天再加一组。', '📓'], ['小胜今天又训我了，不过确实有道理。', '💢'], ['练习挥拳的姿势还是有点僵。', '💪'], ['把桌面收拾了一下，心情也清爽了。', '📚']]
+    },
+    '轰焦冻': {
+      sigs: ['今天也按计划来', '安静一点就好', '荞麦面不错', '左半边的温度还要练'],
+      moments: [['今天训练场的风很凉，左半边差点结霜。', '❄️'], ['食堂今天有荞麦面，不错。', '🍜'], ['把训练记录写完了，字有点乱。', '📝'], ['院子里有只猫，停在墙边看我。', '🐈']],
+      weibo: [['今天的训练记录写完了。', '📝'], ['左半边的温度控制还差一点。', '❄️'], ['荞麦面还是老店的好吃。', '🍜'], ['晚上风大，窗关好了。', '🌙']]
+    },
+    '切岛锐儿郎': {
+      sigs: ['男子汉就要坚持', '今天也要硬派', '别偷懒', '冲就完了'],
+      moments: [['今天硬质化练了十分钟，手臂酸得抬不起来。', '💪'], ['头发掉色了，得找时间补一下。', '💇'], ['食堂今天分量很足，不错。', '🍚'], ['早上跑步的时候看见很漂亮的日出。', '🌅']],
+      weibo: [['今天的训练不能偷懒。', '💪'], ['头发又掉色了，周末去补。', '💇'], ['男子汉说到做到。', '🔥'], ['晚饭吃了两碗，今天消耗大。', '🍚']]
+    }
+  };
+  const NPC_PHONE_STYLE_SIGNATURES = {
+    ancient: { study: ['今日读书未竟', '案上纸墨尚温', '慢慢读，慢慢记', '书到用时方恨少'], life: ['铺子门口灯亮着', '日子慢慢过', '今日也平安', '院里花开了'] },
+    fantasy: { study: ['笔记还没整理完', '今日也在练术式', '先把这一页看完', '集市见闻待续'], life: ['炉火还温着', '铺子今天也开着', '慢慢过日子', '门口灯亮着'] },
+    scifi: { study: ['今天也要把作业交上', '训练记录待补', '观景台见', '终端还亮着'], life: ['值班中，勿念', '日子按部就班', '今天也平安', '补给站见'] },
+    japanese: { study: ['今天也要把作业写完', '社团见', '慢慢来就好', '放学后去便利店'], life: ['今天也还不错', '按自己的节奏来', '慢慢生活', '店门开着'], elder: ['天气凉了记得添衣', '今天也慢慢过', '平安最好', '家里一切都好'] },
+    mha: { study: ['Plus Ultra', '今天也要训练', '先把笔记记完', '别偷懒'], home: ['今天也平平安安', '校园里很安静', '慢慢来', '先把手里的事做完'] }
+  };
+  const NPC_PHONE_STYLE_SCRIPTS = {
+    ancient: {
+      study: [
+        [['them', '先生今日留的功课你抄完了吗？'], ['me', '还差半页，晚点就能抄好。'], ['them', '明日要交的，别拖到夜里。'], ['me', '知道，灯下再写一会儿。']],
+        [['them', '明日休沐，同去茶肆听书？'], ['me', '好，午后就过去。'], ['them', '我带两包新茶。'], ['me', '那我早些去占个位子。']],
+        [['them', '你要的那本旧书我借到了。'], ['me', '太好了，我拿些点心跟你换。'], ['them', '不用换，看完记得还就行。']]
+      ],
+      life: [
+        [['them', '明日那批{goods}会早早送来。'], ['me', '好，我提前去铺子里等着。'], ['them', '到了记得清点一下。'], ['me', '嗯，我先把柜台收拾出来。']],
+        [['them', '今日街口新到了些新鲜的菜。'], ['me', '我晚点去买一点，晚上煮汤。'], ['them', '给我也留一把。'], ['me', '行，买回来叫你。']],
+        [['them', '铺子今日几时收？'], ['me', '天色暗下来就收，今天客人不多。'], ['them', '那晚点我去坐坐。'], ['me', '好，给你留壶茶。']]
+      ]
+    },
+    fantasy: {
+      study: [
+        [['them', '今日的笔记你整理完了吗？'], ['me', '还差两页，晚上再补。'], ['them', '明日课上先生要问的。'], ['me', '那我先把重点过一遍。']],
+        [['them', '明日集市同去？听说有新的药草摊。'], ['me', '去，我想买点晒干的。'], ['them', '那辰时在街口见。'], ['me', '好，我带上篮子。']],
+        [['them', '公会新贴的委托你看了吗？'], ['me', '看了，那个找药的好像不难。'], ['them', '要不要一起接？'], ['me', '行，明早去登记。']]
+      ],
+      life: [
+        [['them', '明日那批{goods}会送到铺子。'], ['me', '好，我提前把架子腾出来。'], ['them', '成色我看了，还不错。'], ['me', '那就好，到了我清点。']],
+        [['them', '今日炉子上炖的什么？闻着真香。'], ['me', '随便炖了点汤，晚点来喝一碗。'], ['them', '那我带两个饼过去。'], ['me', '好，正好配着吃。']],
+        [['them', '铺子今日开到几时？'], ['me', '天黑就收，今天不算忙。'], ['them', '那我晚点过去坐坐。'], ['me', '行，给你留着灯。']]
+      ]
+    },
+    scifi: {
+      study: [
+        [['them', '明日的作业你写到哪了？'], ['me', '刚写一半，后半有点难。'], ['them', '要不要一起去自习室？'], ['me', '好，吃完饭就去。']],
+        [['them', '训练室今天几点关？'], ['me', '说是晚上九点。'], ['them', '那放学后一起去练一会儿？'], ['me', '行，我把东西先收好。']],
+        [['them', '补给站新到的零食你买了吗？'], ['me', '买了一包，味道一般。'], ['them', '那我就不买了。'], ['me', '嗯，省点信用点。']]
+      ],
+      life: [
+        [['them', '明日那批{goods}会到补给站。'], ['me', '好，我提前去排队。'], ['them', '记得带箱子。'], ['me', '知道，我先去把台面收拾出来。']],
+        [['them', '今日值班到几点？'], ['me', '还有一会儿，交班就回。'], ['them', '那晚点一起去吃碗热的？'], ['me', '好，老地方见。']],
+        [['them', '你那边设备检查完了吗？'], ['me', '刚检查完，没什么问题。'], ['them', '那就好，交班记录记得写。'], ['me', '嗯，正在写。']]
+      ]
+    },
+    japanese: {
+      study: [
+        [['them', '今日的作业你写到哪了？'], ['me', '还差一点，晚点写完。'], ['them', '明日要交的，别忘了。'], ['me', '知道，我一会儿就写。']],
+        [['them', '放学后社团去吗？'], ['me', '去，今天要练到几点？'], ['them', '大概到天黑。'], ['me', '行，那我先把包收好。']],
+        [['them', '便利店门口那只猫今天又来了。'], ['me', '我也看到了，好像又胖了一点。'], ['them', '要不要买点吃的给它？'], ['me', '好啊，我这边有猫粮。']]
+      ],
+      life: [
+        [['them', '明天那批{goods}几点到？'], ['me', '说是上午，我早点过去。'], ['them', '那我和你一起理货。'], ['me', '好，到了叫你。']],
+        [['them', '下班/下课了吗？'], ['me', '刚结束，准备回去。'], ['them', '那晚上一起吃饭？'], ['me', '好，老地方见。']],
+        [['them', '周末有空吗？'], ['me', '看情况，应该能空出来。'], ['them', '那到时候约。'], ['me', '行，提前说一声。']]
+      ],
+      elder: [
+        [['them', '今天商店街的菜挺新鲜，你去看了吗？'], ['me', '早上去买了点，回来炖了锅汤。'], ['them', '那正好，晚点我过去坐坐。'], ['me', '行，我多泡一壶茶。']],
+        [['them', '明天降温，你出门记得加件衣服。'], ['me', '知道，我穿得够暖。'], ['them', '周末我回来看看你。'], ['me', '好，回来前说一声，我多准备点菜。']],
+        [['them', '下午出去走走不？'], ['me', '去，太阳不毒就出门。'], ['them', '那两点左右在商店街口见。'], ['me', '行，别迟了。']]
+      ]
+    },
+    mha: {
+      study: [
+        [['them', '明日的训练课你准备得怎么样？'], ['me', '还行，护具检查过了。'], ['them', '那就好，别到时候又忘带东西。'], ['me', '不会。']],
+        [['them', '今天的笔记你记全了吗？'], ['me', '记了大部分，有几个词没跟上。'], ['them', '回头借我看看。'], ['me', '行，我整理完给你。']],
+        [['them', '放学后去训练场加练吗？'], ['me', '去，练一会儿就回。'], ['them', '那在训练场门口见。'], ['me', '好。']]
+      ],
+      home: [
+        [['them', '今天食堂人很多，你去晚了吧？'], ['me', '是，排了一会儿队。'], ['them', '明天早点去。'], ['me', '嗯，我记着了。']],
+        [['them', '明天那批{goods}会送到。'], ['me', '好，我提前去接。'], ['them', '到了记得清点。'], ['me', '行，我记下了。']],
+        [['them', '今天忙不忙？'], ['me', '还好，刚把手边的事收尾。'], ['them', '那晚点出来走走？'], ['me', '可以。']]
+      ]
+    }
+  };
+  const NPC_PHONE_STYLE_BILLS = {
+    ancient: { study: [['📚', '买纸笔', '-12 文'], ['🍵', '茶肆', '-8 文'], ['🥟', '街口点心', '-5 文'], ['🕯️', '灯油', '-6 文']], life: [['🛒', '街口买米', '-20 文'], ['🥬', '买菜', '-10 文'], ['🧺', '杂货', '-14 文'], ['💡', '灯油', '-6 文']] },
+    fantasy: { study: [['📜', '羊皮纸', '-18 银'], ['🌿', '药草', '-12 银'], ['🥟', '集市点心', '-6 银'], ['🕯️', '灯油', '-4 银']], life: [['🧺', '进货', '-36 银'], ['🥘', '食材', '-18 银'], ['🧾', '包装', '-10 银'], ['🏮', '灯油', '-6 银']] },
+    scifi: { study: [['🍫', '补给站零食', '-12 信用点'], ['📝', '笔记本', '-18 信用点'], ['🥤', '热饮', '-10 信用点'], ['🔌', '数据线', '-24 信用点']], life: [['📦', '补货', '-60 信用点'], ['🍜', '晚饭', '-18 信用点'], ['💡', '小灯', '-25 信用点'], ['🧾', '日用品', '-16 信用点']] },
+    japanese: { study: [['🍙', '早餐', '-¥320'], ['📚', '文具', '-¥480'], ['🥤', '饮料', '-¥150'], ['🚃', '车费', '-¥210']], life: [['🛒', '超市', '-¥1,280'], ['🍜', '晚饭', '-¥880'], ['☕', '热饮', '-¥380'], ['🧹', '日用品', '-¥620']] },
+    mha: { study: [['🍚', '食堂午饭', '-¥480'], ['🥤', '运动饮料', '-¥180'], ['📓', '笔记本', '-¥320'], ['🚃', '车费', '-¥210']], home: [['🛒', '超市', '-¥1,280'], ['🍜', '晚饭', '-¥780'], ['🧹', '日用品', '-¥560'], ['📦', '取件', '-¥0']] }
+  };
+  function npcPhoneStylePool(ps, cat, name) {
+    const sp = NPC_PHONE_STYLE_CONTENT[ps];
+    if (!sp) return null;
+    if (ps === 'mha') return (cat === 'study' && isMhaStudentName(name)) ? sp.study : sp.home;
+    if (ps === 'japanese' && cat === 'elder' && sp.elder) return sp.elder;
+    if (cat === 'study') return sp.study;
+    return sp.life || sp.home;
+  }
+  function npcPhoneStyleScripts(ps, cat, name) {
+    const sp = NPC_PHONE_STYLE_SCRIPTS[ps];
+    if (!sp) return null;
+    if (ps === 'mha') return (cat === 'study' && isMhaStudentName(name)) ? sp.study : sp.home;
+    if (ps === 'japanese' && cat === 'elder' && sp.elder) return sp.elder;
+    if (cat === 'study') return sp.study;
+    return sp.life || sp.home;
+  }
+  function npcPhoneStyleSigs(ps, cat, name) {
+    const sp = NPC_PHONE_STYLE_SIGNATURES[ps];
+    if (!sp) return null;
+    if (ps === 'mha') return (cat === 'study' && isMhaStudentName(name)) ? sp.study : sp.home;
+    if (ps === 'japanese' && cat === 'elder' && sp.elder) return sp.elder;
+    if (cat === 'study') return sp.study;
+    return sp.life || sp.home;
+  }
+  function npcPhoneStyleBills(ps, cat, name) {
+    const sp = NPC_PHONE_STYLE_BILLS[ps];
+    if (!sp) return null;
+    if (ps === 'mha') return (cat === 'study' && isMhaStudentName(name)) ? sp.study : sp.home;
+    if (cat === 'study') return sp.study;
+    return sp.life || sp.home;
+  }
   let npcPhoneState = null;
   let npcPhoneReq = 0;
   let npcPhoneClockTimer = null;
@@ -25931,28 +27665,44 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
     const isChar = !!(state.char && state.char.name === name);
     const txt = [name, c && c.relation, c && c.persona, c && c.note, isChar ? state.char.persona : '', isChar ? state.char.desc : '', isChar ? state.char.relation : ''].filter(Boolean).join(' ');
     const flags = {
-      art: /画|插画|设计|美术|稿|颜料|速写/.test(txt),
-      food: /咖啡|奶茶|甜品|做饭|美食|餐|烘焙|饮品|餐馆|饭店|小吃/.test(txt),
-      flower: /花店|花艺|鲜花|花房/.test(txt),
-      study: /学生|上课|大学|读研|论文|宿舍|作业|考试|高中|雄英|美院/.test(txt),
+      art: /画|插画|设计|美术|稿|颜料|速写|画匠|绘师|绣|丹青|画卷/.test(txt),
+      food: /咖啡|奶茶|甜品|做饭|美食|餐|烘焙|饮品|餐馆|饭店|小吃|茶肆|茶馆|酒肆|酒馆|饭馆|小馆|点心|厨/.test(txt),
+      flower: /花店|花艺|鲜花|花房|花圃/.test(txt),
+      study: /学生|上课|大学|读研|论文|宿舍|作业|考试|高中|雄英|美院|书院|学堂|私塾|读书|功课|抄书|听课|生徒/.test(txt),
       code: /程序|代码|bug|IT|工程师|开发/.test(txt),
-      shop: /店主|老板|开店|生意|顾客|经营|门店|摆摊/.test(txt),
-      elder: /妈妈|母亲|爸爸|父亲|阿姨|叔叔|奶奶|爷爷|外婆|外公|长辈|退休|房东|老师/.test(txt),
+      shop: /店主|老板|开店|生意|顾客|经营|门店|摆摊|掌柜|铺子|茶肆|酒肆|书肆|摊子|当铺/.test(txt),
+      elder: /妈妈|母亲|爸爸|父亲|阿姨|叔叔|奶奶|爷爷|外婆|外公|长辈|退休|房东|老师|祖母|祖父|婆婆|老爷子/.test(txt),
       pet: /猫|狗|宠物/.test(txt),
-      music: /音乐|乐队|吉他|唱歌/.test(txt),
+      music: /音乐|乐队|吉他|唱歌|琴/.test(txt),
       photo: /摄影|拍照|相机/.test(txt),
-      book: /书|阅读|文学|历史/.test(txt),
+      book: /书|阅读|文学|历史|经卷/.test(txt),
       night: /熬夜|夜猫|晚睡|失眠/.test(txt)
     };
     const cls = npcIncomeClass(name);
+    const _wskP = npcWorldStyleKey(name);
     let cat = 'home';
-    if ((cls === 'freelance' || cls === 'other') && flags.art) cat = 'art';
-    else if (cls === 'student' || (cls === 'other' && flags.study)) cat = 'study';
-    else if (cls === 'elder') cat = 'elder';
-    else if (cls === 'business' || flags.shop) cat = flags.food ? 'food' : 'shop';
-    else if (cls === 'worker' || cls === 'freelance' || flags.code) cat = 'work';
-    if (cls === 'business' && flags.flower) cat = 'shop';
-    const goods = flags.flower ? '花' : (flags.food ? '原料' : '货');
+    if (_wskP === 'mha') {
+      if (isMhaStudentName(name)) cat = 'study';
+      else if (cls === 'elder' || /妈妈|母亲|爸爸|父亲|阿姨|叔叔|奶奶|爷爷|外婆|外公|长辈|退休|房东|祖母|祖父|婆婆|老爷子/.test(txt) || /阿姨|叔|奶奶|爷爷|婆婆|老爷子/.test(String((c && (c.relation || '')) || ''))) cat = 'elder';
+      else if (cls === 'worker' || cls === 'business' || cls === 'freelance') cat = 'work';
+      else cat = 'home';
+    } else if (_wskP !== 'modern') {
+      if (flags.study) cat = 'study';
+      else if (flags.food) cat = 'food';
+      else if (flags.shop) cat = 'shop';
+      else if (flags.art) cat = 'art';
+      else if (cls === 'elder' || flags.elder) cat = 'elder';
+      else if (cls === 'worker' || cls === 'business' || cls === 'freelance') cat = 'work';
+      else cat = 'home';
+    } else {
+      if ((cls === 'freelance' || cls === 'other') && flags.art) cat = 'art';
+      else if (cls === 'student' || (cls === 'other' && flags.study)) cat = 'study';
+      else if (cls === 'elder') cat = 'elder';
+      else if (cls === 'business' || flags.shop) cat = flags.food ? 'food' : 'shop';
+      else if (cls === 'worker' || cls === 'freelance' || flags.code) cat = 'work';
+      if (cls === 'business' && flags.flower) cat = 'shop';
+    }
+    const goods = flags.flower ? '花' : (flags.food ? (_wskP === 'ancient' ? '茶叶' : (_wskP === 'fantasy' ? '食材' : '原料')) : '货');
     return { name, contact: c, isChar, cls, cat, flags, txt, goods, style: (function () { try { return npcStyleOf(name); } catch (e) { return ''; } })() };
   }
   function npcPhonePeople(name, prof) {
@@ -25967,10 +27717,15 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
     };
     /* MHA 角色：NPC 手机里的联系人优先用原作/私设关系，不塞「老同学 / 邻居」这类固定世界填充 */
     try {
-      if (mhaWorldActive() || mhaVoiceOf(name)) {
+      const _isMhaP = !!(mhaVoiceOf(name) || npcPhoneMhaHints(name));
+      if (mhaWorldActive() && _isMhaP) {
         loreRelationsForPerson(name, name).forEach(r => add({ name: r.other, role: r.role || '熟人' }));
         if (out.length < 3 && MHA_1A_ROSTER.indexOf(name) >= 0) {
           MHA_1A_ROSTER.filter(x => x !== name).slice(0, 4).forEach(x => add({ name: x, role: '同班同学' }));
+        }
+        if (out.length < 3 && MHA_1A_ROSTER.indexOf(name) < 0) {
+          ['欧尔麦特', '布雷森特·麦克', '恢复女郎', '相泽消太'].filter(x => x !== name).forEach(x => { if (out.length < 3) add({ name: x, role: '同事' }); });
+          if (out.length < 3) add({ name: '绿谷出久', role: '学生' });
         }
         if (out.length) return out.slice(0, 3);
       }
@@ -25990,7 +27745,15 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
     try { _customWorld = isCustomWorld(state); } catch (e) {}
     const base = _customWorld ? [] : (NPC_PHONE_PEOPLE[prof.cat] || NPC_PHONE_PEOPLE.home);
     base.forEach(p => add(p));
-    const fillers = [{ name: '老同学', role: '老同学' }, { name: '邻居', role: '邻居' }, { name: '朋友', role: '朋友' }];
+    const _wskPeople = npcWorldStyleKey(name);
+    const _psPeople = npcPhoneStyleOf(name);
+    let fillers = [{ name: '老同学', role: '老同学' }, { name: '邻居', role: '邻居' }, { name: '朋友', role: '朋友' }];
+    if (_customWorld && prof.cat === 'elder') fillers = [{ name: '老街坊', role: '邻居' }, { name: '老友', role: '老朋友' }, { name: '家人', role: '家人' }];
+    else if (_wskPeople === 'ancient') fillers = [{ name: '同窗', role: '同窗' }, { name: '邻人', role: '邻居' }, { name: '旧友', role: '旧友' }];
+    else if (_wskPeople === 'fantasy') fillers = [{ name: '同行', role: '同行' }, { name: '邻居', role: '邻居' }, { name: '旧友', role: '旧友' }];
+    else if (_wskPeople === 'scifi') fillers = [{ name: '同事', role: '同事' }, { name: '邻居', role: '邻居' }, { name: '旧识', role: '旧识' }];
+    else if (_psPeople === 'mha') fillers = [{ name: '同班同学', role: '同班同学' }, { name: '邻居', role: '邻居' }, { name: '朋友', role: '朋友' }];
+    else if (_wskPeople === 'japanese' || _wskPeople === 'mha') fillers = [{ name: '朋友', role: '朋友' }, { name: '邻居', role: '邻居' }, { name: '同学', role: '同学' }];
     fillers.forEach(p => { if (out.length < 3) add(p); });
     return out.slice(0, 3);
   }
@@ -26070,22 +27833,39 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
     };
     if (table[nm]) return table[nm];
     if (/雄英|英雄科|1年A班|绿谷|爆豪|轰焦冻|切岛|丽日|饭田|蛙吹|上鸣|峰田|八百万|耳郎|濑吕|芦户|障子|尾白|叶隐|青山|口田|砂藤|常暗|通形|天喰|波动|相泽|欧尔麦特|格兰特里诺|恢复女郎|午夜|麦克|灵质/.test(nm)) {
-      return { hero: '雄英高中', memo: [['今日训练记录', '把今天训练里没做好的地方记下来，明天再补上。']], todo: ['整理训练用品', '早点睡'], gallery: [], alarms: ['06:20 起床'] };
+      const _staff = /老师|教师|班主任|校长|护士|职业英雄|欧尔麦特|相泽|麦克|恢复女郎|午夜|格兰特里诺|灵质/.test(nm);
+      if (!_staff) return { hero: '雄英高中', memo: [['今日训练记录', '把今天训练里没做好的地方记下来，明天再补上。']], todo: ['整理训练用品', '早点睡'], gallery: [], alarms: ['06:20 起床'] };
+      return { hero: '雄英高中', memo: [['今日校务记录', '把今天校内巡查和处理的事记下来，明天再跟进。']], todo: ['整理校务记录', '早点休息'], gallery: [], alarms: ['06:20 起床'] };
     }
     return null;
   }
   function npcPhoneBuildExtras(name, prof, o) {
     const seed = o.seed || 0, now = o.now || state.clock, city = o.city || worldCity();
-    const mh = npcPhoneMhaHints(name);
+    const _ps = npcPhoneStyleOf(name);
+    const _isCust = (function () { try { return isCustomWorld(state); } catch (e) { return false; } })();
+    const mh = _ps === 'mha' ? npcPhoneMhaHints(name) : null;
     const themeIdx = o.themeIdx || 0;
     const seed2 = Math.abs(seed);
     const stepsToday = (mh ? 6800 : 3800) + (seed2 % 4200);
     const sleepH = 6 + (seed2 % 3), water = 4 + (seed2 % 5);
-    const baseRole = mh ? '雄英学生' : ({ art: '自由插画师', work: '上班族', study: '学生', food: '饮品店店主', shop: '小店店主', elder: '已退休', home: '自由职业' }[prof.cat] || '自由职业');
-    const workPlace = mh ? mh.hero : (prof.cat === 'food' || prof.cat === 'shop' ? (city + ' · 自己的小店') : (city + ' · 市区'));
+    const _roleMap = {
+      ancient: { art: '画匠', work: '手艺人', study: '书院学生', food: '茶肆掌柜', shop: '铺子掌柜', elder: '家中长辈', home: '闲居在家' },
+      fantasy: { art: '画匠', work: '工坊帮手', study: '学徒', food: '小馆掌柜', shop: '铺子掌柜', elder: '长辈', home: '自由人' },
+      scifi: { art: '绘师', work: '站内职员', study: '学生', food: '补给站店主', shop: '补给站店员', elder: '退休居民', home: '自由职业' },
+      japanese: { art: '画师', work: '上班族', study: '学生', food: '店员', shop: '店主', elder: '已退休', home: '自由职业' }
+    };
+    const baseRole = mh ? (isMhaStudentName(name) ? '雄英学生' : '职业英雄') : ((_ps && _roleMap[_ps] && _roleMap[_ps][prof.cat]) || ({ art: '自由插画师', work: '上班族', study: '学生', food: '饮品店店主', shop: '小店店主', elder: '已退休', home: '自由职业' }[prof.cat] || '自由职业'));
+    const _placeMap = {
+      ancient: { study: '书院', food: '茶肆', shop: '铺子', art: '画室', work: '铺子里', elder: '家中', home: '家中' },
+      fantasy: { study: '学堂', food: '小馆', shop: '铺子', art: '画室', work: '工坊', elder: '家中', home: '家中' },
+      scifi: { study: '学校', food: '补给站', shop: '补给站', art: '工作室', work: '站内', elder: '居住区', home: '居住区' },
+      japanese: { study: '学校', food: '店里', shop: '店里', art: '工作室', work: '公司', elder: '家中', home: '家中' }
+    };
+    const workPlace = mh ? mh.hero : ((_ps && _placeMap[_ps]) ? (city + ' · ' + (_placeMap[_ps][prof.cat] || '城内')) : (prof.cat === 'food' || prof.cat === 'shop' ? (city + ' · 自己的小店') : (city + ' · 市区')));
     const inc = 80 + (seed2 % 160);
     const memos = (mh && mh.memo) ? mh.memo.slice() : [];
-    const todos = (mh && mh.todo) ? mh.todo.slice() : ['交一下快到期的账单', '出门走一走', '早点睡'];
+    const _styleTodos = { ancient: ['把案上的活收尾', '去街口买东西', '早点歇下'], fantasy: ['去集市补给', '整理行囊', '早点休息'], scifi: ['检查今天的日程', '去补给站取东西', '早点休息'], japanese: ['把作业/手头的事做完', '买点日用品', '早点睡'], mha: ['整理训练用品', '复习今天的内容', '早点睡'] };
+    const todos = (mh && mh.todo) ? mh.todo.slice() : ((_ps && _styleTodos[_ps]) ? _styleTodos[_ps].slice() : ['交一下快到期的账单', '出门走一走', '早点睡']);
     const alarms = (mh && mh.alarms) ? mh.alarms.slice() : [pad(6 + (seed2 % 2)) + ':' + (seed2 % 2 ? '40' : '20') + ' 起床', '23:00 准备睡觉'];
     const gallery = (o.gallery || []).slice(0, 6).map(g => ({ emoji: g.emoji, caption: g.caption, place: g.place }));
     if (mh && mh.gallery && mh.gallery.length) gallery.unshift(...mh.gallery.map(g => ({ emoji: g[0], caption: g[1], place: g[2] })));
@@ -26094,45 +27874,217 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
     const bills = (o.bills || []).slice();
     const balance = Math.max(0, Number(o.balance) || 0) + 300;
     const bankTx = bills.map(b => ({ emoji: b.emoji, title: b.title, amount: b.amount, time: b.time }));
-    const fileItems = mh ? [
-      { type: 'doc', name: '英雄分析笔记.docx', size: '86 KB', time: '今天' },
-      { type: 'video', name: '训练回放_03.mp4', size: '42.6 MB', time: '昨天' },
-      { type: 'img', name: '训练场照片.jpg', size: '1.8 MB', time: '昨天' },
-      { type: 'folder', name: '雄英课程资料', size: '12 项', time: '这周' }
-    ] : [
+    const _styleFiles = {
+      ancient: [
+        { type: 'doc', name: '抄书本', size: '42 KB', time: '今天' },
+        { type: 'img', name: '院中景色', size: '2.1 MB', time: '昨天' },
+        { type: 'doc', name: '月课笔记', size: '36 KB', time: '昨天' },
+        { type: 'folder', name: '旧书信', size: '8 项', time: '这周' }
+      ],
+      fantasy: [
+        { type: 'doc', name: '委托记录', size: '42 KB', time: '今天' },
+        { type: 'img', name: '集市速写', size: '2.1 MB', time: '昨天' },
+        { type: 'doc', name: '旅行见闻', size: '36 KB', time: '昨天' },
+        { type: 'folder', name: '旧地图', size: '8 项', time: '这周' }
+      ],
+      scifi: [
+        { type: 'doc', name: '值班记录', size: '42 KB', time: '今天' },
+        { type: 'img', name: '观景台照片', size: '2.1 MB', time: '昨天' },
+        { type: 'audio', name: '舱内环境音', size: '3.4 MB', time: '昨天' },
+        { type: 'folder', name: '旧数据', size: '8 项', time: '这周' }
+      ],
+      japanese: [
+        { type: 'doc', name: (prof.cat === 'study' ? '课堂笔记' : '近期清单'), size: '42 KB', time: '今天' },
+        { type: 'img', name: (album[0] ? album[0].caption.replace(/\s+/g, '') : '随手拍') + '.jpg', size: '2.1 MB', time: '昨天' },
+        { type: 'audio', name: '随手录音_01.m4a', size: '3.4 MB', time: '昨天' },
+        { type: 'folder', name: '下载', size: '8 项', time: '这周' }
+      ],
+      mha: [
+        { type: 'doc', name: '英雄分析笔记.docx', size: '86 KB', time: '今天' },
+        { type: 'video', name: '训练回放_03.mp4', size: '42.6 MB', time: '昨天' },
+        { type: 'img', name: '训练场照片.jpg', size: '1.8 MB', time: '昨天' },
+        { type: 'folder', name: '雄英课程资料', size: '12 项', time: '这周' }
+      ]
+    };
+    const _styleLifeFiles = {
+      ancient: [
+        { type: 'doc', name: '账本', size: '42 KB', time: '今天' },
+        { type: 'img', name: '铺子门口', size: '2.1 MB', time: '昨天' },
+        { type: 'doc', name: '货单', size: '36 KB', time: '昨天' },
+        { type: 'folder', name: '旧书信', size: '8 项', time: '这周' }
+      ],
+      fantasy: [
+        { type: 'doc', name: '货单', size: '42 KB', time: '今天' },
+        { type: 'img', name: '集市速写', size: '2.1 MB', time: '昨天' },
+        { type: 'doc', name: '账本', size: '36 KB', time: '昨天' },
+        { type: 'folder', name: '旧地图', size: '8 项', time: '这周' }
+      ],
+      scifi: [
+        { type: 'doc', name: '值班记录', size: '42 KB', time: '今天' },
+        { type: 'img', name: '观景台照片', size: '2.1 MB', time: '昨天' },
+        { type: 'audio', name: '舱内环境音', size: '3.4 MB', time: '昨天' },
+        { type: 'folder', name: '旧数据', size: '8 项', time: '这周' }
+      ],
+      japanese: [
+        { type: 'doc', name: '近期清单', size: '42 KB', time: '今天' },
+        { type: 'img', name: (album[0] ? album[0].caption.replace(/\s+/g, '') : '随手拍') + '.jpg', size: '2.1 MB', time: '昨天' },
+        { type: 'audio', name: '随手录音_01.m4a', size: '3.4 MB', time: '昨天' },
+        { type: 'folder', name: '下载', size: '8 项', time: '这周' }
+      ]
+    };
+    const _mhaStu = mh ? isMhaStudentName(name) : false;
+    const _mhaStaffFiles = [
+      { type: 'doc', name: '校务记录', size: '42 KB', time: '今天' },
+      { type: 'img', name: '校园巡查照片', size: '1.8 MB', time: '昨天' },
+      { type: 'doc', name: '雄英课程资料', size: '12 项', time: '昨天' },
+      { type: 'folder', name: '校内文件', size: '8 项', time: '这周' }
+    ];
+    const _filesByStyle = (_ps && prof.cat !== 'study' && _styleLifeFiles[_ps]) ? _styleLifeFiles[_ps] : _styleFiles[_ps];
+    const fileItems = mh ? (_mhaStu ? _styleFiles.mha : _mhaStaffFiles) : (_filesByStyle || [
       { type: 'doc', name: (prof.cat === 'art' ? '约稿需求整理.docx' : '本月清单.docx'), size: '42 KB', time: '今天' },
       { type: 'img', name: (album[0] ? album[0].caption.replace(/\s+/g, '') : '随手拍') + '.jpg', size: '2.1 MB', time: '昨天' },
       { type: 'audio', name: '随手录音_01.m4a', size: '3.4 MB', time: '昨天' },
       { type: 'folder', name: '下载', size: '8 项', time: '这周' }
-    ];
+    ]);
+    const _styleRecordings = {
+      ancient: [{ name: '院中雨声', dur: '00:48', time: '今天 14:20' }, { name: '街口人声', dur: '02:06', time: '昨天 19:10' }],
+      fantasy: [{ name: '炉火声', dur: '01:12', time: '今天 14:20' }, { name: '集市人声', dur: '02:06', time: '昨天 19:10' }],
+      scifi: [{ name: '舱内提示音', dur: '00:36', time: '今天 14:20' }, { name: '观景台风声', dur: '02:12', time: '昨天 19:10' }]
+    };
     const recordings = mh ? [
       { name: '训练后复盘_自言自语', dur: '01:24', time: '今天 18:42' },
       { name: '上课录音_英雄法规', dur: '06:10', time: '昨天 10:15' }
-    ] : [
+    ] : (_styleRecordings[_ps] || [
       { name: (prof.cat === 'art' ? '灵感备忘' : '随手记一下'), dur: '00:48', time: '今天 14:20' },
       { name: '街边声音', dur: '02:06', time: '昨天 19:10' }
-    ];
+    ]);
     const calcHistory = mh ? ['120 × 3 = 360', '45 + 28 = 73', '200 - 35 = 165'] : ['128 + 36 = 164', '45 × 2 = 90', '300 - 58 = 242'];
-    const podShows = [
+    const _podMap = {
+      ancient: [['🎧', '茶余闲谈', '说些街坊旧事与听来的新鲜事。'], ['🌙', '灯下慢读', '念一段旧书，声音放得很轻。'], ['🎵', '旧曲新听', '熟悉的调子，听着听着就静了。']],
+      fantasy: [['🎧', '旅人见闻', '走过集市与远路的人讲的故事。'], ['🔥', '炉边夜话', '火快熄的时候，说一点旧传闻。'], ['🎵', '风里的调子', '不知从哪飘来的短曲。']],
+      scifi: [['📡', '站内广播', '今日值班与补给站的琐事。'], ['🌌', '星图漫谈', '观景台外的灯火和航线。'], ['🎵', '夜间频道', '深夜适合放着的慢曲子。']],
+      japanese: [['🎧', '夜间广播', '适合回家路上听的一期。'], ['🌙', '睡前十分钟', '把脑子里的声音调小一点。'], ['🎵', '街角歌单', '熟悉的旋律，听着就慢下来。']],
+      mha: [['🎙️', '英雄新闻速递', '今天的职业英雄新闻与校园小事。'], ['📻', '雄英午间广播', '食堂和走廊里的近况。'], ['💥', '训练复盘', '把今天的训练再捋一遍。']]
+    };
+    const _pods = _ps && _podMap[_ps] ? _podMap[_ps] : null;
+    const podShows = _pods ? _pods.map((p, i) => ({ emoji: p[0], title: p[1], ep: 'Vol. ' + (3 + i * 4 + seed2 % 19), dur: (8 + seed2 % 20 + i * 5) + ' 分钟', desc: p[2] })) : [
       { emoji: mh ? '🎙️' : '🎧', title: (mh ? '英雄新闻速递' : '夜晚慢慢讲'), ep: 'Vol. ' + (12 + seed2 % 30), dur: (18 + seed2 % 20) + ' 分钟', desc: (mh ? '今天的职业英雄新闻与校园小事。' : '适合收工后放着听的一期。') },
       { emoji: '🌙', title: '睡前十分钟', ep: '第 ' + (5 + seed2 % 20) + ' 期', dur: (8 + seed2 % 10) + ' 分钟', desc: '把脑子里的声音调小一点。' },
       { emoji: '🎵', title: (seed2 % 2 ? '一个人的歌单' : '旧歌重听'), ep: 'Vol. ' + (3 + seed2 % 11), dur: (26 + seed2 % 15) + ' 分钟', desc: '听到熟悉的旋律就会停下来。' }
     ];
-    const mails = mh ? [
-      { from: '雄英教务', subject: '英雄科课程安排更新', text: '本周模拟训练时间调整，请留意训练场公告。', time: '今天 09:10' },
-      { from: '便利店会员', subject: '本月积分到账', text: '您的会员积分已到账，可在下次消费时抵扣。', time: '昨天' },
-      { from: '雄英图书馆', subject: '借阅到期提醒', text: '您借阅的《职业英雄法规》将于三天后到期。', time: '前天' }
+    const _styleMails = {
+      ancient: [
+        { from: '同窗', subject: '明日休沐', text: '明日休沐，可同去茶肆坐坐？', time: '今天 09:10' },
+        { from: '书院', subject: '月课安排', text: '月课定于三日后，请备好纸笔。', time: '昨天' },
+        { from: '家里', subject: '入秋天凉', text: '入秋天凉，夜里记得添衣关窗。', time: '前天' }
+      ],
+      fantasy: [
+        { from: '公会', subject: '新委托', text: '新委托已贴出，有空来登记。', time: '今天 09:10' },
+        { from: '旧友', subject: '集市见', text: '周末集市同去？听说有新摊位。', time: '昨天' },
+        { from: '房东', subject: '房租', text: '这个月的房租不急，得空再说。', time: '前天' }
+      ],
+      scifi: [
+        { from: '站务', subject: '轮值通知', text: '明日轮值表已更新，请查看。', time: '今天 09:10' },
+        { from: '补给站', subject: '到货提醒', text: '你订的东西到了，记得来取。', time: '昨天' },
+        { from: '旧识', subject: '周末有空吗', text: '好久没见了，周末一起坐坐？', time: '前天' }
+      ],
+      japanese: [
+        { from: '学校', subject: '通知', text: '明日的安排有调整，请查看通知。', time: '今天 09:10' },
+        { from: '便利店', subject: '积分到账', text: '本周会员积分已到账。', time: '昨天' },
+        { from: '朋友', subject: '周末有空吗', text: '好久没见了，周末一起吃个饭？', time: '前天' }
+      ]
+    };
+    const _mhaMails = _mhaStu ? [
+      { from: '雄英校务', subject: '英雄科课程安排更新', text: '本周模拟训练时间调整，请留意训练场公告。', time: '今天 09:10' },
+      { from: '雄英小卖部', subject: '本月积分到账', text: '积分已到账，可在下次购买时使用。', time: '昨天' },
+      { from: '雄英图书室', subject: '借阅到期提醒', text: '你借的《职业英雄法规》将于三天后到期。', time: '前天' }
     ] : [
+      { from: '雄英校务', subject: '本周校务安排', text: '本周课程与训练安排有调整，请留意校内公告。', time: '今天 09:10' },
+      { from: '雄英事务', subject: '会议提醒', text: '下午有教职员会议，请按时到场。', time: '昨天' },
+      { from: '旧识', subject: '周末有空吗', text: '好久没见了，周末一起坐坐？', time: '前天' }
+    ];
+    const _jpElderMails = [
+      { from: '街坊', subject: '明日一起买菜？', text: '明日早上去商店街转转？', time: '今天 09:10' },
+      { from: '便利店', subject: '积分到账', text: '本周会员积分已到账。', time: '昨天' },
+      { from: '老朋友', subject: '周末有空吗', text: '好久没见了，周末一起喝杯茶？', time: '前天' }
+    ];
+    const _styleLifeMails = {
+      ancient: [
+        { from: '茶商', subject: '茶叶到了', text: '你要的那包茶叶到了，得空来取。', time: '今天 09:10' },
+        { from: '邻家', subject: '明日采买', text: '明日一起去街口采买？', time: '昨天' },
+        { from: '里正', subject: '天气转凉', text: '近日天凉，夜里记得关好门窗。', time: '前天' }
+      ],
+      fantasy: [
+        { from: '供货商', subject: '新货送到', text: '明日一早新货送到，记得留人接。', time: '今天 09:10' },
+        { from: '邻居', subject: '借的锅', text: '借你的那口锅我洗好了，晚点送过去。', time: '昨天' },
+        { from: '集市', subject: '明日开市', text: '新摊位明日开市，来逛逛？', time: '前天' }
+      ],
+      scifi: [
+        { from: '站务', subject: '轮值更新', text: '明日轮值表已更新，请查看。', time: '今天 09:10' },
+        { from: '补给站', subject: '到货提醒', text: '你订的东西到了，记得来取。', time: '昨天' },
+        { from: '同事', subject: '交班记录', text: '交班记录我放台面上了。', time: '前天' }
+      ],
+      japanese: [
+        { from: '朋友', subject: '周末有空吗', text: '好久没见了，周末一起吃个饭？', time: '今天 09:10' },
+        { from: '便利店', subject: '积分到账', text: '本周会员积分已到账。', time: '昨天' },
+        { from: '房东', subject: '房租提醒', text: '下个月的房租记得按时转。', time: '前天' }
+      ]
+    };
+    const _mailList = (_ps === 'japanese' && prof.cat === 'elder') ? _jpElderMails
+      : ((_ps && prof.cat !== 'study' && _styleLifeMails[_ps]) ? _styleLifeMails[_ps] : _styleMails[_ps]);
+    const mails = mh ? _mhaMails : (_mailList || [
       { from: '账单提醒', subject: '本月水电费账单', text: '本期账单已出，可在生活缴费里查看明细。', time: '今天 08:30' },
       { from: '快递通知', subject: '您的包裹已签收', text: '包裹已放在门口，请及时取回。', time: '昨天' },
       { from: '老友', subject: '周末有空吗', text: '好久没见了，周末要不要出来吃个饭？', time: '前天' }
-    ];
-    const readArticles = [
+    ]);
+    const _styleRead = {
+      ancient: [
+        { title: '慢读一卷书', author: '灯下随笔', excerpt: '不必贪多，读进去一句是一句。' },
+        { title: '把日子过稳', author: '院中杂记', excerpt: '手边的事一件件做完，心里自然静下来。' },
+        { title: '入秋添衣', author: '时节小记', excerpt: '夜里风凉，窗要关小一点。' }
+      ],
+      fantasy: [
+        { title: '路上的见闻', author: '旅人笔记', excerpt: '走过的地方多了，才知道每条路都有脾气。' },
+        { title: '把一件小事做好', author: '工坊杂记', excerpt: '慢一点，手稳了，东西自然成形。' },
+        { title: '炉火边的故事', author: '夜话集', excerpt: '火快熄的时候，适合说一点旧事。' }
+      ],
+      scifi: [
+        { title: '把训练计划坚持下来', author: '站内刊物', excerpt: '不是练得越狠越好，恢复也是训练的一部分。' },
+        { title: '值班手记', author: '轮值随笔', excerpt: '按部就班做完每一件小事，就是稳妥。' },
+        { title: '关灯前十分钟', author: '夜间栏目', excerpt: '把屏幕调暗一点，让脑子知道今天快结束了。' }
+      ],
+      japanese: [
+        { title: '把一天过慢一点', author: '夜间读物', excerpt: '不必每一分钟都填满，留一点空白给自己。' },
+        { title: '一个人吃饭也没关系', author: '生活栏目', excerpt: '认真吃完一顿饭，本身就是对今天的交代。' },
+        { title: '睡前十分钟', author: '睡眠栏目', excerpt: '把屏幕亮度调暗一点，让脑子知道今天快结束了。' }
+      ]
+    };
+    const readArticles = _ps && _styleRead[_ps] ? _styleRead[_ps] : [
       { title: mh ? '如何把训练计划坚持下来' : '把一天过慢一点', author: '夜读 · 晚间栏目', excerpt: mh ? '不是练得越狠越好，恢复也是训练的一部分。' : '不必每一分钟都填满，留一点空白给自己。' },
       { title: '一个人吃饭也没关系', author: '夜读 · 生活', excerpt: '认真吃完一顿饭，本身就是对今天的交代。' },
       { title: '睡前放下手机的十分钟', author: '夜读 · 睡眠', excerpt: '把屏幕亮度调暗一点，让脑子知道今天快结束了。' }
     ];
-    const noiseCards = [
+    const _styleNoise = {
+      ancient: [
+        { emoji: '🌧️', name: '檐下细雨', active: (seed2 % 3) === 0, desc: '雨打瓦片 + 远处犬吠' },
+        { emoji: '🍵', name: '茶肆闲谈', active: (seed2 % 3) === 1, desc: '杯盏轻碰 + 低声说话' },
+        { emoji: '🌊', name: '夜里潮声', active: (seed2 % 3) === 2, desc: '缓慢的潮水声' },
+        { emoji: '🔥', name: '炉中柴火', active: false, desc: '木柴轻轻爆开' }
+      ],
+      fantasy: [
+        { emoji: '🌧️', name: '窗外小雨', active: (seed2 % 3) === 0, desc: '雨声 + 屋檐滴水' },
+        { emoji: '🔥', name: '炉火', active: (seed2 % 3) === 1, desc: '木柴轻轻爆开' },
+        { emoji: '🌊', name: '远处海浪', active: (seed2 % 3) === 2, desc: '缓慢的潮水声' },
+        { emoji: '🌲', name: '林间风声', active: false, desc: '树叶沙沙作响' }
+      ],
+      scifi: [
+        { emoji: '🌧️', name: '舷窗小雨', active: (seed2 % 3) === 0, desc: '雨声 + 远处引擎低鸣' },
+        { emoji: '🛰️', name: '舱内低鸣', active: (seed2 % 3) === 1, desc: '通风口 + 设备轻响' },
+        { emoji: '🌊', name: '循环水声', active: (seed2 % 3) === 2, desc: '缓慢的水流声' },
+        { emoji: '🔥', name: '取暖器', active: false, desc: '低低的暖风声' }
+      ]
+    };
+    const noiseCards = _ps && _styleNoise[_ps] ? _styleNoise[_ps] : [
       { emoji: '🌧️', name: '窗外小雨', active: (seed2 % 3) === 0, desc: '雨声 + 远处车流' },
       { emoji: '☕', name: '咖啡馆', active: (seed2 % 3) === 1, desc: '杯碟声 + 低声交谈' },
       { emoji: '🌊', name: '深夜海浪', active: (seed2 % 3) === 2, desc: '缓慢的潮水声' },
@@ -26151,22 +28103,50 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
         hunger: Math.max(20, Math.min(95, 38 + (seed2 % 48)))
       },
       camera: { shots: album.map((g, i) => ({ emoji: g.emoji, caption: g.caption, time: g.time || (i === 0 ? '今天' : '最近') })) },
-      clock: { alarms, world: [{ city: city, diff: '本地' }, { city: '东京', diff: '+1 小时' }] },
+      clock: { alarms, world: _isCust ? [{ city: city, diff: '本地' }] : [{ city: city, diff: '本地' }, { city: '东京', diff: '+1 小时' }] },
       life: { role: baseRole, hero: !!mh, stats: { steps: stepsToday, sleep: sleepH + ' 小时', water: water + ' 杯' }, logs: [] },
       jobs: {
         role: baseRole, place: workPlace, todo: todos, income: '+' + inc + '.00',
-        shifts: [{ day: '今天', time: '09:00–17:00', note: '按计划进行' }, { day: '明天', time: '09:00–17:00', note: '待确认' }]
+        shifts: (function () {
+          if (_ps === 'ancient' || _ps === 'fantasy') return [{ day: '今天', time: '上午–午后', note: '按计划进行' }, { day: '明日', time: '上午–午后', note: '待定' }];
+          if (_ps === 'scifi') return [{ day: '今天', time: '08:00–16:00', note: '按计划进行' }, { day: '明天', time: '08:00–16:00', note: '待确认' }];
+          if (_ps === 'japanese') {
+            if (prof.cat === 'elder' || prof.cat === 'home') return [{ day: '今天', time: '上午–午后', note: '按自己的安排' }, { day: '明天', time: '上午–午后', note: '待定' }];
+            return [{ day: '今天', time: '09:00–17:00', note: '按计划进行' }, { day: '明天', time: '09:00–17:00', note: '待确认' }];
+          }
+          if (_ps === 'mha') return [{ day: '今天', time: '08:30–15:30', note: _mhaStu ? '课程 / 训练' : '校内事务' }, { day: '明天', time: '08:30–15:30', note: '待确认' }];
+          return [{ day: '今天', time: '09:00–17:00', note: '按计划进行' }, { day: '明天', time: '09:00–17:00', note: '待确认' }];
+        })()
       },
-      bank: { bank: '招商银行', card: '**** ' + (1000 + seed2 % 8999), balance, tx: bankTx, extra: [{ emoji: '💰', title: '余额宝收益', amount: '+0.42', time: '今天' }] },
-      huajia: {
-        artist: name, empty: !prof.flags.art,
-        works: prof.flags.art ? [
-          { emoji: '🎨', title: '窗边的一小块光', price: '¥120 起', likes: 30 + seed2 % 80 },
-          { emoji: '🌇', title: '傍晚练习', price: '¥80 起', likes: 18 + seed2 % 60 },
-          { emoji: '📓', title: '速写页 07', price: '约稿中', likes: 12 + seed2 % 40 }
-        ] : [],
-        orders: prof.flags.art ? [{ title: '半身头像稿', client: '匿名约稿人', status: '绘制中', price: '¥260' }, { title: '场景小插图', client: '老主顾', status: '排队中', price: '¥480' }] : []
-      },
+      bank: (function () {
+        let bname = '招商银行';
+        let ext = '余额宝收益';
+        if (_isCust) {
+          if (_ps === 'ancient' || _ps === 'fantasy') { bname = '钱庄'; ext = '钱庄利息'; }
+          else if (_ps === 'scifi') { bname = '信用账户'; ext = '账户利息'; }
+          else if (_ps === 'japanese' || _ps === 'mha') { bname = '邮便银行'; ext = '账户利息'; }
+          else { bname = city + '银行'; ext = '账户利息'; }
+        }
+        return { bank: bname, card: '**** ' + (1000 + seed2 % 8999), balance, tx: bankTx, extra: [{ emoji: '💰', title: ext, amount: '+0.42', time: '今天' }] };
+      })(),
+      huajia: (function () {
+        const _cur = _ps === 'ancient' ? '文' : _ps === 'fantasy' ? '银' : _ps === 'scifi' ? '信用点' : '¥';
+        const _pr = (n) => (_cur === '¥' ? '¥' + n + ' 起' : n + ' ' + _cur + '起');
+        const _prf = (n) => (_cur === '¥' ? '¥' + n : n + ' ' + _cur);
+        const _titleMap = { ancient: ['窗边的一角', '傍晚小景', '花笺描样'], fantasy: ['窗边的一角', '傍晚小景', '卷轴草图'], scifi: ['窗边的一角', '傍晚光景', '光屏速写'] };
+        const _wt = _titleMap[_ps] || ['窗边的一小块光', '傍晚练习', '速写页 07'];
+        const _ot = _ps && _ps !== 'japanese' && _ps !== 'mha' ? ['人物小像', '场景小图'] : ['半身头像稿', '场景小插图'];
+        const _oc = _ps && _ps !== 'japanese' && _ps !== 'mha' ? ['熟客', '老主顾'] : ['匿名约稿人', '老主顾'];
+        return {
+          artist: name, empty: !prof.flags.art,
+          works: prof.flags.art ? [
+            { emoji: '🎨', title: _wt[0], price: _pr(120), likes: 30 + seed2 % 80 },
+            { emoji: '🌇', title: _wt[1], price: _pr(80), likes: 18 + seed2 % 60 },
+            { emoji: '📓', title: _wt[2], price: '约稿中', likes: 12 + seed2 % 40 }
+          ] : [],
+          orders: prof.flags.art ? [{ title: _ot[0], client: _oc[0], status: '绘制中', price: _prf(260) }, { title: _ot[1], client: _oc[1], status: '排队中', price: _prf(480) }] : []
+        };
+      })(),
       store: { items: [] },
       files: { items: fileItems, usage: 42 + (seed2 % 36) },
       recorder: { items: recordings },
@@ -26180,11 +28160,140 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
       settings: { model: '小手机 X1', system: 'SimOS 1.1', storage: '128G · 已用 ' + (42 + (seed2 % 36)) + 'G', theme: NPC_PHONE_THEME_NAMES[themeIdx % NPC_PHONE_THEME_NAMES.length] || '默认主题', user: name, days: totalDays }
     };
   }
+
+  /* ===== NPC 手机备忘录：玩家身份/关系感知 + NPC 自己口吻的重写 ===== */
+  function npcPhonePlayerInfo(name) {
+    try {
+      const p = state.player || {};
+      const pname = String(p.name || '').trim() || '你';
+      const identity = String(p.identity || p.job || '').trim();
+      const c = (state.contacts || []).find(x => x && x.name === name);
+      const rel = String((c && c.relation) || '').trim();
+      return { name: pname, identity, rel };
+    } catch (e) { return { name: '你', identity: '', rel: '' }; }
+  }
+  function npcPhoneRoleWord(name) {
+    try {
+      const info = npcPhonePlayerInfo(name);
+      const rel = info.rel || '';
+      const g = String((state.player && state.player.gender) || '');
+      const younger = /女|妹/.test(g) ? '妹妹' : (/男|弟/.test(g) ? '弟弟' : '晚辈');
+      const older = /女|妹/.test(g) ? '姐姐' : (/男|弟/.test(g) ? '哥哥' : '兄长');
+      if (/老师|班主任|导师|师父|教练|先生/.test(rel)) return '学生';
+      if (/同学|同窗|同桌|同班/.test(rel)) return '同学';
+      if (/姐姐|哥哥/.test(rel)) return younger;
+      if (/妹妹|弟弟/.test(rel)) return older;
+      if (/邻居|街坊/.test(rel)) return '邻居';
+      if (/同事/.test(rel)) return '同事';
+      if (/朋友|好友|死党/.test(rel)) return '朋友';
+      if (/恋人|男朋友|女朋友|对象|伴侣/.test(rel)) return '对象';
+      if (/学生|徒弟|学徒/.test(rel)) return '学生';
+    } catch (e) {}
+    return '';
+  }
+  function npcPhonePlayerMemoEntry(name, prof) {
+    try {
+      const info = npcPhonePlayerInfo(name);
+      const pn = info.name;
+      if (!pn || pn === '你') return null;
+      const rel = info.rel || '';
+      let relScore = 50;
+      try { relScore = Number(npcRelationToPlayer(name)); } catch (e) {}
+      if (/陌生|路人|刚认识|不熟/.test(rel) && !(relScore >= 45)) return null;
+      if (relScore < 25) return null;
+      const idt = (info.identity || '') + ' ' + String((state.player && state.player.job) || '');
+      const isStudent = /学生|书院|学堂|私塾|学院|高中|大学|雄英|英雄科/.test(idt);
+      const isHero = /雄英|英雄科|职业英雄/.test(idt);
+      const isWorker = /维修员|工程师|职员|上班|员工|店员|伙计|掌柜|冒险者|佣兵|医生|护士|教师|守卫|猎人|咖啡|奶茶/.test(idt);
+      const isTeacher = /老师|班主任|导师|师父|教练/.test(rel);
+      const isFamily = /爸|妈|母亲|父亲|父母|父|母|姐|哥|弟|妹|爷|奶|叔|姨|舅|姑|家人/.test(rel);
+      const isClassmate = /同学|同窗|同桌|同班/.test(rel);
+      const _ps = npcPhoneStyleOf(name);
+      let title = pn + '的事', text = '';
+      if (_ps === 'mha' && name === '爆豪胜己') {
+        title = '明天的事'; text = '训练场，别迟到。' + pn + '要是拖后腿，直接说。';
+      } else if (_ps === 'mha' && name === '绿谷出久') {
+        title = '明天的事'; text = '放学前和' + pn + '对一下训练笔记，别忘了。';
+      } else if (_ps === 'mha' && name === '轰焦冻') {
+        title = '明天的事'; text = '明天训练，顺便问问' + pn + '来不来。';
+      } else if (_ps === 'mha' && name === '切岛锐儿郎') {
+        title = '明天的事'; text = '明天和' + pn + '一起训练！别迟到。';
+      } else if (_ps === 'ancient') {
+        if (isTeacher) { title = pn + '的功课'; text = '明日课前问问' + pn + '书背得怎么样，不懂的地方再讲一遍。'; }
+        else if (isFamily) { title = '家里的事'; if (isStudent) text = '明日' + pn + '还要去书院，早点把饭热上，别误了时辰。'; else text = pn + '说近日要回来一趟，记得多备些菜。'; }
+        else if (isClassmate) { title = '同窗的事'; text = '约了' + pn + '明日下学后一道去书肆，别忘了时辰。'; }
+        else if (isStudent) { title = '约' + pn; text = '约了' + pn + '明日一同温书，别迟到。'; }
+        else if (isWorker) { title = '交班提醒'; text = '明日交班时提醒' + pn + '把账目再对一遍。'; }
+        else { title = '约' + pn; text = '答应了和' + pn + '去街口走走，别忘了。'; }
+      } else if (_ps === 'fantasy') {
+        if (isTeacher) { title = pn + '的功课'; text = '明日问问' + pn + '基础术式练得怎么样了。'; }
+        else if (isFamily) { title = '家里的事'; if (isStudent) text = '明日' + pn + '还要去学堂，记得早点叫他起来。'; else text = pn + '说这两天回来，记得多备点吃的。'; }
+        else if (isClassmate) { title = '约' + pn; text = '约了' + pn + '下学后去集市看看新到的材料。'; }
+        else if (isStudent) { title = '约' + pn; text = '约了' + pn + '明日一同练基础术式，别迟到。'; }
+        else if (isWorker) { title = '委托提醒'; text = '明天出工前提醒' + pn + '把行囊再检查一遍。'; }
+        else { title = '约' + pn; text = '答应了和' + pn + '去集市转转，别忘了。'; }
+      } else if (_ps === 'scifi') {
+        if (isTeacher) { title = pn + '的课业'; text = '明天问问' + pn + '的课业和训练进度。'; }
+        else if (isFamily) { title = '家里的事'; if (isStudent) text = pn + '明天还有课，记得早点叫他起来。'; else text = pn + '说这两天回舱室吃饭，记得多备点。'; }
+        else if (isStudent || isClassmate) { title = pn + '的事'; text = '记得和' + pn + '对一下明天要交的作业。'; }
+        else if (isWorker) { title = '交班提醒'; text = '明天交班时提醒' + pn + '把设备再检查一遍，别漏项。'; }
+        else { title = '约' + pn; text = '答应了和' + pn + '去观景台坐一会儿，别忘了。'; }
+      } else if (_ps === 'mha' || _ps === 'japanese') {
+        if (isTeacher) { title = '找' + pn + '谈谈'; text = '明天找' + pn + '问问最近' + (isHero ? '训练' : '功课') + '怎么样，别拖太久。'; }
+        else if (isFamily) { title = '家里的事'; if (isStudent || isHero) text = pn + '明天还有' + (isHero ? '训练' : '课') + '，早上别叫他睡过头。'; else text = pn + '说周末回来，记得多买点菜。'; }
+        else if (isHero || isStudent) { title = '明天的事'; text = '放学前提醒' + pn + '一起对一下' + (isHero ? '训练' : '作业') + '，别落下。'; }
+        else if (isWorker) { title = '明天的事'; text = '明天出门前提醒' + pn + '把要带的东西收好。'; }
+        else { title = '约' + pn; text = '周末约了' + pn + '一起出去逛逛，别忘了。'; }
+      } else {
+        if (isTeacher) { title = '找' + pn + '谈谈'; text = '明天找个时间问问' + pn + '最近的功课。'; }
+        else if (isFamily) { title = '家里的事'; if (isStudent) text = pn + '明天还有课，早上别叫他睡过头。'; else text = pn + '说周末回来吃饭，记得多买点菜。'; }
+        else if (isClassmate || isStudent) { title = '明天的作业'; text = '记得和' + pn + '对一下明天要交的作业。'; }
+        else if (isWorker) { title = '明天的事'; text = '明天提醒' + pn + '把要交的东西带上。'; }
+        else { title = '约' + pn; text = '答应了周末和' + pn + '出去走走，别忘了。'; }
+      }
+      return { title, text, time: '今天 ' + fmtHM(nowMinusSafe(31 * 60000)) };
+    } catch (e) { return null; }
+  }
+  function nowMinusSafe(ms) { try { return state.clock - (ms || 0); } catch (e) { return Date.now() - (ms || 0); } }
+  function npcPhoneEchoRewrite(name, raw) {
+    let s = String(raw || '').trim();
+    if (!s) return '';
+    const info = npcPhonePlayerInfo(name);
+    const pn = info.name || '你';
+    // 先把系统日志式的“玩家……”改成 NPC 自己会写下来的口吻
+    s = s.replace(/^玩家在微信说[:：]\s*/, '和' + pn + '聊微信，' + pn + '说：');
+    s = s.replace(/^玩家在(小红书|微博)说[:：]\s*/, '和' + pn + '在$1上聊了几句：');
+    s = s.replace(/^看到玩家发的微博[:：]\s*/, '刷到' + pn + '发的微博：');
+    s = s.replace(/^看到玩家发的小红书笔记[:：]\s*/, '刷到' + pn + '发的小红书：');
+    s = s.replace(/^看到玩家的朋友圈[:：]\s*/, '看到' + pn + '发的朋友圈：');
+    s = s.replace(/^知道了玩家在(.+?)的账号/, '知道' + pn + '在$1的账号了');
+    s = s.replace(/^玩家在(.+?)偶遇了自己$/, '在$1碰到了' + pn);
+    s = s.replace(/^在(.+?)偶遇了玩家$/, '在$1碰到了' + pn);
+    s = s.replace(/^玩家夸了/, '听' + pn + '夸了');
+    s = s.replace(/^听玩家提起/, '听' + pn + '提起');
+    s = s.replace(/^听玩家说了/, '听' + pn + '说了');
+    s = s.replace(/^和玩家(视频通话|语音通话)/, '和' + pn + '$1');
+    s = s.replace(/玩家吃掉了你送的/, pn + '吃了我送的');
+    s = s.replace(/玩家把你设为/, pn + '把我设为');
+    s = s.replace(/^你送了玩家/, '我送了' + pn);
+    s = s.replace(/^你送给玩家/, '我送给' + pn);
+    s = s.replace(/^你给玩家/, '我给' + pn);
+    s = s.replace(/玩家收下了/g, pn + '收下了');
+    s = s.replace(/玩家来店里/g, pn + '来店里');
+    s = s.replace(/去玩家家里/g, '去' + pn + '家里');
+    s = s.replace(/去玩家家/g, '去' + pn + '家');
+    s = s.replace(/收到玩家/g, '收到' + pn);
+    s = s.replace(/玩家/g, pn);
+    // 个别记忆原文里用“你”自称 NPC，改回第一人称
+    s = s.replace(/^你(送了|送给|给|收到|说|发)/, '我$1');
+    s = s.replace(/^和玩家/, '和' + pn);
+    return s.replace(/\s+/g, ' ').trim();
+  }
   function npcPhoneEchoes(name) {
     const out = [];
     const seen = {};
     const add = (text, day, source) => {
-      const t = String(text || '').replace(/\s+/g, ' ').trim().slice(0, 86);
+      const t = npcPhoneEchoRewrite(name, text).slice(0, 86);
       if (!t || seen[t]) return;
       seen[t] = 1; out.push({ text: t, day: day || '', source: source || 'note' });
     };
@@ -26213,7 +28322,13 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
     const c = prof.contact || {};
     let ctx = null; try { ctx = buildNpcContext(name); } catch (e) {}
     const now = state.clock;
-    const pool = NPC_PHONE_CONTENT[prof.cat] || NPC_PHONE_CONTENT.home;
+    const _ps = npcPhoneStyleOf(name);
+    let pool = npcPhoneStylePool(_ps, prof.cat, name) || NPC_PHONE_CONTENT[prof.cat] || NPC_PHONE_CONTENT.home;
+    if (_ps === 'mha' && MHA_PHONE_CHAR_EXTRA[name]) {
+      const ce = MHA_PHONE_CHAR_EXTRA[name];
+      if (ce.moments) pool = Object.assign({}, pool, { moments: ce.moments });
+      if (ce.weibo) pool = Object.assign({}, pool, { weibo: ce.weibo });
+    }
     const activityFact = (ctx && ctx.activity) || (function () { try { return npcActivityOf(name); } catch (e) { return '做手边的事'; } })() || '做手边的事';
     const activity = (function () { try { return npcStatusOf(name); } catch (e) { return '刚把手边的事收尾'; } })() || '刚把手边的事收尾';
     const schedule = (ctx && ctx.schedule) || (function () { try { return npcScheduleOf(name); } catch (e) { return '今天没什么特别安排'; } })() || '今天没什么特别安排';
@@ -26226,13 +28341,15 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
     const tpl = s => npcPhoneTpl(s, vars);
     const seed = fanHash('npccontent:' + name + ':' + dayKey(now));
     const av = (c.avatar && String(c.avatar).slice(0, 2)) || String(name || '?').slice(0, 1);
-    const sigs = NPC_PHONE_SIGNATURES[prof.cat] || NPC_PHONE_SIGNATURES.home;
+    let sigs = NPC_PHONE_SIGNATURES[prof.cat] || NPC_PHONE_SIGNATURES.home;
+    if (_ps === 'mha' && MHA_PHONE_CHAR_EXTRA[name] && MHA_PHONE_CHAR_EXTRA[name].sigs) sigs = MHA_PHONE_CHAR_EXTRA[name].sigs;
+    else if (_ps) sigs = npcPhoneStyleSigs(_ps, prof.cat, name) || sigs;
     const themeIdx = fanHash('npctheme:' + name) % NPC_PHONE_GRADS.length;
 
     /* 微信聊天：2~3 个联系人（玩家那条在展示时另外置顶拼接） */
     const people = npcPhonePeople(name, prof);
     const hasPlayerThread = !!npcPhonePlayerThread(name);
-    const scripts = NPC_PHONE_CHAT_SCRIPTS[prof.cat] || NPC_PHONE_CHAT_SCRIPTS.home;
+    const scripts = npcPhoneStyleScripts(_ps, prof.cat, name) || NPC_PHONE_CHAT_SCRIPTS[prof.cat] || NPC_PHONE_CHAT_SCRIPTS.home;
     const chatCount = hasPlayerThread ? 2 : 3;
     const chats = [];
     for (let i = 0; i < chatCount && i < people.length; i++) {
@@ -26280,8 +28397,10 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
       title: tpl(m[0]), text: tpl(m[1]),
       time: i === 0 ? ('今天 ' + fmtHM(now - 47 * 60000)) : i === 1 ? '昨天' : npcPhoneDateLabel(now - 4 * 86400000, now)
     }));
-    const mhLocal = npcPhoneMhaHints(name);
+    const mhLocal = _ps === 'mha' ? npcPhoneMhaHints(name) : null;
     if (mhLocal && mhLocal.memo) memo = mhLocal.memo.map((m, i) => ({ title: m[0], text: m[1], time: i === 0 ? '今天' : '昨天' })).concat(memo.slice(0, 1));
+    const _playerMemo = npcPhonePlayerMemoEntry(name, prof);
+    if (_playerMemo) memo = [_playerMemo].concat(memo.filter(x => x && x.title !== _playerMemo.title)).slice(0, 3);
     const browser = npcPhoneTake(pool.browser, 3, seed, 11).map((b, i) => ({
       icon: b.i || '🔎', title: tpl(b.t), site: tpl(b.s), summary: tpl(b.b),
       time: b.tm || (i === 0 ? '今天' : i === 1 ? '昨天' : '前天')
@@ -26291,7 +28410,7 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
       time: fmtWhen(now - ([18, 60 * 5 + 12, 60 * 22][i] || 3600) * 60000),
       unread: i === 0
     }));
-    const billPool = NPC_PHONE_BILLS[prof.cat] || NPC_PHONE_BILLS.home;
+    const billPool = npcPhoneStyleBills(_ps, prof.cat, name) || NPC_PHONE_BILLS[prof.cat] || NPC_PHONE_BILLS.home;
     const bills = npcPhoneTake(billPool, 4, seed, 7).map((b, i) => {
       const ts = now - ([42, 60 * 4 + 10, 60 * 9 + 35, 60 * 27][i] || 3600) * 60000;
       return { emoji: b[0], title: b[1], amount: b[2], time: fmtWhen(ts) };
@@ -26378,16 +28497,34 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
     const act = (ctx && ctx.activity) || '做手边的事';
     const sch = (ctx && ctx.schedule) || '今天没什么特别安排';
     const mood = (ctx && ctx.mood) || '平静';
-    const base = (ctx && ctx.text) ? ctx.text : ('你是「' + name + '」。');
-    const sys = base + '\n\n当前场景：有人正在看你自己的手机。请按你的真实生活和性格，补全这部手机里本来就有的内容。只输出一个 JSON 对象，不要 markdown、不要解释、不要写「好的」或任何多余文字。\n'
+    const _rawBase = (ctx && ctx.text) ? ctx.text : ('你是「' + name + '」。');
+    const _pnBase = String((state.player && state.player.name) || '').trim();
+    const base = _pnBase ? _rawBase.replace(/玩家/g, _pnBase) : _rawBase;
+    const _psLLM = npcPhoneStyleOf(name);
+    const _plLLM = npcPhonePlayerInfo(name);
+    const _plRoleLLM = npcPhoneRoleWord(name);
+    const _styleLLM = {
+      ancient: '这是古代世界：所有内容必须贴合古代生活，不要出现现代科技、现代网络用语、现代品牌/银行/支付/快递/外卖/手机之外的现代物品；用茶肆、书院、铺子、灯烛、文钱等词，称谓用古人习惯。',
+      fantasy: '这是奇幻世界：内容贴合旅店、集市、公会、药草、工坊、旧书等设定，不要出现现代科技、现代网络用语、现代品牌/银行/快递/外卖。',
+      scifi: '这是科幻世界：内容贴合站内、终端、补给站、舱室、信用点等设定，不要出现古代或现实中国生活模板与现代网络用语。',
+      japanese: '这是日系现代世界：日常贴近日式校园/街道/便利店/电车/商店街，不要出现中国特有的教务系统、班主任阿姨、外卖平台、招商银行、微信支付等中国模板；措辞自然简洁。',
+      mha: '这是《我的英雄学院》雄英世界观：按角色原作口吻和身份写，校园生活贴近雄英教室、训练场、食堂、小卖部、宿舍；不要出现中国校园模板（教务系统、班主任阿姨、外卖、微信支付等），不要用中文网络烂梗，不要突然撒娇卖萌。'
+    }[_psLLM] || '';
+    const _plBrief = '【关于玩家】玩家在这个世界叫「' + _plLLM.name + '」'
+      + (_plLLM.identity ? '，扮演的身份是「' + _plLLM.identity + '」' : '')
+      + (_plLLM.rel ? '，你和TA的关系是「' + _plLLM.rel + '」' : '')
+      + (_plRoleLLM ? '，可以自然称呼TA为「' + _plRoleLLM + '」' : '')
+      + '。生成的所有内容里都不要写「玩家」这两个字；提到TA时用名字或符合关系的称呼。备忘录 memo 要像你自己会写的私人备忘：贴合你的性格、职业和今天的生活，可以写待办、随手记、答应TA的事或要提醒TA的事，但不要每条都围着TA转，也不要把「TA在微信说了什么」这种系统记录当成备忘；写TA时要符合TA在这个世界的身份和你们的实际关系，不要写成旁观者记录TA的流水账。\n';
+    const sys = base + '\n\n' + (_styleLLM ? '【世界风格】' + _styleLLM + '\n' : '') + _plBrief + '当前场景：有人正在看你自己的手机。请按你的真实生活和性格，补全这部手机里本来就有的内容。只输出一个 JSON 对象，不要 markdown、不要解释、不要写「好的」或任何多余文字。\n'
       + '规则：\n'
       + '1. chats 里 me 是' + name + '本人，them 是对方；只写和这些人的聊天：' + (people || '身边的人') + '。不要写和玩家的聊天（那条会另外显示）。不要写群聊。\n'
-      + '2. 每个聊天 4~6 条消息，像真实微信一样短、口语、有来有回，不要长篇大论，不要每句都抒情。\n'
+      + '2. 每个聊天 4~6 条消息，像真实的聊天软件一样短、口语、有来有回，不要长篇大论，不要每句都抒情。\n'
       + '3. 内容围绕今天：' + sch + '；此刻：' + act + '；心情：' + mood + '。\n'
-      + '4. 文案要具体、生活化，可以写工作/学习/店里的琐事，也可以有很小的情绪，但不要狗血、不要突然表白、不要提「AI」「模拟」「玩家查看」。\n'
+      + '4. 文案要具体、生活化，可以写工作/学习/店里的琐事，也可以有很小的情绪，但不要狗血、不要突然表白、不要提「AI」「模拟」「玩家」「玩家查看」；提到玩家时只写名字或关系称呼，正文里绝不出现「玩家」两个字。\n'
+      + '4.1. memo（备忘录）2~3条必须是这个NPC自己手机里的私人备忘，按TA的性格、职业、处境和与' + _plLLM.name + '的关系来写；' + _plLLM.name + '在本世界扮演「' + (_plLLM.identity || '普通人') + '」，写TA时要贴合这个身份（学生生活、工作、英雄科训练等），不要写成旁观者记录TA的流水账，也不要硬编不符合世界观的职业或学业。\n'
       + '5. 不得编造真实明星、现实新闻、真实公司/银行/账号；金额只写小额日常消费；emoji 用 1 个。\n'
       + '6. 返回字段格式（全部必填）：\n'
-      + '{"signature":"微信签名，20字内","activityLine":"此刻状态一句，14~28字，第一人称，写具体动作或刚发生的小事，不要写「在忙」「忙自己的事」这种空话","widgetLine":"桌面上的一句今日状态，24字内","notifs":[{"app":"微信","from":"昵称","text":"通知内容","time":"14:02"}],"chats":[{"name":"联系人","role":"关系","time":"14:02","unread":1,"messages":[{"from":"them","text":"...","time":"13:58"},{"from":"me","text":"...","time":"13:59"}]}],"moments":[{"text":"...","emoji":"🎨","time":"2小时前","likes":8}],"gallery":[{"emoji":"☕","caption":"...","place":"...","time":"今天"}],"memo":[{"title":"...","text":"...","time":"今天"}],"browser":[{"icon":"🔎","title":"...","site":"搜索/收藏","summary":"...","time":"今天 10:20"}],"weibo":[{"text":"...","emoji":"🌇","time":"3小时前","likes":12,"comments":2}],"xhs":[{"title":"...","text":"...","emoji":"☕","time":"昨天","likes":36,"saves":9}],"douyin":[{"title":"...","caption":"...","emoji":"🎬","author":"@网名","likes":"1.2万","comments":128}],"alipayBills":[{"title":"...","amount":"-16.00","time":"今天 12:10","emoji":"🧋"}],"sms":[{"from":"...","text":"...","time":"10:24","unread":true}]}\n'
+      + '{"signature":"微信签名，20字内","activityLine":"此刻状态一句，14~28字，第一人称，写具体动作或刚发生的小事，不要写「在忙」「忙自己的事」这种空话","widgetLine":"桌面上的一句今日状态，24字内","notifs":[{"app":"微信","from":"昵称","text":"通知内容","time":"14:02"}],"chats":[{"name":"联系人","role":"关系","time":"14:02","unread":1,"messages":[{"from":"them","text":"...","time":"13:58"},{"from":"me","text":"...","time":"13:59"}]}],"moments":[{"text":"...","emoji":"🎨","time":"2小时前","likes":8}],"gallery":[{"emoji":"☕","caption":"...","place":"...","time":"今天"}],"memo":[{"title":"标题，像NPC自己的语调","text":"正文，第一人称备忘；提到玩家写名字或关系称呼，不写“玩家”二字","time":"今天"}],"browser":[{"icon":"🔎","title":"...","site":"搜索/收藏","summary":"...","time":"今天 10:20"}],"weibo":[{"text":"...","emoji":"🌇","time":"3小时前","likes":12,"comments":2}],"xhs":[{"title":"...","text":"...","emoji":"☕","time":"昨天","likes":36,"saves":9}],"douyin":[{"title":"...","caption":"...","emoji":"🎬","author":"@网名","likes":"1.2万","comments":128}],"alipayBills":[{"title":"...","amount":"-16.00","time":"今天 12:10","emoji":"🧋"}],"sms":[{"from":"...","text":"...","time":"10:24","unread":true}]}\n'
       + '数量：notifs 3条，chats 2个（每个4~6句），moments 3条，gallery 5条，memo 2~3条，browser 3条，weibo 2~3条，xhs 2~3条，douyin 2~3条，alipayBills 3~4条，sms 2~3条。';
     const req = llmComplete(sys, '只输出 JSON。为「' + name + '」生成现在这部手机里的内容。', 2300);
     const timeout = new Promise((_, reject) => setTimeout(() => reject(new Error('npcPhone timeout')), 15000));
@@ -26459,7 +28596,10 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
       const arr = [];
       for (let i = 0; i < raw.memo.length && arr.length < 3; i++) {
         const m = raw.memo[i]; if (!m || typeof m !== 'object') continue;
-        const title = npcPhoneClean(m.title, 24), text = npcPhoneMulti(m.text, 500);
+        let title = npcPhoneClean(m.title, 24), text = npcPhoneMulti(m.text, 500);
+        const _pRep = playerName || 'TA';
+        if (title) title = title.replace(/玩家/g, _pRep);
+        if (text) text = text.replace(/玩家/g, _pRep);
         if (!title && !text) continue;
         arr.push({ title: title || '备忘', text: text || '（没有写正文）', time: npcPhoneClean(m.time, 12) || '最近' });
       }
@@ -30304,6 +32444,10 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
       if (!/～|~|软|撒娇|温柔|黏|粘/.test(_ovS)) return String(reply || '');
     }
     if (typeof charRomanceOn === 'function' && !charRomanceOn()) return String(reply || '');
+    if (state && state.world) {
+      const _per = String((state.char && state.char.persona) || '');
+      if (/高冷|冷淡|暴躁|火爆|话少|寡言|内敛|傲娇/.test(_per) && !/软|撒娇|温柔|可爱|粘|黏/.test(_per)) return String(reply || '');
+    }
     const m = charMoodNow();
     let r = String(reply || '');
     if (!r) return r;
@@ -30600,7 +32744,7 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
       menu: [
         { name: '热豆浆', price: 5, emoji: '🥛', desc: '关东煮锅旁边温着的那一壶' },
         { name: '关东煮三串', price: 12, emoji: '🍢', desc: '萝卜、鱼豆腐、海带结' },
-        { name: '金枪鱼饭团', price: 7, emoji: '🍙', desc: '可以帮忙加热' }
+        { name: '金枪鱼饭团', price: 7, emoji: '🍙', desc: '可以帮忙热一下' }
       ]
     },
     studio: {
@@ -31877,21 +34021,22 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
     saveState(); closeGtSheet();
     try { updateStatsUI(); if (currentGroup === key) renderGroupChat(); renderWxList(); } catch (e) {}
     toast(`已发起群收款，先垫付 ¥${total}`, 2200);
-    /* 两个人很快转账，剩下一个拖到最后 */
+    try { groupMemberNames(key).forEach(m => { if (m && m !== meName) npcNote(m, `在「${r4GroupLabel(key)}」看到${meName}发起群收款：${title}（总 ¥${total}，人均 ¥${per}）`, meName); }); } catch (e) {}
+    /* 群友要先“看到”群收款并接话，再陆续付款 */
+    setTimeout(async () => {
+      if (activitySleeping()) return;
+      try {
+        const plan = await groupReplyPlan(key, `[群收款] ${title}（总 ¥${total}，人均 ¥${per}）`, { kind: 'pay', payTitle: title, payTotal: total, payPer: per, payNames: names });
+        await groupDeliverPlan(key, plan);
+      } catch (e) { console.warn('[group pay react]', e); }
+    }, delayMs(500, 900));
+    /* 两个人稍后转账，剩下一个拖到最后 */
     const nonChar = names.filter(n => n !== state.char.name);
     const slowName = nonChar.length ? nonChar[nonChar.length - 1] : names[names.length - 1];
     const quickNames = names.filter(n => n !== slowName);
     quickNames.forEach((nm, i) => {
-      setTimeout(() => { try { groupPaymentMarkPaid(key, p.id, nm, true); } catch (e) {} }, 1500 + i * 1300);
+      setTimeout(() => { try { groupPaymentMarkPaid(key, p.id, nm, true); } catch (e) {} }, 4200 + i * 1500);
     });
-    setTimeout(() => {
-      const bb = groupToolBucket(key); const pp = bb.payments.find(x => x.id === p.id);
-      if (!pp || pp.closed) return;
-      const oo = pp.others.find(x => x.name === slowName);
-      if (!oo || oo.paid) return;
-      groupAddAutoMsg(key, slowName, pick(['我晚点转哈，先帮我垫一下！', '等我一下，发工资就还你😭', '我这边余额不太够，晚点转你']));
-      try { if (currentApp === 'wechat' && currentGroup === key) renderGroupChat(); } catch (e) {}
-    }, 2700);
   }
   function groupAddAutoMsg(key, author, text) {
     const list = groupListByKey(key);
@@ -38398,8 +40543,14 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
     }
     if (!u) return null;
     if (generated && arch) {
-      u.bio = pick(arch.bios) || u.bio;
-      u.persona = `${pick(['19', '20', '21', '22', '23', '24', '25', '26'])}岁，在${worldCity()}，${pick(arch.jobs)}。${pick(arch.tones)}。`;
+      const _sp = _cust ? customNetStylePack(worldStyle()) : null;
+      if (_sp) {
+        u.bio = pick(_sp.bios).replace('本地', worldCity()) || u.bio;
+        u.persona = `${pick(['19', '20', '21', '22', '23', '24', '25', '26'])}岁，在${worldCity()}，${pick(_sp.jobs)}。${pick(arch.tones)}。`;
+      } else {
+        u.bio = pick(arch.bios) || u.bio;
+        u.persona = `${pick(['19', '20', '21', '22', '23', '24', '25', '26'])}岁，在${worldCity()}，${pick(arch.jobs)}。${pick(arch.tones)}。`;
+      }
       u.archetype = arch.key;
     }
     if (typeof isCustomWorld === 'function' && isCustomWorld()) { try { u.bio = sanitizeWorldText(String(u.bio || '')); u.persona = sanitizeWorldText(String(u.persona || '')); } catch (e) {} }
@@ -38971,7 +41122,9 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
     return city + '市区';
   }
   function cityWorldStyle(city, worldview) {
-    const s = String(city || '') + ' ' + String(worldview || '');
+    const raw = String(city || '') + ' ' + String(worldview || '');
+    // 先去掉“没有现代科技/没有古代”这类否定描述，避免把否定词当成世界风格
+    const s = raw.replace(/(?:没有|无|不含|并非|不是|非)[^，。；,.;\n]{0,10}?(?:现代科技|现代|古代|古风|江湖|仙侠|修真|宫廷|武侠|魔法|科幻|赛博|星际)[^，。；,.;\n]{0,8}/g, '');
     if (/西幻|魔法|中世纪|城堡|王国|精灵|骑士|剑与魔法|龙与地下城/.test(s)) return 'fantasy';
     if (/古风|古代|王朝|江湖|仙侠|修真|宫廷|武侠|长安|临安/.test(s)) return 'ancient';
     if (/赛博|未来|科幻|星际|太空|机甲|废土/.test(s)) return 'scifi';
@@ -39070,13 +41223,30 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
     if (home) {
       p.river.desc += `从${p.areaName}过去不算远。`;
     }
-    const identityHome = kind === 'student' ? '书桌上堆着课本和写了一半的笔记。'
+    let identityHome = kind === 'student' ? '书桌上堆着课本和写了一半的笔记。'
       : kind === 'creative' ? '窗边留出一小块做东西的地方，桌上散着纸笔和半成品。'
       : kind === 'office' ? '门口挂着通勤包，桌上放着没喝完的杯子。'
       : kind === 'service' ? '衣柜里挂着上班穿的衣服，门口摆着常用鞋。'
       : kind === 'medical' ? '门口挂着换洗的工作服，桌上放着润喉糖。'
       : kind === 'night' ? '窗帘拉得严实，床头柜上放着耳塞和眼罩。'
       : kind === 'gig' ? '门口靠着头盔和保温箱，鞋架上全是磨旧的鞋。' : '';
+    if (style === 'ancient' || style === 'fantasy') {
+      identityHome = kind === 'student' ? '书案上堆着书册和写了一半的纸。'
+        : kind === 'creative' ? '窗边留出一小块做东西的地方，桌上散着笔墨、刻刀和半成品。'
+        : kind === 'office' ? '门边挂着出门用的包袱，桌上放着没喝完的茶。'
+        : kind === 'service' ? '柜里叠着干活穿的衣裳，门口摆着常穿的鞋。'
+        : kind === 'medical' ? '门边挂着换洗的衣裳，桌上放着药草和润喉的糖。'
+        : kind === 'night' ? '窗纸遮得严实，床头放着耳塞和眼罩。'
+        : kind === 'gig' ? '门边靠着扁担和行囊，鞋架上全是磨旧的鞋。' : '';
+    } else if (style === 'scifi') {
+      identityHome = kind === 'student' ? '书桌上摊着电子课本和写了一半的笔记。'
+        : kind === 'creative' ? '窗边留出一小块做东西的地方，桌上散着工具和半成品。'
+        : kind === 'office' ? '门口挂着通勤包，桌上放着没喝完的循环杯。'
+        : kind === 'service' ? '柜里挂着上班穿的衣服，门边摆着常用鞋。'
+        : kind === 'medical' ? '门边挂着换洗的工作服，桌上放着营养片。'
+        : kind === 'night' ? '遮光帘拉得严实，床头放着耳塞和眼罩。'
+        : kind === 'gig' ? '门边靠着防护头盔和配送箱，鞋架上全是磨旧的鞋。' : '';
+    }
     const homeBase = /老房子|老小区|六楼|没电梯/.test(home) ? '你住的地方有些年头了，楼道里堆着邻居的纸箱，屋里收拾得简单。'
       : /公寓|高层|电梯/.test(home) ? '你住在一间不大的公寓里，窗外能看到城里的灯火，屋里收拾得简单。'
       : /宿舍|合租/.test(home) ? '住处不大，关上门就是自己的小空间。' : '你住的地方，屋里收拾得简单。';
@@ -39088,8 +41258,8 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
     p.menus = {
       river: [{ name: p.foods[1] || '热饮一杯', price: 12, emoji: '🥟', desc: '路边小店的热乎小吃，捧在手里不冷' }],
       cafe: [
-        { name: p.cafeMenu[0], price: 24, emoji: '☕', desc: '店里当天的招牌特调' },
-        { name: p.cafeMenu[1], price: 26, emoji: '🥤', desc: '冷萃打底，冰的更好喝' },
+        { name: p.cafeMenu[0], price: 24, emoji: '☕', desc: '店里当天的招牌' },
+        { name: p.cafeMenu[1], price: 26, emoji: '🥤', desc: '放凉了更清爽' },
         { name: p.cafeMenu[2], price: 22, emoji: '🍰', desc: '每天只做几份，卖完为止' }
       ],
       park: [{ name: '鱼食一小包', price: 3, emoji: '🐟', desc: '喂池子里的鱼，别喂面包' }],
@@ -39100,8 +41270,8 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
       ],
       book: [{ name: '一杯热茶', price: 8, emoji: '🍵', desc: '老板泡的，可以续水' }, { name: '旧书一本', price: 0, emoji: '📖', desc: '不买也没关系，坐着看就好' }],
       store: [
-        { name: p.foods[3], price: 6, emoji: '🥛', desc: '收银台旁边温着的那一份' },
-        { name: p.foods[0], price: 12, emoji: '🍢', desc: '关东煮锅旁边刚热好的' },
+        { name: p.foods[3], price: 6, emoji: '🥛', desc: '柜台旁边温着的那一份' },
+        { name: p.foods[0], price: 12, emoji: '🍢', desc: '柜台边刚热好的' },
         { name: '饭团', price: 7, emoji: '🍙', desc: '可以帮忙加热' }
       ],
       studio: [
@@ -39169,6 +41339,72 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
       `${p.book.name}在整理旧书，说是这周末可以拿旧书去换`,
       `${p.store.name}夜班换了新关东煮，附近加班的人晚上会去`
     ];
+    if (style === 'ancient') {
+      p.activities.coffee_class = { title: '煮茶体验课', place: p.cafe.name, host: p.hosts.coffee_class, desc: `掌柜教你怎么煮出一壶好茶，还能配到${p.cafeMenu[0]}，茶具都备好了。`, tip: `集合点：${p.cafe.name}靠窗茶桌 · 提前一刻钟到，先挑茶叶` };
+      p.activities.night_walk.tip = `集合点：${p.river.name}入口 · 看见提着小灯笼的人就是`;
+      p.activities.book_swap.tip = `集合点：${p.book.name}门口木牌下 · 报上名号即可`;
+      p.activities.night_market.desc = `边走边吃，重点试试${p.foods[0]}和${p.foods[1]}。不强制寒暄，也不强制留影。`;
+      p.activities.night_market.tip = `集合点：${p.street.name}牌坊下面的灯笼旁 · 到了说一声`;
+      p.cityEvents.dyn_market = { title: `${city}周末庙会`, place: p.street.name + '口广场', desc: `各色小摊支了一路，卖手作、旧物和吃食，逛一圈能淘到小东西，还能吃到${p.foods[3]}。`, tip: `跟着人流走到${p.street.name}口` };
+      p.cityEvents.dyn_nightbazaar = { title: `${p.street.name}夜市加场`, place: p.street.name + '牌坊', desc: `这周摊主们多摆一晚，灯笼底下有${p.foods[0]}、${p.foods[1]}和旧书摊。`, tip: '牌坊下面灯笼旁集合' };
+      p.cityEvents.dyn_exhibit = { title: '本地手作小集', place: p.studio.name + ' · 里间', desc: '二十几个本地手艺人的书画和手作摆了一屋子，主理人说你的作品也可以拿去投下一期。', tip: `${p.studio.name}里间，找系围裙的掌柜` };
+      p.cityEvents.dyn_openair = { title: `${p.park.name}露天皮影戏`, place: p.park.name + '坪地', desc: '坪地上支起一块白布，夜里演一出老戏。带件外衣，站着看就行。', tip: '坪地西侧布幕前，自己带个小凳' };
+      p.cityEvents.dyn_live = { title: `${p.street.name}茶肆说书夜`, place: p.street.name + ' · 桥头茶肆', desc: '说书先生讲上半场，后面有人弹琴唱曲，最后一折大家都能跟着哼。', tip: '茶肆门口报上名号，开讲前一刻钟入场' };
+      p.cityEvents.dyn_coffee = { title: '新茶品鉴小聚', place: p.cafe.name, desc: `掌柜拿出一罐新到的茶叶，三泡对比着喝，还能尝到${p.cafeMenu[0]}。`, tip: `${p.cafe.name}靠窗茶桌` };
+      p.news = [
+        `周末${p.street.name}有庙会加场，摊位比平时多两排`,
+        `${p.park.name}这几天正好落叶，下午去散步的人不少`,
+        `${p.cafe.name}换季茶单上了${p.cafeMenu[0]}，路过的人都说香`,
+        `${p.studio.name}办了个小型手作集，主理人说还缺投稿`,
+        `${p.areaName}附近新开了一家${p.foods[0]}店，排队排到了巷口`,
+        `${p.river.name}傍晚风大，散步的人记得添件衣裳`,
+        `${p.book.name}在整理旧书，说是这周末可以拿旧书去换`,
+        `${p.store.name}新到了一批点心，夜里守更的人也去买`
+      ];
+    } else if (style === 'fantasy') {
+      p.activities.coffee_class = { title: '香草饮调配体验课', place: p.cafe.name, host: p.hosts.coffee_class, desc: `店主教你用几种香草熬一壶热饮，还能尝到${p.cafeMenu[0]}，器具都备好了。`, tip: `集合点：${p.cafe.name}靠窗木桌 · 提前一刻钟到，先挑香草` };
+      p.activities.night_walk.tip = `集合点：${p.river.name}入口 · 看见提着小提灯的人就是`;
+      p.activities.book_swap.tip = `集合点：${p.book.name}门口木牌下 · 报上名字即可`;
+      p.activities.night_market.desc = `边走边吃，重点试试${p.foods[0]}和${p.foods[1]}。不强制寒暄，也不强制作画留念。`;
+      p.activities.night_market.tip = `集合点：${p.street.name}牌坊下面的提灯旁 · 到了说一声`;
+      p.cityEvents.dyn_market = { title: `${city}周末集市`, place: p.street.name + '口广场', desc: `帐篷支了一路，卖手作、旧物和吃食，逛一圈能淘到小东西，还能吃到${p.foods[3]}。`, tip: `跟着人流走到${p.street.name}口` };
+      p.cityEvents.dyn_nightbazaar = { title: `${p.street.name}夜市加场`, place: p.street.name + '牌坊', desc: `这周摊主们多摆一晚，灯底下有${p.foods[0]}、${p.foods[1]}和旧乐谱摊。`, tip: '牌坊下面提灯旁集合' };
+      p.cityEvents.dyn_exhibit = { title: '本地手作小展', place: p.studio.name + ' · 里间', desc: '二十几个本地匠人的护符、刻件和手抄本摆了一屋子，主理人说你的作品也可以拿去投下一期。', tip: `${p.studio.name}里间，找系工牌的工作人员` };
+      p.cityEvents.dyn_openair = { title: `${p.park.name}露天幻灯会`, place: p.park.name + '草坪', desc: '草坪上支起一块白幕，用魔灯投一部旧故事。带件斗篷，坐地上就行。', tip: '草坪西侧幕布前，自己带垫子' };
+      p.cityEvents.dyn_live = { title: `${p.street.name}小馆吟游夜`, place: p.street.name + ' · 桥下小馆', desc: '三组吟游诗人轮着上，最后一首会唱大家都能跟的副歌。', tip: '门口报上名字，演出前一刻钟入场' };
+      p.cityEvents.dyn_coffee = { title: '香草饮品鉴快闪', place: p.cafe.name, desc: `店主拿出一包新到的香草，三杯对比着喝，还能尝到${p.cafeMenu[0]}。`, tip: `${p.cafe.name}吧台靠窗一侧` };
+      p.news = [
+        `周末${p.street.name}有夜市加场，摊位比平时多两排`,
+        `${p.park.name}这几天正好落叶，下午去散步的人不少`,
+        `${p.cafe.name}换季菜单上了${p.cafeMenu[0]}，路过的人都说香`,
+        `${p.studio.name}办了个小型手作展，主理人说还缺投稿`,
+        `${p.areaName}附近新开了一家${p.foods[0]}铺，排队排到了巷口`,
+        `${p.river.name}傍晚风大，散步的人记得加件斗篷`,
+        `${p.book.name}在整理旧书，说是这周末可以拿旧书去换`,
+        `${p.store.name}新到了一批干粮和药草，夜里值班的人也去买`
+      ];
+    } else if (style === 'scifi') {
+      p.activities.coffee_class = { title: '合成饮品调配课', place: p.cafe.name, host: p.hosts.coffee_class, desc: `店员教你怎么调一杯顺口的合成饮，还能试到${p.cafeMenu[0]}，器材都准备好了。`, tip: `集合点：${p.cafe.name}吧台 · 提前十分钟到，先选配方` };
+      p.activities.book_swap.tip = `集合点：${p.book.name}门口终端下 · 报终端编号后四位`;
+      p.activities.night_market.desc = `边走边吃，重点试试${p.foods[0]}和${p.foods[1]}。不强制寒暄，也不强制拍照。`;
+      p.activities.night_market.tip = `集合点：${p.street.name}牌坊下面的灯牌旁 · 到了在群里说一声`;
+      p.cityEvents.dyn_market = { title: `${city}周末旧货市集`, place: p.street.name + '口广场', desc: `旧零件、手作和合成小吃摊排了一路，逛一圈能淘到小东西，还能吃到${p.foods[3]}。`, tip: `跟着人流走到${p.street.name}口` };
+      p.cityEvents.dyn_nightbazaar = { title: `${p.street.name}夜市加场`, place: p.street.name + '牌坊', desc: `这周摊主们多摆一晚，霓虹灯下有${p.foods[0]}、${p.foods[1]}和旧芯片摊。`, tip: '牌坊下面灯牌旁集合' };
+      p.cityEvents.dyn_exhibit = { title: '旧芯片改造小展', place: p.studio.name + ' · 二层展台', desc: '二十几个本地创客的改造装置和小型投影摆了一屋子，主理人说你的作品也可以拿去投下一期。', tip: `${p.studio.name}二层，找戴工牌的工作人员` };
+      p.cityEvents.dyn_openair = { title: `${p.park.name}全息老片夜`, place: p.park.name + '草坪', desc: '草坪上空投出一部老地球片子。带件外套，坐地上就行。', tip: '草坪西侧投影区前，自己带垫子' };
+      p.cityEvents.dyn_live = { title: `${p.street.name}地下电子夜`, place: p.street.name + ' · 桥下小馆', desc: '三组本地乐手上台轮着放，最后一组会放大家都能跟的副歌。', tip: '门口报终端编号后四位，开场前十分钟入场' };
+      p.cityEvents.dyn_coffee = { title: '合成饮品品鉴快闪', place: p.cafe.name, desc: `店员拿出一支新到的合成豆，三杯对比着喝，还能尝到${p.cafeMenu[0]}。`, tip: `${p.cafe.name}吧台靠窗一侧` };
+      p.news = [
+        `周末${p.street.name}有夜市加场，摊位比平时多两排`,
+        `${p.park.name}穹顶下的绿植换了新一季，下午去散步的人不少`,
+        `${p.cafe.name}换季菜单上了${p.cafeMenu[0]}，路过的人都在拍`,
+        `${p.studio.name}办了个小型改造展，主理人说还缺投稿`,
+        `${p.areaName}附近新开了一家${p.foods[0]}铺，排队排到了巷口`,
+        `${p.river.name}傍晚风道开大了，散步的人记得加件外套`,
+        `${p.book.name}在整理旧终端，说是这周末可以拿旧书去换`,
+        `${p.store.name}夜班补了新到的营养面，附近加夜班的人会去`
+      ];
+    }
     const briefTail = identity ? `你在这里${kind === 'local' ? '生活' : '做' + cityIdentityLabel(kind).replace(/的人$/, '')}` : '';
     p.brief = `${city}：${p.air}。${briefTail}${briefTail ? '。' : ''}`;
     return p;
@@ -39204,6 +41440,26 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
     PLACE_DEFS.bookstore = { name: hb.name, emoji: '📚', desc: hb.desc, npcs: [{ name: ow.book, role: '旧书铺老板', avatar: '📚', hours: [9, 21], first: '随便看，书都可以翻。角落有热水，自己倒。', again: '来啦，上次那本看完没？慢慢看，不急。', known: '给你留了一本，品相不错，你先看。' }], meet: [] };
     PLACE_DEFS.store = { name: hstore.name, emoji: '🏪', desc: hstore.desc, npcs: [{ name: ow.store, role: '夜班店员', avatar: '🧑‍🦳', hours: [20, 8], first: '这么晚还没睡呀？关东煮刚煮好，热的。', again: '又来啦，还是老样子？给你留着呢。', known: '夜班看到你就踏实，今天也辛苦了。' }, { name: '兼职学生' + p.buddies[0].name, role: '兼职大学生', avatar: '🧑‍🎓', hours: [8, 20], first: '欢迎光临～要加热吗？', again: '又见面啦，今天饭团第二件半价。', known: '你来啦，我偷偷给你留了个靠窗的座位。' }], meet: [] };
     PLACE_DEFS.studio = { name: hstu.name, emoji: '🎨', desc: hstu.desc, npcs: [{ name: ow.studio, role: '手作空间主理人', avatar: '🎨', hours: [9, 21], first: '来做东西还是随便看看？材料都可以用。', again: '又来啦？今天材料有货，给你算便宜点。', known: '老熟人了，这包材料你拿去用，别客气。' }], meet: [] };
+    const _pst = p.style || 'modern';
+    if (_pst === 'ancient' || _pst === 'fantasy') {
+      const _cafeRole = _pst === 'ancient' ? '茶肆掌柜' : '小馆店主';
+      const _storeRole = _pst === 'ancient' ? '杂货铺掌柜' : '行囊铺掌柜';
+      const _studioRole = _pst === 'ancient' ? '工坊掌柜' : '工坊主理人';
+      PLACE_DEFS.cafe.npcs[0] = { name: ow.cafe, role: _cafeRole, avatar: '☕', hours: [8, 22], first: `欢迎光临，第一次来？今天${hc.specialty}不错。`, again: '来啦，靠窗的位置还空着。今天想喝点什么？', known: `来了。新到的茶叶给你留了一壶${p.cafeMenu[0]}。` };
+      PLACE_DEFS.store.npcs = [
+        { name: ow.store, role: _storeRole, avatar: '🧑‍🦳', hours: [20, 8], first: '这么晚还没睡呀？灶上刚热了吃的，来点？', again: '又来啦，还是老样子？给你留着呢。', known: '夜里看到你就踏实，今天也辛苦了。' },
+        { name: '帮工' + p.buddies[0].name, role: '铺里帮工', avatar: '🧑', hours: [8, 20], first: '欢迎光临，要点什么？', again: `又见面啦，今天${p.foods[3]}刚做好的。`, known: '你来啦，我偷偷给你留了个靠窗的位置。' }
+      ];
+      PLACE_DEFS.bookstore.npcs[0] = { name: ow.book, role: '旧书铺老板', avatar: '📚', hours: [9, 21], first: '随便看，书都可以翻。角落有热茶，自己倒。', again: '来啦，上次那本看完没？慢慢看，不急。', known: '给你留了一本，品相不错，你先看。' };
+      PLACE_DEFS.studio.npcs[0] = { name: ow.studio, role: _studioRole, avatar: '🎨', hours: [9, 21], first: '来做东西还是随便看看？材料都可以用。', again: '又来啦？今天材料有货，给你算便宜点。', known: '老熟人了，这包材料你拿去用，别客气。' };
+    } else if (_pst === 'scifi') {
+      PLACE_DEFS.cafe.npcs[0] = { name: ow.cafe, role: '合成饮品站店员', avatar: '☕', hours: [8, 22], first: `欢迎光临，第一次来？今天${hc.specialty}不错。`, again: '来啦，靠窗的位置还空着。今天想喝点什么？', known: `来了。新配方给你留了一杯${p.cafeMenu[0]}。` };
+      PLACE_DEFS.store.npcs = [
+        { name: ow.store, role: '夜班店员', avatar: '🧑‍🦳', hours: [20, 8], first: '这么晚还没睡呀？热食柜刚补了货，热的。', again: '又来啦，还是老样子？给你留着呢。', known: '夜班看到你就踏实，今天也辛苦了。' },
+        { name: '兼职学生' + p.buddies[0].name, role: '兼职学生', avatar: '🧑‍🎓', hours: [8, 20], first: '欢迎光临～要加热吗？', again: `又见面啦，今天${p.foods[3]}第二件半价。`, known: '你来啦，我偷偷给你留了个靠窗的位置。' }
+      ];
+      PLACE_DEFS.bookstore.npcs[0] = { name: ow.book, role: '旧书库管理员', avatar: '📚', hours: [9, 21], first: '随便看，旧书和旧终端都可以翻。角落有热饮，自己倒。', again: '来啦，上次那本看完没？慢慢看，不急。', known: '给你留了一本，品相不错，你先看。' };
+    }
     /* RIDE_PLACES */
     Object.keys(RIDE_PLACES_ORIG).forEach(k => { RIDE_PLACES[k] = JSON.parse(JSON.stringify(RIDE_PLACES_ORIG[k])); });
     const ride = RIDE_PLACES;
@@ -39212,7 +41468,7 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
     ride[2] = { id: 'gushan', name: hp.name, emoji: '🌿', price: 15, eta: 12, tip: '安静，适合散步', mood: 7, photo: true, pin: [22, 66] };
     ride[3] = { id: 'street', name: hs.name, emoji: '🏮', price: 20, eta: 18, tip: `晚上很热闹，${p.foods[0]}和${p.foods[1]}都不错`, mood: 6, photo: true, pin: [74, 68] };
     ride[4] = { id: 'bookstore', name: hb.name, emoji: '📚', price: 14, eta: 10, tip: '能坐一下午', mood: 6, photo: false, pin: [48, 14] };
-    ride[5] = { id: 'store', name: hstore.name, emoji: '🏪', price: 9, eta: 5, tip: '24 小时营业', mood: 4, photo: false, pin: [56, 76] };
+    ride[5] = { id: 'store', name: hstore.name, emoji: '🏪', price: 9, eta: 5, tip: (_pst === 'ancient' || _pst === 'fantasy' || _pst === 'scifi') ? '开到很晚' : '24 小时营业', mood: 4, photo: false, pin: [56, 76] };
     ride[6] = { id: 'studio', name: hstu.name, emoji: '🎨', price: 13, eta: 9, tip: '可以买材料，也能坐着做手工', mood: 7, photo: true, pin: [82, 28] };
     /* PLACE_SVC_DEFS */
     Object.keys(PLACE_SVC_DEFS_ORIG).forEach(k => { PLACE_SVC_DEFS[k] = JSON.parse(JSON.stringify(PLACE_SVC_DEFS_ORIG[k])); });
@@ -40223,6 +42479,7 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
     box.classList.toggle('hidden', !html);
   }
   function round4PrivateRelay(c, text, force) {
+    if (!force) return; /* 默认关闭：私聊内容不再自动搬进群，只有玩家明确要求带话时才转达 */
     if (!c) return;
     const raw = String(text || '').trim();
     if (raw.length < 7 || /^\[.+\]$/.test(raw) || /^https?:\/\//i.test(raw)) return;
@@ -40540,55 +42797,25 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
     const key = currentGroup || 'friends';
     const list = r4GroupList(key); if (!list) return;
     const me = state.player.name || '我';
+    const desc = groupImgDesc(payload);
     const img = {
       author: me, avatar: me.slice(0, 1), color: '#34d399', type: 'image',
       grad: payload.grad || 'linear-gradient(135deg,#e5e7eb,#cbd5e1)', emoji: payload.emoji || '🖼️',
-      svg: payload.svg || '', prompt: payload.prompt || '', text: '[图片]', time: fmtHM(state.clock), ts: state.clock
+      svg: payload.svg || '', prompt: payload.prompt || payload.emoji || desc, desc,
+      text: '[图片]', time: fmtHM(state.clock), ts: state.clock
     };
     list.push(img); if (list.length > 80) list.splice(0, list.length - 80);
+    try { groupMemberNames(key).forEach(m => { if (m && m !== me) npcNote(m, `在「${r4GroupLabel(key)}」看到${me}发了张图片：${desc}`, me); }); } catch (e) {}
     try { renderGroupChat(); renderWxList(); } catch (e) {}
     saveState();
-    const sourceKey = key, sourceLabel = r4GroupLabel(key);
-    setTimeout(() => {
+    /* 不再自动把图片转到别的群；群友会真的“看到”这张图并自然接话 */
+    setTimeout(async () => {
       if (activitySleeping()) return;
-      const meName = state.player.name || '我';
-      const sourceMembers = groupMemberNames(sourceKey).filter(n => n && n !== meName);
-      const baseKeys = ['family', 'friends'].concat((state.customGroups || []).filter(g => !g.jobId).map(g => 'cg:' + g.id));
-      /* 只有本来就同时在两个群里的人，才能把这边看到的图转到那边；同事群的人不会莫名其妙出现在家人群 */
-      const cands = baseKeys.map(k => {
-        if (k === sourceKey || !r4GroupList(k)) return null;
-        const shared = groupMemberNames(k).filter(n => n && n !== meName && sourceMembers.indexOf(n) >= 0);
-        return shared.length ? { key: k, shared } : null;
-      }).filter(Boolean);
-      if (!cands.length) return;
-      const choice = pick(cands);
-      const target = choice.key;
-      const targetName = r4GroupLabel(target);
-      const members = r4GroupMembers(target);
-      let _sh = choice.shared.filter(nm => { try { return npcDecide(nm, 'forward'); } catch (e) { return true; } });
-      if (!_sh.length) _sh = choice.shared;
-      const author = pick(_sh);
-      const fwd = r4PushGroup(target, author, '[图片]', { type: 'image', grad: img.grad, emoji: img.emoji, svg: img.svg, prompt: img.prompt, forwardFrom: sourceLabel });
-      if (target && target.indexOf('cg:') === 0) {
-        const g = (state.customGroups || []).find(x => 'cg:' + x.id === target);
-        if (g) g.unread = (g.unread || 0) + 1;
-      }
-      if (currentApp === 'wechat' && currentGroup === target) { try { renderGroupChat(); } catch (e) {} }
-      try { renderWxList(); } catch (e) {}
-      saveState();
-      try { toast(`${author} 把你发在「${sourceLabel}」的图片转到了「${targetName}」`, 2800); } catch (e) {}
-      if (Math.random() < 0.58) {
-        const who = members.length ? pick(members) : author;
-        setTimeout(() => {
-          if (activitySleeping()) return;
-          r4PushGroup(target, who, pick(['这张我截下来了，拍得真好看。', '已保存，回头当参考。', '我存图了哈哈，下次我也去拍。']));
-          try { pushPhoneNotif('wechat', '群聊', `${who} 保存了你发在「${sourceLabel}」的图片`, '微信'); } catch (e) {}
-          if (currentApp === 'wechat' && currentGroup === target) { try { renderGroupChat(); } catch (e) {} }
-          try { renderWxList(); } catch (e) {}
-          saveState();
-        }, delayMs(1800, 3200));
-      }
-    }, delayMs(4500, 8000));
+      try {
+        const plan = await groupReplyPlan(key, `[图片] ${desc}`, { kind: 'image', imageDesc: desc });
+        await groupDeliverPlan(key, plan);
+      } catch (e) { console.warn('[group image react]', e); }
+    }, delayMs(900, 1600));
   }
   /* 清理旧存档里“不在源群的人却把图转过来”的错误转发 */
   function r4CleanBadForwards() {
@@ -40961,6 +43188,8 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
     autoUpdateBoot: (force) => autoUpdateBoot(force), autoUpdateEnabled: () => autoUpdateEnabled(),
     getState: () => state,
     saveState, addBill, addMemoryEvent, llmComplete,
+    relEnsure, romanceConfess, romanceTalk, romanceBreakupDo, romanceEligible, romanceLabelOf, romancePromptFact, romancePartnerOf, romanceObserveChat, buildSystemPrompt,
+    playerGiftCatalog, giftCompatibility, giftPrefsOf, giveGift, openGiftPane, openGiftPaneTest: (name) => openGiftPane(name), playerGiftReturnTick, openNpcInsight,
     mhaNpcBattleMemory, mhaNpcMemories,
     openNpcPhoneFor, closeNpcPhone, npcPhoneMakeLocal, npcPhoneViewData, npcEnsure, buildNpcContext, npcThink, npcNote, npcOnPlayerRecall, npcRememberInteraction, npcTrainingMem, sportPushWechat, npcRecall, npcMoodOf, npcMoodBump, npcMoodLabel, npcRelationToPlayer, npcBumpRelation, npcRelOf, npcRelBump, addNpcMemory, npcBusyNow, npcScheduleOf, npcActivityOf, npcStatusKey, npcStatusLocal, npcStatusOf, npcStatusEnsure, npcStatusCleanLLM, npcWidgetLineLocal, npcSpeakCandidates, npcSpeakLine, npcPhoneRefreshStatusDom, npcAwakeNow, contactAwake, npcEvent, npcTraitClass, npcIntentOf, parseJsonLoose,
     applyThemeClasses, applyTheme, buyTheme, renderThemeStore, openThemeStore, setThemeStoreTab,

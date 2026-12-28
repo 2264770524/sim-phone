@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>小手机 · 模拟人生</title>
-<link rel="stylesheet" href="app.css?v=mha15">
+<link rel="stylesheet" href="app.css?v=mha16">
 <link rel="stylesheet" href="mha.css?v=mha9">
 </head>
 <body>
@@ -536,7 +536,14 @@
         <button class="hbtn" style="opacity:0">·</button>
       </div>
       <div class="app-body" style="background:#f5f6f8">
-        <div class="section-title" style="padding:2px 4px 10px" id="wx-gift-hint">不用太贵，她用得上就好</div>
+        <div class="section-title" style="padding:2px 4px 8px" id="wx-gift-hint">不用太贵，挑一份合适的就好</div>
+        <div class="gift-traits" id="wx-gift-traits"></div>
+        <input class="gift-note" id="wx-gift-note" type="text" maxlength="60" placeholder="附一张小卡片（选填，60 字内）" autocomplete="off">
+        <div class="gift-filters" id="wx-gift-filters">
+          <button type="button" class="gift-filter on" data-gift-filter="all">全部</button>
+          <button type="button" class="gift-filter" data-gift-filter="fit">合 TA 心意</button>
+          <button type="button" class="gift-filter" data-gift-filter="budget">¥100 内</button>
+        </div>
         <div class="gift-grid" id="wx-gift-grid"></div>
       </div>
     </div>
@@ -1733,8 +1740,8 @@
       <div class="set-card">
         <h4>游戏</h4>
         <div class="set-note" style="margin-bottom:10px">时间在这台手机里自己往前走，不用你管它。</div>
-        <div class="switch-row"><span>启用攻略对象（开：只对攻略对象用细腻提示词，其他 NPC 简化省 token；关：所有 NPC 同等细腻）</span><input id="set-romance-on" type="checkbox"></div>
-        <div class="field"><label>攻略对象</label><select id="set-romance-target"><option value="">不指定</option></select></div>
+        <div class="switch-row"><span>启用恋爱线（开：NPC 可以按关系状态告白、交往、冷战和分手；关：不进入新的恋爱关系，已有记录保留）</span><input id="set-romance-on" type="checkbox"></div>
+        <div class="field"><label>重点对象（可选，只影响 AI 细腻程度，不影响其他人能否发展关系）</label><select id="set-romance-target"><option value="">不指定</option></select></div>
         <div id="romance-target-info" class="set-note"></div>
         <div class="set-actions">
           <button id="save-settings">保存设置</button>
@@ -2333,7 +2340,7 @@
   <div id="toast"></div>
 </div>
 
-<script src="app.js?v=mha31"></script>
+<script src="app.js?v=mha38"></script>
 <script src="mha-data.js?v=mha11"></script>
 <script src="mha.js?v=mha16"></script>
 </body>
