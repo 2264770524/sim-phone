@@ -5383,3 +5383,190 @@ input:focus, select:focus, textarea:focus { border-color: rgba(99, 102, 241, .55
 #phone.theme-journal .lock-time { color: #33313f !important; font-weight: 900; letter-spacing: 1px; text-shadow: 2px 2px 0 rgba(142, 202, 230, .4) !important; }
 #phone.theme-journal #lockscreen [class*="lock"], #phone.theme-journal .lock-date { color: #5b7c99 !important; font-weight: 700; }
 #phone.theme-journal #lockscreen svg { stroke: #3a4b55; }
+
+/* ============================================================
+   8-bit 街机 · ARCADE（黑底 / 红黄青像素 / INSERT COIN）
+   ============================================================ */
+#phone.theme-arcade { font-family: ui-monospace, "Courier New", "PingFang SC", monospace; }
+
+/* 桌面：街机厅 CRT */
+#phone.theme-arcade #home.wp-0, #phone.theme-arcade #home {
+  background:
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, .38) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(0, 229, 255, .08) 0 1px, transparent 1px 40px),
+    radial-gradient(2px 2px at 16% 18%, #ffd93d 50%, transparent 51%),
+    radial-gradient(2px 2px at 82% 26%, #00e5ff 50%, transparent 51%),
+    radial-gradient(2px 2px at 46% 10%, #ff2e2e 50%, transparent 51%),
+    radial-gradient(2px 2px at 68% 72%, #fff 50%, transparent 51%),
+    radial-gradient(circle at 50% 40%, rgba(0, 229, 255, .2), transparent 55%),
+    linear-gradient(180deg, #0a0a12 0%, #10102a 55%, #160b24 100%) !important;
+  box-shadow: inset 0 0 0 3px #00e5ff, inset 0 0 0 6px #0a0a12, inset 0 0 0 8px #ff2e2e !important;
+  color: #f2f2ff !important;
+  gap: 14px;
+}
+#phone.theme-arcade #home::before {
+  content: '1UP  ▸  HIGH SCORE  ▸  INSERT COIN';
+  display: block; text-align: center; font-size: 9px; font-weight: 800;
+  letter-spacing: 2px; color: #ffd93d; background: #12121f;
+  border: 2px solid #ffd93d; padding: 4px 6px;
+  box-shadow: 3px 3px 0 #ff2e2e; text-shadow: 0 0 8px rgba(255, 217, 61, .7);
+}
+
+/* 状态栏 */
+#phone.theme-arcade #statusbar { background: transparent !important; color: #00e5ff !important; font-family: ui-monospace, monospace; font-weight: 700; }
+#phone.theme-arcade #statusbar svg { stroke: #00e5ff !important; }
+#phone.theme-arcade #statusbar .battery { border: 2px solid #00e5ff !important; border-radius: 0 !important; }
+#phone.theme-arcade #statusbar .battery i { background: #ffd93d !important; border-radius: 0 !important; }
+
+/* 小部件：街机 HUD */
+#phone.theme-arcade .widget {
+  background: #12121f !important; color: #f2f2ff !important;
+  border: 3px solid #ffd93d !important; border-radius: 0 !important;
+  box-shadow: 6px 6px 0 #ff2e2e, inset 0 0 18px rgba(0, 229, 255, .16) !important;
+  backdrop-filter: none !important;
+  position: relative; padding-top: 26px !important;
+}
+#phone.theme-arcade .widget::before {
+  content: '▶ PLAYER 1  —  READY';
+  position: absolute; top: 0; left: 0; right: 0; padding: 3px 8px;
+  background: #ff2e2e; color: #fff; font-size: 10px; font-weight: 800; letter-spacing: 2px;
+  border-bottom: 2px solid #ffd93d;
+}
+#phone.theme-arcade .w-date { color: #00e5ff; font-size: 11.5px; letter-spacing: 1.5px; text-transform: uppercase; }
+#phone.theme-arcade .w-date::before { content: 'STAGE '; color: #ffd93d; }
+#phone.theme-arcade .w-time {
+  color: #fff !important; font-weight: 900; letter-spacing: 2px; font-size: 28px;
+  text-shadow: 3px 3px 0 #ff2e2e, -2px -2px 0 #00e5ff;
+}
+#phone.theme-arcade .w-money .num { color: #ffd93d; text-shadow: 2px 2px 0 #a16207; }
+#phone.theme-arcade .w-money .lbl { color: #7dd3fc; letter-spacing: 1px; }
+#phone.theme-arcade .bar { height: 12px; background: #23233f; border: 2px solid #00e5ff; border-radius: 0; }
+#phone.theme-arcade .bar i { border-radius: 0; background: repeating-linear-gradient(90deg, #ffd93d 0 8px, #ff2e2e 8px 16px, #00e5ff 16px 24px) !important; }
+#phone.theme-arcade .stat-label, #phone.theme-arcade .stat-val { color: #e2e8f0; font-family: ui-monospace, monospace; }
+#phone.theme-arcade .w-char { background: #ffd93d !important; color: #12121f !important; border: 2px solid #fff !important; border-radius: 0 !important; font-weight: 800; box-shadow: 2px 2px 0 #ff2e2e; }
+
+/* 图标：像素方块 */
+#phone.theme-arcade .app-icon .ico {
+  border-radius: 3px !important;
+  border: 3px solid #ffd93d !important;
+  box-shadow: 4px 4px 0 #ff2e2e, inset 0 0 0 2px #0a0a12 !important;
+  background: #1b1b2e !important;
+}
+#phone.theme-arcade .app-icon .name { color: #fff; font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .4px; text-shadow: 1px 1px 0 #000, -1px 0 0 #000, 0 1px 0 #000; }
+#phone.theme-arcade .dock {
+  border-radius: 0 !important;
+  background: #12121f !important;
+  border: 3px solid #00e5ff !important;
+  box-shadow: 0 -4px 0 #ff2e2e, inset 0 0 14px rgba(255, 217, 61, .14) !important;
+}
+#phone.theme-arcade .page-dots span { width: 10px; height: 6px; border-radius: 0; background: #23233f; border: 1px solid #00e5ff; }
+#phone.theme-arcade .page-dots span.on { background: #ffd93d; box-shadow: 0 0 8px #ffd93d; }
+
+/* 搜索 / 此刻 */
+#phone.theme-arcade #home-search-pill, #phone.theme-arcade #home-now {
+  border-radius: 0 !important;
+  background: #12121f !important;
+  border: 2px solid #00e5ff !important;
+  color: #e2e8f0 !important;
+  box-shadow: 3px 3px 0 #ff2e2e !important;
+  font-family: ui-monospace, monospace;
+}
+#phone.theme-arcade #home-now .hn-t { color: #ffd93d; font-weight: 800; }
+#phone.theme-arcade #home-now .hn-k { color: #00e5ff; letter-spacing: 1px; }
+
+/* 应用界面 */
+#phone.theme-arcade .app, #phone.theme-arcade .app-body { background: #0d0d1a !important; color: #f2f2ff !important; }
+#phone.theme-arcade .app:not(#app-wechat):not(#app-weibo):not(#app-xhs):not(#app-alipay):not(#app-douyin) > .app-header,
+#phone.theme-arcade .app-header {
+  background: #12121f !important; color: #fff !important;
+  border-bottom: 3px solid #ffd93d !important;
+  box-shadow: 0 3px 0 #ff2e2e !important;
+}
+#phone.theme-arcade .app-header .title { color: #ffd93d !important; font-weight: 900; text-transform: uppercase; letter-spacing: 2px; text-shadow: 2px 2px 0 #ff2e2e; font-size: 15px; }
+#phone.theme-arcade .app-header .hbtn {
+  background: #ff2e2e !important; color: #fff !important; border-radius: 0 !important;
+  border: 2px solid #fff !important; box-shadow: 3px 3px 0 #000 !important; font-weight: 900;
+}
+#phone.theme-arcade .app-body .list-card, #phone.theme-arcade .app-body .set-card,
+#phone.theme-arcade .app-body .wx-contact, #phone.theme-arcade .app-body .ts-theme-card,
+#phone.theme-arcade .app-body .wx-char-card, #phone.theme-arcade .app-body .routine-card {
+  background: #17172b !important; color: #f2f2ff !important;
+  border: 2px solid #00e5ff !important; border-radius: 0 !important;
+  box-shadow: 4px 4px 0 rgba(255, 46, 46, .38) !important;
+}
+#phone.theme-arcade .app-body .list-row { border-color: #2a2a45 !important; color: #f2f2ff; }
+#phone.theme-arcade .app-body input, #phone.theme-arcade .app-body select, #phone.theme-arcade .app-body textarea {
+  background: #1b1b35 !important; color: #ffd93d !important;
+  border: 2px solid #ffd93d !important; border-radius: 0 !important;
+  font-family: ui-monospace, monospace;
+}
+#phone.theme-arcade .set-card h4 { color: #ffd93d !important; text-transform: uppercase; letter-spacing: 1.5px; border-bottom: 2px solid #ff2e2e; padding-bottom: 5px; }
+#phone.theme-arcade .set-card h4::before { content: '▶ '; color: #00e5ff; }
+#phone.theme-arcade .set-note, #phone.theme-arcade .set-card label { color: #9ca3af; }
+#phone.theme-arcade .set-mini-btn, #phone.theme-arcade #save-settings, #phone.theme-arcade .set-actions button {
+  background: #ff2e2e !important; color: #fff !important;
+  border: 2px solid #fff !important; border-radius: 0 !important;
+  box-shadow: 3px 3px 0 #000 !important; font-weight: 900; text-transform: uppercase; letter-spacing: .5px;
+  font-family: ui-monospace, monospace;
+}
+#phone.theme-arcade #save-settings { background: #ffd93d !important; color: #12121f !important; }
+#phone.theme-arcade .set-tabs { background: #0d0d1a; }
+#phone.theme-arcade .set-tabs button { border-radius: 0 !important; border: 2px solid #00e5ff; background: #12121f; color: #00e5ff; box-shadow: 2px 2px 0 #000; font-family: ui-monospace, monospace; }
+#phone.theme-arcade .set-tabs button.active { background: #ffd93d !important; color: #12121f !important; border-color: #fff !important; box-shadow: 2px 2px 0 #ff2e2e; }
+
+/* 聊天气泡：像素对话框 */
+#phone.theme-arcade .bubble {
+  border-radius: 0 !important;
+  border: 2px solid #00e5ff !important;
+  box-shadow: 3px 3px 0 #ff2e2e !important;
+  color: #f2f2ff !important; background: #17172b !important;
+  font-family: ui-monospace, "PingFang SC", monospace;
+}
+#phone.theme-arcade .msg.them .bubble, #phone.theme-arcade .wx-group-msg .bubble { background: #17172b !important; border-color: #00e5ff !important; }
+#phone.theme-arcade .msg.me .bubble, #phone.theme-arcade .wx-group-msg.me .bubble { background: #ff2e2e !important; color: #fff !important; border-color: #ffd93d !important; }
+
+/* 弹层 / Toast */
+#phone.theme-arcade .ss-panel {
+  border-radius: 0 !important;
+  background: #12121f !important; color: #f2f2ff !important;
+  border-top: 4px solid #ffd93d !important;
+  box-shadow: 0 -6px 0 #ff2e2e !important;
+}
+#phone.theme-arcade .ss-head { color: #ffd93d !important; text-transform: uppercase; letter-spacing: 1.5px; border-bottom: 2px solid #ff2e2e; padding-bottom: 8px; }
+#phone.theme-arcade .ss-head button { border-radius: 0 !important; background: #ff2e2e !important; color: #fff !important; border: 2px solid #fff !important; font-weight: 900; box-shadow: 2px 2px 0 #000; }
+#phone.theme-arcade .ss-panel [data-xmas-act], #phone.theme-arcade .ss-panel [data-outing-place], #phone.theme-arcade .ss-panel button[type="button"] {
+  background: #17172b !important; color: #f2f2ff !important;
+  border: 2px solid #ffd93d !important; border-radius: 0 !important;
+  box-shadow: 2px 2px 0 #000 !important;
+}
+#phone.theme-arcade #toast {
+  border-radius: 0 !important; background: #ffd93d !important; color: #12121f !important;
+  border: 3px solid #000 !important; box-shadow: 4px 4px 0 #ff2e2e !important;
+  font-family: ui-monospace, monospace; font-weight: 900; text-transform: uppercase;
+}
+
+/* 锁屏：街机 ATTRACT MODE */
+#phone.theme-arcade #lockscreen {
+  background:
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, .42) 0 1px, transparent 1px 3px),
+    radial-gradient(circle at 50% 42%, rgba(255, 46, 46, .22), transparent 55%),
+    linear-gradient(180deg, #0a0a12 0%, #10102a 55%, #160b24 100%) !important;
+  box-shadow: inset 0 0 0 3px #00e5ff, inset 0 0 0 6px #0a0a12, inset 0 0 0 8px #ff2e2e;
+}
+#phone.theme-arcade #lockscreen::before {
+  content: 'INSERT COIN';
+  position: absolute; left: 50%; top: 24%; transform: translateX(-50%);
+  font-family: ui-monospace, monospace; font-weight: 900; font-size: 24px;
+  letter-spacing: 5px; color: #ffd93d; white-space: nowrap;
+  text-shadow: 3px 3px 0 #ff2e2e, -2px -2px 0 #00e5ff;
+  animation: gbaBlink 1.1s steps(2, start) infinite;
+}
+#phone.theme-arcade #lockscreen::after {
+  content: '▶ PRESS START'; position: absolute; left: 50%; bottom: 15%; transform: translateX(-50%);
+  font-family: ui-monospace, monospace; font-size: 12px; font-weight: 800; letter-spacing: 3px; color: #00e5ff;
+  text-shadow: 0 0 10px rgba(0, 229, 255, .9);
+  animation: gbaBlink 1.7s steps(2, start) infinite;
+}
+#phone.theme-arcade .lock-time { color: #fff !important; font-family: ui-monospace, monospace; font-weight: 900; letter-spacing: 2px; text-shadow: 3px 3px 0 #ff2e2e, -2px -2px 0 #00e5ff !important; }
+#phone.theme-arcade #lockscreen [class*="lock"], #phone.theme-arcade .lock-date { color: #ffd93d !important; font-family: ui-monospace, monospace; letter-spacing: 1px; }
+#phone.theme-arcade #lockscreen svg { stroke: #00e5ff; }

@@ -31484,7 +31484,11 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
     { id: 'journal', name: '校园手帐 · 手写笔记', desc: '方格手帐纸、和纸胶带、荧光笔标记与虚线批注', price: 0, swatch: 'linear-gradient(140deg,#8ecae6,#7fd1c1 40%,#ffe08a 70%,#ffb5a7 100%)',
       accent: '#7fd1c1', accent2: '#8ecae6', border: 'rgba(185,212,234,.9)', chip: 'rgba(255,181,167,.35)', chipb: 'rgba(255,181,167,.8)', dock: 'rgba(255,253,246,.94)',
       home: 'repeating-linear-gradient(0deg, transparent 0 23px, rgba(142,202,230,.22) 23px 24px), repeating-linear-gradient(90deg, transparent 0 23px, rgba(142,202,230,.22) 23px 24px), linear-gradient(180deg,#fffdf6 0%,#fdfbf4 100%)',
-      lock: 'repeating-linear-gradient(0deg, transparent 0 23px, rgba(142,202,230,.22) 23px 24px), repeating-linear-gradient(90deg, transparent 0 23px, rgba(142,202,230,.22) 23px 24px), linear-gradient(180deg,#fffdf6 0%,#fdfbf4 100%)' }
+      lock: 'repeating-linear-gradient(0deg, transparent 0 23px, rgba(142,202,230,.22) 23px 24px), repeating-linear-gradient(90deg, transparent 0 23px, rgba(142,202,230,.22) 23px 24px), linear-gradient(180deg,#fffdf6 0%,#fdfbf4 100%)' },
+    { id: 'arcade', name: '8-bit 街机 · ARCADE', desc: '黑底霓虹像素、红黄青三原色、INSERT COIN 街机厅', price: 0, swatch: 'linear-gradient(140deg,#0a0a12,#00e5ff 35%,#ffd93d 62%,#ff2e2e)',
+      accent: '#ffd93d', accent2: '#00e5ff', border: 'rgba(255,217,61,.7)', chip: 'rgba(255,46,46,.3)', chipb: 'rgba(255,217,61,.85)', dock: 'rgba(18,18,34,.95)',
+      home: 'repeating-linear-gradient(0deg, rgba(0,0,0,.35) 0 1px, transparent 1px 3px), radial-gradient(circle at 50% 40%, rgba(0,229,255,.18), transparent 55%), linear-gradient(180deg,#0a0a12 0%,#10102a 55%,#160b24 100%)',
+      lock: 'repeating-linear-gradient(0deg, rgba(0,0,0,.35) 0 1px, transparent 1px 3px), radial-gradient(circle at 50% 40%, rgba(255,46,46,.2), transparent 55%), linear-gradient(180deg,#0a0a12 0%,#10102a 55%,#160b24 100%)' }
   ];
   const RINGTONES = [
     { id: 'morning', name: '清晨木琴', desc: '轻快的木琴颗粒感，适合当起床铃', dur: 18, bpm: 120, wave: 'triangle', seed: 7, notes: [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880, 698.46, 523.25, 659.25, 783.99, 1046.5, 880, 783.99, 659.25, 0] },
