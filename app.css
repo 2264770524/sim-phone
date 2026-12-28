@@ -4147,3 +4147,144 @@
   .xhs-shop-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 2px 0 6px; }
   .xhs-shop-btns { display: flex; gap: 6px; }
   .xhs-gen-note { font-size: 11px; color: #9aa0a6; margin-bottom: 10px; line-height: 1.45; }
+
+/* ============================================================
+   UI POLISH PASS — 统一视觉细节（不改结构，仅覆盖样式）
+   ============================================================ */
+:root {
+  --ui-radius-card: 18px;
+  --ui-radius-ctrl: 12px;
+  --ui-shadow-1: 0 1px 2px rgba(15, 23, 42, .06), 0 4px 16px rgba(15, 23, 42, .06);
+  --ui-shadow-2: 0 10px 30px rgba(15, 23, 42, .12);
+  --ui-line: rgba(15, 23, 42, .07);
+  --ui-text-sub: #6b7280;
+  --ui-accent: #07c160;
+  --ui-accent-2: #6366f1;
+}
+html, body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+body { background: radial-gradient(1200px 800px at 50% -10%, #1a2030 0%, #0b0d12 60%); }
+
+/* 手机边框与屏幕层次 */
+#phone { box-shadow: 0 34px 90px rgba(0,0,0,.72), 0 0 0 10px #191c23, 0 0 0 12px #2b303b, inset 0 0 0 1px rgba(255,255,255,.04); }
+
+/* 统一按钮触感 */
+button { transition: transform .12s ease, opacity .15s ease, background-color .15s ease, box-shadow .15s ease, border-color .15s ease; }
+button:not(:disabled):active { transform: scale(.97); }
+button:disabled { opacity: .5; }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 2px solid rgba(99, 102, 241, .55); outline-offset: 2px;
+}
+input, select, textarea {
+  transition: border-color .15s ease, box-shadow .15s ease, background-color .15s ease;
+}
+input:focus, select:focus, textarea:focus { border-color: rgba(99, 102, 241, .55) !important; box-shadow: 0 0 0 3px rgba(99, 102, 241, .14) !important; }
+
+/* 细滚动条（聊天/设置/弹层） */
+.set-page, .sheet, .ss-panel, .wx-messages, .wx-group-msgs, [class*="scroll"], .app-body {
+  scrollbar-width: thin; scrollbar-color: rgba(120, 130, 150, .35) transparent;
+}
+.set-page::-webkit-scrollbar, .sheet::-webkit-scrollbar, .ss-panel::-webkit-scrollbar,
+.wx-messages::-webkit-scrollbar, .wx-group-msgs::-webkit-scrollbar, .app-body::-webkit-scrollbar { width: 5px; height: 5px; }
+.set-page::-webkit-scrollbar-thumb, .sheet::-webkit-scrollbar-thumb, .ss-panel::-webkit-scrollbar-thumb,
+.wx-messages::-webkit-scrollbar-thumb, .wx-group-msgs::-webkit-scrollbar-thumb, .app-body::-webkit-scrollbar-thumb {
+  background: rgba(120, 130, 150, .35); border-radius: 99px;
+}
+
+/* ---------- 桌面 ---------- */
+#home { gap: 18px; }
+.widget {
+  background: linear-gradient(160deg, rgba(255,255,255,.16), rgba(255,255,255,.08));
+  border: 1px solid rgba(255,255,255,.2);
+  box-shadow: 0 14px 34px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.18);
+  backdrop-filter: blur(18px) saturate(140%);
+}
+.w-time { text-shadow: 0 4px 18px rgba(0,0,0,.35); font-variant-numeric: tabular-nums; }
+.app-icon .ico {
+  border-radius: 17px !important;
+  box-shadow: 0 8px 18px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.22);
+  transition: transform .16s ease, box-shadow .16s ease;
+}
+.app-icon:active .ico { transform: scale(.93); box-shadow: 0 3px 8px rgba(0,0,0,.3); }
+.app-icon .name { font-weight: 500; letter-spacing: .2px; }
+.dock {
+  background: rgba(255,255,255,.14) !important;
+  border: 1px solid rgba(255,255,255,.18);
+  border-radius: 26px !important;
+  padding: 10px 14px 8px !important;
+  backdrop-filter: blur(18px) saturate(140%);
+  box-shadow: 0 12px 28px rgba(0,0,0,.3);
+}
+#home-search-pill, #home-now {
+  background: rgba(255,255,255,.15); border-color: rgba(255,255,255,.2);
+  backdrop-filter: blur(14px);
+}
+#home-search-pill:active, #home-now:active { background: rgba(255,255,255,.24); }
+
+/* ---------- 应用顶栏 ---------- */
+.app-header { letter-spacing: .2px; }
+.app-header .title { font-weight: 700; }
+.app-header .hbtn { transition: transform .12s ease, background-color .15s ease; }
+.app-header .hbtn:active { transform: scale(.92); }
+
+/* ---------- 微信聊天 ---------- */
+.bubble { border-radius: 15px; box-shadow: 0 1px 2px rgba(15,23,42,.05); line-height: 1.52; }
+.wx-messages .bubble, #wx-group-msgs .bubble { animation: uiPop .18s ease both; }
+@keyframes uiPop { from { opacity: 0; transform: translateY(4px) scale(.98); } to { opacity: 1; transform: none; } }
+.wx-inputbar, .wx-input-row { backdrop-filter: blur(12px); }
+#wx-send, .wx-send-btn {
+  box-shadow: 0 4px 12px rgba(7, 193, 96, .28);
+  font-weight: 700;
+}
+
+/* ---------- 设置页 ---------- */
+.set-card {
+  border-radius: var(--ui-radius-card) !important;
+  padding: 16px !important;
+  border: 1px solid var(--ui-line);
+  box-shadow: var(--ui-shadow-1) !important;
+}
+.set-card h4 { font-size: 14.5px !important; letter-spacing: .2px; margin-bottom: 12px !important; }
+.set-card .field { margin-bottom: 10px; }
+.set-card input[type="text"], .set-card input[type="password"], .set-card input[type="number"], .set-card select, .set-card textarea {
+  border-radius: var(--ui-radius-ctrl) !important;
+  border: 1px solid #e2e5ea !important;
+  padding: 9px 11px !important;
+  background: #fbfbfc;
+}
+.set-note { line-height: 1.55; color: var(--ui-text-sub); }
+.set-mini-btn {
+  border-radius: 10px !important; padding: 8px 12px;
+  border: 1px solid #e2e5ea !important; background: #fff !important;
+  font-weight: 600; box-shadow: 0 1px 2px rgba(15,23,42,.04);
+}
+.set-mini-btn:active { background: #f3f4f6 !important; }
+.switch-row { padding: 4px 0; }
+
+/* ---------- 底部弹层 / 弹窗 ---------- */
+.ss-panel {
+  border-radius: 22px 22px 0 0 !important;
+  padding: 18px 16px 24px !important;
+  box-shadow: 0 -18px 50px rgba(15, 23, 42, .28) !important;
+  animation: uiSheetUp .22s cubic-bezier(.2, .8, .2, 1) both;
+}
+@keyframes uiSheetUp { from { transform: translateY(28px); opacity: .6; } to { transform: none; opacity: 1; } }
+.ss-head { padding-bottom: 8px; margin-bottom: 12px !important; border-bottom: 1px solid var(--ui-line); }
+.ss-head button { display: grid; place-items: center; font-size: 12px; }
+
+/* ---------- Toast ---------- */
+#toast {
+  border-radius: 14px !important;
+  background: rgba(17, 19, 26, .86) !important;
+  backdrop-filter: blur(14px) saturate(140%);
+  border: 1px solid rgba(255,255,255,.1);
+  box-shadow: 0 12px 32px rgba(0,0,0,.42);
+  font-size: 12.5px; letter-spacing: .2px;
+}
+
+/* ---------- 锁屏 ---------- */
+.lock-time { text-shadow: 0 6px 30px rgba(0,0,0,.45); font-variant-numeric: tabular-nums; letter-spacing: 1px; }
+
+/* ---------- 尊重减少动效偏好 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+}
