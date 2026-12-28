@@ -4716,7 +4716,6 @@
       if (r.attraction < 12) _lack.push('心动不足（需 ≥12，现在是 ' + Math.round(r.attraction) + '，多聊暧昧的话/送对礼物/时间会涨）');
       if (r.tension >= 50) _lack.push('紧张太高，先点「💬 认真谈谈」');
       if (enough && eff < 48) _lack.push('综合分差一点（当前 ' + Math.round(eff) + ' / 需 48）');
-      if (outcome !== 'accept') { try { toast('没有答应：' + (_lack.join('；') || '对方还需要一点时间'), 3000); } catch (e) {} }
       if (outcome === 'accept') {
         r.romance.stage = 'dating'; r.romance.since = state.clock; r.romance.anniv = dayKey(state.clock); r.romance.by = 'player'; r.romance.public = false; r.romance.lastTs = state.clock;
         relAttractionAdd(PLAYER_REL_ID, nm, 5); relTrustAdd(PLAYER_REL_ID, nm, 4); relTensionAdd(PLAYER_REL_ID, nm, -5); relBondAdd(PLAYER_REL_ID, nm, 3);
@@ -4737,7 +4736,7 @@
       saveState();
       openNpcInsight(nm);
       const vote = { accept: '对方接受了你的表白，你们正式开始交往', ambiguous: '对方没有明确答应交往，但关系明显更近了一步，气氛变得暧昧', crush: '对方没有直接答应，也没把话说死，表示还需要一点时间', reject_soft: '对方委婉表示现在还没那个意思，想先保持现状', reject: '对方拒绝了你的心意' }[outcome];
-      toast(vote, 2400);
+      toast(vote + ((outcome !== 'accept' && _lack.length) ? '（' + _lack.join('；') + '）' : ''), outcome !== 'accept' ? 3200 : 2400);
       if (outcome === 'accept') romancePushSystem(nm, `💗 你和${nm}开始交往了 · 纪念日 ${r.romance.anniv}`);
       else if (outcome === 'ambiguous') romancePushSystem(nm, `💗 你和${nm}的关系变得有些暧昧`);
       const fact = `玩家在微信里向你${mode === 'probe' ? '试探心意' : '认真告白'}；你的决定和结果：${vote}。请按这个结果、你的性格和你们的关系自然回应；不要改口、不要报数值。`;
