@@ -31488,7 +31488,11 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
     { id: 'arcade', name: '8-bit 街机 · ARCADE', desc: '黑底霓虹像素、红黄青三原色、INSERT COIN 街机厅', price: 0, swatch: 'linear-gradient(140deg,#0a0a12,#00e5ff 35%,#ffd93d 62%,#ff2e2e)',
       accent: '#ffd93d', accent2: '#00e5ff', border: 'rgba(255,217,61,.7)', chip: 'rgba(255,46,46,.3)', chipb: 'rgba(255,217,61,.85)', dock: 'rgba(18,18,34,.95)',
       home: 'repeating-linear-gradient(0deg, rgba(0,0,0,.35) 0 1px, transparent 1px 3px), radial-gradient(circle at 50% 40%, rgba(0,229,255,.18), transparent 55%), linear-gradient(180deg,#0a0a12 0%,#10102a 55%,#160b24 100%)',
-      lock: 'repeating-linear-gradient(0deg, rgba(0,0,0,.35) 0 1px, transparent 1px 3px), radial-gradient(circle at 50% 40%, rgba(255,46,46,.2), transparent 55%), linear-gradient(180deg,#0a0a12 0%,#10102a 55%,#160b24 100%)' }
+      lock: 'repeating-linear-gradient(0deg, rgba(0,0,0,.35) 0 1px, transparent 1px 3px), radial-gradient(circle at 50% 40%, rgba(255,46,46,.2), transparent 55%), linear-gradient(180deg,#0a0a12 0%,#10102a 55%,#160b24 100%)' },
+    { id: 'lemon', name: '柠檬萌兔 · Lemon Bunny', desc: '柠檬黄奶油、兔耳小部件、胡萝卜点缀', price: 0, swatch: 'linear-gradient(140deg,#fff9c4,#ffe94a 45%,#ffb347 78%,#fff)',
+      accent: '#ffd93d', accent2: '#ffb347', border: 'rgba(244,211,94,.85)', chip: 'rgba(255,179,71,.3)', chipb: 'rgba(244,180,60,.85)', dock: 'rgba(255,254,244,.92)',
+      home: 'radial-gradient(circle at 12% 10%, rgba(255,255,255,.85), transparent 34%), radial-gradient(circle at 88% 82%, rgba(255,222,89,.45), transparent 42%), linear-gradient(170deg,#fffce8 0%,#fff5b8 55%,#ffe98a 100%)',
+      lock: 'radial-gradient(circle at 86% 12%, rgba(255,255,255,.85), transparent 36%), radial-gradient(circle at 12% 86%, rgba(255,222,89,.5), transparent 44%), linear-gradient(170deg,#fffbe0 0%,#fff2a6 58%,#ffe27a 100%)' }
   ];
   const RINGTONES = [
     { id: 'morning', name: '清晨木琴', desc: '轻快的木琴颗粒感，适合当起床铃', dur: 18, bpm: 120, wave: 'triangle', seed: 7, notes: [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880, 698.46, 523.25, 659.25, 783.99, 1046.5, 880, 783.99, 659.25, 0] },

@@ -5570,3 +5570,175 @@ input:focus, select:focus, textarea:focus { border-color: rgba(99, 102, 241, .55
 #phone.theme-arcade .lock-time { color: #fff !important; font-family: ui-monospace, monospace; font-weight: 900; letter-spacing: 2px; text-shadow: 3px 3px 0 #ff2e2e, -2px -2px 0 #00e5ff !important; }
 #phone.theme-arcade #lockscreen [class*="lock"], #phone.theme-arcade .lock-date { color: #ffd93d !important; font-family: ui-monospace, monospace; letter-spacing: 1px; }
 #phone.theme-arcade #lockscreen svg { stroke: #00e5ff; }
+
+/* ============================================================
+   柠檬萌兔 · Lemon Bunny（柠檬黄奶油 / 兔耳 / 胡萝卜点缀）
+   ============================================================ */
+#phone.theme-lemon { font-family: "PingFang SC", "Yuanti SC", "Hiragino Sans GB", "Noto Sans SC", sans-serif; }
+
+/* 桌面：奶油柠檬渐变 + 波点 */
+#phone.theme-lemon #home.wp-0, #phone.theme-lemon #home {
+  background:
+    radial-gradient(rgba(255, 179, 71, .16) 2.2px, transparent 2.8px) 0 0 / 24px 24px,
+    radial-gradient(circle at 12% 10%, rgba(255, 255, 255, .85), transparent 34%),
+    radial-gradient(circle at 88% 82%, rgba(255, 222, 89, .5), transparent 44%),
+    linear-gradient(170deg, #fffce8 0%, #fff5b8 55%, #ffe98a 100%) !important;
+  box-shadow: inset 0 0 0 3px #fff, inset 0 0 0 6px #ffe066 !important;
+  color: #6b4f1d !important;
+  gap: 16px;
+}
+#phone.theme-lemon #home::before {
+  content: '🐰 柠檬萌兔 · LEMON BUNNY';
+  display: block; align-self: center;
+  font-size: 11px; font-weight: 800; letter-spacing: 1.5px; color: #a86a00;
+  background: #fffef4; padding: 5px 16px; border-radius: 999px;
+  border: 2px dashed #f4c94b; box-shadow: 0 4px 10px rgba(255, 179, 71, .25);
+}
+
+/* 状态栏：可可棕 */
+#phone.theme-lemon #statusbar { background: transparent !important; color: #8a6a1f !important; font-weight: 700; }
+#phone.theme-lemon #statusbar svg { stroke: #8a6a1f !important; }
+#phone.theme-lemon #statusbar .battery { border: 2px solid #8a6a1f !important; border-radius: 4px !important; }
+#phone.theme-lemon #statusbar .battery i { background: #ffb347 !important; border-radius: 2px !important; }
+
+/* 小部件：长着兔耳朵的奶油卡 */
+#phone.theme-lemon .widget {
+  position: relative; margin-top: 16px;
+  background: #fffef4 !important; color: #6b4f1d !important;
+  border: 2.5px solid #f4d35e !important; border-radius: 28px !important;
+  box-shadow: 0 12px 26px rgba(255, 179, 71, .26), inset 0 1px 0 #fff !important;
+  backdrop-filter: none !important;
+}
+#phone.theme-lemon .widget::before, #phone.theme-lemon .widget::after {
+  content: ''; position: absolute; top: -19px; width: 18px; height: 34px;
+  background: #fff;
+  background-image: radial-gradient(ellipse at 50% 58%, #ffcdd6 0 44%, transparent 50%);
+  border: 2.5px solid #f4d35e; border-bottom: 0;
+  border-radius: 999px 999px 10px 10px;
+}
+#phone.theme-lemon .widget::before { left: 34px; transform: rotate(-9deg); }
+#phone.theme-lemon .widget::after { right: 34px; transform: rotate(9deg); }
+#phone.theme-lemon .w-date { color: #b07a10; font-size: 12px; font-weight: 700; letter-spacing: .5px; }
+#phone.theme-lemon .w-date::before { content: '🥕 '; }
+#phone.theme-lemon .w-time { color: #6b4f1d !important; font-weight: 900; letter-spacing: 1px; text-shadow: 2px 2px 0 #ffe08a; }
+#phone.theme-lemon .w-money .num { color: #e07b20; font-weight: 900; }
+#phone.theme-lemon .w-money .lbl { color: #a88a4a; }
+#phone.theme-lemon .bar { height: 12px; background: #fff3c4; border-radius: 999px; }
+#phone.theme-lemon .bar i { border-radius: 999px; background: linear-gradient(90deg, #ffe94a, #ffb347) !important; }
+#phone.theme-lemon .stat-label, #phone.theme-lemon .stat-val { color: #8a6a1f; font-weight: 600; }
+#phone.theme-lemon .w-char { background: #fff3c4 !important; border: 1.5px solid #f4d35e !important; color: #a86a00 !important; border-radius: 999px !important; font-weight: 700; }
+
+/* 图标：奶油圆角贴纸 */
+#phone.theme-lemon .app-icon .ico {
+  border-radius: 22px !important;
+  border: 2.5px solid #fff !important;
+  box-shadow: 0 6px 14px rgba(255, 179, 71, .3), 0 0 0 1.5px rgba(244, 211, 94, .8) !important;
+}
+#phone.theme-lemon .app-icon .name { color: #7a5c1e; font-size: 11px; font-weight: 700; text-shadow: 0 1px 0 rgba(255, 255, 255, .9); }
+#phone.theme-lemon .dock {
+  border-radius: 28px !important;
+  background: rgba(255, 254, 244, .92) !important;
+  border: 2px solid #ffe58a !important;
+  box-shadow: 0 10px 24px rgba(255, 179, 71, .25) !important;
+  backdrop-filter: blur(12px);
+}
+#phone.theme-lemon .page-dots span { width: 8px; height: 8px; border-radius: 999px; background: rgba(255, 179, 71, .35); }
+#phone.theme-lemon .page-dots span.on { background: #ffb347; width: 18px; }
+
+/* 此刻 / 搜索 */
+#phone.theme-lemon #home-search-pill, #phone.theme-lemon #home-now {
+  border-radius: 999px !important;
+  background: rgba(255, 254, 244, .92) !important;
+  border: 2px solid #ffe58a !important;
+  color: #7a5c1e !important;
+  box-shadow: 0 4px 12px rgba(255, 179, 71, .2) !important;
+}
+#phone.theme-lemon #home-now .hn-t { color: #c27600; font-weight: 800; }
+#phone.theme-lemon #home-now .hn-k { color: #a88a4a; }
+
+/* 应用界面：奶油底 + 柠檬顶栏 */
+#phone.theme-lemon .app, #phone.theme-lemon .app-body { background: #fffdf0 !important; color: #6b4f1d !important; }
+#phone.theme-lemon .app:not(#app-wechat):not(#app-weibo):not(#app-xhs):not(#app-alipay):not(#app-douyin) > .app-header,
+#phone.theme-lemon .app-header {
+  background: linear-gradient(135deg, #fff3a8 0%, #ffe066 100%) !important;
+  color: #7a5c1e !important;
+  border-bottom: 2px dashed #e8c14a !important;
+  box-shadow: 0 4px 12px rgba(255, 179, 71, .18) !important;
+}
+#phone.theme-lemon .app-header .title { color: #7a5c1e !important; font-weight: 800; letter-spacing: .5px; }
+#phone.theme-lemon .app-header .hbtn { background: rgba(255, 255, 255, .85) !important; color: #7a5c1e !important; border-radius: 50% !important; box-shadow: 0 2px 6px rgba(255, 179, 71, .2); }
+#phone.theme-lemon .app-body .list-card, #phone.theme-lemon .app-body .set-card,
+#phone.theme-lemon .app-body .wx-contact, #phone.theme-lemon .app-body .ts-theme-card,
+#phone.theme-lemon .app-body .wx-char-card, #phone.theme-lemon .app-body .routine-card {
+  background: #fffef4 !important; color: #6b4f1d !important;
+  border: 1.5px solid #ffe58a !important;
+  border-radius: 20px !important;
+  box-shadow: 0 6px 16px rgba(255, 179, 71, .14) !important;
+}
+#phone.theme-lemon .app-body .list-row { border-color: #fff1c2 !important; }
+#phone.theme-lemon .app-body input, #phone.theme-lemon .app-body select, #phone.theme-lemon .app-body textarea {
+  background: #fff !important; color: #6b4f1d !important;
+  border: 1.5px solid #ffe58a !important; border-radius: 14px !important;
+}
+#phone.theme-lemon .set-card h4 { color: #b86e00 !important; }
+#phone.theme-lemon .set-card h4::before { content: '🐰 '; }
+#phone.theme-lemon .set-mini-btn, #phone.theme-lemon #save-settings, #phone.theme-lemon .set-actions button {
+  background: #fff !important; color: #a86a00 !important;
+  border: 1.5px solid #ffe58a !important; border-radius: 999px !important;
+  box-shadow: 0 3px 8px rgba(255, 179, 71, .18) !important; font-weight: 700;
+}
+#phone.theme-lemon #save-settings { background: linear-gradient(135deg, #ffe94a, #ffb347) !important; color: #6b4f1d !important; border-color: transparent !important; }
+#phone.theme-lemon .set-tabs { background: #fffdf0; }
+#phone.theme-lemon .set-tabs button { border-radius: 999px !important; border: 1.5px solid #ffe58a; background: #fff; color: #a86a00; box-shadow: 0 2px 6px rgba(255, 179, 71, .14); }
+#phone.theme-lemon .set-tabs button.active { background: linear-gradient(135deg, #ffe94a, #ffb347) !important; color: #6b4f1d !important; border-color: transparent !important; }
+
+/* 聊天气泡：奶油软糖 */
+#phone.theme-lemon .bubble {
+  border-radius: 20px !important;
+  border: 1.5px solid #ffe58a !important;
+  box-shadow: 0 3px 8px rgba(255, 179, 71, .14) !important;
+  color: #6b4f1d !important;
+}
+#phone.theme-lemon .msg.them .bubble, #phone.theme-lemon .wx-group-msg .bubble { background: #fffef4 !important; }
+#phone.theme-lemon .msg.me .bubble, #phone.theme-lemon .wx-group-msg.me .bubble { background: #fff3a8 !important; }
+
+/* 弹层：奶油盒子 */
+#phone.theme-lemon .ss-panel {
+  border-radius: 28px 28px 0 0 !important;
+  background: #fffdf2 !important; color: #6b4f1d !important;
+  border-top: 4px solid #ffe066 !important;
+  box-shadow: 0 -12px 36px rgba(255, 179, 71, .22) !important;
+}
+#phone.theme-lemon .ss-head { color: #b86e00 !important; border-bottom: 1.5px dashed #ffe58a; font-weight: 800; }
+#phone.theme-lemon .ss-head button { border-radius: 50% !important; background: #fff3c4 !important; color: #a86a00 !important; font-weight: 800; border: 0; }
+#phone.theme-lemon .ss-panel [data-xmas-act], #phone.theme-lemon .ss-panel [data-outing-place], #phone.theme-lemon .ss-panel button[type="button"] {
+  background: #fffef4 !important; color: #6b4f1d !important;
+  border: 1.5px solid #ffe58a !important; border-radius: 16px !important;
+}
+#phone.theme-lemon #toast {
+  border-radius: 999px !important; background: #fff3a8 !important; color: #7a5c1e !important;
+  border: 1.5px solid #f4d35e !important; box-shadow: 0 6px 16px rgba(255, 179, 71, .3) !important; font-weight: 700;
+}
+
+/* 锁屏：萌兔向您问好 */
+#phone.theme-lemon #lockscreen {
+  background:
+    radial-gradient(rgba(255, 179, 71, .16) 2.2px, transparent 2.8px) 0 0 / 24px 24px,
+    radial-gradient(circle at 86% 12%, rgba(255, 255, 255, .9), transparent 38%),
+    radial-gradient(circle at 12% 86%, rgba(255, 222, 89, .5), transparent 46%),
+    linear-gradient(170deg, #fffbe0 0%, #fff2a6 58%, #ffe27a 100%) !important;
+  box-shadow: inset 0 0 0 3px #fff, inset 0 0 0 6px #ffe066;
+}
+#phone.theme-lemon #lockscreen::before {
+  content: '🐰 LEMON BUNNY 🍋';
+  position: absolute; left: 50%; top: 26%; transform: translateX(-50%);
+  font-size: 15px; font-weight: 800; letter-spacing: 2px; color: #b86e00; white-space: nowrap;
+}
+#phone.theme-lemon #lockscreen::after {
+  content: '轻触开始今日份可爱'; position: absolute; left: 50%; bottom: 15%; transform: translateX(-50%);
+  font-size: 11px; font-weight: 700; letter-spacing: 1.5px; color: #c27600;
+  animation: gbaBlink 1.8s steps(2, start) infinite;
+}
+#phone.theme-lemon .lock-time { color: #6b4f1d !important; font-weight: 900; letter-spacing: 1px; text-shadow: 0 2px 0 #fff !important; }
+#phone.theme-lemon #lockscreen [class*="lock"], #phone.theme-lemon .lock-date { color: #8a6a1f !important; font-weight: 700; }
+#phone.theme-lemon #lockscreen svg { stroke: #8a6a1f; }
