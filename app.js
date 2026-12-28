@@ -5589,6 +5589,28 @@
       return out;
     } catch (e) { return (fallback && fallback[0]) || '嗯，我在。'; }
   }
+  function npcNormText(t) { return String(t || '').replace(/[^\u4e00-\u9fa5a-zA-Z0-9]/g, ''); }
+  function npcTextSimilar(a, b) {
+    try {
+      const na = npcNormText(a), nb = npcNormText(b);
+      if (!na || !nb) return false;
+      if (na === nb) return true;
+      if ((na.length >= 5 && nb.indexOf(na) >= 0) || (nb.length >= 5 && na.indexOf(nb) >= 0)) return true;
+      const bg = t => { const S2 = new Set(); for (let i = 0; i < t.length - 1; i++) S2.add(t.slice(i, i + 2)); return S2; };
+      const A = bg(na), B = bg(nb); if (Math.min(A.size, B.size) < 3) return false;
+      let inter = 0; A.forEach(x => { if (B.has(x)) inter++; });
+      const uni = A.size + B.size - inter;
+      return uni > 0 && inter / uni >= 0.5;
+    } catch (e) { return false; }
+  }
+  function npcRecentOwnTexts(name) {
+    try {
+      if (name === state.char.name) return (state.chat || []).filter(m => m.role === 'assistant').slice(-5).map(m => m.text || '');
+      const c = (state.contacts || []).find(x => x.name === name);
+      if (c) return (((state.contactChats || {})[c.id] || []).filter(m => m.role === 'assistant').slice(-5)).map(m => m.text || '');
+    } catch (e) {}
+    return [];
+  }
   function buildNpcContext(name, opts) {
     try {
       const o = opts || {};
@@ -5635,6 +5657,7 @@
         (function () { try { const grps = (state.customGroups || []).map(g => g.name).filter(Boolean); return grps.length ? '这个世界里的团体/群聊：' + grps.join('、') : ''; } catch (e) { return ''; } })(),
         playerRuleText(),
         `玩家：${state.player.name || '我'}${state.player.identity ? '，' + state.player.identity : ''}。`,
+        '【反重复】不要重复你最近几条回复的开头、句式、口头禅或比喻；每条消息换一种说法，别把同一句话换个标点再说一遍。',
         (function () {
           try {
             if (typeof mhaVoiceOf === 'function' && mhaVoiceOf(name) && !mhaSoftAllowed(name)) return '【最后提醒】严格按上面的角色说话铁律和原作性格说话，不要变成温柔关心/恋爱脑/客服腔；不要把玩家的资料设定（身份、班级、无个性、经历等）原样念出来当台词，除非玩家先提起；关心人也只能用你自己的方式（凶巴巴、嘴硬、别扭地帮忙）；不要连续重复同一口头禅或同一句式，多条消息要换说法。';
@@ -5650,7 +5673,7 @@
     const o = opts || {};
     const ctx = buildNpcContext(name, { recallText: o.recallText || '' });
     const base = ctx ? ctx.text : `你是「${name}」。`;
-    const rules = o.rules || '用口语、简短自然，只输出角色说的话，不要动作括号、不要旁白、不要解释你在扮演。';
+    const rules = (o.rules || '用口语、简短自然，只输出角色说的话，不要动作括号、不要旁白、不要解释你在扮演。') + ' 不要重复你最近说过的句式、开头或口头禅，换新说法。';
     const _mhaV = (typeof mhaVoicePrompt === 'function') ? mhaVoicePrompt(name) : '';
     const sys = `${base}\n${_mhaV ? _mhaV + '\n' : ''}当前场景：${scene || '微信聊天'}\n${rules}`;
     const user = (typeof o.user === 'string' && o.user) ? o.user : '请回应。';
@@ -5701,7 +5724,7 @@
         const rel = npcRelationToPlayer(name);
         if (rel < 40) t += '（和对方还不太熟：别用太亲昵的口头禅或称呼。）';
       } catch (e) {}
-      t += '说话语气可以稍微受这些影响，但别直接报数值、别解释自己在扮演。';
+      t += '说话语气可以稍微受这些影响，但别直接报数值、别解释自己在扮演。不要重复你最近几条回复的开头、句式或口头禅，要换新的说法。';
       try { const _mvp = mhaVoicePrompt(name); if (_mvp) t += '\n' + _mvp; } catch (e) {}
       return t;
     } catch (e) { return ''; }
@@ -7769,8 +7792,18 @@
       const gapDays = rr.lastUserTs ? (state.clock - rr.lastUserTs) / DAY_MS : 0;
       if (gapDays > 3 && rr.upset < 55) sys.push('注：你们已经好几天没联系了，这条回复可以自然带一点生疏或小小的抱怨，但别太冲。');
       const _sysText = sys.filter(Boolean).join('\n');
-      const t = await llmComplete(_sysText, `玩家发来：${text}`, 300);
-      if (t) return t.replace(/^["「]|["」]$/g, '').slice(0, 100);
+      let t = await llmComplete(_sysText, `玩家发来：${text}`, 300);
+      if (t) {
+        let _rep = false;
+        try { _rep = npcRecentOwnTexts(c.name).some(x => npcTextSimilar(t, x)); } catch (e) {}
+        if (_rep) {
+          try {
+            const t2 = await llmComplete(_sysText + '\n【反重复】上一条候选回复和你最近说过的话太像了，换完全不同的开头、句式和措辞，不要重复同一句话。', `玩家发来：${text}`, 300);
+            if (t2 && !npcRecentOwnTexts(c.name).some(x => npcTextSimilar(t2, x))) t = t2;
+          } catch (e) {}
+        }
+        return t.replace(/^["「]|["」]$/g, '').slice(0, 100);
+      }
     } catch (e) {}
     const gapDays2 = rr0(c);
     if (gapDays2 > 3) {
@@ -21075,11 +21108,19 @@ ${_relBriefG ? `\n群友之间的关系与记忆（可自然参考，绝不要�
         const names = (_gm.length ? _gm : [n.mom, n.dad, n.sis]).filter(Boolean);
         if (arr && arr.length && names.length) {
           const items = [];
+          const _gRecent = (_histList || []).slice(-12).map(m => String(m.text || ''));
           arr.slice(0, 4).forEach(x => {
             if (!x || !x.text) return;
             const author = names.includes(String(x.author || '')) ? String(x.author) : names[0];
-            items.push({ author, text: stripActions(String(x.text)).slice(0, 60) });
+            const _txt = stripActions(String(x.text)).slice(0, 60);
+            if (!_txt) return;
+            if (_gRecent.some(r => npcTextSimilar(_txt, r))) return;
+            if (items.some(o => npcTextSimilar(o.text, _txt))) return;
+            items.push({ author, text: _txt });
           });
+          if (!items.length && arr.length) {
+            const x0 = arr[0]; if (x0 && x0.text) items.push({ author: names.includes(String(x0.author || '')) ? String(x0.author) : names[0], text: stripActions(String(x0.text)).slice(0, 60) });
+          }
           if (replyTo && names.includes(replyTo)) {
             const k = items.findIndex(it => it.author === replyTo);
             let hit = k >= 0 ? items.splice(k, 1)[0] : null;
