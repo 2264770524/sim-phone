@@ -20300,6 +20300,14 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     { grad: 'linear-gradient(135deg,#c4b5fd,#8b5cf6)', emoji: '🎵' },
     { grad: 'linear-gradient(135deg,#fde68a,#fbbf24)', emoji: '🐱' }
   ];
+  const GROUP_IMG_EMOJI_DESC = { '🍜': '一碗热腾腾的面', '🌇': '傍晚的城市夕阳', '🌿': '一片绿植和草地', '☁️': '天空和云', '☕': '一杯咖啡', '🎨': '画材和画作', '🍰': '一块蛋糕甜点', '🎵': '音乐相关的东西', '🐱': '一只猫', '📷': '一张随手拍的照片' };
+  function groupImgDesc(payload) {
+    const p = String((payload && (payload.desc || payload.prompt)) || '').trim();
+    if (p && GROUP_IMG_EMOJI_DESC[p]) return GROUP_IMG_EMOJI_DESC[p];
+    if (p && !/^[\p{Extended_Pictographic}\s\uFE0F]+$/u.test(p)) return p.slice(0, 60);
+    const em = String((payload && payload.emoji) || '').trim();
+    return GROUP_IMG_EMOJI_DESC[em] || (em ? `一张带「${em}」画面的图片` : '一张图片');
+  }
   function renderBadges() {
     $$('[data-badge]').forEach(el => {
       const k = el.dataset.badge;
@@ -20452,7 +20460,7 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
           if (m.type === 'vote') body2 = '[群投票] ' + (m.text || '');
           else if (m.type === 'jielong') body2 = '[群接龙] ' + (m.text || '');
           else if (m.type === 'pay') body2 = '[群收款] ' + (m.text || '');
-          else if (m.type === 'image') body2 = '[图片]';
+          else if (m.type === 'image') body2 = '[图片：' + String(m.desc || m.prompt || m.emoji || '画面').slice(0, 36) + ']';
           else if (m.type === 'money') body2 = '[转账/红包] ' + (m.text || '');
           else body2 = (m.text || '');
           return `${who}（${tag}）：${body2}`;
@@ -20472,7 +20480,15 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
         })();
         const sys = `你在写一个微信群「${_gname}」的聊天记录。群成员：${members}。玩家是「${_meName}」。聊天记录每行格式是「发言人（玩家/群友）：内容」——严格分清是谁说的，不要张冠李戴；除玩家外的发言人都是群友。${replyTo ? `玩家这条消息是专门回复「${replyTo}」的：必须让 ${replyTo} 先回一条，其他 1~2 人随后可以插话，但大家都能看到。` : '根据玩家刚发的消息写 2 到 3 条群友回复。'}用 JSON 数组输出，格式：[{"author":"发言人","text":"发言"}]，author 必须是列出的群成员名字之一。只能让列出的群成员发言；绝对不能提到不在群成员名单里的任何人（比如某人的发小、家人、别的群的人、别的朋友），除非玩家在这条消息里先提到了这个人；也不要动不动就提玩家的家人。要求：口语化、每条 6~25 字；各人说话要像本人；不是每个人都要回；按各自本来的身份和性格说话，不要自行把谁当成玩家的攻略对象或恋人，不要突然表白、吃醋或说套路台词；除非关系设定本来就是恋爱；不要解释。每个群友只知道自己在这个群里看到的话、和玩家的私聊以及自己经历过的事，不要假装知道别的群或别人的私聊内容，也不要替别人传话；不要用括号写动作、表情或心理。群友之间的关系会影响你们怎么接话：关系好的人会顺着对方说、互相帮腔；关系差的人可能不接对方的话或者顶一句（别每句都吵）。群里的接龙、群收款、群投票、转发的图片和转账记录你都看得到，可以按自己的性格自然地回应、参加或拒绝（比如要不要接龙、要不要付钱，量力而行）。${worldViewText() ? '\n世界观设定（所有群友都在这个世界里，说话要符合它）：' + worldViewText() : ''}${(function () { try { const gl = groupLorePrompt((_gm.length ? _gm : [n.mom, n.dad, n.sis]).filter(Boolean), t + ' ' + _gname); return gl ? '\n' + gl : ''; } catch (e) { return ''; } })()}
 ${_relBriefG ? `\n群友之间的关系与记忆（可自然参考，绝不要直接念出分数或一次全念出来）：\n${_relBriefG}` : ''}`;
-        const raw = await llmComplete(sys, `最近聊天：\n${hist}\n\n${replyTo ? `玩家「${_meName}」指定回复「${replyTo}」并说：${t}` : `玩家「${_meName}」说：${t}`}\n请生成群友回复。`, 400);
+        let _askLine;
+        if (opts && opts.kind === 'image') {
+          _askLine = `玩家「${_meName}」在群里发了一张图片，画面大概是：${String(opts.imageDesc || t || '一张图片').slice(0, 80)}。请让群友根据这张图片自然回应（认出来、夸、调侃、问在哪拍的/是什么等），不要假装没看到图片。`;
+        } else if (opts && opts.kind === 'pay') {
+          _askLine = `玩家「${_meName}」在群里发起了群收款「${opts.payTitle || '群收款'}」：总金额 ¥${opts.payTotal || ''}，人均 ¥${opts.payPer || ''}，需要 ${(opts.payNames || []).join('、') || '群友'} 付款。请让群友按各自人设自然回应（有人爽快答应、有人问明细/嫌贵、有人说晚点转，不要所有人都马上答应），并让 2~3 人接话。`;
+        } else {
+          _askLine = `${replyTo ? `玩家「${_meName}」指定回复「${replyTo}」并说：${t}` : `玩家「${_meName}」说：${t}`}`;
+        }
+        const raw = await llmComplete(sys, `最近聊天：\n${hist}\n\n${_askLine}\n请生成群友回复。`, 400);
         const arr = parseLooseArray(raw);
         const names = (_gm.length ? _gm : [n.mom, n.dad, n.sis]).filter(Boolean);
         if (arr && arr.length && names.length) {
@@ -20499,6 +20515,22 @@ ${_relBriefG ? `\n群友之间的关系与记忆（可自然参考，绝不要�
           }
         }
       } catch (e) { console.warn('[group] LLM 失败，用本地台词:', e); }
+    }
+    if (opts && (opts.kind === 'image' || opts.kind === 'pay')) {
+      const _me00 = state.player.name || '我';
+      let _ms = [];
+      try { _ms = (groupMemberNames(kind) || []).filter(n => n && n !== _me00); } catch (e) {}
+      if (!_ms.length) return plan;
+      const _a1 = _ms[fanHash(String(kind) + String(opts.kind)) % _ms.length] || _ms[0];
+      const _a2 = _ms.length > 1 ? (_ms[(fanHash(String(kind) + String(opts.kind)) + 1) % _ms.length] || _a1) : '';
+      if (opts.kind === 'image') {
+        add(_a1, pick(['图看到了，拍得挺好看。', '这张图不错啊。', '我看到了，在哪拍的？', '已保存，挺有感觉的。']), delayMs(900, 1500));
+        if (_a2 && _a2 !== _a1) add(_a2, pick(['我也看到了，哈哈。', '这张发我一份。', '确实挺好看的。']), delayMs(1400, 2300));
+      } else {
+        add(_a1, pick([`行，${opts.payPer ? '¥' + opts.payPer : '我那份'}我待会儿转。`, '收到，我晚点转你。', '可以，我这就转。']), delayMs(900, 1500));
+        if (_a2 && _a2 !== _a1) add(_a2, pick(['我先转啦。', '等一下，我看看余额。', '怎么突然要收钱，买什么了？']), delayMs(1500, 2400));
+      }
+      return plan;
     }
     if (state && state.world) {
       customGroupPlan(kind, t, replyTo, add);
@@ -20536,6 +20568,21 @@ ${_relBriefG ? `\n群友之间的关系与记忆（可自然参考，绝不要�
     }
     if (!plan.length) add(n.mom, '嗯嗯，回头说。', 900);
     return plan;
+  }
+  async function groupDeliverPlan(kind, plan) {
+    for (const step of (plan || [])) {
+      if (!step || !step.text) continue;
+      await new Promise(res => setTimeout(res, step.delay || 900));
+      const list = (typeof r4GroupList === 'function' ? r4GroupList(kind) : groupListByKey(kind));
+      if (!list) continue;
+      const author = step.author || '群友';
+      const rp = { author, avatar: author.slice(0, 1), color: step.color || colorOf(author), text: String(step.text), time: fmtHM(state.clock), ts: state.clock };
+      list.push(rp);
+      if (list.length > 80) list.splice(0, list.length - 80);
+      if (currentApp === 'wechat' && currentGroup === kind) { try { renderGroupChat(); } catch (e) {} }
+      try { renderWxList(); } catch (e) {}
+      saveState();
+    }
   }
   /* 群里也会自己说话：妈早上发早安、妹妹晚上吐槽 */
   function groupAmbient(hour) {
@@ -24241,7 +24288,7 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
       if (String(b.dataset.chatImg).startsWith('p')) {
         const p = state.photos[Number(String(b.dataset.chatImg).slice(1))];
         if (!p) return;
-        payload = { svg: p.svg, emoji: '📷', grad: '#e5e7eb', prompt: p.prompt };
+        payload = { svg: p.svg, emoji: '📷', grad: '#e5e7eb', prompt: p.prompt || p.title || '一张照片' };
       } else {
         const im = WB_IMAGES[Number(b.dataset.chatImg)];
         if (!im) return;
@@ -33441,21 +33488,22 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
     saveState(); closeGtSheet();
     try { updateStatsUI(); if (currentGroup === key) renderGroupChat(); renderWxList(); } catch (e) {}
     toast(`已发起群收款，先垫付 ¥${total}`, 2200);
-    /* 两个人很快转账，剩下一个拖到最后 */
+    try { groupMemberNames(key).forEach(m => { if (m && m !== meName) npcNote(m, `在「${r4GroupLabel(key)}」看到${meName}发起群收款：${title}（总 ¥${total}，人均 ¥${per}）`, meName); }); } catch (e) {}
+    /* 群友要先“看到”群收款并接话，再陆续付款 */
+    setTimeout(async () => {
+      if (activitySleeping()) return;
+      try {
+        const plan = await groupReplyPlan(key, `[群收款] ${title}（总 ¥${total}，人均 ¥${per}）`, { kind: 'pay', payTitle: title, payTotal: total, payPer: per, payNames: names });
+        await groupDeliverPlan(key, plan);
+      } catch (e) { console.warn('[group pay react]', e); }
+    }, delayMs(500, 900));
+    /* 两个人稍后转账，剩下一个拖到最后 */
     const nonChar = names.filter(n => n !== state.char.name);
     const slowName = nonChar.length ? nonChar[nonChar.length - 1] : names[names.length - 1];
     const quickNames = names.filter(n => n !== slowName);
     quickNames.forEach((nm, i) => {
-      setTimeout(() => { try { groupPaymentMarkPaid(key, p.id, nm, true); } catch (e) {} }, 1500 + i * 1300);
+      setTimeout(() => { try { groupPaymentMarkPaid(key, p.id, nm, true); } catch (e) {} }, 4200 + i * 1500);
     });
-    setTimeout(() => {
-      const bb = groupToolBucket(key); const pp = bb.payments.find(x => x.id === p.id);
-      if (!pp || pp.closed) return;
-      const oo = pp.others.find(x => x.name === slowName);
-      if (!oo || oo.paid) return;
-      groupAddAutoMsg(key, slowName, pick(['我晚点转哈，先帮我垫一下！', '等我一下，发工资就还你😭', '我这边余额不太够，晚点转你']));
-      try { if (currentApp === 'wechat' && currentGroup === key) renderGroupChat(); } catch (e) {}
-    }, 2700);
   }
   function groupAddAutoMsg(key, author, text) {
     const list = groupListByKey(key);
@@ -42216,55 +42264,25 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
     const key = currentGroup || 'friends';
     const list = r4GroupList(key); if (!list) return;
     const me = state.player.name || '我';
+    const desc = groupImgDesc(payload);
     const img = {
       author: me, avatar: me.slice(0, 1), color: '#34d399', type: 'image',
       grad: payload.grad || 'linear-gradient(135deg,#e5e7eb,#cbd5e1)', emoji: payload.emoji || '🖼️',
-      svg: payload.svg || '', prompt: payload.prompt || '', text: '[图片]', time: fmtHM(state.clock), ts: state.clock
+      svg: payload.svg || '', prompt: payload.prompt || payload.emoji || desc, desc,
+      text: '[图片]', time: fmtHM(state.clock), ts: state.clock
     };
     list.push(img); if (list.length > 80) list.splice(0, list.length - 80);
+    try { groupMemberNames(key).forEach(m => { if (m && m !== me) npcNote(m, `在「${r4GroupLabel(key)}」看到${me}发了张图片：${desc}`, me); }); } catch (e) {}
     try { renderGroupChat(); renderWxList(); } catch (e) {}
     saveState();
-    const sourceKey = key, sourceLabel = r4GroupLabel(key);
-    setTimeout(() => {
+    /* 不再自动把图片转到别的群；群友会真的“看到”这张图并自然接话 */
+    setTimeout(async () => {
       if (activitySleeping()) return;
-      const meName = state.player.name || '我';
-      const sourceMembers = groupMemberNames(sourceKey).filter(n => n && n !== meName);
-      const baseKeys = ['family', 'friends'].concat((state.customGroups || []).filter(g => !g.jobId).map(g => 'cg:' + g.id));
-      /* 只有本来就同时在两个群里的人，才能把这边看到的图转到那边；同事群的人不会莫名其妙出现在家人群 */
-      const cands = baseKeys.map(k => {
-        if (k === sourceKey || !r4GroupList(k)) return null;
-        const shared = groupMemberNames(k).filter(n => n && n !== meName && sourceMembers.indexOf(n) >= 0);
-        return shared.length ? { key: k, shared } : null;
-      }).filter(Boolean);
-      if (!cands.length) return;
-      const choice = pick(cands);
-      const target = choice.key;
-      const targetName = r4GroupLabel(target);
-      const members = r4GroupMembers(target);
-      let _sh = choice.shared.filter(nm => { try { return npcDecide(nm, 'forward'); } catch (e) { return true; } });
-      if (!_sh.length) _sh = choice.shared;
-      const author = pick(_sh);
-      const fwd = r4PushGroup(target, author, '[图片]', { type: 'image', grad: img.grad, emoji: img.emoji, svg: img.svg, prompt: img.prompt, forwardFrom: sourceLabel });
-      if (target && target.indexOf('cg:') === 0) {
-        const g = (state.customGroups || []).find(x => 'cg:' + x.id === target);
-        if (g) g.unread = (g.unread || 0) + 1;
-      }
-      if (currentApp === 'wechat' && currentGroup === target) { try { renderGroupChat(); } catch (e) {} }
-      try { renderWxList(); } catch (e) {}
-      saveState();
-      try { toast(`${author} 把你发在「${sourceLabel}」的图片转到了「${targetName}」`, 2800); } catch (e) {}
-      if (Math.random() < 0.58) {
-        const who = members.length ? pick(members) : author;
-        setTimeout(() => {
-          if (activitySleeping()) return;
-          r4PushGroup(target, who, pick(['这张我截下来了，拍得真好看。', '已保存，回头当参考。', '我存图了哈哈，下次我也去拍。']));
-          try { pushPhoneNotif('wechat', '群聊', `${who} 保存了你发在「${sourceLabel}」的图片`, '微信'); } catch (e) {}
-          if (currentApp === 'wechat' && currentGroup === target) { try { renderGroupChat(); } catch (e) {} }
-          try { renderWxList(); } catch (e) {}
-          saveState();
-        }, delayMs(1800, 3200));
-      }
-    }, delayMs(4500, 8000));
+      try {
+        const plan = await groupReplyPlan(key, `[图片] ${desc}`, { kind: 'image', imageDesc: desc });
+        await groupDeliverPlan(key, plan);
+      } catch (e) { console.warn('[group image react]', e); }
+    }, delayMs(900, 1600));
   }
   /* 清理旧存档里“不在源群的人却把图转过来”的错误转发 */
   function r4CleanBadForwards() {
