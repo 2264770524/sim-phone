@@ -428,6 +428,7 @@
     folders: [], desktopHidden: [], files: seedFiles(), fileSeq: 1, cache: { wechatKB: 1280000, appKB: 1840000 }, groupTools: {}, jobs: { skills: {}, history: [], totalShifts: 0, totalEarned: 0 }, permissions: {}, notifMuted: {}, notifDismissed: [], recorder: { recording: false, startTs: 0 },
     mem: { facts: [], events: [], promises: [], pending: 0, lastAt: 0 },
     rel: {},
+    relationships: {},
     lastSeen: 0,
     meta: { meetTs: 0, lastAnniv: '', birthdayWish: '' },
     gifts: [],
@@ -481,7 +482,7 @@
     todos: [],
     settings: {
       baseUrl: 'https://api.deepseek.com', model: 'deepseek-chat', apiKey: '', speed: 1, useLLM: true, wallpaper: 0,
-      welfare: { enabled: false, baseUrl: '', model: '', apiKey: '' }, romanceTarget: '', romanceEnabled: false, webSearch: true,
+      welfare: { enabled: false, baseUrl: '', model: '', apiKey: '' }, romanceTarget: '', romanceEnabled: true, romanceEnabledV2: true, webSearch: true,
       customWallpaper: null, iconSize: 'md', iconShape: 'round', showLabels: true, showBatPct: true, darkMode: false, autoDark: false,
       theme: 'default', ownedThemes: ['default', 'mint'], ringtone: { id: 'morning', start: 0, end: 100 }, fontScale: 'md',
       homeWidgets: ['weather', 'note', 'todo', 'photo', 'music'],
@@ -737,7 +738,7 @@
     { id: 'g5', name: '一盒热可可粉', emoji: '🍫', price: 39, desc: '天气冷的时候冲一杯正好', line: '刚冲了一杯，很浓。你也来一杯吗——虽然隔着手机。' },
     { id: 'g6', name: '小蛋糕', emoji: '🍰', price: 58, desc: '路过看到就顺手买了', line: '切得不太齐，但很好吃，谢谢你。' }
   ];
-  function giftById(id) { return GIFT_LIST.find(g => g.id === id) || null; }
+  function giftById(id) { try { const x = playerGiftCatalog().find(g => g.id === id); if (x) return x; } catch (e) {} return GIFT_LIST.find(g => g.id === id) || null; }
 
   function seedContacts() {
     return [
@@ -1132,7 +1133,9 @@
       if (!merged.settings || typeof merged.settings !== 'object') merged.settings = {};
       if (!merged.settings.welfare || typeof merged.settings.welfare !== 'object') merged.settings.welfare = { enabled: false, baseUrl: '', model: '', apiKey: '' };
       if (typeof merged.settings.romanceTarget !== 'string') merged.settings.romanceTarget = '';
-      if (typeof merged.settings.romanceEnabled !== 'boolean') merged.settings.romanceEnabled = false;
+      if (!merged.settings.romanceEnabledV2) { merged.settings.romanceEnabled = true; merged.settings.romanceEnabledV2 = true; }
+      if (typeof merged.settings.romanceEnabled !== 'boolean') merged.settings.romanceEnabled = true;
+      if (!merged.relationships || typeof merged.relationships !== 'object') merged.relationships = {};
       if (typeof merged.settings.webSearch !== 'boolean') merged.settings.webSearch = true;
       if (typeof merged.settings.darkMode !== 'boolean') merged.settings.darkMode = false;
       if (typeof merged.settings.autoDark !== 'boolean') merged.settings.autoDark = false;
@@ -4397,29 +4400,231 @@
     '你们是挺熟的朋友了。你会主动找他、会惦记他，但只是朋友之间的照应，不要撒娇、不要说想他爱他、不要吃醋。',
     '你们是彼此很重要的朋友或伙伴。你会很在意他，但保持朋友的分寸，不要写成恋爱关系，不要用恋人才用的称呼或台词。'
   ];
+  const PLAYER_REL_ID = '__player__';
+  const ROMANCE_STAGE_LABEL = { none: '', crush: '有点心动', ambiguous: '暧昧中', dating: '交往中', stable: '稳定交往', cooling: '冷战', ex: '前任' };
+  function isPlayerRelId(id) { return id === PLAYER_REL_ID || id === 'player' || id === '玩家'; }
+  function relPersonLabel(id) { return isPlayerRelId(id) ? (state.player.name || '你') : String(id || ''); }
+  function relPairKey(a, b) {
+    let A = isPlayerRelId(a) ? PLAYER_REL_ID : String(a || '').trim();
+    let B = isPlayerRelId(b) ? PLAYER_REL_ID : String(b || '').trim();
+    if (A !== PLAYER_REL_ID && B !== PLAYER_REL_ID && A > B) { const t = A; A = B; B = t; }
+    return A + '|' + B;
+  }
+  function relBaseBond(a, b) {
+    const A = isPlayerRelId(a) ? PLAYER_REL_ID : a, B = isPlayerRelId(b) ? PLAYER_REL_ID : b;
+    const other = A === PLAYER_REL_ID ? B : B === PLAYER_REL_ID ? A : '';
+    if (other) {
+      if (other === state.char.name) return Number(state.char.relation) || 0;
+      const c = (state.contacts || []).find(x => x.name === other);
+      if (c) { try { return Number(relOf(c.id).score) || 0; } catch (e) { return 50; } }
+      return 50;
+    }
+    try { return Number(npcRelOf(A, B).score) || 50; } catch (e) { return 50; }
+  }
+  function relWriteBaseBond(a, b, val) {
+    const A = isPlayerRelId(a) ? PLAYER_REL_ID : a, B = isPlayerRelId(b) ? PLAYER_REL_ID : b;
+    const v = clamp(Number(val) || 0, 0, 100);
+    const other = A === PLAYER_REL_ID ? B : B === PLAYER_REL_ID ? A : '';
+    if (other) {
+      if (other === state.char.name) { state.char.relation = v; return v; }
+      const c = (state.contacts || []).find(x => x.name === other);
+      if (c) { const r = relOf(c.id); r.score = v; return v; }
+      return v;
+    }
+    try { const r = npcRelOf(A, B); r.score = v; r.lastAt = state.clock; } catch (e) {}
+    return v;
+  }
+  function relEnsure(a, b) {
+    if (!state.relationships || typeof state.relationships !== 'object') state.relationships = {};
+    let A = isPlayerRelId(a) ? PLAYER_REL_ID : String(a || '').trim();
+    let B = isPlayerRelId(b) ? PLAYER_REL_ID : String(b || '').trim();
+    if (A !== PLAYER_REL_ID && B === PLAYER_REL_ID) { const t = A; A = B; B = t; }
+    if (A !== PLAYER_REL_ID && B !== PLAYER_REL_ID && A > B) { const t = A; A = B; B = t; }
+    const key = relPairKey(A, B);
+    let r = state.relationships[key];
+    if (!r || typeof r !== 'object') r = state.relationships[key] = {};
+    r.a = A; r.b = B;
+    r.bond = clamp(Number(relBaseBond(A, B)) || 0, 0, 100);
+    if (typeof r.trust !== 'number' || !isFinite(r.trust)) r.trust = clamp(50 + (r.bond - 50) * 0.4, 25, 85);
+    if (typeof r.attraction !== 'number' || !isFinite(r.attraction)) r.attraction = 0;
+    if (typeof r.tension !== 'number' || !isFinite(r.tension)) r.tension = 0;
+    r.trust = clamp(r.trust, 0, 100); r.attraction = clamp(r.attraction, 0, 100); r.tension = clamp(r.tension, 0, 100);
+    if (!Array.isArray(r.gifts)) r.gifts = [];
+    if (!Array.isArray(r.dates)) r.dates = [];
+    if (!Array.isArray(r.memories)) r.memories = [];
+    if (!r.romance || typeof r.romance !== 'object') r.romance = { stage: 'none', since: 0, anniv: '', by: '', public: false, lastTs: 0, rejectCount: 0 };
+    if (!ROMANCE_STAGE_LABEL.hasOwnProperty(r.romance.stage)) r.romance.stage = 'none';
+    return r;
+  }
+  function relBondAdd(a, b, delta) {
+    const r = relEnsure(a, b);
+    const v = relWriteBaseBond(a, b, r.bond + (Number(delta) || 0));
+    r.bond = v;
+    return v;
+  }
+  function relTrustAdd(a, b, delta) { const r = relEnsure(a, b); r.trust = clamp(r.trust + (Number(delta) || 0), 0, 100); return r.trust; }
+  function relAttractionAdd(a, b, delta) { const r = relEnsure(a, b); r.attraction = clamp(r.attraction + (Number(delta) || 0), 0, 100); return r.attraction; }
+  function relTensionAdd(a, b, delta) { const r = relEnsure(a, b); r.tension = clamp(r.tension + (Number(delta) || 0), 0, 100); return r.tension; }
+  function npcAgeOf(name) {
+    if (isPlayerRelId(name)) return Number(state.player && state.player.age) || null;
+    const c = (state.contacts || []).find(x => x && x.name === name);
+    const txt = [name === (state.char && state.char.name) ? (state.char && state.char.persona) : '', c && c.relation, c && c.persona, c && c.note, c && c.desc].filter(Boolean).join(' ');
+    const m = txt.match(/(\d{1,2})\s*岁/);
+    if (m) return Number(m[1]);
+    try { if (typeof isMhaStudentName === 'function' && isMhaStudentName(name)) return 16; } catch (e) {}
+    return null;
+  }
+  function relFamilyBlocked(a, b) {
+    const ids = [isPlayerRelId(a) ? PLAYER_REL_ID : a, isPlayerRelId(b) ? PLAYER_REL_ID : b];
+    const relTxt = ids.map(n => {
+      if (isPlayerRelId(n)) return '';
+      const c = (state.contacts || []).find(x => x && x.name === n);
+      return c ? [c.relation, c.group, c.note].filter(Boolean).join(' ') : '';
+    }).join(' ');
+    if (/妈妈|母亲|爸爸|父亲|妹妹|姐姐|哥哥|弟弟|女儿|儿子|爷爷|奶奶|外婆|外公|家人|亲人|监护人/.test(relTxt)) return true;
+    const cs = ids.filter(n => !isPlayerRelId(n)).map(n => (state.contacts || []).find(x => x && x.name === n)).filter(Boolean);
+    if (cs.length === 2 && cs.every(c => /家人/.test(String(c.group || '')))) return true;
+    return false;
+  }
+  function romanceEligible(a, b) {
+    if (!state.settings || state.settings.romanceEnabled === false) return { ok: false, reason: '恋爱线已在设置里关闭' };
+    if (relPairKey(a, b).split('|')[0] === relPairKey(a, b).split('|')[1]) return { ok: false, reason: '不能对自己这样做' };
+    if (relFamilyBlocked(a, b)) return { ok: false, reason: '这段关系不适合往恋爱发展' };
+    const ages = [a, b].map(x => npcAgeOf(x));
+    if (ages.some(x => x !== null && x < 18)) return { ok: false, reason: '对方年龄还小，不适合进入恋爱线' };
+    return { ok: true, reason: '' };
+  }
+  function romancePartnerOf(name) {
+    const id = isPlayerRelId(name) ? PLAYER_REL_ID : name;
+    try {
+      const map = state.relationships || {};
+      for (const k of Object.keys(map)) {
+        const r = map[k]; if (!r || !r.romance) continue;
+        if (r.a !== id && r.b !== id) continue;
+        if (/^(dating|stable|cooling)$/.test(r.romance.stage || '')) return r.a === id ? r.b : r.a;
+      }
+    } catch (e) {}
+    return '';
+  }
+  function romanceStateOf(a, b) { return relEnsure(a, b).romance.stage || 'none'; }
+  function romanceLabelOf(a, b) {
+    const r = relEnsure(a, b);
+    const st = (r.romance && r.romance.stage) || 'none';
+    return ROMANCE_STAGE_LABEL[st] || (r.attraction >= 20 ? '有点好感' : '朋友');
+  }
+  function romanceScoreOf(a, b) {
+    const r = typeof a === 'object' && a ? a : relEnsure(a, b);
+    return r.attraction * 0.5 + r.trust * 0.25 + r.bond * 0.25 - r.tension * 0.45;
+  }
+  function romanceAttractionBand(n) {
+    if (n >= 55) return '很明显';
+    if (n >= 30) return '有些心动';
+    if (n >= 15) return '有一点';
+    return '还没有';
+  }
+  function charRomanceOn() {
+    try {
+      const t = String((state.char && state.char.persona) || '') + ' ' + String((state.player && state.player.identity) || '') + ' ' + String((state.player && state.player.background) || '');
+      return /(男友|女友|恋人|暗恋|暧昧|约会|告白|喜欢上|心动|婚|老公|老婆|对象|情侣|男朋|女朋|cp)/i.test(t);
+    } catch (e) { return false; }
+  }
+  function romancePromptFact(a, b) {
+    const r = relEnsure(a, b);
+    const st = (r.romance && r.romance.stage) || 'none';
+    const other = (isPlayerRelId(a) ? b : a);
+    const legacy = (other === (state.char && state.char.name)) && charRomanceOn();
+    if (st === 'dating' || st === 'stable') {
+      const anniv = r.romance.anniv ? `，纪念日是 ${r.romance.anniv}` : '';
+      return `你们已经正式交往${anniv}。你们是恋人，可以自然表达亲近和在乎，但仍然严格按你的性格说话，不要变成通用恋爱脑，不要突然改口或套用别人的恋爱模板。`;
+    }
+    if (st === 'ambiguous') return '你们之间有些暧昧，但还没有正式确认关系。你可以在细节里表现出在意、试探或别扭，但不要直接以“男朋友/女朋友/老公/老婆”自居，也不要把话说死；按你的性格推进。';
+    if (st === 'cooling') return '你们正在冷战/闹矛盾，关系有点僵。说话收着一点、别假装什么都没发生；对方认真解释或道歉时，按你的性格慢慢给台阶，不要一下子全原谅。';
+    if (st === 'ex') return '你们已经分手，是前任关系。可以残留在意或尴尬，但不要自动复合、不要用恋人的称呼；按你的性格保持距离或试探。';
+    if (st === 'crush') return '你心里对对方有一点说不清的好感，但还没有说破或确认关系。可以比朋友多一点在意和试探，但不要直接告白、不要叫恋人，按你的性格自然表现。';
+    if (legacy) return '按你的角色设定，你们之间本来就有恋爱或暧昧关系；以角色设定为准，但不要擅自推进到新的关系阶段。';
+    if (r.attraction >= 20) return '你们目前是朋友/熟人，还没有在恋爱。你心里对对方有一点好感或在意，但还没到表白和确认关系的地步；不要自行把对方当成恋人，不要突然告白、吃醋或叫亲密称呼。';
+    return '你们目前是朋友/熟人，没有在恋爱。不要自行把对方当成恋人，不要突然告白、吃醋或撒娇；恋爱只能由明确的告白/关系事件推进。';
+  }
+  function relationshipPromptFactFor(name) { return romancePromptFact(PLAYER_REL_ID, name); }
+  function relationshipPartnerFact(name) {
+    try {
+      const p = romancePartnerOf(name);
+      if (!p || isPlayerRelId(p)) return '';
+      return `你目前和「${p}」在交往，这件事你自己清楚；除非合适，不要主动到处说，也不要假装不知道。`;
+    } catch (e) { return ''; }
+  }
+  function relPushMemory(a, b, text) {
+    const t = String(text || '').trim().slice(0, 70); if (!t) return;
+    try {
+      const r = relEnsure(a, b);
+      r.memories.push({ text: t, day: dayLabel(state.clock), ts: state.clock });
+      if (r.memories.length > 20) r.memories.splice(0, r.memories.length - 20);
+      const A = isPlayerRelId(a) ? PLAYER_REL_ID : a, B = isPlayerRelId(b) ? PLAYER_REL_ID : b;
+      if (A === PLAYER_REL_ID || B === PLAYER_REL_ID) {
+        const other = A === PLAYER_REL_ID ? B : A;
+        if (other === state.char.name) { try { addMemoryEvent(t); } catch (e) {} }
+        else { const c = (state.contacts || []).find(x => x.name === other); if (c) { const R = relOf(c.id); if (!Array.isArray(R.mem)) R.mem = []; if (R.mem.indexOf(t) < 0) R.mem.push(t); if (R.mem.length > 14) R.mem = R.mem.slice(-14); } }
+      } else { try { addNpcMemory(A, B, t); } catch (e) {} }
+    } catch (e) {}
+  }
+  function romanceObserveChat(target, text) {
+    try {
+      const t = String(text || ''); if (!t || !target) return;
+      if (!romanceEligible(PLAYER_REL_ID, target).ok) return;
+      if (/(喜欢你|想你了|想你|宝贝|亲爱的|老婆|老公|男朋友|女朋友|对象|心动|好可爱|真好看|想见你|抱抱|喜欢上|在一起|约会|谈恋爱)/.test(t)) {
+        relAttractionAdd(PLAYER_REL_ID, target, /喜欢你|想你了|在一起|谈恋爱|男朋友|女朋友|老婆|老公/.test(t) ? 2 : 1);
+        relTensionAdd(PLAYER_REL_ID, target, -1);
+      }
+      if (/(滚|别烦|恶心|讨厌你|不想理你)/.test(t)) relTensionAdd(PLAYER_REL_ID, target, 2);
+    } catch (e) {}
+  }
   function romanceTarget() {
     try { return String((state.settings && state.settings.romanceTarget) || '').trim(); } catch (e) { return ''; }
   }
   function isRomanceTarget(name) {
     try { const t = romanceTarget(); return !!t && t === String(name || '').trim(); } catch (e) { return false; }
   }
-  function romanceModeOn() { try { return !!(state.settings && state.settings.romanceEnabled); } catch (e) { return false; } }
+  function romanceModeOn() { try { return state.settings && state.settings.romanceEnabled !== false; } catch (e) { return true; } }
   function npcDetailLevel(name) {
     if (!romanceModeOn()) return 'full';
+    if (!romanceTarget()) return 'full';
     return isRomanceTarget(name) ? 'rich' : 'lite';
   }
   function npcInsightHtml(name) {
     const n = npcEnsure(name);
     const c = (state.contacts || []).find(x => x.name === name);
     const isChar = state.char && state.char.name === name;
-    const score = isChar ? (state.char.relation || 0) : (c ? relOf(c.id).score : 50);
-    const stage = isChar ? stageTone() : (c ? CONTACT_TONE[contactTier(score)] : '');
+    const rel = relEnsure(PLAYER_REL_ID, name);
+    const score = rel.bond;
+    const stage = relationshipShortTone(name);
     const accounts = Object.keys(NPC_APP_LABEL).filter(a => n.accounts && n.accounts[a]).map(a => NPC_APP_LABEL[a] + '：' + n.accounts[a]);
     const knows = Object.keys(NPC_APP_LABEL).filter(a => n.knowsPlayerOn && n.knowsPlayerOn[a]).map(a => NPC_APP_LABEL[a]);
     const mems = (n.memories || []).slice(-6).map(m => '· ' + (m.text || m)).join('<br>') || '暂无';
     const heard = (n.heard || []).slice(-4).map(m => `· ${m.text}（听${m.from || '别人'}说的 · 转述可能不准）`).join('<br>');
+    const rStage = rel.romance.stage || 'none';
+    const rLabel = romanceLabelOf(PLAYER_REL_ID, name);
+    const p = romancePartnerOf(PLAYER_REL_ID);
+    const partnerLine = p && p !== name ? `你目前和「${esc(relPersonLabel(p))}」在交往` : '';
+    const annivLine = (rStage === 'dating' || rStage === 'stable') && rel.romance.anniv ? ` · 纪念日 ${esc(rel.romance.anniv)}` : '';
+    const recentGifts = rel.gifts.slice(-3).reverse().map(g => `· ${esc(g.emoji || '🎁')} ${esc(g.name || '')}（${esc(g.fitLabel || '收下')}）`).join('<br>') || '暂无';
+    const elig = romanceEligible(PLAYER_REL_ID, name);
+    let buttons = '';
+    if (rStage === 'dating' || rStage === 'stable' || rStage === 'cooling') {
+      buttons = `<button type="button" class="rom-btn" data-romance-act="talk" data-romance-name="${esc(name)}">💬 认真谈谈</button><button type="button" class="rom-btn danger" data-romance-act="breakup" data-romance-name="${esc(name)}">💔 提分手</button>`;
+    } else if (elig.ok && !partnerLine) {
+      buttons = `<button type="button" class="rom-btn" data-romance-act="probe" data-romance-name="${esc(name)}">🌱 试探心意</button><button type="button" class="rom-btn main" data-romance-act="confess" data-romance-name="${esc(name)}">💗 认真告白</button>`;
+    }
+    const relHtml = `<div class="rom-card">
+      <div class="rom-head"><b>关系</b><span>${esc(rLabel || '朋友')}${annivLine}</span></div>
+      <div class="rom-meta">好感 ${Math.round(score)} / 100 · 信任 ${Math.round(rel.trust)} · 心动：${romanceAttractionBand(rel.attraction)}${rel.tension >= 25 ? ` · 紧张 ${Math.round(rel.tension)}` : ''}</div>
+      ${partnerLine ? `<div class="rom-warn">${partnerLine}</div>` : ''}
+      ${!elig.ok ? `<div class="rom-hint">${esc(elig.reason)}</div>` : ''}
+      <div class="rom-gifts"><b>最近收到的礼物</b><br>${recentGifts}</div>
+      ${buttons ? `<div class="rom-actions">${buttons}</div>` : ''}
+    </div>`;
     return `<div style="padding:2px 12px 10px;font-size:13px;line-height:1.8">
-      <div><b>${esc(name)}</b>${isRomanceTarget(name) ? ' · 💗 攻略对象（细腻模式）' : (romanceModeOn() ? ' · 简化模式' : '')}</div>
+      <div><b>${esc(name)}</b>${isRomanceTarget(name) ? ' · 💗 重点对象' : (romanceModeOn() && romanceTarget() ? ' · 简化模式' : '')}</div>
+      ${relHtml}
       <div>相处感觉：${esc(stage || '—')}</div>
       <div>当前状态：${esc(isChar ? getRoutine(state.clock).status : (c ? (c.relation || '') : ''))}</div>
       <div>最近心事：${esc(npcIntentOf(name) || '—')}</div>
@@ -4446,6 +4651,135 @@
     if (!name) return;
     try { openGtSheet('专属信息 · ' + name, npcInsightHtml(name)); } catch (e) { toast('打开失败', 1200); }
   }
+  function romancePushLine(to, line) {
+    const text = sanitizeWorldText(String(line || '').trim()).slice(0, 120); if (!text) return;
+    if (to === (state.char && state.char.name)) {
+      try { if (typeof activitySleeping === 'function' && activitySleeping()) return; } catch (e) {}
+      pushAssistant(text, { relation: 0 });
+      try { toast(`${to} 发来了一条消息`, 1800); } catch (e) {}
+    } else {
+      const c = (state.contacts || []).find(x => x.name === to);
+      if (!c) return;
+      pushContactMsg(c.id, { role: 'assistant', text, time: fmtHM(state.clock), ts: state.clock }, { incoming: true });
+      const open = currentApp === 'wechat' && currentPersonId === c.id && !$('#wx-person-pane').classList.contains('hidden');
+      if (!open) { try { toast(`${c.name} 发来了一条消息`, 1600); } catch (e) {} }
+    }
+  }
+  function romancePushSystem(to, text) {
+    if (!text) return;
+    const msg = { role: 'system', text, time: fmtHM(state.clock), ts: state.clock };
+    if (to === (state.char && state.char.name)) {
+      if (!Array.isArray(state.chat)) state.chat = [];
+      state.chat.push(msg); if (state.chat.length > 150) state.chat = state.chat.slice(-150);
+      try { renderChat(); } catch (e) {}
+    } else {
+      const c = (state.contacts || []).find(x => x.name === to);
+      if (c) try { pushContactMsg(c.id, msg); } catch (e) {}
+    }
+  }
+  async function romanceAiLine(to, facts, fallback) {
+    try {
+      if (state.settings && state.settings.useLLM) {
+        const line = await npcThink(to, facts.scene || '微信聊天', {
+          user: facts.user || '请按你的身份自然回应，只输出微信文字。',
+          rules: `保持角色身份，口语，10~45字，只输出会发在微信里的文字；不要动作括号、旁白、心理描写，不要报好感/心动数值。${romancePromptFact(PLAYER_REL_ID, to)} 现在发生的事实：${facts.fact || ''}。${facts.extra || ''}`,
+          maxTokens: 80
+        });
+        if (line) return line;
+      }
+    } catch (e) { console.warn('[romance] AI line failed', e); }
+    return typeof fallback === 'function' ? fallback() : fallback;
+  }
+  async function romanceConfess(to, mode) {
+    try {
+      const nm = String(to || '').trim(); if (!nm) return;
+      const elig = romanceEligible(PLAYER_REL_ID, nm);
+      if (!elig.ok) { toast(elig.reason, 2200); return; }
+      const r = relEnsure(PLAYER_REL_ID, nm);
+      const st = r.romance.stage || 'none';
+      if (st === 'dating' || st === 'stable') { toast('你们已经在交往了', 1800); return; }
+      if (st === 'cooling') { toast('你们还在冷战，先把矛盾说开吧', 2200); return; }
+      const cur = romancePartnerOf(PLAYER_REL_ID);
+      if (cur && cur !== nm) { toast(`你已经和${relPersonLabel(cur)}在交往了，先处理好现在的关系`, 2600); return; }
+      const eff = romanceScoreOf(r) + (mode === 'confess' ? 4 : 0) + (st === 'ambiguous' ? 10 : 0) + (st === 'ex' ? -8 : 0) - (r.tension >= 50 ? 15 : 0);
+      const enough = r.bond >= 45 && r.attraction >= 12;
+      let outcome;
+      if (!enough) outcome = 'reject';
+      else if (mode === 'probe') outcome = eff >= 42 ? 'ambiguous' : (eff >= 30 ? 'crush' : 'reject_soft');
+      else outcome = eff >= 48 ? 'accept' : (eff >= 36 ? 'crush' : 'reject');
+      const oldStage = st;
+      if (outcome === 'accept') {
+        r.romance.stage = 'dating'; r.romance.since = state.clock; r.romance.anniv = dayKey(state.clock); r.romance.by = 'player'; r.romance.public = false; r.romance.lastTs = state.clock;
+        relAttractionAdd(PLAYER_REL_ID, nm, 5); relTrustAdd(PLAYER_REL_ID, nm, 4); relTensionAdd(PLAYER_REL_ID, nm, -5); relBondAdd(PLAYER_REL_ID, nm, 3);
+        relPushMemory(PLAYER_REL_ID, nm, `你认真向${nm}告白，${nm}答应了，你们开始交往`);
+      } else if (outcome === 'ambiguous') {
+        r.romance.stage = 'ambiguous'; r.romance.lastTs = state.clock; r.romance.by = 'player';
+        relAttractionAdd(PLAYER_REL_ID, nm, 3); relTensionAdd(PLAYER_REL_ID, nm, -2);
+        relPushMemory(PLAYER_REL_ID, nm, `你试探了${nm}的心意，你们之间开始有些暧昧`);
+      } else if (outcome === 'crush') {
+        if (oldStage === 'ambiguous') r.romance.stage = 'ambiguous'; else r.romance.stage = 'crush';
+        r.romance.lastTs = state.clock; relAttractionAdd(PLAYER_REL_ID, nm, 1);
+        relPushMemory(PLAYER_REL_ID, nm, `${nm}没有立刻回应你的心意，说还需要一点时间`);
+      } else {
+        r.romance.lastTs = state.clock; r.romance.rejectCount = (r.romance.rejectCount || 0) + 1;
+        relTensionAdd(PLAYER_REL_ID, nm, mode === 'confess' ? 5 : 2); relAttractionAdd(PLAYER_REL_ID, nm, -1);
+        relPushMemory(PLAYER_REL_ID, nm, `你向${nm}${mode === 'probe' ? '试探心意' : '告白'}，但没有得到回应`);
+      }
+      saveState();
+      openNpcInsight(nm);
+      const vote = { accept: '对方接受了你的表白，你们正式开始交往', ambiguous: '对方没有明确答应交往，但关系明显更近了一步，气氛变得暧昧', crush: '对方没有直接答应，也没把话说死，表示还需要一点时间', reject_soft: '对方委婉表示现在还没那个意思，想先保持现状', reject: '对方拒绝了你的心意' }[outcome];
+      toast(vote, 2400);
+      if (outcome === 'accept') romancePushSystem(nm, `💗 你和${nm}开始交往了 · 纪念日 ${r.romance.anniv}`);
+      else if (outcome === 'ambiguous') romancePushSystem(nm, `💗 你和${nm}的关系变得有些暧昧`);
+      const fact = `玩家在微信里向你${mode === 'probe' ? '试探心意' : '认真告白'}；你的决定和结果：${vote}。请按这个结果、你的性格和你们的关系自然回应；不要改口、不要报数值。`;
+      const fb = outcome === 'accept' ? ['……你认真的？好。那我们试试。', '嗯。那就……在一起吧。']
+        : outcome === 'ambiguous' ? ['你这么说……我一时不知道该怎么接。先别急着要答案，行吗？', '……你对谁都这么说话吗。', '再让我想想。']
+        : outcome === 'crush' ? ['我还没准备好。给我一点时间，可以吗？', '……现在说这些有点突然，先别逼我回答。']
+        : outcome === 'reject_soft' ? ['我大概明白你的意思……但现在还是先当朋友吧。', '抱歉，我现在没往那边想。']
+        : ['抱歉，我只把你当成朋友。', '这件事……我没办法答应你。'];
+      const line = await romanceAiLine(nm, { scene: '微信聊天', fact, user: '请只输出你会发在微信里的那句话。' }, () => pick(fb));
+      romancePushLine(nm, line);
+      saveState();
+    } catch (e) { console.warn('[romance] confess failed', e); toast('现在没法进行这段对话', 1600); }
+  }
+  async function romanceTalk(to) {
+    try {
+      const nm = String(to || '').trim(); const r = relEnsure(PLAYER_REL_ID, nm);
+      if (r.tension < 15) { toast('你们最近没什么需要摊开说的', 1800); return; }
+      const before = r.tension;
+      relTensionAdd(PLAYER_REL_ID, nm, -18); relTrustAdd(PLAYER_REL_ID, nm, 2);
+      if (r.romance.stage === 'cooling' && r.tension <= 30) { r.romance.stage = 'dating'; relPushMemory(PLAYER_REL_ID, nm, `你和${nm}把话说开，和好了`); }
+      else relPushMemory(PLAYER_REL_ID, nm, `你和${nm}认真谈了一次，气氛缓和了一些`);
+      saveState(); openNpcInsight(nm);
+      const fact = `玩家认真和你谈了一次，想把最近的不愉快说开；你的紧张从 ${Math.round(before)} 缓和了。按你的性格回应，不要立刻像没事人一样，但可以给台阶。`;
+      const line = await romanceAiLine(nm, { scene: '微信聊天', fact }, () => pick(['……行，我也有话没说完。这次就好好说开吧。', '我听着。你继续说。', '嗯。先说说你是怎么想的。']));
+      romancePushLine(nm, line); saveState();
+    } catch (e) { toast('现在没法进行这段对话', 1600); }
+  }
+  function romanceBreakupSheet(to) {
+    const nm = String(to || ''); if (!nm) return;
+    const html = `<div style="padding:10px 14px 18px;font-size:13px;line-height:1.75">
+      <div>要和「${esc(nm)}」提分手吗？这件事会留下记录，之后要修复关系不会太容易。</div>
+      <div style="display:flex;gap:8px;margin-top:14px"><button type="button" class="rom-btn danger" data-romance-act="breakup-do" data-romance-name="${esc(nm)}">确定，提分手</button><button type="button" class="rom-btn" data-romance-act="cancel">再想想</button></div>
+    </div>`;
+    openGtSheet('💔 提分手', html);
+  }
+  async function romanceBreakupDo(to) {
+    try {
+      const nm = String(to || ''); const r = relEnsure(PLAYER_REL_ID, nm);
+      if (!/^(dating|stable|cooling)$/.test(r.romance.stage || '')) { toast('你们现在没有在交往', 1800); return; }
+      r.romance.stage = 'ex'; r.romance.brokeAt = state.clock; r.romance.public = false;
+      relTensionAdd(PLAYER_REL_ID, nm, 12); relTrustAdd(PLAYER_REL_ID, nm, -8); relBondAdd(PLAYER_REL_ID, nm, -4);
+      relPushMemory(PLAYER_REL_ID, nm, `你向${nm}提出分手，你们结束了这段关系`);
+      saveState();
+      try { openNpcInsight(nm); } catch (e) {}
+      romancePushSystem(nm, `💔 你和${nm}分手了`);
+      const fact = '玩家正式向你提出了分手，你们现在是前任关系。请按你的性格、你们的关系和具体原因自然回应；可以难过、生气、冷静或挽留，但不要辱骂，不要立刻复合。';
+      const line = await romanceAiLine(nm, { scene: '微信聊天', fact }, () => pick(['……你想好了就行。', '好，我知道了。', '既然是你决定的，那就这样吧。']));
+      romancePushLine(nm, line);
+      saveState();
+    } catch (e) { toast('操作失败', 1400); }
+  }
   function openNpcArchive() {
     try {
       const names = [];
@@ -4456,7 +4790,8 @@
         try {
           const rel = Math.round(npcRelationToPlayer(nm));
           const tag = nm === state.char.name ? '角色' : ((state.contacts || []).some(c => c.name === nm) ? '联系人' : '网友/其他');
-          return `<button type="button" data-npc-view="${esc(nm)}" style="display:block;width:100%;text-align:left;border:0;border-bottom:1px solid #eef0f3;background:transparent;padding:8px 2px;font-family:inherit;font-size:13px;cursor:pointer"><b>${esc(nm)}</b> <span style="color:#9aa0a6;font-size:11px">${tag} · 好感 ${rel} · ${esc(npcMoodLabel(nm))} · ${esc(npcStatusOf(nm) || '')}</span><br><span style="color:#6b7280;font-size:11.5px">${esc(npcStyleOf(nm) || '')}${npcIntentOf(nm) ? ' · 心事：' + esc(npcIntentOf(nm)) : ''}</span></button>`;
+          const rl = romanceLabelOf(PLAYER_REL_ID, nm);
+          return `<button type="button" data-npc-view="${esc(nm)}" style="display:block;width:100%;text-align:left;border:0;border-bottom:1px solid #eef0f3;background:transparent;padding:8px 2px;font-family:inherit;font-size:13px;cursor:pointer"><b>${esc(nm)}</b> <span style="color:#9aa0a6;font-size:11px">${tag} · 好感 ${rel}${rl && rl !== '朋友' ? ' · ' + esc(rl) : ''} · ${esc(npcMoodLabel(nm))} · ${esc(npcStatusOf(nm) || '')}</span><br><span style="color:#6b7280;font-size:11.5px">${esc(npcStyleOf(nm) || '')}${npcIntentOf(nm) ? ' · 心事：' + esc(npcIntentOf(nm)) : ''}</span></button>`;
         } catch (e) { return ''; }
       }).join('')}</div>`;
       openGtSheet('NPC 档案（' + names.length + '）', html);
@@ -4464,8 +4799,18 @@
   }
   document.addEventListener('click', e => {
     try {
-      const t = e.target && e.target.closest ? e.target.closest('[data-npc-archive],[data-npc-view]') : null;
+      const t = e.target && e.target.closest ? e.target.closest('[data-npc-archive],[data-npc-view],[data-romance-act]') : null;
       if (!t) return;
+      if (t.hasAttribute('data-romance-act')) {
+        const act = t.getAttribute('data-romance-act');
+        const nm = t.getAttribute('data-romance-name') || '';
+        if (act === 'cancel') { closeGtSheet(); return; }
+        if (act === 'probe') { romanceConfess(nm, 'probe'); return; }
+        if (act === 'confess') { romanceConfess(nm, 'confess'); return; }
+        if (act === 'talk') { romanceTalk(nm); return; }
+        if (act === 'breakup') { romanceBreakupSheet(nm); return; }
+        if (act === 'breakup-do') { romanceBreakupDo(nm); return; }
+      }
       if (t.hasAttribute('data-npc-archive')) { openNpcArchive(); return; }
       const nm = t.getAttribute('data-npc-view');
       if (nm) openNpcInsight(nm);
@@ -4474,30 +4819,37 @@
   function renderRomanceTargetInfo() {
     const box = $('#romance-target-info'); if (!box) return;
     const on = romanceModeOn(), t = romanceTarget();
-    if (!on) { box.innerHTML = '当前：未启用攻略对象 —— 所有 NPC 都按完整细腻度对话。'; return; }
-    if (!t) { box.innerHTML = '已启用但没选攻略对象 —— 所有 NPC 走简化提示词（省 token）。'; return; }
+    if (!on) { box.innerHTML = '当前：恋爱线已关闭 —— NPC 不会主动告白或进入新的恋爱关系；已有的交往与前任记录仍会保留。'; return; }
+    if (!t) { box.innerHTML = '恋爱线已开启，未指定重点对象 —— 所有 NPC 都会按你们真实的关系状态对话。'; return; }
     const c = (state.contacts || []).find(x => x.name === t);
     const isChar = state.char && state.char.name === t;
     const score = isChar ? (state.char.relation || 0) : (c ? relOf(c.id).score : 50);
-    const stage = isChar ? stageTone() : (c ? CONTACT_TONE[contactTier(score)] : '');
+    const stage = relationshipShortTone(name);
+    const rl = romanceLabelOf(PLAYER_REL_ID, t);
     const mems = (isChar ? (state.char.memories || []) : []).concat(c ? (relOf(c.id).mem || []) : []).slice(-5);
-    box.innerHTML = `<div style="margin-top:6px"><b>💗 专属信息 · ${esc(t)}</b></div>
-      <div>好感 / 关系值：<b>${Math.round(score)}</b> / 100</div>
-      <div>关系阶段：${esc(stage || '—')}</div>
+    box.innerHTML = `<div style="margin-top:6px"><b>💗 重点对象 · ${esc(t)}</b></div>
+      <div>关系状态：${esc(rl || '朋友')} · 好感 ${Math.round(score)} / 100</div>
+      <div>相处感觉：${esc(stage || '—')}</div>
       <div>当前状态：${esc(isChar ? getRoutine(state.clock).status : '—')}</div>
       <div>TA 记得的事：${esc(mems.map(m => (m && m.text) || m).join('；') || '暂无')}</div>
-      <div style="opacity:.7">其他 NPC 使用简化提示词（省 token）</div>`;
+      <div style="opacity:.7">重点对象只影响 AI 细腻程度，不影响其他人能否发展关系。</div>`;
   }
-  function charRomanceOn() {
+  function relationshipShortTone(name) {
     try {
-      if (romanceTarget()) return romanceTarget() === (state.char && state.char.name);
-      if (romanceModeOn()) return false;
-      const t = String((state.char && state.char.persona) || '') + ' ' + String((state.player && state.player.identity) || '') + ' ' + String((state.player && state.player.background) || '');
-      if (/(男友|女友|恋人|暗恋|暧昧|约会|告白|喜欢上|心动|婚|老公|老婆|对象|情侣|男朋|女朋|cp)/i.test(t)) return true;
-      return !(state && state.world);
-    } catch (e) { return true; }
+      const nm = name || (state.char && state.char.name);
+      const r = relEnsure(PLAYER_REL_ID, nm);
+      const st = (r.romance && r.romance.stage) || 'none';
+      if (st === 'dating' || st === 'stable') return '你们正在交往。可以按自己的性格表达亲近和在乎，记得你们是恋人，但不要变成通用恋爱脑或软萌模板。';
+      if (st === 'cooling') return '你们正在冷战/闹矛盾，气氛有点僵，说话会收着一点。';
+      if (st === 'ex') return '你们已经分手了，现在是前任关系，别再自动用恋人的方式相处。';
+      if (st === 'ambiguous' || st === 'crush') return '你们之间有些说不清的气氛，还没正式确认关系。';
+      if (nm === (state.char && state.char.name)) return (charRomanceOn() ? STAGE_TONE : STAGE_TONE_PLAIN)[relStage()] || '';
+      const c = (state.contacts || []).find(x => x && x.name === nm);
+      if (c) return CONTACT_TONE[contactTier(r.bond)] || '';
+      return '';
+    } catch (e) { return ''; }
   }
-  function stageTone() { try { return (charRomanceOn() ? STAGE_TONE : STAGE_TONE_PLAIN)[relStage()] || ''; } catch (e) { return ''; } }
+  function stageTone() { return relationshipShortTone(state.char && state.char.name); }
   const STAGE_TONE = [
     '你们刚加上微信，还不熟。你对他有点好奇但很有分寸：不打听私事、不撒娇、不说想你，说话客气，回得也不快。',
     '你们聊过几次，慢慢熟了。你开始主动说自己的事（画稿、吃什么、天气），会用语气词，偶尔开个小玩笑，但还是不太敢太直接。',
@@ -5245,6 +5597,8 @@
         ctx.intent ? '最近心里装着的事：' + ctx.intent + '。' : '',
         ctx.schedule ? '今天要做的事：' + ctx.schedule + '。' : '',
         ctx.knowsText ? '平台账号认知：' + ctx.knowsText : '',
+        (function () { try { return '你和玩家目前的关系：' + romancePromptFact(PLAYER_REL_ID, name); } catch (e) { return ''; } })(),
+        (function () { try { return relationshipPartnerFact(name); } catch (e) { return ''; } })(),
         ctx.relBrief ? '你身边的关系与记忆：' + ctx.relBrief : '',
         ctx.memories.length ? '你记得：' + ctx.memories.join('；') : '',
         ctx.heard.length ? '你听说：' + ctx.heard.join('；') : '',
@@ -6552,7 +6906,7 @@
           `角色设定：${state.char.persona}`,
           (function () { try { return mhaVoicePrompt(state.char.name); } catch (e) { return ''; } })(),
           `玩家：${state.player.name}，${state.player.identity || ''}`,
-          `关系：${STAGE_TONE_PLAIN[relStage()] || ''}`,
+          `关系：${STAGE_TONE_PLAIN[relStage()] || ''} ${(function () { try { return relationshipPromptFactFor(state.char.name); } catch (e) { return ''; } })()}`,
           (function () { try { const wv = worldViewText(); return wv ? '世界观：' + wv : ''; } catch (e) { return ''; } })(),
           (function () { try { return npcInnerPrompt(state.char.name); } catch (e) { return ''; } })(),
           mhaAppKnowledgeForWorld(),
@@ -6573,10 +6927,12 @@
       `角色名：${state.char.name}`,
       `角色设定：${state.char.persona}`,
       (function () { const wv = worldViewText(); return wv ? '世界观设定（所有角色都活在这个世界里，说话办事要符合它）：' + wv : ''; })(),
-      '补充规则（重要）：只按上面的角色设定和身份相处。不要自行把玩家当成你的「攻略对象」或恋人，不要突然告白、吃醋、撒娇（除非角色设定本身就是恋爱关系），也不要说套路的固定台词；关系怎么发展由玩家决定。',
+      '补充规则（重要）：只按上面的角色设定和身份相处，不要套用通用恋爱模板，不要说套路化固定台词。你们的关系状态以下面的“关系事实”为准；没有发生的告白、交往、分手不能由你自行编造或推进。',
       (function () { try { return mhaVoicePrompt(state.char.name); } catch (e) { return ''; } })(),
       '你是一个有自己生活的人：你只知道你们私聊里说过的事、你自己经历的事；不要假装知道玩家和别人私聊或群里的内容，也不要替别人传话。做任何事之前先想清楚以你的身份和能力做不做得到。微信里只发纯文字，不要用括号写表情、动作或心理。',
       `你们现在的关系（自己体会，绝对不要在对话里说出「关系值」「好感度」「亲密度」这类词）：${stageTone()}`,
+      (function () { try { return '关系事实：' + relationshipPromptFactFor(state.char.name); } catch (e) { return ''; } })(),
+      (function () { try { return relationshipPartnerFact(state.char.name); } catch (e) { return ''; } })(),
       `你怎么称呼他：${stageCallText()}`,
       `玩家资料：${state.player.name}${state.player.age ? '，' + state.player.age + '岁' : ''}，${state.player.identity}${state.player.hometown ? '，老家' + state.player.hometown : ''}。`,
       `玩家成长背景：${state.player.background || state.player.bio || ''}`,
@@ -6615,8 +6971,7 @@
       if (_acctLine) lines.push('平台账号认知：' + _acctLine);
       lines.push('性别说明：玩家的性别只影响称呼与措辞的细微差别，不影响可选的恋爱对象，也不影响职业与身份；不同 NPC 对性别、恋爱、同性/异性关系有各自不同的看法（有人传统、有人開明、有人调侃、有人不在意），请按你的角色性格与经历自然表达，不要千篇一律。');
       const _rt = romanceTarget();
-      if (_rt && _rt !== state.char.name) lines.push(`注意：玩家的攻略对象是「${_rt}」，不是你。你和玩家只是${state.char.relation >= 60 ? '朋友' : '普通认识的人'}，不要往恋爱方向写，不要吃醋或表白。`);
-      else if (_rt && _rt === state.char.name && romanceModeOn()) lines.push('补充：你是玩家的攻略对象（专属细腻模式）。请对小细节敏感：他有没有及时回、记不记得你说过的事、语气有没有变化，好感会因这些小细节起伏，回复里可以有细微的情绪变化；但不要报好感数值，不要套路化告白。');
+      if (_rt === state.char.name && romanceModeOn()) lines.push('补充：玩家把你看作重点对象（专属细腻模式）。请对小细节敏感——他有没有及时回、记不记得你说过的事、语气有没有变化；但一切仍以你们真实的关系事实和你的性格为准，不要报好感数值，不要突然跳到没有发生过的关系阶段。');
     } catch (e) {}
     return lines.join('\n');
   }
@@ -7100,7 +7455,7 @@
     const input = $('#wx-input');
     const text = input.value.trim();
     if (!text) return;
-    try { noteNpcMention(state.char.name, text); notePlayerAccountMention(state.char.name, text); } catch (e) {}
+    try { noteNpcMention(state.char.name, text); notePlayerAccountMention(state.char.name, text); romanceObserveChat(state.char.name, text); } catch (e) {}
     input.value = '';
     try { renderImeBar('#wx-input', '#wx-ime-bar'); } catch (e) {}
     if (state.drafts) state.drafts.char = '';
@@ -7335,10 +7690,10 @@
       const _storyC = (function () { try { return customStoryPromptFor(c.name); } catch (e) { return ''; } })();
       const _targetLine = (function () {
         try {
-          if (isRomanceTarget(c.name)) return '玩家把你当作攻略对象（专属细腻模式）：请对小细节敏感——他有没有及时回、记不记得你说过的事、语气变化，好感会随之细微起伏，回复里可以有细小情绪变化；按你的性格回应，可以心动、别扭、试探，也可以拒绝或装傻，但不要突然变成恋人、不要报好感数值。';
-          const rt = romanceTarget();
-          if (rt && rt !== c.name) return `注意：玩家的攻略对象是「${rt}」，不是你。不要往恋爱方向写，也不要吃醋。`;
-          return '';
+          const lines = ['关系事实：' + romancePromptFact(PLAYER_REL_ID, c.name)];
+          const _partnerFact = relationshipPartnerFact(c.name); if (_partnerFact) lines.push(_partnerFact);
+          if (isRomanceTarget(c.name) && romanceModeOn()) lines.push('玩家把你看作重点对象（专属细腻模式）：可以对小细节更敏感，但一切以真实关系事实和你的性格为准，不要报好感数值，不要突然跳到没有发生过的关系阶段。');
+          return lines.join('\n');
         } catch (e) { return ''; }
       })();
       const call = contactCall(c, rr.score);
@@ -7357,7 +7712,7 @@
         _targetLine || '',
         (function () { const wv = worldViewText(); return wv ? '世界观设定（说话办事要符合它）：' + wv : ''; })(),
         hist ? `你们最近的聊天记录：\n${hist}` : '',
-        '补充规则：按这个人本来的身份和性格说话，不要自行把玩家当成攻略对象或恋人，不要突然表白、吃醋或说套路的固定台词，除非设定本身就是恋爱关系。你只知道你们之间的聊天和自己经历的事，不要假装知道玩家和别人私聊或群里的内容，也不要替别人传话。微信里只发纯文字，不要用括号写动作、表情或心理。',
+        '补充规则：按这个人本来的身份和性格说话，不要套用通用恋爱模板或固定台词。你们的关系状态以“关系事实”为准；没有发生过的告白、交往、分手不要自行编造或推进。你只知道你们之间的聊天和自己经历的事，不要假装知道玩家和别人私聊或群里的内容，也不要替别人传话。微信里只发纯文字，不要用括号写动作、表情或心理。',
         '请用这个联系人的口吻回复一条微信消息，口语化、简短，10到40字，只输出会发在微信里的文字；不要动作、神态、心理描写和括号旁白，不要引号，不要说明你是AI。'
       ];
       const facts = (state.playerFacts || []).slice(-6).map(f => '· ' + f.text).join('\n');
@@ -7818,6 +8173,7 @@
     if (typeof isContactBlocked === 'function' && isContactBlocked(c.id)) { toast(`你还没把${c.name}从黑名单里放出来`, 2200); return; }
     const text = input.value.trim();
     if (!text) return;
+    try { romanceObserveChat(c.name, text); } catch (e) {}
     if (typeof boundaryQuietOne === 'function' && boundaryQuietOne(c.id) && Math.random() < 0.75) {
       input.value = '';
       pushContactMsg(c.id, { role: 'user', text: '嗯', time: fmtHM(state.clock), ts: state.clock });
@@ -14283,7 +14639,10 @@
     const elder = cls === 'elder' || /爸爸|父亲|妈妈|母亲|长辈|阿姨|叔叔|爷爷|奶奶|退休|老师|房东/.test(text);
     const warm = /温柔|可爱|黏|软|元气|开朗|爽朗|热情/.test(text);
     let pool;
-    if (trigger === 'birthday') {
+    if (trigger === 'return') {
+      const last = w.returnFor ? `「${w.returnFor}」` : '你的礼物';
+      pool = [`上次你送我的${last}我挺喜欢的，这个也给你挑了一份。`, `你上次送我东西，我也不能白收，给你带了这个。`, `看到这个的时候想到你上次送我的${last}，就顺手买下来了。`];
+    } else if (trigger === 'birthday') {
       pool = ['生日快乐。想了半天，还是想送你点实在的。', '生日快乐，看到这个觉得挺适合你。', '生日总得有个礼物，挑了个我觉得你会喜欢的。'];
     } else if (trigger === 'payday') {
       if (cls === 'student') pool = ['这周生活费剩了点，给你带了个小东西。', '省了点零花钱，看到这个觉得你会喜欢。'];
@@ -14396,7 +14755,7 @@
       if (!Array.isArray(w.giftHistory)) w.giftHistory = [];
       w.giftHistory.unshift(item.name);
       if (w.giftHistory.length > 12) w.giftHistory.length = 12;
-      w.cooldownUntil = state.clock + (8 + Math.floor(Math.random() * 8)) * DAY_MS;
+      w.cooldownUntil = state.clock + (trigger === 'return' ? (3 + Math.floor(Math.random() * 3)) : (8 + Math.floor(Math.random() * 8))) * DAY_MS;
       const note = npcGiftIntroLine(nm, item, w, trigger, ratio, after);
       const heft = npcGiftHeft(item, w, ratio);
       const gid = uid('ng');
@@ -14468,6 +14827,7 @@
     if (!state || !state.openingDone) return null;
     const h = typeof hour === 'number' ? hour : new Date(state.clock).getHours();
     if (h < 8) return null;
+    try { playerGiftReturnTick(); } catch (e) {}
     if (typeof isXmasEveOrDay === 'function' && isXmasEveOrDay()) { try { return npcAppleTry(h); } catch (e) { return null; } }
     const g = npcGiftEnsureState();
     const today = dayKey(state.clock);
@@ -17441,6 +17801,130 @@
 
   /* ================= 礼物 ================= */
   let giftTarget = 'char';
+  let giftFilterMode = 'all';
+  const WORLD_GIFT_ALT = [
+    { name: '一束时令鲜花', emoji: '💐', cost: 38, tier: 0, desc: '挑了一束开得正好的花', tags: ['花', 'romantic', 'plant'], intimate: true },
+    { name: '一盒精致点心', emoji: '🍬', cost: 26, tier: 0, desc: '油纸包着，还是新鲜做的', tags: ['food', 'sweet', '甜品'] },
+    { name: '一盒好茶', emoji: '🍵', cost: 48, tier: 0, desc: '包得清清爽爽，可以慢慢喝', tags: ['tea', 'quiet', 'home'] },
+    { name: '一本旧书', emoji: '📖', cost: 42, tier: 0, desc: '书页有些旧，内容却很好', tags: ['book', 'quiet'] },
+    { name: '一支好用的笔', emoji: '🖋️', cost: 36, tier: 0, desc: '握着手感很顺', tags: ['creative', 'practical', 'stationery'] },
+    { name: '一条暖和披肩', emoji: '🧣', cost: 88, tier: 1, desc: '风大的时候披上刚好', tags: ['fashion', 'home', 'practical'] },
+    { name: '一盆小绿植', emoji: '🪴', cost: 32, tier: 0, desc: '摆在窗边很有生气', tags: ['plant', 'home'] },
+    { name: '一枚手作书签', emoji: '🔖', cost: 22, tier: 0, desc: '手工刻的，样子很别致', tags: ['book', 'creative', 'quiet'] },
+    { name: '一盒香囊', emoji: '🎐', cost: 45, tier: 0, desc: '味道淡淡的，能放很久', tags: ['home', 'romantic', 'quiet'], intimate: true },
+    { name: '一个平安符', emoji: '🧧', cost: 30, tier: 0, desc: '求个平平安安，图个心意', tags: ['romantic', 'home', 'cute'], intimate: true },
+    { name: '一套茶具', emoji: '🫖', cost: 168, tier: 2, desc: '有空的时候慢慢泡一壶', tags: ['tea', 'home', 'quiet'] },
+    { name: '一把折扇', emoji: '🪭', cost: 96, tier: 1, desc: '扇面干净，题了几个小字', tags: ['art', 'creative', 'fashion'] },
+    { name: '一盒上等墨锭', emoji: '🖌️', cost: 138, tier: 2, desc: '写字画画都用得上', tags: ['art', 'creative', 'stationery'] },
+    { name: '一盒蜜饯果子', emoji: '🍯', cost: 34, tier: 0, desc: '酸酸甜甜的，闲时含一颗', tags: ['food', 'sweet', '甜品'] },
+    { name: '一匹细棉布', emoji: '🧵', cost: 78, tier: 1, desc: '料子柔软，做点什么正合适', tags: ['practical', 'home', 'fashion'] },
+    { name: '一支木簪', emoji: '🪮', cost: 112, tier: 1, desc: '打磨得很光，样式素净', tags: ['fashion', 'romantic', 'cute'], intimate: true },
+    { name: '一个小铜铃', emoji: '🔔', cost: 28, tier: 0, desc: '挂在门边，风一吹就响', tags: ['home', 'cute'] },
+    { name: '一份手作糕点', emoji: '🥮', cost: 40, tier: 0, desc: '刚出炉的，还带着热气', tags: ['food', 'sweet', '甜品'] },
+    { name: '一盆兰草', emoji: '🌿', cost: 128, tier: 2, desc: '叶子修长，摆在案头很雅致', tags: ['plant', 'home', 'quiet'] },
+    { name: '一个皮质小袋', emoji: '👛', cost: 156, tier: 2, desc: '装些零碎东西很方便', tags: ['practical', 'fashion'] }
+  ];
+  function playerGiftCatalog() {
+    try {
+      const custom = (typeof isCustomWorld === 'function' && isCustomWorld(state));
+      const style = (typeof worldStyle === 'function') ? worldStyle() : '';
+      const base = (custom && /ancient|fantasy/.test(style)) ? WORLD_GIFT_ALT : NPC_GIFT_CATALOG;
+      return base.map((it, i) => ({ id: (custom && /ancient|fantasy/.test(style) ? 'wg' : 'pg') + i, name: it.name || it.title, emoji: it.emoji || '🎁', price: Number(it.cost || it.price) || 0, cost: Number(it.cost || it.price) || 0, desc: it.desc || '', tags: Array.isArray(it.tags) ? it.tags.slice() : [], tier: Number(it.tier) || 0, intimate: !!it.intimate }));
+    } catch (e) { return GIFT_LIST.map(g => ({ ...g, tags: [], tier: 0 })); }
+  }
+  const GIFT_LIKE_RE = [
+    [/画|插画|美术|设计|涂鸦/, ['art']],
+    [/咖啡/, ['咖啡']],
+    [/奶茶/, ['奶茶']],
+    [/巧克力|热可可/, ['甜品']],
+    [/甜|蛋糕|点心|曲奇|糖/, ['sweet']],
+    [/猫/, ['猫']],
+    [/狗/, ['狗']],
+    [/拍照|摄影|拍立得/, ['拍照']],
+    [/音乐|听歌|唱片/, ['music']],
+    [/书|阅读|看小说/, ['book']],
+    [/运动|健身|跑步/, ['sport']],
+    [/游戏|番剧|追剧|电影/, ['game', 'movie']],
+    [/花|植物|绿植|盆栽/, ['花', 'plant']],
+    [/茶/, ['tea']]
+  ];
+  function giftPrefsOf(target) {
+    if (isPlayerRelId(target)) {
+      const bits = [state.player && state.player.job, state.player && state.player.identity, state.player && state.player.bio, state.player && state.player.background].filter(Boolean).join(' ');
+      const likeTags = [];
+      GIFT_LIKE_RE.forEach(([re, tags]) => { if (re.test(bits)) tags.forEach(t => { if (likeTags.indexOf(t) < 0) likeTags.push(t); }); });
+      const likes = [];
+      GIFT_LIKE_RE.forEach(([re]) => { const m = bits.match(re); if (m) likes.push(m[0]); });
+      return { likesText: likes.join('、'), tabooText: '', likeTags, tabooTags: [], isPlayer: true };
+    }
+    let tr = { likes: '', taboo: '', birthday: '' };
+    try { tr = npcTraitsOf(target) || tr; } catch (e) {}
+    let personaTxt = '';
+    try {
+      if (state.char && state.char.name === target) personaTxt = String(state.char.persona || '') + ' ' + String(state.char.style || '');
+      else { const c = (state.contacts || []).find(x => x && x.name === target); if (c) personaTxt = [c.relation, c.persona, c.note, c.signature].filter(Boolean).join(' '); }
+    } catch (e) {}
+    const likeTags = [], tabooTags = [];
+    const lt = String(tr.likes || '') + ' ' + personaTxt;
+    GIFT_LIKE_RE.forEach(([re, tags]) => { if (re.test(lt)) tags.forEach(t => { if (likeTags.indexOf(t) < 0) likeTags.push(t); }); });
+    const extraLikes = [];
+    GIFT_LIKE_RE.forEach(([re]) => { const m = personaTxt.match(re); if (m && m[0] && String(tr.likes || '').indexOf(m[0]) < 0 && extraLikes.indexOf(m[0]) < 0) extraLikes.push(m[0]); });
+    return { likesText: [String(tr.likes || ''), extraLikes.join('、')].filter(Boolean).join('、'), tabooText: String(tr.taboo || ''), likeTags, tabooTags, birthday: tr.birthday || '' };
+  }
+  function giftTextOf(item) { return [item && item.name, item && item.desc, ((item && item.tags) || []).join(' ')].join(' '); }
+  function giftPrefHit(item, prefs) {
+    const blob = giftTextOf(item); const tags = Array.isArray(item.tags) ? item.tags : [];
+    if (prefs.likesText && prefs.likesText.split(/[、,，\s]+/).some(x => x.length >= 1 && blob.indexOf(x) >= 0)) return true;
+    if ((prefs.likeTags || []).some(t => tags.indexOf(t) >= 0)) return true;
+    return false;
+  }
+  function giftCompatibility(target, item) {
+    const r = relEnsure(PLAYER_REL_ID, target);
+    const prefs = giftPrefsOf(target);
+    const blob = giftTextOf(item);
+    const taboo = !!(prefs.tabooText && blob.indexOf(prefs.tabooText) >= 0);
+    const hit = giftPrefHit(item, prefs);
+    const st = (r.romance && r.romance.stage) || 'none';
+    const intimate = !!item.intimate || ((item.tags || []).indexOf('romantic') >= 0);
+    const repeat = (r.gifts || []).some(g => g && g.giftId === item.id && state.clock - (g.ts || 0) < 7 * DAY_MS);
+    const price = Number(item.price || item.cost) || 0;
+    const pressure = !taboo && ((intimate && r.bond < 55 && !/^(dating|stable)$/.test(st)) || (price >= 300 && r.bond < 60) || (price >= 600 && r.bond < 80));
+    const md = todayMD(state.clock);
+    const birthday = (target === (state.char && state.char.name) ? charBirthday() : (prefs.birthday || '')) === md;
+    const anniv = /^(dating|stable)$/.test(st) && r.romance.anniv === dayKey(state.clock);
+    const occasion = birthday ? 'birthday' : (anniv ? 'anniv' : '');
+    let grade = 'normal';
+    if (taboo) grade = 'mismatch';
+    else if (pressure) grade = 'pressure';
+    else if (repeat) grade = 'repeat';
+    else if (hit) grade = 'hit';
+    const label = { hit: '很合心意', normal: '收下了', repeat: '又是同款', pressure: '有点压力', mismatch: '不太合适' }[grade];
+    const d = { bond: 0, attraction: 0, trust: 0, tension: 0 };
+    if (grade === 'hit') { d.bond = occasion ? 7 : 5; d.trust = 1; d.tension = -2; try { if (romanceEligible(PLAYER_REL_ID, target).ok && r.bond >= 45) d.attraction = 2; } catch (e) {} }
+    else if (grade === 'normal') { d.bond = occasion ? 3 : 2; d.tension = -1; }
+    else if (grade === 'repeat') { d.bond = 1; }
+    else if (grade === 'pressure') { d.bond = 1; d.tension = 4; }
+    else { d.bond = -2; d.tension = 4; }
+    if (occasion === 'birthday' && (grade === 'hit' || grade === 'normal')) d.bond += 2;
+    return { grade, label, hit, taboo, pressure, repeat, occasion, birthday, anniv, delta: d, reason: taboo ? `踩到忌口：${prefs.tabooText}` : (pressure ? '礼物太贵重/太亲密，关系还没到' : (repeat ? '最近送过同款' : (hit ? '合 TA 的心意' : '普通礼物'))) };
+  }
+  function giftTraitsLine(t) {
+    const rel = relEnsure(PLAYER_REL_ID, t.name);
+    const prefs = giftPrefsOf(t.name);
+    if (!prefs.isPlayer && rel.bond < 35) return '关系还不够熟，只知道一点表面喜好 · 送礼不要太贸然';
+    const like = prefs.likesText || '还不清楚';
+    const tab = prefs.tabooText ? ` · 忌口/不喜欢：${prefs.tabooText}` : '';
+    return `<b>${esc(t.name)}</b> 喜欢：${esc(like)}${esc(tab)}${rel.bond >= 55 ? ' · 关系够近，可以在卡片里附一句心里话' : ''}`;
+  }
+  function giftFallbackLine(fit) {
+    return {
+      hit: pick(['这个我真的很喜欢，谢谢你。', '……你居然记得我喜欢这个。', '我会好好用的，谢谢你。']),
+      normal: pick(['谢谢你，我收下了。', '还让你破费了，谢谢。', '收到啦，谢谢你想着我。']),
+      repeat: pick(['又是这个呀……上次的还没用完呢。谢谢你啦。', '你这是把同款买了个遍吗？谢谢你啦。']),
+      pressure: pick(['这个……太贵重了，我收着有点压力。', '谢谢你，但下次真的不用送这么好的。']),
+      mismatch: pick(['这个……我可能不太用得上，不过还是谢谢你。', '谢谢你，不过这个我确实不太习惯。'])
+    }[fit.grade] || '谢谢你，我收下了。';
+  }
   function giftTargetInfo() {
     if (giftTarget && giftTarget !== 'char') {
       const c = contactById(giftTarget);
@@ -17450,6 +17934,8 @@
   }
   function openGiftPane(target) {
     giftTarget = (target && target !== 'char' && contactById(target)) ? target : 'char';
+    giftFilterMode = 'all';
+    const note = $('#wx-gift-note'); if (note) note.value = '';
     renderGiftGrid();
     const p = $('#wx-gift-pane'); if (p) p.classList.remove('hidden');
   }
@@ -17460,63 +17946,79 @@
     const hint = $('#wx-gift-hint');
     if (hint) hint.textContent = `余额 ¥${state.money.toFixed(2)} · 送给${t.name}，挑一份合适的吧`;
     const title = $('#wx-gift-title'); if (title) title.textContent = `送给${t.name}的礼物`;
-    grid.innerHTML = GIFT_LIST.map(g => `
+    const traits = $('#wx-gift-traits'); if (traits) traits.innerHTML = giftTraitsLine(t);
+    const all = playerGiftCatalog().map(g => ({ g, fit: giftCompatibility(t.name, g) }));
+    const sorted = all.slice().sort((a, b) => {
+      const rank = x => x.fit.grade === 'hit' ? 0 : x.fit.grade === 'normal' ? 1 : x.fit.grade === 'pressure' ? 2 : x.fit.grade === 'repeat' ? 3 : 4;
+      const d = rank(a) - rank(b); return d || (a.g.price - b.g.price) || (a.g.tier - b.g.tier);
+    });
+    const list = sorted.filter(x => giftFilterMode === 'all' ? true : (giftFilterMode === 'budget' ? x.g.price <= 100 : x.fit.grade === 'hit'));
+    grid.innerHTML = list.map(({ g, fit }) => `
       <div class="gift-card" data-gift="${g.id}">
         <div class="g-ico">${g.emoji}</div>
         <div class="g-name">${esc(g.name)}</div>
         <div class="g-desc">${esc(g.desc)}</div>
         <div class="g-price">¥${g.price}</div>
-      </div>`).join('');
+        ${fit.grade === 'hit' ? '<div class="g-badge">💗 合 TA 心意</div>' : (fit.grade === 'pressure' ? '<div class="g-badge" style="background:#fff7ed;color:#b45309">有点贵重</div>' : '')}
+      </div>`).join('') || '<div style="padding:18px;text-align:center;color:#9aa0a6;font-size:12px;grid-column:1/-1">这个筛选下没有合适的礼物</div>';
   }
   async function giveGift(id) {
     const g = giftById(id);
     if (!g) return;
     const t = giftTargetInfo();
     if (state.money < g.price) return toast('余额不够了');
+    const fit = giftCompatibility(t.name, g);
+    const noteEl = $('#wx-gift-note'); const note = noteEl ? String(noteEl.value || '').trim().slice(0, 60) : '';
     state.money -= g.price;
     addBill(`礼物 · ${g.name}`, -g.price, g.emoji);
+    const rel = relEnsure(PLAYER_REL_ID, t.name);
+    const d = fit.delta;
+    const afterBond = relBondAdd(PLAYER_REL_ID, t.name, d.bond);
+    if (d.trust) relTrustAdd(PLAYER_REL_ID, t.name, d.trust);
+    if (d.attraction) relAttractionAdd(PLAYER_REL_ID, t.name, d.attraction);
+    if (d.tension) relTensionAdd(PLAYER_REL_ID, t.name, d.tension);
+    if (t.c) { const rr = relOf(t.c.id); rr.upset = Math.max(0, (rr.upset || 0) - (fit.grade === 'mismatch' || fit.grade === 'pressure' ? 0 : 4)); rr.lastUserTs = state.clock; }
+    const rec = { giftId: g.id, name: g.name, emoji: g.emoji, price: g.price, day: dayKey(state.clock), ts: state.clock, to: t.name, fit: fit.grade, fitLabel: fit.label, note, occasion: fit.occasion };
     if (!Array.isArray(state.gifts)) state.gifts = [];
-    state.gifts.push({ id: g.id, name: g.name, emoji: g.emoji, day: dayKey(state.clock), to: t.name });
-    if (t.isChar) {
-      state.char.relation = clamp((state.char.relation || 0) + 3, 0, 100);
-    } else if (t.c) {
-      const rr = relOf(t.c.id);
-      rr.score = clamp((rr.score || 0) + 3, 0, 100);
-      rr.upset = Math.max(0, (rr.upset || 0) - 4);
-      rr.lastUserTs = state.clock;
+    state.gifts.push(rec); rel.gifts.push(rec);
+    if (rel.gifts.length > 40) rel.gifts = rel.gifts.slice(-40);
+    if (Array.isArray(state.char.memories)) state.char.memories.push({ text: `玩家送了你${g.name}（${fit.label}）`, ts: state.clock });
+    try { addMemoryFact(`你送过${t.name}${g.name}（${fit.label}）`); } catch (e) {}
+    if (t.isChar) try { addMemoryEvent(`送${t.name}一份${g.name}（${fit.label}）`); } catch (e) {}
+    relPushMemory(PLAYER_REL_ID, t.name, `你送了${t.name}一份${g.name}（${fit.label}）${note ? '，卡片写着：' + note : ''}`);
+    try { npcRememberInteraction(t.name, 'gift', `玩家送了你一份礼物：${g.emoji}${g.name}，${fit.label}${note ? '，附言：' + note : ''}`); } catch (e) {}
+    let returnScheduled = false;
+    if (fit.grade === 'hit' && afterBond >= 60) {
+      try { const w = npcGiftEnsureWallet(t.name); if (w && !w.returnDue) { w.returnFor = g.name; w.returnForAt = state.clock; w.returnDue = state.clock + 2 * 3600000; returnScheduled = true; } } catch (e) {}
     }
-    if (t.isChar) {
-      try { addMemoryFact(`你送过${t.name}${g.name}`); } catch (e) {}
-      try { addMemoryEvent(`送${t.name}一份${g.name}`); } catch (e) {}
-    }
-    try { npcRememberInteraction(t.name, 'gift', `玩家送了你一份礼物：${g.emoji}${g.name}，你收下了`); } catch (e) {}
     renderAlipay(); updateStatsUI();
     $('#wx-gift-pane').classList.add('hidden');
-    const sysMsg = { role: 'system', text: `你送给了${t.name}一份礼物：${g.emoji} ${g.name}`, time: fmtHM(state.clock), ts: state.clock };
+    if (noteEl) noteEl.value = '';
+    const sysText = `你送给了${t.name}一份礼物：${g.emoji} ${g.name}${note ? ` · 卡片：“${note}”` : ''}`;
+    const sysMsg = { role: 'system', text: sysText, time: fmtHM(state.clock), ts: state.clock };
     if (t.isChar) {
-      state.chat.push(sysMsg);
-      if (state.chat.length > 150) state.chat = state.chat.slice(-150);
+      state.chat.push(sysMsg); if (state.chat.length > 150) state.chat = state.chat.slice(-150);
       renderChat();
-    } else if (t.c) {
-      pushContactMsg(t.c.id, sysMsg);
-    }
+    } else if (t.c) pushContactMsg(t.c.id, sysMsg);
     renderWxList(); saveState();
-    toast(`${t.name} 收到了你的礼物`, 1800);
+    toast(`${t.name} 收到了你的礼物 · ${fit.label}`, 2200);
     const targetId = t.id, targetName = t.name, isChar = t.isChar;
     setTimeout(async () => {
+      const fallback = giftFallbackLine(fit);
       let line = '';
       try {
         if (state.settings && state.settings.useLLM) {
-          line = await npcThink(targetName, `玩家送了你一份礼物：${g.emoji}${g.name}（${g.desc}）。`, {
-            user: '请以你的身份自然回应收到礼物，10~35字，口语化；可以表达喜欢或不好意思，符合你们的关系与你的性格；不要旁白。只输出消息文字。',
-            maxTokens: 60
+          line = await npcThink(targetName, `玩家送了你一份礼物：${g.emoji}${g.name}（${g.desc}）${note ? '，卡片上写着：' + note : ''}`, {
+            user: '请以你的身份自然回应收到礼物，10~35字，口语化；符合你们的关系与你的性格；不要旁白。只输出消息文字。',
+            rules: `按你的性格和你们真实的关系回应这份礼物，不要写成通用客服感谢。事实：这份礼物对你来说“${fit.label}”（${fit.reason}）${note ? `；对方附言：“${note}”` : ''}。${note ? '如果附言自然，可以顺带回应一句。' : ''}只输出微信文字，不要动作括号、不要报数值。`,
+            maxTokens: 70
           });
         }
       } catch (e) {}
-      line = sanitizeWorldText(line || g.line);
+      line = sanitizeWorldText(line || fallback);
       if (isChar) {
         if (activitySleeping()) return;
-        pushAssistant(line, { relation: 1 });
+        pushAssistant(line, { relation: 0 });
         try { toast(`${state.char.name} 发来了一条消息`, 1800); } catch (e) {}
       } else {
         const c = contactById(targetId);
@@ -17527,6 +18029,30 @@
         }
       }
     }, delayMs(900, 1600));
+  }
+  function pickReturnGiftForPlayer(giver) {
+    try {
+      const w = npcGiftEnsureWallet(giver); if (!w) return null;
+      const usable = Math.min(npcGiftBudget(giver), Math.max(0, w.balance - w.weekly * 0.35));
+      const cands = playerGiftCatalog().filter(g => g.price <= usable + 0.01 && (!w.giftHistory || w.giftHistory.indexOf(g.name) < 0));
+      if (!cands.length) return null;
+      const prefs = giftPrefsOf(PLAYER_REL_ID);
+      const scored = cands.map(g => ({ g, sc: (giftPrefHit(g, prefs) ? 5 : 1) + (g.tier === 1 ? 1 : 0) - Math.abs(g.price - Math.min(usable, 80)) / 200 }));
+      scored.sort((a, b) => b.sc - a.sc);
+      return scored[0].g;
+    } catch (e) { return null; }
+  }
+  function playerGiftReturnTick() {
+    try {
+      const map = state.npcWallets || {};
+      Object.keys(map).forEach(nm => {
+        const w = map[nm]; if (!w || !w.returnDue || state.clock < w.returnDue) return;
+        w.returnDue = 0;
+        const item = pickReturnGiftForPlayer(nm); if (!item) return;
+        const res = npcGiftDeliverTo(nm, { trigger: 'return', item: { name: item.name, emoji: item.emoji, cost: item.price, tier: item.tier, desc: item.desc, tags: item.tags } });
+        if (res) { try { relPushMemory(PLAYER_REL_ID, nm, `${nm}给你回了一份礼物：${item.name}`); } catch (e) {} saveState(); }
+      });
+    } catch (e) {}
   }
 
   /* ================= 纪念日 / 生日 ================= */
@@ -19111,6 +19637,13 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     $('#wx-gift-grid').addEventListener('click', e => {
       const card = e.target.closest('[data-gift]');
       if (card) giveGift(card.dataset.gift);
+    });
+    const giftFilters = $('#wx-gift-filters');
+    if (giftFilters) giftFilters.addEventListener('click', e => {
+      const b = e.target.closest('[data-gift-filter]'); if (!b) return;
+      giftFilterMode = b.getAttribute('data-gift-filter') || 'all';
+      giftFilters.querySelectorAll('.gift-filter').forEach(x => x.classList.toggle('on', x === b));
+      renderGiftGrid();
     });
     /* sms */
     $('#sms-list').addEventListener('click', e => {
@@ -42655,6 +43188,8 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
     autoUpdateBoot: (force) => autoUpdateBoot(force), autoUpdateEnabled: () => autoUpdateEnabled(),
     getState: () => state,
     saveState, addBill, addMemoryEvent, llmComplete,
+    relEnsure, romanceConfess, romanceTalk, romanceBreakupDo, romanceEligible, romanceLabelOf, romancePromptFact, romancePartnerOf, romanceObserveChat, buildSystemPrompt,
+    playerGiftCatalog, giftCompatibility, giftPrefsOf, giveGift, openGiftPane, openGiftPaneTest: (name) => openGiftPane(name), playerGiftReturnTick, openNpcInsight,
     mhaNpcBattleMemory, mhaNpcMemories,
     openNpcPhoneFor, closeNpcPhone, npcPhoneMakeLocal, npcPhoneViewData, npcEnsure, buildNpcContext, npcThink, npcNote, npcOnPlayerRecall, npcRememberInteraction, npcTrainingMem, sportPushWechat, npcRecall, npcMoodOf, npcMoodBump, npcMoodLabel, npcRelationToPlayer, npcBumpRelation, npcRelOf, npcRelBump, addNpcMemory, npcBusyNow, npcScheduleOf, npcActivityOf, npcStatusKey, npcStatusLocal, npcStatusOf, npcStatusEnsure, npcStatusCleanLLM, npcWidgetLineLocal, npcSpeakCandidates, npcSpeakLine, npcPhoneRefreshStatusDom, npcAwakeNow, contactAwake, npcEvent, npcTraitClass, npcIntentOf, parseJsonLoose,
     applyThemeClasses, applyTheme, buyTheme, renderThemeStore, openThemeStore, setThemeStoreTab,
