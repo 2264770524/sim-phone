@@ -3940,7 +3940,7 @@
   function renderWxList() {
     const last = lastOf(state.chat);
     const nameEl = $('#wx-name-label'); if (nameEl) nameEl.textContent = state.char.name;
-    const title = $('#wx-chat-title'); if (title) title.textContent = state.char.name;
+    const title = $('#wx-chat-title'); if (title) { const _rt0 = romanceStageTag(state.char.name); title.textContent = state.char.name + (_rt0 ? ' · ' + _rt0 : ''); }
     const act = getRoutine(state.clock);
     const icon = act.mode === 'sleep' ? '🌙 ' : '🟢 ';
     const st = $('#wx-status');
@@ -4628,9 +4628,9 @@
     const legacy = (other === (state.char && state.char.name)) && charRomanceOn();
     if (st === 'dating' || st === 'stable') {
       const anniv = r.romance.anniv ? `，纪念日是 ${r.romance.anniv}` : '';
-      return `你们已经正式交往${anniv}。你们是恋人，可以自然表达亲近和在乎，但仍然严格按你的性格说话，不要变成通用恋爱脑，不要突然改口或套用别人的恋爱模板。`;
+      return `你们已经正式交往${anniv}。你们是恋人：日常普通聊天里也要自然带着恋人的熟稔和在意（按你的性格，可以嘴硬、别扭、简短或直接，不必每句都谈情说爱，但不要突然疏远或退回普通朋友口吻）；仍然严格按你的性格说话，不要变成通用恋爱脑，不要突然改口或套用别人的恋爱模板。`;
     }
-    if (st === 'ambiguous') return '你们之间有些暧昧，但还没有正式确认关系。你可以在细节里表现出在意、试探或别扭，但不要直接以“男朋友/女朋友/老公/老婆”自居，也不要把话说死；按你的性格推进。';
+    if (st === 'ambiguous') return '你们之间有些暧昧，但还没有正式确认关系。日常聊天里可以自然带一点在意、试探或小别扭（别只像普通朋友，也别每句都撩），但不要直接以“男朋友/女朋友/老公/老婆”自居，也不要把话说死；按你的性格推进。';
     if (st === 'cooling') return '你们正在冷战/闹矛盾，关系有点僵。说话收着一点、别假装什么都没发生；对方认真解释或道歉时，按你的性格慢慢给台阶，不要一下子全原谅。';
     if (st === 'ex') return '你们已经分手，是前任关系。可以残留在意或尴尬，但不要自动复合、不要用恋人的称呼；按你的性格保持距离或试探。';
     if (st === 'crush') return '你心里对对方有一点说不清的好感，但还没有说破或确认关系。可以比朋友多一点在意和试探，但不要直接告白、不要叫恋人，按你的性格自然表现。';
@@ -4669,6 +4669,16 @@
         relTensionAdd(PLAYER_REL_ID, target, -1);
       }
       if (/(滚|别烦|恶心|讨厌你|不想理你)/.test(t)) relTensionAdd(PLAYER_REL_ID, target, 2);
+      try {
+        const _flirty = /(喜欢你|想你了|想你|宝贝|亲爱的|老婆|老公|男朋友|女朋友|对象|心动|好可爱|真好看|想见你|抱抱|喜欢上|在一起|约会|谈恋爱)/.test(t);
+        const _r0 = relEnsure(PLAYER_REL_ID, target);
+        const _dk = dayKey(state.clock);
+        if (!state._warmChat) state._warmChat = {};
+        if (!_flirty && t.trim().length >= 8 && _r0.bond >= 50 && _r0.attraction < 30 && state._warmChat[target] !== _dk && Math.random() < 0.5) {
+          state._warmChat[target] = _dk;
+          relAttractionAdd(PLAYER_REL_ID, target, 1);
+        }
+      } catch (e) {}
     } catch (e) {}
   }
   function romanceTarget() {
@@ -4791,6 +4801,11 @@
   function romancePushUserLine(name, text) {
     try {
       const t = String(text || '').trim(); if (!t || !name) return;
+      const _isCh = name === state.char.name;
+      const _c0 = !_isCh ? (state.contacts || []).find(x => x.name === name) : null;
+      const _arr0 = _isCh ? (state.chat || []) : (((state.contactChats || {})[(_c0 || {}).id] || []));
+      const _last0 = _arr0.slice(-1)[0];
+      if (_last0 && _last0.role === 'user' && String(_last0.text || '').trim() === t && Math.abs(state.clock - (_last0.ts || 0)) < 60000) return;
       const msg = { role: 'user', text: t, time: fmtHM(state.clock), ts: state.clock };
       if (name === state.char.name) {
         if (!Array.isArray(state.chat)) state.chat = [];
@@ -4857,6 +4872,32 @@
       romanceFreeSay(b.getAttribute('data-romance-say'));
     } catch (err) {}
   });
+  function romanceStageTag(name) {
+    try {
+      const r = relEnsure(PLAYER_REL_ID, name);
+      const st = (r.romance && r.romance.stage) || 'none';
+      return ({ crush: '心动', ambiguous: '暧昧', dating: '交往中', stable: '稳定交往', cooling: '冷战', ex: '前任' })[st] || '';
+    } catch (e) { return ''; }
+  }
+  /* 普通微信聊天里自然触发恋爱分支：告白 / 试探 / 道歉哄人 */
+  async function romanceTryChatIntent(name, text) {
+    try {
+      const nm = String(name || '').trim();
+      const t = String(text || '').trim();
+      if (!nm || !t) return false;
+      const r = relEnsure(PLAYER_REL_ID, nm);
+      const stg = (r.romance && r.romance.stage) || 'none';
+      const partner = romancePartnerOf(PLAYER_REL_ID);
+      const elig = romanceEligible(PLAYER_REL_ID, nm);
+      const isConfess = /(喜欢你|爱你|想和你在一起|在一起吧|做我(的)?(男朋友|女朋友|对象|恋人|老婆|老公)|交往吧|谈恋爱|告白|嫁给我|娶你)/.test(t);
+      const isProbe = /(你(是不是)?(也)?喜欢我|你有没有(一点点)?喜欢|我们算(什么|什么关系)|试探)/.test(t);
+      const isApology = /(对不起|抱歉|我错了|别生气|原谅我|和好|哄哄|别冷战|别不理我)/.test(t);
+      if (isConfess && elig.ok && !partner && stg !== 'cooling') { await romanceConfess(nm, 'confess', t); return true; }
+      if (isProbe && elig.ok && !partner) { await romanceConfess(nm, 'probe', t); return true; }
+      if (isApology && (r.tension >= 8 || stg === 'cooling')) { await romanceTalk(nm, t); return true; }
+      return false;
+    } catch (e) { return false; }
+  }
   async function romanceConfess(to, mode, customText) {
     try {
       const nm = String(to || '').trim(); if (!nm) return;
@@ -7843,6 +7884,7 @@
       return;
     }
 
+    try { if (await romanceTryChatIntent(state.char.name, text)) { saveState(); return; } } catch (e) {}
     renderChat(); renderWxList(); updateStatsUI(); saveState();
     chatBusy = true;
     const sendBtn = $('#wx-send'); if (sendBtn) sendBtn.disabled = true;
@@ -7916,17 +7958,35 @@
     renderChat(); renderWxList(); updateStatsUI(); saveState();
     if (crisisResolved) {
       state.crisis = null;
-      setTimeout(() => { pushAssistant('……我刚刚是有点冲动。以后别让我等这么久就好。'); toast(`${state.char.name} 发来了一条消息`, 2200); }, delayMs(1200, 2200));
+      setTimeout(() => { npcAutoLine({ isChar: true, scene: '你们刚刚差点闹到不合适，现在和好了', prompt: '请以你的身份发一句和好后的缓和话（8~25字，口语，必须符合你的性格，不要通用温柔套话）。只输出这句话。', fb: ['……我刚刚是有点冲动。以后别让我等这么久就好。'], toast: false }); toast(`${state.char.name} 发来了一条消息`, 2200); }, delayMs(1200, 2200));
       addMemoryFact('你们曾经闹到差点不合适，后来和好了');
       saveState();
     }
-    /* 偶尔说漏了一句心里话，然后赶紧撤回 */
+    /* 偶尔说漏了一句心里话，然后赶紧撤回（按人设 AI 生成，固定池只兜底默认世界） */
     if (ur.upset < 55 && Math.random() < 0.14) {
-      const _regretPool = (state && state.world) ? ['刚才那句……算了，没什么。', '其实我今天有想到你。', '说起来有点不好意思，我今天好几次想找你说话。'] : CHAR_REGRET;
-      const m = { role: 'assistant', text: pick(_regretPool), time: fmtHM(state.clock), ts: state.clock };
-      state.chat.push(m);
-      renderChat(); renderWxList(); saveState();
-      recallMsg('char', m, state.char.name, delayMs(2400, 4800), pick(CHAR_RECALL_EXCUSE));
+      (async () => {
+        try {
+          const _useAI = !!(state.settings && state.settings.useLLM);
+          const _customW = !!(state && state.world);
+          const _isMha = (function () { try { return !!(mhaVoiceOf(state.char.name) && !mhaSoftAllowed(state.char.name)); } catch (e) { return false; } })();
+          if (!_useAI && (_customW || _isMha)) return;
+          let line = '';
+          if (_useAI) {
+            try { line = await npcThink(state.char.name, '你刚才有一句心里话差点发出去，又有点后悔，想撤回', { user: '请以你的身份写一句有点别扭/说漏嘴的微信（8~25字，口语，必须符合你的性格，不要直白说想你，不要通用甜话）。只输出这句话。', maxTokens: 50 }); } catch (e) {}
+          }
+          if (!line && !_customW && !_isMha) line = pick(CHAR_REGRET);
+          if (!line) return;
+          const m = { role: 'assistant', text: String(line).replace(/^["「]|["」]$/g, '').slice(0, 60), time: fmtHM(state.clock), ts: state.clock };
+          state.chat.push(m);
+          renderChat(); renderWxList(); saveState();
+          let excuse = '';
+          if (_useAI) {
+            try { excuse = await npcThink(state.char.name, '你刚发了一句有点后悔的话，现在撤回并补一句掩饰', { user: '请以你的身份写一句撤回后的掩饰（5~18字，口语，符合你的性格，不要肉麻）。只输出这句话。', maxTokens: 40 }); } catch (e) {}
+          }
+          if (!excuse && !_customW && !_isMha) excuse = pick(CHAR_RECALL_EXCUSE);
+          recallMsg('char', m, state.char.name, delayMs(2400, 4800), String(excuse || '……没什么。').replace(/^["「]|["」]$/g, '').slice(0, 40));
+        } catch (e) {}
+      })();
     }
   }
   function recalcWechatBadge() {
@@ -7969,7 +8029,7 @@
     showWxMain();
     $('#wx-person-pane').classList.remove('hidden');
     $('#wx-person-image-row').classList.add('hidden');
-    $('#wx-person-title').textContent = c.name + (c.relation ? ' · ' + c.relation : '');
+    { const _rt1 = romanceStageTag(c.name); $('#wx-person-title').textContent = c.name + (c.relation ? ' · ' + c.relation : '') + (_rt1 ? ' · ' + _rt1 : ''); }
     if (!state.contactChats[id]) state.contactChats[id] = [];
     if (state.contactUnread) delete state.contactUnread[id];
     recalcWechatBadge();
@@ -8589,6 +8649,7 @@
       r.upset = Math.max(0, r.upset - (soft ? 25 : 10));
       saveState(); return;
     }
+    try { if (await romanceTryChatIntent(c.name, text)) { saveState(); return; } } catch (e) {}
     noteOtherChat(c);
     noteStoryCare(text, c.name);
     let __meetMade = false;
@@ -8636,9 +8697,24 @@
     r.upset = Math.max(0, r.upset - (soft ? 30 : 8));
     /* 长辈不发又撤回；年轻人偶尔会 */
     if (!/妈妈|父亲|爸爸|房东|老板/.test(String(c.relation || '')) && Math.random() < 0.07) {
-      const m = { role: 'assistant', text: pick(['算了，我不说了。', '（其实想问你要不要出来吃饭）', '刚刚想说的话又觉得有点多余。', '没事，你别管我了。']), time: fmtHM(state.clock), ts: state.clock, __cid: c.id };
-      pushContactMsg(c.id, m, { incoming: true });
-      recallMsg('contact', m, c.name, delayMs(2600, 5000), pick(['手滑。', '没什么。', '……当我没说。']));
+      (async () => {
+        try {
+          const _useAI = !!(state.settings && state.settings.useLLM);
+          const _customW = !!(state && state.world);
+          const _isMha = (function () { try { return !!(mhaVoiceOf(c.name) && !mhaSoftAllowed(c.name)); } catch (e) { return false; } })();
+          if (!_useAI && (_customW || _isMha)) return;
+          let line = '';
+          if (_useAI) { try { line = await npcThink(c.name, '你打了一句话又觉得多余，准备撤回', { user: '请以你的身份写一句有点犹豫/说一半的话（6~20字，口语，符合你的性格）。只输出这句话。', maxTokens: 40 }); } catch (e) {} }
+          if (!line && !_customW && !_isMha) line = pick(['算了，我不说了。', '（其实想问你要不要出来吃饭）', '刚刚想说的话又觉得有点多余。', '没事，你别管我了。']);
+          if (!line) return;
+          const m = { role: 'assistant', text: String(line).replace(/^["「]|["」]$/g, '').slice(0, 50), time: fmtHM(state.clock), ts: state.clock };
+          pushContactMsg(c.id, m, { incoming: true });
+          let excuse = '';
+          if (_useAI) { try { excuse = await npcThink(c.name, '你撤回了一条消息，补一句借口', { user: '请以你的身份写一句撤回借口（4~15字，口语，符合你的性格）。只输出这句话。', maxTokens: 30 }); } catch (e) {} }
+          if (!excuse && !_customW && !_isMha) excuse = pick(['手滑。', '没什么。', '……当我没说。']);
+          recallMsg('contact', m, c.name, delayMs(2600, 5000), String(excuse || '没什么。').replace(/^["「]|["」]$/g, '').slice(0, 30));
+        } catch (e) {}
+      })();
     }
     saveState();
   }
@@ -12195,7 +12271,7 @@
     try { checkFestival(); } catch (e) {}
     try { checkFestivalPlus(); } catch (e) {}
     if (interrupted) {
-      pushAssistant(pick(['在忙吗？等你好久了，回我一句呀。', '刚才想找你说话，你好像一直没动静。', '等这么久，是在发呆吗？']));
+      npcAutoLine({ isChar: true, scene: '玩家让你等了很久都没动静', prompt: '请以你的身份发一句有点不耐烦/在意的微信（8~22字，口语，符合你的性格，不要通用撒娇）。只输出这句话。', fb: ['在忙吗？等你好久了，回我一句呀。', '刚才想找你说话，你好像一直没动静。', '等这么久，是在发呆吗？'] });
     }
     try { renderGroupChat(); renderWxList(); } catch (e) {}
     updateClockUI(); updateStatsUI(); renderRoutine(); renderHomeLife(); renderDynamicIsland(); saveState();
