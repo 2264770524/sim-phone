@@ -7271,6 +7271,35 @@
     }
     return { baseUrl: st.baseUrl || 'https://api.deepseek.com', model: st.model || 'deepseek-chat', apiKey: String(st.apiKey || '').trim(), keyOptional: false, label: '官方' };
   }
+  /* 静态托管（GitHub Pages）没有 /api/chat 后端：浏览器直连模型 API（DeepSeek 等支持 CORS） */
+  async function llmDirectFetch(messages, cfg, maxTokens) {
+    const base = String((cfg && cfg.baseUrl) || 'https://api.deepseek.com').trim().replace(/\/+$/, '').replace(/\/chat\/completions$/i, '');
+    const key = String((cfg && cfg.apiKey) || '').trim();
+    if (!key) throw new Error('当前是静态网页版（没有本机后端）：请到「设置 → 模型接入」填写你自己的 API Key 才能使用 AI');
+    const res = await fetch(base + '/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key },
+      body: JSON.stringify({
+        model: String((cfg && cfg.model) || 'deepseek-chat'),
+        messages,
+        temperature: 0.85,
+        max_tokens: Math.max(32, Math.min(1200, Number(maxTokens) || 500)),
+        stream: false
+      })
+    });
+    let raw = ''; try { raw = await res.text(); } catch (e) {}
+    let data = null; try { data = JSON.parse(raw); } catch (e) {}
+    if (!res.ok) {
+      const detail = (data && ((data.error && data.error.message) || data.message)) || raw.slice(0, 160) || ('HTTP ' + res.status);
+      if (res.status === 402) throw new Error('模型接口返回 402：' + detail + '（余额不足，去服务商控制台充值）');
+      if (res.status === 401 || res.status === 403) throw new Error('模型接口返回 ' + res.status + '：' + detail + '（Key 无效或无权访问）');
+      throw new Error('模型接口返回 ' + res.status + '：' + detail);
+    }
+    if (!data) throw new Error('模型返回了无法解析的内容');
+    const ch = data.choices && data.choices[0];
+    const content = ch && ((ch.message && ch.message.content) || ch.text || (ch.delta && ch.delta.content));
+    return String(content || '');
+  }
   async function askLLM(pendingWake, lateMin) {
     if (!state.settings.useLLM) return '';
     const cfg = llmCfg();
@@ -7279,10 +7308,18 @@
     const history = state.chat.filter(m => m.role === 'user' || m.role === 'assistant').map(m => ({ role: m.role === 'user' ? 'user' : 'assistant', content: String(m.text || '').trim() })).filter(x => x.content).slice(-16);
     const headers = { 'Content-Type': 'application/json' };
     if (key) headers['x-api-key'] = key;
-    const res = await fetch('/api/chat', {
-      method: 'POST', headers,
-      body: JSON.stringify({ messages: [{ role: 'system', content: sys }, ...history], model: cfg.model, baseUrl: cfg.baseUrl, keyOptional: cfg.keyOptional, timeoutMs: (cfg.label === '公益站' ? 240000 : 120000) })
-    });
+    let res = null;
+    try {
+      res = await fetch('/api/chat', {
+        method: 'POST', headers,
+        body: JSON.stringify({ messages: [{ role: 'system', content: sys }, ...history], model: cfg.model, baseUrl: cfg.baseUrl, keyOptional: cfg.keyOptional, timeoutMs: (cfg.label === '公益站' ? 240000 : 120000) })
+      });
+    } catch (eNet) { res = null; }
+    if (!res || res.status === 404 || res.status === 405 || res.status === 501) {
+      const _direct = await llmDirectFetch([{ role: 'system', content: sys }, ...history], cfg, 600);
+      const _t1 = stripActions(String(_direct || ''));
+      return (typeof sanitizeWorldText === 'function') ? sanitizeWorldText(_t1) : _t1;
+    }
     if (!res.ok) {
       let msg = 'HTTP ' + res.status;
       try { const data = await res.json(); if (data && data.message) msg = data.message; } catch (e) {}
@@ -7307,10 +7344,25 @@
       timeoutMs: (cfg.label === '公益站' ? 240000 : 120000)
     };
     if (opts && opts.webSearch) _body.webSearch = true;
-    const res = await fetch('/api/chat', {
-      method: 'POST', headers,
-      body: JSON.stringify(_body)
-    });
+    let res = null;
+    try {
+      res = await fetch('/api/chat', {
+        method: 'POST', headers,
+        body: JSON.stringify(_body)
+      });
+    } catch (eNet) { res = null; }
+    if (!res || res.status === 404 || res.status === 405 || res.status === 501) {
+      /* 静态网页版（如 GitHub Pages）没有本机后端 → 浏览器直连模型 API */
+      let _direct = await llmDirectFetch([{ role: 'system', content: system }, { role: 'user', content: user }], cfg, maxTokens);
+      let _t = stripActions(String(_direct || ''));
+      if (!_t && (maxTokens || 500) < 400) {
+        _direct = await llmDirectFetch([{ role: 'system', content: system }, { role: 'user', content: user }], cfg, 900);
+        _t = stripActions(String(_direct || ''));
+      }
+      if (!_t) throw new Error('empty');
+      if (typeof sanitizeWorldText === 'function') _t = sanitizeWorldText(_t);
+      return _t;
+    }
     if (!res.ok) {
       let msg = 'HTTP ' + res.status, _code = '';
       try { const d = await res.json(); if (d && d.message) msg = d.message; _code = (d && d.error) || ''; } catch (e) {}
