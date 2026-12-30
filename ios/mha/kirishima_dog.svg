@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="切岛狗 Red Riot Dog · 切岛锐儿郎">
+<title>切岛狗 Red Riot Dog · 切岛锐儿郎</title>
+<defs>
+<linearGradient id="kiri-red" x1="0" y1="0" x2="0.15" y2="1">
+  <stop offset="0" stop-color="#e75a4b"/><stop offset="0.6" stop-color="#cf3c38"/><stop offset="1" stop-color="#a92b2f"/>
+</linearGradient>
+<linearGradient id="kiri-red-dark" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#c93a37"/><stop offset="1" stop-color="#8e2029"/>
+</linearGradient>
+<linearGradient id="kiri-cream" x1="0" y1="0" x2="0.2" y2="1">
+  <stop offset="0" stop-color="#fff3da"/><stop offset="1" stop-color="#eed0a6"/>
+</linearGradient>
+<linearGradient id="kiri-rock" x1="0" y1="0" x2="0.4" y2="1">
+  <stop offset="0" stop-color="#a8a2ad"/><stop offset="0.55" stop-color="#77717f"/><stop offset="1" stop-color="#4d4855"/>
+</linearGradient>
+<linearGradient id="kiri-rock-warm" x1="0" y1="0" x2="0.5" y2="1">
+  <stop offset="0" stop-color="#b88a89"/><stop offset="1" stop-color="#6d5963"/>
+</linearGradient>
+<radialGradient id="kiri-eye" cx="45%" cy="35%" r="70%">
+  <stop offset="0" stop-color="#ff6b61"/><stop offset="1" stop-color="#b21f2b"/>
+</radialGradient>
+</defs>
+
+<ellipse cx="256" cy="462" rx="162" ry="17" fill="#3a2024" opacity="0.15"/>
+<!-- tail -->
+<path d="M346 396 Q420 386 450 344 L420 350 L442 316 L402 334 L394 300 L362 352 Z" fill="url(#kiri-red-dark)" stroke="#2b2430" stroke-width="8" stroke-linejoin="round"/>
+<path d="M424 346 Q440 352 454 340 M428 362 Q444 366 458 356" fill="none" stroke="#2b2430" stroke-width="5" stroke-linecap="round" opacity="0.65"/>
+<!-- spiky mane behind head -->
+<path d="M256 68 L298 122 L356 78 L348 148 L420 134 L382 196 L440 230 L378 254 L406 322 L342 316 L322 380 L268 334 L218 382 L194 320 L134 340 L152 272 L92 246 L150 206 L114 140 L184 150 L182 78 L238 124 Z" fill="url(#kiri-red-dark)" stroke="#2b2430" stroke-width="8.5" stroke-linejoin="round"/>
+<!-- body -->
+<path d="M256 300 C324 300 368 352 368 410 C368 448 332 462 256 462 C180 462 144 448 144 410 C144 352 188 300 256 300 Z" fill="url(#kiri-red)" stroke="#2b2430" stroke-width="8.5" stroke-linejoin="round"/>
+<!-- cream belly -->
+<path d="M256 342 C302 342 328 384 324 426 C312 448 282 456 256 456 C230 456 200 448 188 426 C184 384 210 342 256 342 Z" fill="url(#kiri-cream)" stroke="#2b2430" stroke-width="8"/>
+<path d="M214 424 Q256 436 298 424" fill="none" stroke="#d8ae7f" stroke-width="5" stroke-linecap="round" opacity="0.8"/>
+<!-- hero collar -->
+<path d="M176 322 Q256 360 336 322" fill="none" stroke="#252a34" stroke-width="22" stroke-linecap="round"/>
+<path d="M176 322 Q256 360 336 322" fill="none" stroke="#d9433f" stroke-width="7" stroke-linecap="round" stroke-dasharray="14 16"/>
+<circle cx="256" cy="376" r="21" fill="#232833" stroke="#2b2430" stroke-width="6"/>
+<circle cx="256" cy="376" r="15" fill="none" stroke="#d9433f" stroke-width="4"/>
+<text x="256" y="386" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-size="26" font-weight="900" fill="#fff4e6" stroke="none">R</text>
+<!-- front paws with hardened rock cuffs -->
+<g stroke="#2b2430" stroke-width="8" stroke-linejoin="round">
+  <path d="M164 412 L190 388 L220 408 L246 396 L252 436 L228 456 L176 452 Z" fill="url(#kiri-rock)"/>
+  <path d="M348 412 L322 388 L292 408 L266 396 L260 436 L284 456 L336 452 Z" fill="url(#kiri-rock)"/>
+</g>
+<path d="M190 390 L190 420 L212 436 M322 390 L322 420 L300 436" fill="none" stroke="#d9d2df" stroke-width="5" stroke-linecap="round" opacity="0.7"/>
+<g stroke="#2b2430" stroke-width="8" stroke-linejoin="round">
+  <ellipse cx="210" cy="448" rx="44" ry="27" fill="url(#kiri-cream)"/>
+  <ellipse cx="302" cy="448" rx="44" ry="27" fill="url(#kiri-cream)"/>
+</g>
+<path d="M188 446 L188 460 M204 448 L204 464 M220 446 L220 460 M282 446 L282 460 M298 448 L298 464 M314 446 L314 460" fill="none" stroke="#2b2430" stroke-width="4.5" stroke-linecap="round"/>
+<!-- ears behind head -->
+<g stroke="#2b2430" stroke-width="8.5" stroke-linejoin="round">
+  <path d="M148 166 L130 76 L214 120 Z" fill="url(#kiri-red)"/>
+  <path d="M364 166 L382 76 L298 120 Z" fill="url(#kiri-red)"/>
+</g>
+<path d="M152 146 L142 98 L190 122 Z" fill="#f6a8a1" stroke="none"/>
+<path d="M360 146 L370 98 L322 122 Z" fill="#f6a8a1" stroke="none"/>
+<!-- head -->
+<ellipse cx="256" cy="224" rx="128" ry="108" fill="url(#kiri-red)" stroke="#2b2430" stroke-width="8.5"/>
+<!-- spiky red fringe -->
+<path d="M176 170 Q202 140 234 158 L246 140 L266 160 L284 138 L306 160 Q330 146 338 176 Q316 166 300 184 L280 162 L262 190 L242 164 L224 188 Q200 168 176 170 Z" fill="url(#kiri-red-dark)" stroke="#2b2430" stroke-width="7" stroke-linejoin="round"/>
+<!-- eyes -->
+<g stroke="#2b2430" stroke-width="7">
+  <ellipse cx="208" cy="222" rx="29" ry="25" fill="#fff8f2"/>
+  <ellipse cx="304" cy="222" rx="29" ry="25" fill="#fff8f2"/>
+</g>
+<circle cx="210" cy="224" r="19" fill="url(#kiri-eye)" stroke="#2b2430" stroke-width="5"/>
+<circle cx="302" cy="224" r="19" fill="url(#kiri-eye)" stroke="#2b2430" stroke-width="5"/>
+<circle cx="210" cy="224" r="8" fill="#351418"/>
+<circle cx="302" cy="224" r="8" fill="#351418"/>
+<circle cx="202" cy="214" r="7" fill="#fff"/>
+<circle cx="294" cy="214" r="7" fill="#fff"/>
+<!-- fiery eyebrows -->
+<path d="M170 190 Q204 178 236 200" fill="none" stroke="#421b20" stroke-width="13" stroke-linecap="round"/>
+<path d="M342 190 Q308 178 276 200" fill="none" stroke="#421b20" stroke-width="13" stroke-linecap="round"/>
+<!-- tiny brow scar -->
+<path d="M212 182 L222 196" fill="none" stroke="#ffd5c0" stroke-width="5" stroke-linecap="round"/>
+<!-- cream muzzle -->
+<path d="M256 250 C306 250 338 274 334 304 C328 336 294 352 256 352 C218 352 184 336 178 304 C174 274 206 250 256 250 Z" fill="url(#kiri-cream)" stroke="#2b2430" stroke-width="8"/>
+<!-- nose -->
+<path d="M238 276 Q256 266 274 276 Q272 292 256 300 Q240 292 238 276 Z" fill="#2b2430" stroke="#2b2430" stroke-width="5" stroke-linejoin="round"/>
+<ellipse cx="250" cy="278" rx="6" ry="3.5" fill="#8d7f8b" stroke="none" opacity="0.85"/>
+<!-- big shark-tooth grin -->
+<path d="M198 308 Q256 348 314 308 Q302 344 256 354 Q210 344 198 308 Z" fill="#6c1c25" stroke="#2b2430" stroke-width="7" stroke-linejoin="round"/>
+<path d="M208 316 Q256 336 304 316 L298 332 L286 323 L276 340 L264 325 L254 342 L242 325 L230 338 L220 322 Z" fill="#fffaf2" stroke="#2b2430" stroke-width="4" stroke-linejoin="round"/>
+<path d="M236 344 L246 332 L256 346 L266 332 L276 344 Q256 352 236 344 Z" fill="#fffaf2" stroke="#2b2430" stroke-width="4" stroke-linejoin="round"/>
+<!-- high cheek blush -->
+<ellipse cx="172" cy="298" rx="16" ry="9" fill="#ff9d8d" opacity="0.45"/>
+<ellipse cx="340" cy="298" rx="16" ry="9" fill="#ff9d8d" opacity="0.45"/>
+<!-- floating rock shards -->
+<g stroke="#2b2430" stroke-width="6" stroke-linejoin="round">
+  <path d="M84 356 L100 330 L122 344 L112 372 L92 374 Z" fill="url(#kiri-rock)"/>
+  <path d="M430 346 L446 326 L462 344 L452 368 L434 366 Z" fill="url(#kiri-rock)"/>
+  <path d="M102 390 L112 378 L122 390 L116 404 L104 404 Z" fill="url(#kiri-rock-warm)"/>
+</g>
+<path d="M74 322 L58 318 M64 346 L48 346 M80 390 L66 398 M422 310 L436 300 M438 390 L452 396" fill="none" stroke="#2b2430" stroke-width="5" stroke-linecap="round" opacity="0.55"/>
+
+</svg>

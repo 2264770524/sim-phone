@@ -44061,19 +44061,52 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
   (function applyChannelFromUrl() {
     try {
       const q = new URLSearchParams(location.search || '');
-      const base = String(q.get('wbase') || q.get('base') || '').trim();
+      const mode = String(q.get('mode') || '').trim().toLowerCase();
+      const wbase = String(q.get('wbase') || '').trim();
+      const base = String(q.get('base') || '').trim();
       const model = String(q.get('wmodel') || q.get('model') || '').trim();
       const key = String(q.get('wkey') || q.get('key') || '').trim();
-      if (!base) return;
+      if (!wbase && !base && !key) return;
       if (!state.settings) state.settings = {};
-      if (!state.settings.welfare || typeof state.settings.welfare !== 'object') state.settings.welfare = { enabled: false, baseUrl: '', model: '', apiKey: '' };
-      state.settings.welfare.enabled = true;
-      state.settings.welfare.baseUrl = base;
-      if (model) state.settings.welfare.model = model;
-      if (key) state.settings.welfare.apiKey = key;
-      state.settings.useLLM = true;
-      saveState();
-      try { toast('已导入模型通道：' + model.replace(/[\u4e00-\u9fa5].*$/, '') + '（可用设置里的「测试连接」验证）', 3200); } catch (e) {}
+      const official = !wbase && (mode === 'official' || mode === 'deepseek' || /deepseek\.com/i.test(base));
+      if (official) {
+        const b = base || 'https://api.deepseek.com';
+        const m = model || 'deepseek-chat';
+        if (state.settings.welfare) state.settings.welfare.enabled = false;
+        state.settings.baseUrl = b;
+        state.settings.model = m;
+        if (key) state.settings.apiKey = key;
+        state.settings.useLLM = true;
+        try {
+          if (!Array.isArray(state.settings.apiProfiles)) state.settings.apiProfiles = [];
+          const id = 'preset_ds_official';
+          const prof = { id, name: 'DeepSeek 官方', mode: 'official', baseUrl: b, model: m, apiKey: String(state.settings.apiKey || ''), savedAt: Date.now() };
+          const ex = state.settings.apiProfiles.find(p2 => p2 && p2.id === id);
+          if (ex) Object.assign(ex, prof); else state.settings.apiProfiles.push(prof);
+          state.settings.activeProfileId = id;
+        } catch (e) {}
+        state.settings.romanceEnabled = true;
+        saveState();
+        try { toast('已填入 DeepSeek API：' + m + '（直接聊天即可）', 3000); } catch (e) {}
+      } else {
+        const b = wbase || base;
+        if (!state.settings.welfare || typeof state.settings.welfare !== 'object') state.settings.welfare = { enabled: false, baseUrl: '', model: '', apiKey: '' };
+        state.settings.welfare.enabled = true;
+        state.settings.welfare.baseUrl = b;
+        if (model) state.settings.welfare.model = model;
+        if (key) state.settings.welfare.apiKey = key;
+        state.settings.useLLM = true;
+        try {
+          if (!Array.isArray(state.settings.apiProfiles)) state.settings.apiProfiles = [];
+          const id = 'preset_welfare_' + String(model || 'relay').replace(/[^\w]/g, '').slice(0, 16);
+          const prof = { id, name: '公益站 · ' + (model || '默认'), mode: 'welfare', baseUrl: b, model: String(model || ''), apiKey: String(key || ''), savedAt: Date.now() };
+          const ex = state.settings.apiProfiles.find(p2 => p2 && p2.id === id);
+          if (ex) Object.assign(ex, prof); else state.settings.apiProfiles.push(prof);
+          state.settings.activeProfileId = id;
+        } catch (e) {}
+        saveState();
+        try { toast('已导入公益站通道：' + model.replace(/[\u4e00-\u9fa5].*$/, ''), 3200); } catch (e) {}
+      }
       try { history.replaceState(null, '', location.pathname); } catch (e) {}
       try { renderLlmSettings && renderLlmSettings(); } catch (e) {}
     } catch (e) {}

@@ -1,0 +1,2323 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="小手机">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#101218">
+<script>if (/iP(hone|od|ad)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) { document.documentElement.classList.add('ios'); window.__isIOS = true; }</script>
+<title>小手机 · 模拟人生</title>
+<link rel="stylesheet" href="app.css?v=mha17">
+<link rel="stylesheet" href="mha.css?v=mha9">
+<link rel="stylesheet" href="ios.css?v=ios1">
+</head>
+<body>
+<!-- ============ SVG ICON SYMBOLS ============ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="g-weibo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb13b"/><stop offset="1" stop-color="#e6162d"/></linearGradient>
+    <linearGradient id="g-alipay" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3d9bff"/><stop offset="1" stop-color="#0b5fe6"/></linearGradient>
+    <linearGradient id="g-life" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c084fc"/><stop offset="1" stop-color="#6d28d9"/></linearGradient>
+    <linearGradient id="g-phone" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4ade80"/><stop offset="1" stop-color="#16a34a"/></linearGradient>
+    <linearGradient id="g-memo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fcd34d"/><stop offset="1" stop-color="#f59e0b"/></linearGradient>
+    <linearGradient id="g-camera" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#64748b"/><stop offset="1" stop-color="#1e293b"/></linearGradient>
+    <linearGradient id="g-sms" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5eead4"/><stop offset="1" stop-color="#0d9488"/></linearGradient>
+    <linearGradient id="g-music" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fda4af"/><stop offset="1" stop-color="#db2777"/></linearGradient>
+  </defs>
+  <!-- app icons -->
+  <symbol id="ic-wechat" viewBox="0 0 64 64">
+    <rect width="64" height="64" rx="15" fill="#07c160"/>
+    <ellipse cx="25" cy="27" rx="15" ry="12.5" fill="#fff"/>
+    <path d="M15 36 L12 41.5 L20.5 38.5 Z" fill="#fff"/>
+    <circle cx="19.5" cy="24.5" r="2.2" fill="#07c160"/><circle cx="30.5" cy="24.5" r="2.2" fill="#07c160"/>
+    <ellipse cx="41" cy="39" rx="12.5" ry="10.5" fill="#fff" fill-opacity=".94"/>
+    <path d="M49 46 L52.5 50 L44.5 48 Z" fill="#fff" fill-opacity=".94"/>
+    <circle cx="36.5" cy="37.5" r="1.8" fill="#07c160"/><circle cx="45.5" cy="37.5" r="1.8" fill="#07c160"/>
+  </symbol>
+  <symbol id="ic-weibo" viewBox="0 0 64 64">
+    <rect width="64" height="64" rx="15" fill="url(#g-weibo)"/>
+    <path d="M8 39 C14 26 29 21 42 27 C49 30 52 35 50 40 C45 47 30 50 18 46 C12 44 8 42 8 39 Z" fill="#fff"/>
+    <circle cx="27" cy="36" r="9.5" fill="#e6162d"/>
+    <circle cx="27" cy="36" r="5.2" fill="#fff"/>
+    <circle cx="25.5" cy="34.5" r="2.2" fill="#e6162d"/>
+    <path d="M42 14 C48 15.5 52.5 19.5 54.5 26" stroke="#fff" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+    <path d="M41 21.5 C45 22.5 47.8 25 49.5 29.5" stroke="#fff" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="ic-xhs" viewBox="0 0 64 64">
+    <rect width="64" height="64" rx="15" fill="#ff2442"/>
+    <text x="32" y="28" text-anchor="middle" font-size="15" font-weight="800" fill="#fff" font-family="PingFang SC,Noto Sans SC,sans-serif">小红</text>
+    <text x="32" y="47" text-anchor="middle" font-size="15" font-weight="800" fill="#fff" font-family="PingFang SC,Noto Sans SC,sans-serif">书</text>
+  </symbol>
+  <symbol id="ic-alipay" viewBox="0 0 64 64">
+    <rect width="64" height="64" rx="15" fill="url(#g-alipay)"/>
+    <text x="32" y="46" text-anchor="middle" font-size="39" font-weight="800" fill="#fff" font-family="PingFang SC,Noto Sans SC,sans-serif">支</text>
+  </symbol>
+  <symbol id="ic-life" viewBox="0 0 64 64">
+    <rect width="64" height="64" rx="15" fill="url(#g-life)"/>
+    <path d="M12 30 L32 13 L52 30 V50 a3 3 0 0 1 -3 3 H15 a3 3 0 0 1 -3 -3 Z" fill="#fff" fill-opacity=".94"/>
+    <path d="M32 45 c-8-5-11-9-11-13 a5.5 5.5 0 0 1 11-1 a5.5 5.5 0 0 1 11 1 c0 4-3 8-11 13z" fill="#a855f7"/>
+  </symbol>
+  <symbol id="ic-jobs" viewBox="0 0 64 64">
+    <defs><linearGradient id="g-jobs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fb923c"/><stop offset="1" stop-color="#ef4444"/></linearGradient></defs>
+    <rect width="64" height="64" rx="15" fill="url(#g-jobs)"/>
+    <path d="M24 21v-3a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v3" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+    <rect x="11" y="22" width="42" height="28" rx="6" fill="#fff" fill-opacity=".95"/>
+    <path d="M11 32h42M27 32v4h10v-4" fill="none" stroke="#ef4444" stroke-width="3" stroke-linejoin="round"/>
+    <circle cx="32" cy="39" r="2.2" fill="#f97316"/>
+  </symbol>
+  <symbol id="ic-bank" viewBox="0 0 64 64">
+    <defs><linearGradient id="g-bank" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2563eb"/><stop offset="1" stop-color="#1e3a8a"/></linearGradient></defs>
+    <rect width="64" height="64" rx="15" fill="url(#g-bank)"/>
+    <rect x="11" y="18" width="42" height="29" rx="6" fill="#fff" fill-opacity=".95"/>
+    <rect x="11" y="25" width="42" height="6" fill="#93c5fd"/>
+    <rect x="16" y="36" width="14" height="4" rx="2" fill="#2563eb" fill-opacity=".7"/>
+    <circle cx="44" cy="38" r="4" fill="#60a5fa"/>
+  </symbol>
+  <symbol id="ic-services" viewBox="0 0 64 64">
+    <rect width="64" height="64" rx="15" fill="url(#g-life)"/>
+    <path d="M18 30 h28 l-3 16 a4 4 0 0 1 -4 3 H25 a4 4 0 0 1 -4 -3 Z" fill="#fff" fill-opacity=".95"/>
+    <path d="M24 30 a8 8 0 0 1 16 0" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/>
+    <circle cx="26" cy="38" r="2.2" fill="#0ea5e9"/><circle cx="34" cy="41" r="2.2" fill="#f97316"/>
+  </symbol>
+  <symbol id="ic-store" viewBox="0 0 64 64">
+    <rect width="64" height="64" rx="15" fill="#2563eb"/>
+    <path d="M18 20 h28 l3 10 a5 5 0 0 1 -5 5 v15 a3 3 0 0 1 -3 3 H23 a3 3 0 0 1 -3 -3 V35 a5 5 0 0 1 -5 -5 Z" fill="#fff" fill-opacity=".95"/>
+    <path d="M24 20 a8 8 0 0 1 16 0" fill="none" stroke="#fff" stroke-width="3.2"/>
+  </symbol>
+  <symbol id="ic-mail" viewBox="0 0 64 64">
+    <rect width="64" height="64" rx="15" fill="#2563eb"/>
+    <rect x="12" y="19" width="40" height="27" rx="5" fill="#fff" fill-opacity=".95"/>
+    <path d="M14 23 L32 36 L50 23" fill="none" stroke="#2563eb" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="ic-read" viewBox="0 0 64 64">
+    <rect width="64" height="64" rx="15" fill="#4f46e5"/>
+    <path d="M12 18 c7-3 14-2 20 2 v27 c-6-4-13-5-20-2z" fill="#fff" fill-opacity=".95"/>
+    <path d="M52 18 c-7-3-14-2-20 2 v27 c6-4 13-5 20-2z" fill="#fff" fill-opacity=".8"/>
+    <path d="M32 20 v27" stroke="#4f46e5" stroke-width="2.4"/>
+  </symbol>
+  <symbol id="ic-noise" viewBox="0 0 64 64">
+    <rect width="64" height="64" rx="15" fill="#0d9488"/>
+    <path d="M19 37 a9 9 0 0 1 2-17.8 A12 12 0 0 1 43 22.5 a8 8 0 0 1 2 14.5z" fill="#fff" fill-opacity=".95"/>
+    <g stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M22 45 l-2 6"/><path d="M32 45 l-2 6"/><path d="M42 45 l-2 6"/></g>
+  </symbol>
+  <symbol id="ic-steps" viewBox="0 0 64 64">
+    <rect width="64" height="64" rx="15" fill="#16a34a"/>
+    <ellipse cx="23" cy="38" rx="7" ry="11" fill="#fff" fill-opacity=".95" transform="rotate(-12 23 38)"/>
+    <ellipse cx="27" cy="19" rx="5" ry="4" fill="#fff" fill-opacity=".8"/>
+    <ellipse cx="43" cy="27" rx="7" ry="11" fill="#fff" fill-opacity=".95" transform="rotate(10 43 27)"/>
+    <ellipse cx="46" cy="46" rx="5" ry="4" fill="#fff" fill-opacity=".8"/>
+  </symbol>
+  <symbol id="ic-recorder" viewBox="0 0 64 64">
+    <rect width="64" height="64" rx="15" fill="#dc2626"/>
+    <rect x="24" y="13" width="16" height="27" rx="8" fill="#fff" fill-opacity=".95"/>
+    <path d="M18 31 a14 14 0 0 0 28 0" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/>
+    <path d="M32 45 v8 M25 53 h14" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="ic-files" viewBox="0 0 64 64">
+    <rect width="64" height="64" rx="15" fill="#f59e0b"/>
+    <path d="M11 20 a5 5 0 0 1 5-5 h10 l5 5 h17 a5 5 0 0 1 5 5 v19 a5 5 0 0 1-5 5 H16 a5 5 0 0 1-5-5z" fill="#fff" fill-opacity=".95"/>
+    <path d="M20 32 h24 M20 39 h17" stroke="#f59e0b" stroke-width="3" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="ic-browser" viewBox="0 0 64 64">
+    <defs><linearGradient id="brg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#2563eb"/></linearGradient></defs>
+    <rect width="64" height="64" rx="15" fill="url(#brg)"/>
+    <circle cx="32" cy="32" r="17" fill="none" stroke="#fff" stroke-width="2.6"/>
+    <ellipse cx="32" cy="32" rx="8" ry="17" fill="none" stroke="#fff" stroke-width="2.2" opacity=".85"/>
+    <path d="M15 32h34M18.5 23h27M18.5 41h27" stroke="#fff" stroke-width="2" opacity=".85"/>
+  </symbol>
+  <symbol id="ic-calc" viewBox="0 0 64 64">
+    <rect width="64" height="64" rx="15" fill="#f59e0b"/>
+    <rect x="13" y="12" width="38" height="12" rx="3" fill="#fff" fill-opacity=".92"/>
+    <g fill="#fff" fill-opacity=".92"><rect x="13" y="29" width="9" height="8" rx="2"/><rect x="27.5" y="29" width="9" height="8" rx="2"/><rect x="42" y="29" width="9" height="8" rx="2"/><rect x="13" y="42" width="9" height="8" rx="2"/><rect x="27.5" y="42" width="9" height="8" rx="2"/><rect x="42" y="42" width="9" height="8" rx="2"/></g>
+  </symbol>
+  <symbol id="ic-podcast" viewBox="0 0 64 64">
+    <rect width="64" height="64" rx="15" fill="#f97316"/>
+    <circle cx="32" cy="32" r="12" fill="#fff" fill-opacity=".95"/>
+    <path d="M32 26 a4 4 0 0 1 4 4 v5 a4 4 0 0 1 -8 0 v-5 a4 4 0 0 1 4 -4z" fill="#f97316"/>
+    <path d="M24 35 a8 8 0 0 0 16 0 M32 43 v6" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="ic-settings" viewBox="0 0 64 64">
+    <rect width="64" height="64" rx="15" fill="#707784"/>
+    <text x="32" y="45" text-anchor="middle" font-size="36" fill="#fff">⚙</text>
+  </symbol>
+  <symbol id="ic-mha" viewBox="0 0 64 64">
+    <defs><linearGradient id="g-mha" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f766e"/><stop offset="1" stop-color="#1d4ed8"/></linearGradient></defs>
+    <rect width="64" height="64" rx="15" fill="url(#g-mha)"/>
+    <path d="M23 25 L25 12 L30 20 L34 10 L37 20 L42 13 L42 26 Z" fill="#fbbf24"/>
+    <circle cx="32" cy="38" r="17" fill="#f8fafc"/>
+    <path d="M15 36.5 a17 17 0 0 1 34 0 Z" fill="#1f9d55"/>
+    <rect x="14.5" y="35" width="35" height="4.2" fill="#0f172a"/>
+    <circle cx="32" cy="37" r="5.6" fill="#f8fafc" stroke="#0f172a" stroke-width="2.6"/>
+    <circle cx="32" cy="37" r="2.1" fill="#f97316"/>
+    <path d="M20 25.5 q5 -3 9 0" stroke="#0f172a" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    <path d="M35 25.5 q5 -3 9 0" stroke="#0f172a" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="ic-theme" viewBox="0 0 64 64">
+    <defs><linearGradient id="thg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6366f1"/><stop offset=".55" stop-color="#a855f7"/><stop offset="1" stop-color="#ec4899"/></linearGradient></defs>
+    <rect width="64" height="64" rx="15" fill="url(#thg)"/>
+    <circle cx="32" cy="32" r="16" fill="#fff" fill-opacity=".94"/>
+    <circle cx="25" cy="27" r="3.4" fill="#6366f1"/><circle cx="38" cy="25" r="3.4" fill="#ec4899"/><circle cx="40" cy="37" r="3.4" fill="#f59e0b"/><circle cx="27" cy="39" r="3.4" fill="#14b8a6"/>
+    <circle cx="32" cy="32" r="3.2" fill="#111827"/>
+  </symbol>
+  <symbol id="ic-weather" viewBox="0 0 64 64">
+    <rect width="64" height="64" rx="15" fill="#1e88e5"/>
+    <circle cx="25" cy="24" r="10" fill="#ffd54f"/>
+    <path d="M18 46 a10 10 0 0 1 1-19.8 a13 13 0 0 1 24.5 3.3 a9 9 0 0 1 1.5 16.5 Z" fill="#fff"/>
+    <path d="M22 29 a9 9 0 0 1 9-7" stroke="#b3e5fc" stroke-width="2" fill="none" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="ic-gallery" viewBox="0 0 64 64">
+    <rect width="64" height="64" rx="15" fill="#fff"/>
+    <circle cx="32" cy="32" r="5" fill="#ffb300"/>
+    <path d="M32 10 c8 4 10 10 4 15 c6-3 12-1 14 7 c-7 4-13 3-17-4 c2 7-1 13-9 15 c-4-7-3-13 4-17 c-7 2-13 1-15-7 c7-4 13-3 17 4 c-2-7 1-13 2-13z" fill="#ff2442"/>
+    <path d="M32 54 c-8-4-10-10-4-15 c-6 3-12 1-14-7 c7-4 13-3 17 4 c-2-7 1-13 9-15 c4 7 3 13-4 17 c7-2 13-1 15 7 c-7 4-13 3-17-4 c2 7-1 13-2 13z" fill="#1677ff"/>
+    <circle cx="32" cy="32" r="5" fill="#fff" fill-opacity=".85"/>
+  </symbol>
+  <symbol id="ic-phone" viewBox="0 0 64 64">
+    <rect width="64" height="64" rx="15" fill="url(#g-phone)"/>
+    <path d="M21 13 c2.5 0 4.6 1.7 5.2 4.1 l1.2 4.6 c.5 1.9-.2 3.9-1.7 5.1 l-2.4 1.9 c2.3 4.9 6.2 8.8 11.1 11.1 l1.9-2.4 c1.2-1.5 3.2-2.2 5.1-1.7 l4.6 1.2 c2.4.6 4.1 2.7 4.1 5.2 v3.2 c0 2.9-2.4 5.2-5.3 5.1 C25.4 49.5 14.5 38.6 12.8 18.3 12.7 15.4 15 13 17.9 13z" fill="#fff"/>
+  </symbol>
+  <symbol id="ic-memo" viewBox="0 0 64 64">
+    <rect width="64" height="64" rx="15" fill="url(#g-memo)"/>
+    <rect x="14" y="10" width="36" height="44" rx="5" fill="#fff"/>
+    <rect x="14" y="10" width="36" height="9" rx="5" fill="#fde68a"/>
+    <path d="M21 27 h22 M21 34 h22 M21 41 h14" stroke="#f59e0b" stroke-width="2.6" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="ic-clock" viewBox="0 0 64 64">
+    <rect width="64" height="64" rx="15" fill="#111827"/>
+    <circle cx="32" cy="32" r="21" fill="#fff"/>
+    <circle cx="32" cy="32" r="18" fill="#f9fafb"/>
+    <path d="M32 18 V32 L42 38" stroke="#111827" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M32 14 v3 M50 32 h-3 M32 50 v-3 M14 32 h3" stroke="#9ca3af" stroke-width="2" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="ic-douyin" viewBox="0 0 64 64">
+    <rect width="64" height="64" rx="15" fill="#0b0b12"/>
+    <path d="M36 12 v27 a9 9 0 1 1-7-8.8" stroke="#25f4ee" stroke-width="5" fill="none" stroke-linecap="round" transform="translate(-2,1)"/>
+    <path d="M36 12 v27 a9 9 0 1 1-7-8.8" stroke="#fe2c55" stroke-width="5" fill="none" stroke-linecap="round" transform="translate(2,-1)"/>
+    <path d="M36 12 v27 a9 9 0 1 1-7-8.8" stroke="#ffffff" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="ic-camera" viewBox="0 0 64 64">
+    <rect width="64" height="64" rx="15" fill="url(#g-camera)"/>
+    <path d="M10 22 a4 4 0 0 1 4-4 h7 l3-5 h16 l3 5 h7 a4 4 0 0 1 4 4 v24 a4 4 0 0 1-4 4 H14 a4 4 0 0 1-4-4z" fill="#fff"/>
+    <circle cx="32" cy="34" r="11" fill="#1f2937"/>
+    <circle cx="32" cy="34" r="7" fill="#60a5fa"/>
+    <circle cx="29" cy="31" r="2.5" fill="#fff" fill-opacity=".8"/>
+    <circle cx="48" cy="24" r="2" fill="#ffd166"/>
+  </symbol>
+  <!-- tab icons -->
+  <symbol id="ic-sms" viewBox="0 0 64 64">
+    <rect width="64" height="64" rx="15" fill="url(#g-sms)"/>
+    <path d="M14 21.5A5.5 5.5 0 0 1 19.5 16h25A5.5 5.5 0 0 1 50 21.5v16A5.5 5.5 0 0 1 44.5 43H29l-9.5 7.5V43A5.5 5.5 0 0 1 14 37.5z" fill="#fff"/>
+    <g fill="#0d9488">
+      <rect x="22" y="25" width="20" height="3.6" rx="1.8"/>
+      <rect x="22" y="32" width="13" height="3.6" rx="1.8"/>
+    </g>
+  </symbol>
+  <symbol id="ic-music" viewBox="0 0 64 64">
+    <rect width="64" height="64" rx="15" fill="url(#g-music)"/>
+    <path d="M26 42V23l15-4v19" stroke="#fff" stroke-width="3.6" fill="none" stroke-linecap="round"/>
+    <circle cx="21.5" cy="42" r="5.4" fill="#fff"/>
+    <circle cx="36.5" cy="38" r="5.4" fill="#fff"/>
+  </symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/></symbol>
+  <symbol id="i-msg" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.2A8 8 0 1 1 21 12z"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></symbol>
+  <symbol id="i-contacts" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-5.5 6.5-5.5s6.5 2 6.5 5.5"/><circle cx="17.5" cy="10" r="2.6"/><path d="M17 15c2.8.2 4.5 1.8 4.5 4.2"/></symbol>
+  <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></symbol>
+  <symbol id="i-bag" viewBox="0 0 24 24"><path d="M5 8h14l1 12H4z"/><path d="M8.5 8a3.5 3.5 0 0 1 7 0"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V11"/><path d="M10 20V5"/><path d="M16 20v-7"/><path d="M21 20H3"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></symbol>
+  <symbol id="i-discover" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m10 8.5 6 3.5-6 3.5z"/></symbol>
+  <symbol id="i-scan" viewBox="0 0 24 24"><path d="M4 9V5a1 1 0 0 1 1-1h4"/><path d="M15 4h4a1 1 0 0 1 1 1v4"/><path d="M20 15v4a1 1 0 0 1-1 1h-4"/><path d="M9 20H5a1 1 0 0 1-1-1v-4"/><path d="M4 12h16"/></symbol>
+  <symbol id="i-card" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></symbol>
+  <symbol id="i-transfer" viewBox="0 0 24 24"><path d="M4 8h15"/><path d="m15 4 4 4-4 4"/><path d="M20 16H5"/><path d="m9 12-4 4 4 4"/></symbol>
+</svg>
+
+<div id="phone">
+<button id="fullscreen-btn" title="全屏">⛶</button>
+  <div id="xmas-snow"></div>
+  <div id="mood-overlay"></div>
+  <div id="boot-screen"><div class="boot-logo">小手机</div><div class="boot-sub">SimOS 1.0</div><div class="boot-bar"><i></i></div></div>
+  <div id="statusbar">
+    <span id="sb-time">08:00</span>
+    <div class="sb-right">
+      <div class="signal"><i></i><i></i><i></i><i></i></div>
+      <span id="sb-net" style="font-size:12px;font-weight:600;">5G</span>
+      <svg id="sb-wifi" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M2 8.5a15 15 0 0 1 20 0"/><path d="M5.5 12a10 10 0 0 1 13 0"/><path d="M9 15.5a5 5 0 0 1 6 0"/><circle cx="12" cy="19.2" r="1.1" fill="currentColor" stroke="none"/></svg>
+      <span id="sb-air" style="display:none;font-size:12px">✈</span>
+      <span id="sb-dnd" style="display:none;font-size:12px">🌙</span>
+      <span id="sb-charge" style="display:none">⚡</span>
+      <div class="battery"><i id="battery-fill"></i></div>
+      <span id="sb-bat-num">78%</span>
+    </div>
+  <button id="power-btn" title="按一下锁屏" aria-label="锁屏"></button>
+  <button id="vol-down-btn" class="side-vol" style="top:212px" title="音量 −" aria-label="音量减"></button>
+  <button id="vol-up-btn" class="side-vol" style="top:166px" title="音量 +" aria-label="音量加"></button>
+  </div>
+  <div id="dynamic-island" aria-live="polite"></div>
+
+  <!-- ============ HOME ============ -->
+  <main id="home">
+    <button id="home-done" class="hidden">完成</button>
+    <div class="home-pages" id="home-pages">
+      <section class="home-page" id="home-page-1">
+        <section class="widget">
+          <div class="w-top">
+            <div>
+              <div class="w-date" id="widget-date">12月22日 周一</div>
+              <div class="w-time" id="widget-time">08:00</div>
+            </div>
+            <div class="w-money">
+              <div class="num" id="widget-money">¥5280.50</div>
+              <div class="lbl">支付宝余额</div>
+            </div>
+          </div>
+          <div class="w-char" id="widget-char">🟢 小柚正在画画</div>
+          <div class="stat-row"><span class="stat-label">⚡ 精力</span><div class="bar"><i id="bar-energy"></i></div></div>
+          <div class="stat-row"><span class="stat-label">😊 心情</span><div class="bar"><i id="bar-mood"></i></div></div>
+          <div class="stat-row"><span class="stat-label">🍚 饱腹</span><div class="bar"><i id="bar-hunger"></i></div></div>
+        </section>
+        <div id="home-now" class="hidden" role="button" tabindex="0"></div>
+        <button id="home-search-pill">🔍 搜索手机</button>
+        <div class="app-grid" id="home-app-grid"></div>
+      </section>
+      <section class="home-page" id="home-page-2"></section>
+    </div>
+    <div class="page-dots" id="home-dots"><span class="on" data-hpage="0"></span><span data-hpage="1"></span></div>
+    <div class="dock">
+      <button class="app-icon" data-open="wechat"><span class="badge hidden" data-badge="wechat"></span><span class="ico"><svg><use href="#ic-wechat"/></svg></span><span class="name">微信</span></button>
+      <button class="app-icon" data-open="weibo"><span class="badge hidden" data-badge="weibo"></span><span class="ico"><svg><use href="#ic-weibo"/></svg></span><span class="name">微博</span></button>
+      <button class="app-icon" data-open="xhs"><span class="badge hidden" data-badge="xhs"></span><span class="ico"><svg><use href="#ic-xhs"/></svg></span><span class="name">小红书</span></button>
+      <button class="app-icon" data-open="alipay"><span class="ico"><svg><use href="#ic-alipay"/></svg></span><span class="name">支付宝</span></button>
+    </div>
+  </main>
+
+  <!-- ============ WECHAT ============ -->
+  <section class="app" id="app-wechat">
+    <div id="wx-main" style="position:absolute;inset:0;display:flex;flex-direction:column">
+      <div class="app-header">
+        <button class="hbtn" data-close>←</button>
+        <div class="title" id="wx-header-title">微信</div>
+        <button class="hbtn" id="wx-plus">＋</button>
+        <div id="wx-plus-menu" class="chat-menu hidden" style="top:84px;right:12px;min-width:130px">
+          <button id="wx-menu-addfriend">👤 添加朋友</button>
+          <button id="wx-menu-newgroup">👥 发起群聊</button>
+        </div>
+      </div>
+      <div class="app-body" id="wx-body">
+        <!-- 微信 -->
+        <div class="wx-page" data-wxpage="wechat">
+          <div class="search-pill" style="padding:0;background:none"><input id="wx-chat-search" class="wb-search-input" type="search" placeholder="🔍 搜索聊天"></div>
+          <div class="list-card" id="wx-chat-list"></div>
+        </div>
+        <!-- 通讯录 -->
+        <div class="wx-page hidden" data-wxpage="contacts">
+          <div class="search-pill" style="padding:0;background:none"><input id="wx-contact-search" class="wb-search-input" type="search" placeholder="🔍 搜索联系人"></div>
+          <div id="wx-contacts-list"></div>
+        </div>
+        <!-- 发现 -->
+        <div class="wx-page hidden" data-wxpage="discover">
+          <div class="list-card">
+            <div class="list-row" id="wx-open-moments"><div class="ri" style="background:#fde8e8">🖼️</div><div class="rt">朋友圈</div><span class="rs" id="wx-moments-dot">·</span><span class="arrow">›</span></div>
+          </div>
+          <div class="list-card">
+            <div class="list-row" data-wx-toast="视频号：当前没有新内容"><div class="ri" style="background:#e0f2fe">▶️</div><div class="rt">视频号</div><span class="arrow">›</span></div>
+            <div class="list-row" data-wx-toast="直播：主播暂时不在线"><div class="ri" style="background:#fce7f3">📺</div><div class="rt">直播</div><span class="arrow">›</span></div>
+            <div class="list-row" data-wx-scan="1"><div class="ri" style="background:#ede9fe">📷</div><div class="rt">扫一扫</div><span class="arrow">›</span></div>
+            <div class="list-row" data-wx-toast="摇一摇：暂无附近的人"><div class="ri" style="background:#dcfce7">📳</div><div class="rt">摇一摇</div><span class="arrow">›</span></div>
+          </div>
+          <div class="list-card">
+            <div class="list-row" data-wx-toast="搜一搜：搜索服务暂未接入"><div class="ri" style="background:#fff7ed">🔎</div><div class="rt">搜一搜</div><span class="arrow">›</span></div>
+            <div class="list-row" data-wx-toast="看一看：今日暂无推荐"><div class="ri" style="background:#f0fdf4">📰</div><div class="rt">看一看</div><span class="arrow">›</span></div>
+            <div class="list-row" data-wx-toast="小程序：附近的小程序列表为空"><div class="ri" style="background:#f5f3ff">🧩</div><div class="rt">小程序</div><span class="arrow">›</span></div>
+          </div>
+        </div>
+        <!-- 我 -->
+        <div class="wx-page hidden" data-wxpage="me">
+          <div class="list-card" style="padding:18px 16px;display:flex;align-items:center;gap:14px">
+            <div class="avatar" style="width:58px;height:58px;border-radius:12px;background:linear-gradient(135deg,#6366f1,#8b5cf6);font-size:24px" id="wx-me-avatar">我</div>
+            <div style="flex:1"><div style="font-size:18px;font-weight:700" id="wx-me-name">我</div><div style="font-size:12px;color:#9aa0a6;margin-top:4px" id="wx-me-identity">微信号：wx_sim_2026</div></div>
+            <span style="font-size:18px;color:#c4c8cf">📱</span>
+          </div>
+          <div class="list-card">
+            <div class="list-row" id="wx-open-wallet"><div class="ri" style="background:#e0f2fe">💰</div><div class="rt">服务</div><span class="arrow">›</span></div>
+          </div>
+          <div class="list-card">
+            <div class="list-row" data-wx-toast="收藏：还没有收藏内容"><div class="ri" style="background:#fef3c7">⭐</div><div class="rt">收藏</div><span class="arrow">›</span></div>
+            <div class="list-row" id="wx-me-moments"><div class="ri" style="background:#ede9fe">🖼️</div><div class="rt">朋友圈</div><span class="arrow">›</span></div>
+            <div class="list-row" data-wx-toast="卡包：暂无可用卡券"><div class="ri" style="background:#dcfce7">🎫</div><div class="rt">卡包</div><span class="arrow">›</span></div>
+            <div class="list-row" data-wx-toast="表情：表情商店暂未开放"><div class="ri" style="background:#fce7f3">😄</div><div class="rt">表情</div><span class="arrow">›</span></div>
+          </div>
+          <div class="list-card">
+            <div class="list-row" id="wx-open-settings"><div class="ri" style="background:#e5e7eb">⚙️</div><div class="rt">设置</div><span class="arrow">›</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="tabbar">
+        <button class="active" data-wxtab="wechat"><svg class="ticon"><use href="#i-msg"/></svg><span>微信</span></button>
+        <button data-wxtab="contacts"><svg class="ticon"><use href="#i-contacts"/></svg><span>通讯录</span></button>
+        <button data-wxtab="discover"><svg class="ticon"><use href="#i-compass"/></svg><span>发现</span></button>
+        <button data-wxtab="me"><svg class="ticon"><use href="#i-user"/></svg><span>我</span></button>
+      </div>
+    </div>
+
+    <div id="wx-chat-pane" class="app-sub hidden">
+      <div class="app-header">
+        <button class="hbtn" id="wx-back-list">←</button>
+        <div class="title" id="wx-chat-title">小柚</div>
+        <button class="hbtn" id="wx-char-info" style="font-size:13px">💗</button>
+        <button class="hbtn" id="wx-chat-more">···</button>
+      </div>
+      <div class="wx-status-bar" id="wx-char-status">🟢 小柚正在画画</div>
+      <div id="wx-char-boundary"></div>
+      <div id="wx-chat-menu" class="chat-menu hidden">
+        <button id="wx-nudge">👋 拍一拍</button>
+        <button id="wx-menu-meet">📅 约见面</button>
+        <button id="wx-menu-gift">🎁 送她一件礼物</button>
+        <button id="wx-clear-chat">🗑 清空聊天记录</button>
+      </div>
+      <div class="wx-messages" id="wx-messages"></div>
+      <div class="img-picker hidden" id="wx-image-row" style="padding:8px 10px;background:#f7f7f7;border-top:1px solid #e8e8e8"></div>
+      <div class="wx-emoji-row hidden" id="wx-emoji-row">
+        <button>😊</button><button>😂</button><button>🥰</button><button>😭</button><button>👍</button><button>❤️</button><button>🌙</button><button>🍜</button><button>🤔</button><button>😴</button><button>🤗</button><button>😅</button><button>🥲</button><button>😳</button><button>🙄</button><button>😡</button><button>🎉</button><button>✨</button><button>🌸</button><button>🐱</button><button>☕</button><button>🌈</button><button>💤</button><button>👀</button><button>🙏</button><button>💪</button><button>🫠</button><button>🤭</button><button>抱抱</button><button>摸摸头</button><button>晚安</button><button>在吗</button><button>哈哈哈哈</button><button>辛苦了</button>
+      </div>
+      <div id="wx-paste-chip" class="paste-chip hidden"></div>
+      <div class="ime-bar" id="wx-ime-bar"></div>
+      <div class="wx-more-panel hidden" id="wx-more-panel">
+        <button class="wx-more-item" id="wx-image-btn"><span>🖼️</span>图片</button>
+        <button class="wx-more-item" id="wx-video-btn"><span>📹</span>视频通话</button>
+        <button class="wx-more-item" id="wx-redpacket-btn"><span>🧧</span>红包</button>
+      </div>
+      <div class="quote-chip hidden" id="wx-quote-chip"><span id="wx-quote-text"></span><button type="button" id="wx-quote-clear">✕</button></div>
+      <div class="wx-inputbar">
+        <button class="wx-tool-btn" id="wx-voice-btn">🎤</button>
+        <input id="wx-input" type="text" maxlength="300" placeholder="发消息..." autocomplete="off">
+        <button class="wx-tool-btn" id="wx-emoji-btn">😊</button>
+        <button class="wx-tool-btn" id="wx-more-btn">⊕</button>
+        <button id="wx-send">发送</button>
+      </div>
+    </div>
+
+    <div id="wx-moments-pane" class="app-sub hidden">
+      <div class="app-header">
+        <button class="hbtn" id="wx-moments-back">←</button>
+        <div class="title">朋友圈</div>
+        <button class="hbtn" id="wx-moments-album-btn" style="font-size:12px;width:42px;background:rgba(0,0,0,.06)">相册</button>
+        <button class="hbtn" id="wx-moments-post">📷</button>
+      </div>
+      <div class="app-body" style="padding:0;background:#fff">
+        <div class="moments-cover"><div class="moments-me"><span>我</span><div class="avatar" style="background:linear-gradient(135deg,#6366f1,#8b5cf6)">我</div></div></div>
+        <div id="moments-feed" style="padding-top:30px"></div>
+      </div>
+      <div class="moment-comment-bar hidden" id="moment-comment-bar">
+        <input id="moment-comment-input" type="text" maxlength="120" placeholder="写评论…" autocomplete="off">
+        <button id="moment-comment-send">发送</button>
+      </div>
+    </div>
+
+    <div id="wx-moments-compose" class="app-sub hidden">
+      <div class="app-header" style="background:#ededed;color:#111;min-height:88px;padding-top:46px">
+        <button class="hbtn" id="moment-back" style="background:rgba(0,0,0,.06)">←</button>
+        <div class="title">发表朋友圈</div>
+        <button class="hbtn" id="moment-publish" style="background:#07c160;color:#fff;font-size:13px;width:48px;border-radius:16px">发表</button>
+      </div>
+      <div class="app-body" style="background:#fff">
+        <div id="moment-life-strip" class="life-post-strip hidden"></div>
+        <textarea id="moment-input" class="compose-area" maxlength="200" placeholder="这一刻的想法..." style="min-height:110px;font-size:15px"></textarea>
+        <div class="img-picker" id="moment-image-row"></div>
+        <div style="font-size:12px;color:#9aa0a6;margin-top:8px">选一张图片（可选）</div>
+        <div style="margin-top:14px;border-top:1px solid #f0f0f0;padding-top:10px">
+          <div style="font-size:13px;font-weight:600;margin-bottom:8px">谁可以看</div>
+          <div id="moment-vis-scope" style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" class="vis-chip sel" data-visscope="all">公开</button>
+            <button type="button" class="vis-chip" data-visscope="hide">不给谁看</button>
+          </div>
+          <div id="moment-vis-list" style="display:none;flex-wrap:wrap;gap:6px;margin-top:10px"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="wx-moments-album" class="app-sub hidden">
+      <div class="app-header" style="background:#fff;color:#111;border-bottom:1px solid #f0f0f0;min-height:86px;padding-top:46px">
+        <button class="hbtn" id="wx-album-back" style="background:#f2f2f2">←</button>
+        <div class="title" id="wx-album-title">我的朋友圈</div>
+        <button class="hbtn" style="opacity:0">·</button>
+      </div>
+      <div class="app-body" style="background:#f5f5f7" id="wx-album-body"></div>
+    </div>
+
+    <div id="wx-group-pane" class="app-sub hidden">
+      <div class="app-header">
+        <button class="hbtn" id="wx-group-back">←</button>
+        <div class="title" id="wx-group-title">周末约饭群 (4)</div>
+        <button class="hbtn" id="wx-group-info-btn" title="群信息">⋯</button>
+      </div>
+      <div id="wx-group-know" class="group-know hidden"></div>
+      <div class="wx-messages" id="wx-group-messages"></div>
+      <div class="img-picker hidden" id="wx-group-image-row" style="padding:8px 10px;background:#f7f7f7;border-top:1px solid #e8e8e8"></div>
+      <div class="wx-group-tools">
+        <button id="wg-jl-btn" type="button">📋 接龙</button>
+        <button id="wg-vote-btn" type="button">🗳️ 投票</button>
+        <button id="wg-pay-btn" type="button">💰 收款</button>
+        <button id="wg-img-btn" type="button">🖼️ 图片</button>
+        <button id="wg-members-btn" type="button">👥 成员</button>
+        <button id="wg-reply-btn" type="button">💬 指定回复</button>
+      </div>
+      <div id="wg-reply-chip" class="wg-reply-chip hidden"></div>
+      <div class="wx-inputbar">
+        <input id="wx-group-input" type="text" maxlength="200" placeholder="在群里说点什么..." autocomplete="off">
+        <button id="wx-group-send">发送</button>
+      </div>
+    </div>
+
+    <div id="wx-person-pane" class="app-sub hidden">
+      <div class="app-header" style="background:#ededed;color:#111;min-height:88px;padding-top:46px">
+        <button class="hbtn" id="wx-person-back" style="background:rgba(0,0,0,.06)">←</button>
+        <div class="title" id="wx-person-title">联系人</div>
+        <div style="display:flex;gap:5px"><button class="hbtn" id="wx-person-info" style="background:rgba(0,0,0,.06);font-size:13px">💗</button><button class="hbtn" id="wx-person-pat" style="background:rgba(0,0,0,.06);font-size:12px">拍</button><button class="hbtn" id="wx-person-gift" style="background:rgba(0,0,0,.06);font-size:13px">🎁</button><button class="hbtn" id="wx-person-video" style="background:rgba(0,0,0,.06);font-size:13px">📹</button><button class="hbtn" id="wx-person-more" style="background:rgba(0,0,0,.06)">···</button></div>
+      </div>
+      <div class="wx-messages" id="wx-person-messages"></div>
+      <div class="img-picker hidden" id="wx-person-image-row" style="padding:8px 10px;background:#f7f7f7;border-top:1px solid #e8e8e8"></div>
+      <div class="wx-emoji-row hidden" id="wx-person-emoji-row">
+        <button>😊</button><button>😂</button><button>🥰</button><button>😭</button><button>👍</button><button>❤️</button><button>🌙</button><button>🍜</button><button>🤔</button><button>😴</button><button>🤗</button><button>😅</button><button>🙏</button><button>💪</button><button>👀</button><button>🎉</button><button>🌸</button><button>☕</button><button>抱抱</button><button>摸摸头</button><button>晚安</button><button>在吗</button><button>哈哈哈哈</button><button>辛苦了</button>
+      </div>
+      <div class="ime-bar" id="wx-person-ime-bar"></div>
+      <div class="quote-chip hidden" id="wx-person-quote-chip"><span id="wx-person-quote-text"></span><button type="button" id="wx-person-quote-clear">✕</button></div>
+      <div class="wx-inputbar">
+        <button class="wx-tool-btn" id="wx-person-voice-btn">🎤</button>
+        <input id="wx-person-input" type="text" maxlength="300" placeholder="发消息..." autocomplete="off">
+        <button class="wx-tool-btn" id="wx-person-emoji-btn">😊</button>
+        <button class="wx-tool-btn" id="wx-person-image-btn">🖼️</button>
+        <button class="wx-tool-btn" id="wx-person-redpacket">🧧</button>
+        <button id="wx-person-send">发送</button>
+      </div>
+    </div>
+
+    <div id="wx-add-friend-pane" class="app-sub hidden">
+      <div class="app-header" style="background:#ededed;color:#111;min-height:88px;padding-top:46px">
+        <button class="hbtn" id="wx-addfriend-back" style="background:rgba(0,0,0,.06)">←</button>
+        <div class="title">添加朋友</div>
+        <button class="hbtn" style="opacity:0">·</button>
+      </div>
+      <div class="app-body" style="background:#f5f6f8">
+        <div class="set-card">
+          <div class="field"><label>昵称</label><input id="new-friend-name" type="text" maxlength="12" placeholder="输入昵称"></div>
+          <div class="field"><label>关系</label><input id="new-friend-relation" type="text" maxlength="12" placeholder="如：同事 / 大学同学 / 邻居"></div>
+          <div class="field"><label>备注 / 人物设定</label><textarea id="new-friend-note" maxlength="120" placeholder="这个人是谁、性格怎么样，会用于角色聊天"></textarea></div>
+          <button class="primary-btn" id="new-friend-add" style="background:#07c160;width:100%">添加到通讯录</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="wx-create-group-pane" class="app-sub hidden">
+      <div class="app-header" style="background:#ededed;color:#111;min-height:88px;padding-top:46px">
+        <button class="hbtn" id="wx-newgroup-back" style="background:rgba(0,0,0,.06)">←</button>
+        <div class="title">发起群聊</div>
+        <button class="hbtn" style="opacity:0">·</button>
+      </div>
+      <div class="app-body" style="background:#f5f6f8">
+        <div class="set-card">
+          <div class="field"><label>群名称</label><input id="new-group-name" type="text" maxlength="16" placeholder="例如：周末画友群"></div>
+          <div class="section-title" style="padding:4px 0 6px">选择成员</div>
+          <div id="new-group-members"></div>
+          <button class="primary-btn" id="new-group-create" style="background:#07c160;width:100%;margin-top:10px">创建群聊</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="wx-gift-pane" class="app-sub hidden">
+      <div class="app-header" style="background:#ededed;color:#111;min-height:88px;padding-top:46px">
+        <button class="hbtn" id="wx-gift-back" style="background:rgba(0,0,0,.06)">←</button>
+        <div class="title" id="wx-gift-title">送一份礼物</div>
+        <button class="hbtn" style="opacity:0">·</button>
+      </div>
+      <div class="app-body" style="background:#f5f6f8">
+        <div class="section-title" style="padding:2px 4px 8px" id="wx-gift-hint">不用太贵，挑一份合适的就好</div>
+        <div class="gift-traits" id="wx-gift-traits"></div>
+        <input class="gift-note" id="wx-gift-note" type="text" maxlength="60" placeholder="附一张小卡片（选填，60 字内）" autocomplete="off">
+        <div class="gift-filters" id="wx-gift-filters">
+          <button type="button" class="gift-filter on" data-gift-filter="all">全部</button>
+          <button type="button" class="gift-filter" data-gift-filter="fit">合 TA 心意</button>
+          <button type="button" class="gift-filter" data-gift-filter="budget">¥100 内</button>
+          <button type="button" class="gift-filter" data-gift-filter="xhs">🛍️ 小红书商城</button>
+        </div>
+        <div class="gift-grid" id="wx-gift-grid"></div>
+      </div>
+    </div>
+
+    <div id="wx-contact-card" class="app-sub hidden">
+      <div class="app-header" style="background:#ededed;color:#111;min-height:88px;padding-top:46px">
+        <button class="hbtn" id="wx-card-back" style="background:rgba(0,0,0,.06)">←</button>
+        <div class="title">名片</div>
+        <button class="hbtn" style="opacity:0">·</button>
+      </div>
+      <div class="app-body" style="background:#f5f6f8">
+        <div class="list-card" style="padding:20px;text-align:center" id="wx-card-head"></div>
+        <div class="list-card" id="wx-card-info"></div>
+        <div id="wx-boundary-card" style="margin-top:12px"></div>
+        <div style="display:flex;gap:10px;margin-top:12px">
+          <button class="primary-btn" id="wx-card-msg" style="flex:1;background:#07c160">发消息</button>
+          <button class="primary-btn" id="wx-card-call" style="flex:1;background:#1677ff">打电话</button>
+        </div>
+        <button class="primary-btn" id="wx-card-moments" style="width:100%;margin-top:10px;background:#576b95">查看 TA 的朋友圈</button>
+        <button class="primary-btn" id="wx-card-meet" style="width:100%;margin-top:10px;background:#f59e0b">📅 约 TA 见面</button>
+        <button class="primary-btn" id="wx-card-phone" style="width:100%;margin-top:10px;background:linear-gradient(135deg,#6366f1,#8b5cf6)">📱 看 TA 的手机</button>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ============ WEIBO ============ -->
+  <section class="app" id="app-weibo">
+    <div class="app-header">
+      <button class="hbtn" data-close>←</button>
+      <div class="title">微博</div>
+      <button class="hbtn" id="wb-top-compose">✎</button>
+    </div>
+    <div class="app-body" style="padding:0">
+      <!-- 首页 -->
+      <div data-wbpage="home">
+        <div class="wb-search-wrap"><input class="wb-search-input" id="wb-search" type="search" placeholder="🔍 搜索微博"></div>
+        <div class="top-tabs" style="--tab-active:#ff5a3c">
+          <button data-wbtop="follow">关注</button>
+          <button data-wbtop="recommend" class="active">推荐</button>
+        </div>
+        <div style="padding:12px">
+          <div class="wb-compose">
+            <div id="weibo-life-strip" class="life-post-strip hidden"></div>
+            <textarea id="weibo-input" class="compose-area" maxlength="280" placeholder="分享新鲜事..."></textarea>
+            <div class="img-picker hidden" id="wb-image-row"></div>
+            <div class="compose-tools">
+              <button class="ghost" id="wb-image-toggle">🖼 配图</button>
+              <button class="primary-btn" id="weibo-post">发微博</button>
+            </div>
+          </div>
+          <div id="weibo-feed"></div>
+          <div style="text-align:center;padding:8px 0 16px"><button class="primary-btn" id="wb-load-more" style="background:#ff5a3c">加载更多微博</button></div>
+        </div>
+      </div>
+      <!-- 发现：热搜 -->
+      <div data-wbpage="discover" class="hidden">
+        <div class="wb-search-wrap" style="padding-bottom:10px"><input class="wb-search-input" id="wb-search-hot" type="search" placeholder="🔍 搜索热搜"></div>
+        <div class="section-title" style="padding:4px 14px 8px;font-size:13px;color:#111;font-weight:700">微博热搜</div>
+        <div class="list-card" style="margin:0 12px" id="weibo-hot"></div>
+      </div>
+      <!-- 消息 -->
+      <div data-wbpage="messages" class="hidden">
+        <div style="padding:12px" id="weibo-messages"></div>
+      </div>
+      <!-- 我 -->
+      <div data-wbpage="me" class="hidden">
+        <div style="padding:12px">
+          <div class="wb-profile">
+            <div class="avatar" id="wb-me-avatar">我</div>
+            <div><div class="pn" id="wb-me-name">我</div><div class="pd" id="wb-me-identity">微博认证：生活博主 · 关注 128 · 粉丝 42</div></div>
+          </div>
+          <div class="wb-stats"><span>微博 <b id="wb-me-count">0</b></span><span>关注 <b>128</b></span><span>粉丝 <b id="wb-me-fans">42</b></span></div>
+          <div class="section-title" style="margin-top:12px">我的微博</div>
+          <div id="weibo-me-feed"></div>
+        </div>
+      </div>
+    </div>
+    <div class="tabbar">
+      <button class="active" data-wbtab="home"><svg class="ticon"><use href="#i-home"/></svg><span>首页</span></button>
+      <button data-wbtab="discover"><svg class="ticon"><use href="#i-discover"/></svg><span>发现</span></button>
+      <button data-wbtab="messages"><span class="badge hidden" data-badge="weibo"></span><svg class="ticon"><use href="#i-msg"/></svg><span>消息</span></button>
+      <button data-wbtab="me"><svg class="ticon"><use href="#i-user"/></svg><span>我</span></button>
+    </div>
+
+    <div id="wb-hot-pane" class="app-sub hidden">
+      <div class="app-header" style="background:linear-gradient(135deg,#ffa53c,#ff5a3c)">
+        <button class="hbtn" id="wb-hot-back">←</button>
+        <div class="title">热搜详情</div>
+        <button class="hbtn" style="opacity:0">·</button>
+      </div>
+      <div class="app-body" style="background:#f2f2f5" id="wb-hot-body"></div>
+    </div>
+
+    <div id="wb-profile-pane" class="app-sub hidden">
+      <div class="app-header" style="background:linear-gradient(135deg,#ffa53c,#ff5a3c)">
+        <button class="hbtn" id="wb-profile-back">←</button>
+        <div class="title">个人主页</div>
+        <button class="hbtn" style="opacity:0">·</button>
+      </div>
+      <div class="app-body" style="background:#f2f2f5">
+        <div class="wb-profile" id="wb-profile-head"></div>
+        <div class="wb-stats" id="wb-profile-stats" style="background:#fff;border-radius:14px;padding:12px 16px;margin-bottom:12px"></div>
+        <div class="section-title">TA 的微博</div>
+        <div id="wb-profile-feed"></div>
+      </div>
+    </div>
+
+    <div id="wb-detail-pane" class="app-sub hidden">
+      <div class="app-header">
+        <button class="hbtn" id="wb-detail-back">←</button>
+        <div class="title">微博正文</div>
+        <button class="hbtn" id="wb-detail-more">···</button>
+      </div>
+      <div class="app-body">
+        <div id="wb-detail-post"></div>
+        <div class="wb-comment-card">
+          <div class="wb-comment-head" id="wb-detail-comment-head">全部评论</div>
+          <div id="wb-detail-comments"></div>
+        </div>
+      </div>
+      <div class="wx-inputbar" style="background:#fff">
+        <input id="wb-comment-input" type="text" maxlength="200" placeholder="说点什么..." autocomplete="off">
+        <button id="wb-comment-send" style="background:#ff5a3c">发送</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ XIAOHONGSHU ============ -->
+  <section class="app" id="app-xhs">
+    <div class="app-header">
+      <button class="hbtn" data-close>←</button>
+      <div class="title">小红书</div>
+      <button class="hbtn" id="xhs-header-search">🔍</button>
+    </div>
+    <div class="app-body" style="padding:0">
+      <!-- 首页 -->
+      <div data-xhspage="home">
+        <div class="wb-search-wrap"><input class="wb-search-input" id="xhs-search" type="search" maxlength="24" placeholder="🔍 搜索笔记、作者，按世界观生成"></div>
+        <div class="xhs-search-actions">
+          <button type="button" class="xhs-action-btn primary" id="xhs-search-go">🔍 搜一搜</button>
+          <button type="button" class="xhs-action-btn" id="xhs-random-btn">🎲 随便看看</button>
+          <span class="xhs-action-tip">按世界观生成</span>
+        </div>
+        <div class="top-tabs" style="--tab-active:#ff2442">
+          <button data-xhstop="follow">关注</button>
+          <button data-xhstop="discover" class="active">发现</button>
+          <button data-xhstop="nearby">附近</button>
+        </div>
+        <div id="xhs-mode-bar" class="xhs-mode-bar hidden"></div>
+        <div id="xhs-algo-bar"></div>
+        <div style="padding:10px 10px 16px">
+          <div class="xhs-grid" id="xhs-grid"></div>
+          <div style="text-align:center;padding:14px 0 4px"><button class="primary-btn" id="xhs-load-more" style="background:#ff2442">加载更多笔记</button></div>
+        </div>
+      </div>
+      <!-- 购物 -->
+      <div data-xhspage="shop" class="hidden" style="padding:12px">
+        <div class="xhs-shop-head">
+          <div class="section-title" style="margin:0">猜你想买</div>
+          <div class="xhs-shop-btns">
+            <button type="button" class="xhs-action-btn" id="xhs-shop-refresh">🎲 换一批</button>
+            <button type="button" class="xhs-action-btn primary" id="xhs-shop-ai">✨ AI 生成</button>
+          </div>
+        </div>
+        <div class="xhs-gen-note" id="xhs-shop-status">按世界观推荐</div>
+        <div class="wb-search-wrap" style="padding:0 0 8px"><input class="wb-search-input" id="xhs-shop-search" type="search" maxlength="24" placeholder="🔍 搜索商城好物（名称/描述/店铺）"></div>
+        <div id="xhs-product-list"></div>
+        <div class="section-title" style="margin-top:14px">我的订单</div>
+        <div class="list-card" id="xhs-order-list" style="padding:6px 14px"></div>
+      </div>
+      <!-- 消息 -->
+      <div data-xhspage="messages" class="hidden" style="padding:12px">
+        <div class="list-card" id="xhs-messages-list"></div>
+      </div>
+      <!-- 我 -->
+      <div data-xhspage="me" class="hidden" style="padding:12px">
+        <div class="list-card" style="padding:18px 16px;display:flex;align-items:center;gap:14px">
+          <div class="avatar round" style="width:58px;height:58px;background:linear-gradient(135deg,#6366f1,#8b5cf6);font-size:24px" id="xhs-me-avatar">我</div>
+          <div style="flex:1"><div style="font-size:18px;font-weight:700" id="xhs-me-name">我</div><div style="font-size:12px;color:#9aa0a6;margin-top:4px" id="xhs-me-bio">小红书号：sim2026</div></div>
+        </div>
+        <div class="wb-stats" style="padding:0 6px 12px"><span>获赞与收藏 <b id="xhs-stat-likecol">0</b></span><span id="xhs-open-following" style="cursor:pointer">关注 <b id="xhs-stat-following">0</b></span><span id="xhs-open-fans" style="cursor:pointer">粉丝 <b id="xhs-stat-fans">0</b></span></div>
+        <div class="section-title">我的笔记</div>
+        <div class="xhs-grid" id="xhs-me-grid"></div>
+        <div class="section-title" style="margin-top:14px">收藏夹</div>
+        <div class="xhs-grid" id="xhs-fav-grid"></div>
+      </div>
+    </div>
+    <div class="tabbar">
+      <button class="active" data-xhstab="home"><svg class="ticon"><use href="#i-home"/></svg><span>首页</span></button>
+      <button data-xhstab="shop"><svg class="ticon"><use href="#i-bag"/></svg><span>购物</span></button>
+      <button data-xhstab="post"><span class="tab-plus">＋</span></button>
+      <button data-xhstab="messages"><span class="badge hidden" data-badge="xhs"></span><svg class="ticon"><use href="#i-msg"/></svg><span>消息</span></button>
+      <button data-xhstab="me"><svg class="ticon"><use href="#i-user"/></svg><span>我</span></button>
+    </div>
+
+    <!-- 商品详情 -->
+    <div id="xhs-product-pane" class="app-sub hidden">
+      <div class="app-header" style="background:#fff;color:#111;border-bottom:1px solid #f0f0f0;min-height:86px;padding-top:46px">
+        <button class="hbtn" id="xhs-product-back" style="background:#f2f2f2">←</button>
+        <div class="title">商品详情</div>
+        <button class="hbtn" style="opacity:0">·</button>
+      </div>
+      <div class="app-body" style="padding:0" id="xhs-product-body"></div>
+      <div class="xhs-detail-bar">
+        <div style="flex:1;font-size:12px;color:#6b7280" id="xhs-product-bar-price">¥0.00</div>
+        <button type="button" id="xhs-product-gift" style="border:1.5px solid #ff2442;background:#fff;color:#ff2442;border-radius:10px;padding:8px 11px;font-size:12px;font-family:inherit;font-weight:700;margin-right:6px">🎁 送好友</button>
+        <button class="primary-btn" id="xhs-product-buy" style="background:#ff2442">立即购买</button>
+      </div>
+    </div>
+
+    <!-- 博主主页 -->
+    <div id="xhs-profile-pane" class="app-sub hidden">
+      <div class="app-header" style="background:#fff;color:#111;border-bottom:1px solid #f0f0f0;min-height:86px;padding-top:46px">
+        <button class="hbtn" id="xhs-profile-back" style="background:#f2f2f2">←</button>
+        <div class="title">主页</div>
+        <button class="hbtn" style="opacity:0">·</button>
+      </div>
+      <div class="app-body" style="padding:0;background:#fff">
+        <div id="xhs-profile-head"></div>
+        <div id="xhs-profile-stats" class="xhs-stats-row" style="padding:0 18px 10px;border-top:0;margin-top:0"></div>
+        <div style="padding:0 12px 16px"><div class="xhs-grid" id="xhs-profile-grid"></div></div>
+      </div>
+    </div>
+
+    <div id="xhs-fans-pane" class="app-sub hidden">
+      <div class="app-header" style="background:#fff;color:#111;border-bottom:1px solid #f0f0f0;min-height:86px;padding-top:46px">
+        <button class="hbtn" id="xhs-fans-back" style="background:#f2f2f2">←</button>
+        <div class="title" id="xhs-fans-title">我的粉丝</div>
+        <button class="hbtn" style="opacity:0">·</button>
+      </div>
+      <div class="app-body" style="padding:12px;background:#fff"><div id="xhs-fans-list"></div></div>
+    </div>
+    <div id="xhs-fan-pane" class="app-sub hidden">
+      <div class="app-header" style="background:#fff;color:#111;border-bottom:1px solid #f0f0f0;min-height:86px;padding-top:46px">
+        <button class="hbtn" id="xhs-fan-back" style="background:#f2f2f2">←</button>
+        <div class="title">粉丝主页</div>
+        <button class="hbtn" style="opacity:0">·</button>
+      </div>
+      <div class="app-body" style="padding:0;background:#fff">
+        <div id="xhs-fan-head"></div>
+        <div id="xhs-fan-tabs" class="xhs-topic-row" style="padding:0 14px 10px"></div>
+        <div id="xhs-fan-body" style="padding:0 12px 16px"></div>
+      </div>
+    </div>
+
+    <!-- 笔记详情 -->
+    <div id="xhs-detail-pane" class="app-sub hidden">
+      <div class="app-header">
+        <button class="hbtn" id="xhs-detail-back">←</button>
+        <div class="title">笔记</div>
+        <button class="hbtn" id="xhs-detail-share">↗</button>
+      </div>
+      <div class="app-body" style="padding:0;background:#fff" id="xhs-detail-scroll">
+        <div class="xhs-detail-cover" id="xhs-detail-cover">🍜</div>
+        <div class="xhs-gallery" id="xhs-detail-gallery"></div>
+        <div class="xhs-detail-body">
+          <div class="xhs-detail-title" id="xhs-detail-title"></div>
+          <div class="xhs-detail-text" id="xhs-detail-text"></div>
+          <div class="xhs-topics" id="xhs-detail-topics"></div>
+          <div class="xhs-note-stats hidden" id="xhs-detail-stats"></div>
+          <div class="xhs-stats-row">
+            <span id="xhs-stat-likes">❤️ 0</span>
+            <span id="xhs-stat-collects">⭐ 0</span>
+            <span id="xhs-stat-comments">💬 0</span>
+          </div>
+          <div class="xhs-detail-author"><span id="xhs-detail-author" style="cursor:pointer"></span><button class="xhs-follow-btn" id="xhs-follow-btn">关注</button></div>
+          <div class="section-title" style="margin-top:8px" id="xhs-detail-comments-title">共 0 条评论</div>
+          <div id="xhs-detail-comments"></div>
+        </div>
+      </div>
+      <div class="xhs-detail-bar">
+        <input id="xhs-comment-input" type="text" maxlength="120" placeholder="说点什么...">
+        <button id="xhs-like-btn">🤍</button>
+        <button id="xhs-collect-btn">⭐</button>
+        <button id="xhs-comment-send" style="font-size:13px;color:#ff2442;font-weight:700">发送</button>
+      </div>
+    </div>
+
+    <!-- 发布笔记 -->
+    <div id="xhs-compose-pane" class="app-sub hidden">
+      <div class="app-header">
+        <button class="hbtn" id="xhs-compose-back">←</button>
+        <div class="title">发布笔记</div>
+        <button class="hbtn" id="xhs-compose-publish">发布</button>
+      </div>
+      <div class="app-body" style="padding:16px;background:#fff">
+        <div id="xhs-life-strip" class="life-post-strip hidden"></div>
+        <div style="font-size:12px;color:#6b7280;margin-bottom:6px">选择封面</div>
+        <div class="img-picker" id="xhs-cover-row"></div>
+        <textarea id="xhs-input" class="compose-area" maxlength="120" placeholder="填写标题和正文，记录今天的生活..." style="min-height:150px;font-size:15px;margin-top:12px"></textarea>
+        <div style="font-size:12px;color:#6b7280;margin-top:12px">选个话题（最多 3 个，会影响被谁刷到）</div>
+        <div class="xhs-topic-row" id="xhs-topic-row"></div>
+        <div style="font-size:12px;color:#9aa0a6;margin-top:10px">小提示：发布后会出现在「发现」里，角色可能会来点赞评论。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ALIPAY ============ -->
+  <section class="app" id="app-alipay">
+    <div class="app-header">
+      <button class="hbtn" data-close>←</button>
+      <div class="search-mini">🔍 搜索服务、生活号</div>
+    </div>
+    <div class="app-body" style="padding:0">
+      <!-- 首页 -->
+      <div data-alipage="home">
+        <div class="ali-quickrow" style="margin:12px">
+          <button id="ali-scan-btn"><span class="qi"><svg style="width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round"><use href="#i-scan"/></svg></span>扫一扫</button>
+          <button id="ali-pay-btn"><span class="qi"><svg style="width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round"><use href="#i-card"/></svg></span>收付款</button>
+          <button data-ali-toast="出行：地铁乘车码暂未开通"><span class="qi">🚇</span>出行</button>
+          <button data-ali-toast="卡包：暂无可用卡券"><span class="qi">🎫</span>卡包</button>
+        </div>
+        <div style="padding:0 12px">
+          <div class="ali-balance">
+            <div class="lbl">账户余额（元）</div>
+            <div class="num" id="ali-balance-num">5,280.50</div>
+            <div class="sub"><span>小手机 · 模拟钱包</span><span id="ali-balance-char">小柚</span></div>
+          </div>
+          <div class="ali-grid">
+            <button data-ali-toast="转账：在下方输入金额即可转账给小柚"><span class="gi">💸</span>转账</button>
+            <button data-ali-toast="充值中心：话费充值暂未开放"><span class="gi">📱</span>充值中心</button>
+            <button data-ali-toast="余额宝：收益已记入财富页"><span class="gi">📈</span>余额宝</button>
+            <button data-ali-toast="花呗：本模拟版暂未开通"><span class="gi">💳</span>花呗</button>
+            <button data-ali-toast="蚂蚁森林：今天已收取 20g 能量"><span class="gi">🌳</span>蚂蚁森林</button>
+            <button data-ali-toast="市民中心：公积金查询暂未开放"><span class="gi">🏛️</span>市民中心</button>
+            <button data-ali-toast="更多服务：敬请期待"><span class="gi">🧩</span>更多</button>
+            <button data-ali-toast="蚂蚁庄园：小鸡正在外面闲逛"><span class="gi">🐔</span>蚂蚁庄园</button>
+          </div>
+          <div class="ali-card">
+            <h4>转账</h4>
+            <select id="alipay-recipient" class="ali-recipient"></select>
+            <div class="ali-transfer" style="margin-top:8px">
+              <input id="alipay-amount" type="number" inputmode="numeric" min="1" placeholder="输入金额">
+              <button id="alipay-transfer">转账</button>
+            </div>
+          </div>
+          <div class="ali-card">
+            <h4>最近账单</h4>
+            <div id="ali-bills-home"></div>
+          </div>
+        </div>
+      </div>
+      <!-- 财富 -->
+      <div data-alipage="wealth" class="hidden" style="padding:12px">
+        <div class="ali-asset"><div class="t">总资产（元）</div><div class="v" id="ali-asset-num">6,280.50</div><div class="r" id="ali-asset-yield">余额宝昨日收益 +0.52</div></div>
+        <div class="ali-card">
+          <h4>余额宝</h4>
+          <div style="display:flex;justify-content:space-between;font-size:13px;color:#6b7280;margin-bottom:8px"><span>七日年化</span><span style="color:#07a94a;font-weight:700">1.82%</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:13px;color:#6b7280;margin-bottom:8px"><span>持有金额</span><span id="ali-yeb-num">¥10,000.00</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:13px;color:#6b7280;margin-bottom:8px"><span>昨日收益</span><span id="ali-yeb-yield">+0.52</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:13px;color:#6b7280"><span>累计收益</span><span id="ali-yeb-total">+3.42</span></div>
+          <div style="display:flex;gap:10px">
+            <button class="primary-btn" id="yeb-transfer" style="margin-top:12px;flex:1;background:#1677ff">从余额转入 ¥500</button>
+            <button class="primary-btn" id="yeb-out" style="margin-top:12px;flex:1;background:#e8f1ff;color:#1677ff">转出到余额 ¥500</button>
+          </div>
+        </div>
+        <div class="ali-card">
+          <h4>近 7 日收益</h4>
+          <div id="ali-yeb-history" style="display:flex;align-items:flex-end;gap:8px;height:76px"></div>
+        </div>
+        <div class="ali-card ali-summary" id="ali-summary"></div>
+        <div class="ali-card" id="ali-subs-card"></div>
+        <div class="ali-card">
+          <h4>理财小贴士</h4>
+          <div style="font-size:13px;color:#6b7280;line-height:1.6">这是一台模拟手机，所有金额仅用于游戏体验，不涉及真实资金。</div>
+        </div>
+      </div>
+      <!-- 生活 -->
+      <div data-alipage="life" class="hidden" style="padding:12px">
+        <div class="list-card">
+          <div class="list-row" data-ali-toast="生活缴费：本月水电费已结清"><div class="ri" style="background:#e0f2fe">💡</div><div class="rt">生活缴费</div><span class="arrow">›</span></div>
+          <div class="list-row" data-ali-toast="医疗健康：暂无预约记录"><div class="ri" style="background:#dcfce7">🏥</div><div class="rt">医疗健康</div><span class="arrow">›</span></div>
+          <div class="list-row" data-ali-toast="饿了么：外卖请到「生活」App 点餐"><div class="ri" style="background:#fef3c7">🍱</div><div class="rt">饿了么</div><span class="arrow">›</span></div>
+          <div class="list-row" data-ali-toast="电影演出：近期没有想看演出"><div class="ri" style="background:#fce7f3">🎬</div><div class="rt">电影演出</div><span class="arrow">›</span></div>
+        </div>
+      </div>
+      <!-- 我的 -->
+      <div data-alipage="me" class="hidden" style="padding:12px">
+        <div class="list-card" style="padding:18px 16px;display:flex;align-items:center;gap:14px">
+          <div class="avatar round" style="width:54px;height:54px;background:linear-gradient(135deg,#60a5fa,#1677ff);font-size:22px">我</div>
+          <div style="flex:1"><div style="font-size:17px;font-weight:700">我</div><div style="font-size:12px;color:#9aa0a6;margin-top:4px">芝麻信用 720 · 良好</div></div>
+        </div>
+        <div class="ali-card">
+          <h4>账单明细</h4>
+          <div style="display:flex;gap:8px;margin-bottom:8px" id="ali-bill-filters">
+            <button class="primary-btn" data-ali-filter="all" style="background:#1677ff;padding:6px 14px;font-size:12px">全部</button>
+            <button class="primary-btn" data-ali-filter="in" style="background:#eef5ff;color:#1677ff;padding:6px 14px;font-size:12px">收入</button>
+            <button class="primary-btn" data-ali-filter="out" style="background:#eef5ff;color:#1677ff;padding:6px 14px;font-size:12px">支出</button>
+          </div>
+          <div class="ali-bill-search" style="display:flex;align-items:center;gap:6px;background:#f5f7fa;border-radius:10px;padding:7px 10px;margin-bottom:8px"><span style="font-size:13px">🔍</span><input id="ali-bill-search" type="search" placeholder="搜索账单，比如：奶茶、房租、工资" autocomplete="off" style="flex:1;border:none;outline:none;background:transparent;font-size:12.5px;font-family:inherit"></div>
+          <div id="ali-bills-me"></div>
+        </div>
+        <div class="ali-card">
+          
+          <h4>模拟充值</h4>
+          <div style="font-size:12px;color:#9aa0a6;margin-bottom:10px">测试用：点一下余额就多 ¥500，不会产生真实扣款。</div>
+          <button class="primary-btn" id="alipay-charge">模拟充值 +500</button>
+        </div>
+      </div>
+    </div>
+    <div class="tabbar">
+      <button class="active" data-alitab="home"><svg class="ticon"><use href="#i-home"/></svg><span>首页</span></button>
+      <button data-alitab="wealth"><svg class="ticon"><use href="#i-chart"/></svg><span>财富</span></button>
+      <button data-alitab="life"><svg class="ticon"><use href="#i-grid"/></svg><span>生活</span></button>
+      <button data-alitab="me"><svg class="ticon"><use href="#i-user"/></svg><span>我的</span></button>
+    </div>
+
+    <!-- 账单详情 -->
+    <div id="ali-bill-detail" class="app-sub hidden">
+      <div class="app-header" style="background:#1677ff">
+        <button class="hbtn" id="ali-bill-back">←</button>
+        <div class="title">账单详情</div>
+        <button class="hbtn" style="opacity:0">·</button>
+      </div>
+      <div class="app-body" style="background:#f4f6fa">
+        <div class="ali-card" style="text-align:center;padding:24px 16px" id="ali-bill-head"></div>
+        <div class="ali-card" id="ali-bill-info"></div>
+      </div>
+    </div>
+
+    <!-- 扫一扫 -->
+    <div id="ali-scan-pane" class="app-sub hidden">
+      <div class="app-header">
+        <button class="hbtn" id="ali-scan-close">←</button>
+        <div class="title">扫一扫</div>
+        <button class="hbtn">···</button>
+      </div>
+      <div class="scan-box"><div class="scan-line"></div><span class="c1"></span><span class="c2"></span></div>
+      <div class="scan-tip">将二维码放入框内，即可自动扫描</div>
+    </div>
+
+    <!-- 收付款 -->
+    <div id="ali-paycode-pane" class="app-sub hidden">
+      <div class="app-header">
+        <button class="hbtn" id="ali-paycode-close">←</button>
+        <div class="title">收付款</div>
+        <button class="hbtn">···</button>
+      </div>
+      <div class="paycode-card">
+        <div style="font-size:13px;color:#6b7280" id="paycode-label">向商家付款</div>
+        <div class="big" id="paycode-amount">¥ 0.00</div>
+        <div class="qr-wrap" id="paycode-qr"></div>
+        <div class="barcode"></div>
+        <div style="font-size:11px;color:#9aa0a6;margin-top:10px">数字支付 · 模拟付款码</div>
+        <div class="paycode-toggle">
+          <button class="active" id="paycode-pay">付款码</button>
+          <button id="paycode-collect">收款码</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ LIFE ============ -->
+  <section class="app" id="app-life">
+    <div class="app-header">
+      <button class="hbtn" data-close>←</button>
+      <div class="title">生活</div>
+      <button class="hbtn" style="opacity:0">·</button>
+    </div>
+    <div class="app-body">
+      <div id="life-identity-tip" class="home-note" style="margin:0 0 8px"></div>
+      <div class="life-stats">
+        <div class="life-stat"><div class="lbl">⚡ 精力</div><div class="big" data-val="energy">82</div><div class="bar"><i id="bar-energy-2"></i></div></div>
+        <div class="life-stat"><div class="lbl">😊 心情</div><div class="big" data-val="mood">74</div><div class="bar"><i id="bar-mood-2"></i></div></div>
+        <div class="life-stat"><div class="lbl">🍚 饱腹</div><div class="big" data-val="hunger">68</div><div class="bar"><i id="bar-hunger-2"></i></div></div>
+      </div>
+      <div id="life-now-card" class="routine-card life-now-card"></div>
+      <button class="life-btn" data-action="festival" id="life-fest-btn" style="display:none;margin-top:10px;width:100%;box-sizing:border-box"><span class="t">🎄 圣诞夜</span><span class="d">包个平安果、做顿热乎的，或者看看消息</span></button>
+      <div id="life-service-shortcut" class="routine-card">
+        <h4>生活服务 <span>外卖 · 打车 · 地图 · 同城</span></h4>
+        <div class="life-svc-grid">
+          <button class="life-svc-btn" type="button" data-life-svc="food"><b>🍜 外卖</b><span>点餐 · 看骑手到哪了</span></button>
+          <button class="life-svc-btn" type="button" data-life-svc="rides"><b>🚕 打车</b><span>叫车 · 去城里别处</span></button>
+          <button class="life-svc-btn" type="button" data-life-svc="map"><b>🗺️ 地图</b><span>到店 · 附近逛逛</span></button>
+          <button class="life-svc-btn" type="button" data-life-svc="city"><b>👫 同城</b><span>活动 · 找搭子</span></button>
+        </div>
+      </div>
+      <div id="life-log-card" class="routine-card"><h4>最近生活 <span id="life-log-sub">做了什么都记在这一本</span></h4><div id="life-log-list" class="home-note">还没有记录。</div></div>
+      <div id="home-life-card"></div>
+      <div id="festival-makeup-card"></div>
+      <details class="life-fold" id="life-more-details">
+        <summary>更多日常与计划</summary>
+        <div class="life-actions" id="life-more-actions">
+          <button class="life-btn" data-action="coffee"><span class="t">☕ 喝咖啡</span><span class="d">-¥18 · 精力 +22 · 深夜喝可能睡不着</span></button>
+          <button class="life-btn" data-action="work"><span class="t">💼 找兼职</span><span class="d">奶茶店、咖啡店、仓库分拣…按时结算</span></button>
+          <button class="life-btn" data-action="walk"><span class="t">🚶 散步</span><span class="d">心情 +10 · 精力 -4 · 40 分钟</span></button>
+          <button class="life-btn" data-action="sport"><span class="t">🏃 运动</span><span class="d">精力 -14 · 心情 +9 · 饱腹 -8 · 45 分钟</span></button>
+          <button class="life-btn" data-action="bath"><span class="t">🚿 洗个热水澡</span><span class="d">精力 +10 · 心情 +5 · 20 分钟</span></button>
+          <button class="life-btn" data-action="play"><span class="t">🎮 追剧 / 打游戏</span><span class="d">心情 +7 · 精力 -3 · 40 分钟</span></button>
+          <button class="life-btn" data-action="sleep"><span class="t">😴 睡一觉</span><span class="d">睡到明早 07:30 · 精力回满</span></button>
+          <button class="life-btn" data-action="wait"><span class="t">⏳ 等到某个时间</span><span class="d">主动快进 · 节日会拦下 · 可能错过约定</span></button>
+          <button class="life-btn" data-action="charge" id="life-charge-btn"><span class="t" id="life-charge-t">🔌 给手机充电</span><span class="d" id="life-charge-d">插上充电线 · 电量会自己慢慢充满</span></button>
+          <button class="life-btn" data-action="chat"><span class="t" id="life-chat-char-t">💬 找小柚</span><span class="d">打开微信和 AI 角色聊天</span></button>
+        </div>
+        <div class="routine-card" style="box-shadow:none;padding:12px 0 4px">
+          <h4 id="life-routine-title">今日作息</h4>
+          <div class="routine-now">
+            <div class="avatar" id="routine-now-avatar" style="background:linear-gradient(135deg,#ff9ab5,#ff5c8a)">柚</div>
+            <div><div class="rn" id="routine-now-label">正在画画</div><div class="rs" id="routine-now-hint">工作时段 · 回复可能会慢一点</div></div>
+          </div>
+          <div id="routine-list"></div>
+        </div>
+        <div class="routine-card" style="box-shadow:none;padding:12px 0 4px" id="life-commission-card">
+          <h4>约稿板</h4>
+          <div id="commission-board"></div>
+        </div>
+        <div class="routine-card" style="box-shadow:none;padding:12px 0 4px">
+          <h4>今日待办</h4>
+          <div id="todo-list"></div>
+          <div class="todo-input-row">
+            <input id="todo-input" type="text" maxlength="40" placeholder="添加一条待办...">
+            <button id="todo-add">添加</button>
+          </div>
+        </div>
+      </details>
+      <div class="life-tip">时间按真实流速往前走；想跳过一段时间可以主动快进。快进会被节日、消息和约好的事拦下，也可能留下错过和补过的痕迹。</div>
+    </div>
+  </section>
+
+  <!-- ============ WEATHER ============ -->
+  <section class="app" id="app-weather">
+    <div class="app-header">
+      <button class="hbtn" data-close>←</button>
+      <div class="title">天气</div>
+      <button class="hbtn" style="opacity:0">·</button>
+    </div>
+    <div class="app-body">
+      <div class="weather-now">
+        <div class="city" id="weather-city">杭州 · 西湖区</div>
+        <div class="temp" id="weather-temp">14°</div>
+        <div class="cond" id="weather-cond">⛅ 多云</div>
+        <div class="hilo" id="weather-hilo">最高 17° · 最低 8° · 体感 12°</div>
+      </div>
+      <div class="weather-card" style="display:flex;justify-content:space-between;font-size:13px">
+        <div>💧 湿度 <b id="weather-humidity">62%</b></div>
+        <div>🌬️ 风速 <b id="weather-wind">3级</b></div>
+        <div>🌫️ 空气 <b id="weather-aqi">良 48</b></div>
+      </div>
+      <div class="weather-card">
+        <h4>逐小时预报</h4>
+        <div class="weather-hours" id="weather-hours"></div>
+      </div>
+      <div class="weather-card weather-week">
+        <h4>未来 5 天</h4>
+        <div id="weather-week"></div>
+      </div>
+      <div class="weather-card">
+        <h4>生活指数</h4>
+        <div style="display:flex;justify-content:space-between;font-size:13px;opacity:.95">
+          <span id="weather-dress">🧥 穿衣：较冷</span><span id="weather-umbrella">☂️ 雨伞：无需</span><span id="weather-sport">🏃 运动：适宜</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ GALLERY ============ -->
+  <section class="app" id="app-gallery">
+    <div class="app-header">
+      <button class="hbtn" data-close>←</button>
+      <div class="title">相册</div>
+      <button class="hbtn" style="opacity:0">·</button>
+    </div>
+    <div class="app-body" style="padding:10px">
+      <div class="top-tabs" style="--tab-active:#263238;background:transparent;padding:0 2px 8px">
+        <button data-gcat="all" class="active">全部</button>
+        <button data-gcat="album">相册</button>
+        <button data-gcat="moments">朋友圈</button>
+        <button data-gcat="xhs">小红书</button>
+        <button data-gcat="camera">相机</button>
+        <button data-gcat="deleted">最近删除</button>
+      </div>
+      <div id="gallery-memory"></div>
+      <div class="gallery-grid" id="gallery-grid"></div>
+    </div>
+    <div id="gallery-view-pane" class="app-sub hidden">
+      <div class="app-header">
+        <button class="hbtn" id="gallery-view-back">←</button>
+        <div class="title">照片</div>
+        <button class="hbtn" style="opacity:0">·</button>
+      </div>
+      <div class="gallery-view" id="gallery-view-emoji">🌇</div>
+      <div class="gallery-caption" id="gallery-caption"></div>
+      <div style="text-align:center" id="gallery-extra"></div>
+      <div style="display:flex;gap:12px;justify-content:center;padding-bottom:36px">
+        <button class="primary-btn" id="gallery-prev" style="background:rgba(255,255,255,.16);color:#fff">‹ 上一张</button>
+        <button class="primary-btn" id="gallery-next" style="background:rgba(255,255,255,.16);color:#fff">下一张 ›</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PHONE ============ -->
+  <section class="app" id="app-phone">
+    <div class="app-header">
+      <button class="hbtn" data-close>←</button>
+      <div class="title">电话</div>
+      <button class="hbtn" style="opacity:0">·</button>
+    </div>
+    <div class="app-body">
+      <div class="dialpad">
+        <div class="dial-display" id="dial-display">输入号码</div>
+        <div class="dial-keys">
+          <button data-dial="1">1<small></small></button>
+          <button data-dial="2">2<small>ABC</small></button>
+          <button data-dial="3">3<small>DEF</small></button>
+          <button data-dial="4">4<small>GHI</small></button>
+          <button data-dial="5">5<small>JKL</small></button>
+          <button data-dial="6">6<small>MNO</small></button>
+          <button data-dial="7">7<small>PQRS</small></button>
+          <button data-dial="8">8<small>TUV</small></button>
+          <button data-dial="9">9<small>WXYZ</small></button>
+          <button data-dial="*">*<small></small></button>
+          <button data-dial="0">0<small>+</small></button>
+          <button data-dial="#">#<small></small></button>
+        </div>
+        <div class="dial-actions">
+          <button id="dial-backspace">删除</button>
+          <button id="dial-call">📞 拨打</button>
+        </div>
+      </div>
+      <div class="section-title">最近通话</div>
+      <div class="list-card" id="phone-recent"></div>
+      <div class="section-title" style="margin-top:14px">语音信箱 <span id="phone-vm-count"></span></div>
+      <div class="list-card" id="phone-voicemail"></div>
+      <div class="section-title" style="margin-top:14px">常用联系人</div>
+      <div class="list-card" id="phone-contacts"></div>
+    </div>
+    <div id="call-overlay" class="hidden">
+      <div class="call-avatar" id="call-avatar">妈</div>
+      <div class="call-name" id="call-name">妈妈</div>
+      <div class="call-status" id="call-status">正在呼叫...</div>
+      <div class="call-timer" id="call-timer"></div>
+      <div class="call-tag" id="call-tag"></div>
+      <div class="call-rec-hint" id="call-rec-hint">● 通话录音中</div>
+      <div class="call-feed" id="call-feed"></div>
+      <div class="call-input-row" id="call-input-row">
+        <input id="call-input" type="text" maxlength="120" placeholder="说点什么…" autocomplete="off">
+        <button id="call-send">发送</button>
+      </div>
+      <div class="call-actions">
+        <button class="call-extra hidden" id="call-record" title="通话录音">🎙</button>
+        <button class="call-hangup" id="call-hangup">挂断</button>
+      </div>
+    </div>
+    <div id="call-detail-pane" class="app-sub hidden">
+      <div class="app-header" style="background:linear-gradient(135deg,#34d399,#059669)">
+        <button class="hbtn" id="call-detail-back">←</button>
+        <div class="title">通话详情</div>
+        <button class="hbtn" style="opacity:0">·</button>
+      </div>
+      <div class="app-body" id="call-detail-body"></div>
+    </div>
+  </section>
+
+  <!-- ============ MEMO ============ -->
+  <section class="app" id="app-memo">
+    <div class="app-header">
+      <button class="hbtn" data-close>←</button>
+      <div class="title">备忘录</div>
+      <button class="hbtn" style="opacity:0">·</button>
+    </div>
+    <div class="app-body" style="background:#f5f5f7">
+      <div class="wb-search-wrap" style="padding:0 0 10px;background:transparent"><input id="memo-search" class="wb-search-input" type="search" placeholder="🔍 搜索便签"></div>
+      <div id="memo-search-history"></div>
+      <div class="memo-card">
+        <h4>个人档案</h4>
+        <div id="memo-profile"></div>
+        <button class="primary-btn" id="memo-edit-profile" style="background:#d97706;margin-top:10px;width:100%">编辑资料</button>
+      </div>
+      <div class="memo-card">
+        <h4>成长时间线</h4>
+        <div id="memo-timeline"></div>
+      </div>
+      <div class="memo-card">
+        <h4>置顶便签</h4>
+        <div id="memo-notes"></div>
+        <div class="todo-input-row">
+          <input id="memo-new" type="text" maxlength="80" placeholder="新增一条便签...">
+          <button id="memo-add">添加</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CLOCK ============ -->
+  <section class="app" id="app-clock">
+    <div class="app-header">
+      <button class="hbtn" data-close>←</button>
+      <div class="title">时钟</div>
+      <button class="hbtn" style="opacity:0">·</button>
+    </div>
+    <div class="app-body" style="padding:0">
+      <div class="top-tabs" style="--tab-active:#111827;padding-left:16px">
+        <button data-clocktab="clock" class="active">时钟</button>
+        <button data-clocktab="alarm">闹钟</button>
+        <button data-clocktab="calendar">日历</button>
+      </div>
+      <div data-clockpage="clock" style="padding:12px">
+        <div class="clock-big" id="clock-big">08:00</div>
+        <div class="clock-date" id="clock-date">12月22日 周一</div>
+        <div class="section-title">世界时钟</div>
+        <div class="list-card" id="world-clocks"></div>
+      </div>
+      <div data-clockpage="alarm" class="hidden" style="padding:12px">
+        <div class="section-title">我的闹钟</div>
+        <div class="list-card" id="alarm-list"></div>
+        <div class="ali-card" style="margin-top:12px">
+          <h4>添加闹钟</h4>
+          <div class="ali-transfer">
+            <input id="alarm-hour" type="number" min="0" max="23" placeholder="时" style="max-width:56px">
+            <input id="alarm-min" type="number" min="0" max="59" placeholder="分" style="max-width:56px">
+            <input id="alarm-label" type="text" maxlength="12" placeholder="标签" style="flex:2">
+            <button id="alarm-add" style="background:#111827">添加</button>
+          </div>
+        </div>
+      </div>
+      <div data-clockpage="calendar" class="hidden" style="padding:12px">
+        <div class="list-card" style="padding:12px">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+            <button id="cal-prev" style="border:0;background:#f3f4f6;border-radius:8px;padding:5px 12px;cursor:pointer;font-family:inherit">‹</button>
+            <b id="calendar-month-title" style="font-size:14px"></b>
+            <button id="cal-next" style="border:0;background:#f3f4f6;border-radius:8px;padding:5px 12px;cursor:pointer;font-family:inherit">›</button>
+          </div>
+          <div class="cal-head"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>
+          <div class="cal-grid" id="calendar-grid"></div>
+        </div>
+        <div class="section-title" id="calendar-selected-date">今日日程</div>
+        <div class="list-card" id="calendar-events" style="padding:6px 14px"></div>
+        <div class="ali-card">
+          <h4>添加日程</h4>
+          <div class="ali-transfer">
+            <input id="event-time" type="text" maxlength="5" placeholder="时间 15:00" style="max-width:96px">
+            <input id="event-title" type="text" maxlength="30" placeholder="日程内容" style="flex:1">
+            <button id="event-add" style="background:#1677ff">添加</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CAMERA ============ -->
+  <section class="app" id="app-camera">
+    <div class="app-header">
+      <button class="hbtn" data-close>←</button>
+      <div class="title">相机</div>
+      <button class="hbtn" style="opacity:0">·</button>
+    </div>
+    <div class="app-body">
+      <div class="camera-modes"><button id="cam-mode-photo" class="active">📷 拍照</button><button id="cam-mode-video">🎥 录像</button></div>
+      <div class="camera-bar">
+        <button id="camera-flash-btn">⚡ 闪光灯 关</button>
+        <button id="camera-flip-btn">🔄 切换前置</button>
+        <span class="lens" id="camera-lens">后置 · 1x</span>
+      </div>
+      <div class="camera-view" id="camera-view"><div class="camera-preview">📷<span>用文字描述你想拍下的画面</span></div><div class="cam-flash-anim" id="cam-flash"></div><div id="camera-video-timer"><i></i>REC <b id="cam-video-elapsed">00:00</b></div></div>
+      <div id="camera-room-tag" class="camera-room-tag">🏠 出租屋</div>
+      <div style="display:flex;gap:8px;margin-bottom:8px">
+        <input id="camera-prompt" class="wb-search-input" type="text" maxlength="120" placeholder="例如：雪后的西湖，一只橘猫坐在长椅上">
+        <button class="primary-btn" id="camera-shoot" style="background:#111827;white-space:nowrap">拍照生成</button>
+      </div>
+      <div style="font-size:12px;color:#9aa0a6;margin-bottom:10px">AI 会根据描述生成一张 SVG 插画并保存到相册。</div>
+      <div class="section-title">最近拍摄</div>
+      <div class="gallery-grid" id="camera-recent"></div>
+    </div>
+  </section>
+
+  <!-- ============ DOUYIN ============ -->
+  <section class="app" id="app-douyin">
+    <div class="app-header">
+      <button class="hbtn" data-close>←</button>
+      <div class="title">抖音</div>
+      <div style="display:flex;gap:4px"><button class="hbtn" id="dy-live-entry" style="font-size:11px;width:40px;padding:0">直播</button><button class="hbtn" id="dy-refresh">↻</button></div>
+    </div>
+    <div class="app-body" style="padding:0;background:#000;position:relative">
+      <div id="dy-home"><div id="dy-algo-chip"></div><div id="dy-feed"></div><div id="dy-ctrl"><button type="button" id="dy-prev">▲ 上一条</button><button type="button" id="dy-auto">▶ 连播：关</button><button type="button" id="dy-next">▼ 下一条</button></div></div>
+      <div id="dy-messages" class="hidden">
+        <div class="dy-page-title">消息</div>
+        <div id="dy-msg-list"></div>
+      </div>
+      <div id="dy-friends" class="hidden"></div>
+      <div id="dy-me" class="hidden">
+        <div class="dy-page-title">我</div>
+        <div class="dy-me-card" id="dy-me-card"></div>
+      </div>
+    </div>
+    <div class="tabbar" style="--tab-active:#fff">
+      <button class="active" data-dytab="home"><svg class="ticon"><use href="#i-home"/></svg><span>首页</span></button>
+      <button data-dytab="friends"><svg class="ticon"><use href="#i-contacts"/></svg><span>朋友</span></button>
+      <button data-dytab="messages"><span class="badge hidden" data-badge="douyin"></span><svg class="ticon"><use href="#i-msg"/></svg><span>消息</span></button>
+      <button data-dytab="me"><svg class="ticon"><use href="#i-user"/></svg><span>我</span></button>
+    </div>
+    <div id="dy-live-pane" class="hidden">
+      <div class="dyl-top"><button id="dyl-close">←</button><div class="dyl-hostbar"><div class="dyl-av" id="dyl-av">主</div><div style="flex:1;min-width:0"><div class="ht" id="dyl-title">直播间</div><div class="vs" id="dyl-viewers">在线 0 人 · ❤️ 0</div></div></div></div>
+      <div class="dyl-stage"><div class="dyl-bigav" id="dyl-bigav">🎬</div><div class="dyl-live-tag">● LIVE</div><div class="dyl-hostname" id="dyl-host"></div><div class="dyl-tip" id="dyl-tip"></div></div>
+      <div class="dyl-danmaku" id="dyl-danmaku"></div>
+      <div class="dyl-bottom"><input id="dyl-input" type="text" maxlength="60" placeholder="说点什么..."><button class="send" id="dyl-send">发送</button><button id="dyl-like">❤️</button><button id="dyl-host-btn">🎙 我也开播</button></div>
+    </div>
+    <div id="dy-profile-pane">
+      <div class="dy-phead"><button id="dy-profile-back">←</button><div style="font-size:15px;font-weight:700">抖音主页</div></div>
+      <div class="dy-pinfo" id="dy-pinfo"></div>
+      <div class="dy-pfeed" id="dy-pfeed"></div>
+    </div>
+  </section>
+
+  <!-- ============ SMS ============ -->
+  <section class="app" id="app-sms">
+    <div id="sms-main" style="position:absolute;inset:0;display:flex;flex-direction:column">
+      <div class="app-header">
+        <button class="hbtn" data-close>←</button>
+        <div class="title">短信</div>
+        <button class="hbtn" id="sms-refresh" style="font-size:15px">↻</button>
+      </div>
+      <div class="app-body" style="padding:0;background:#f2f3f5">
+        <div id="sms-list"></div>
+      </div>
+    </div>
+    <div id="sms-thread-pane" class="app-sub hidden">
+      <div class="app-header" style="background:#0d9488">
+        <button class="hbtn" id="sms-back">←</button>
+        <div class="title" id="sms-thread-title">短信</div>
+        <button class="hbtn" id="sms-thread-del" style="font-size:14px">🗑</button>
+      </div>
+      <div class="app-body" id="sms-thread-body"></div>
+    </div>
+  </section>
+
+  <!-- ============ MUSIC ============ -->
+  <section class="app" id="app-music">
+    <div class="app-header">
+      <button class="hbtn" data-close>←</button>
+      <div class="title">音乐</div>
+      <button class="hbtn" style="opacity:0">·</button>
+    </div>
+    <div class="app-body">
+      <div class="mu-hero">
+        <div class="mt" id="mu-now-label">今晚随便听听</div>
+        <div class="mn" id="mu-now-title">还没有在放的歌</div>
+        <div class="ms" id="mu-now-sub">点一首吧，戴上耳机就不吵到别人了</div>
+        <div class="mu-eq paused" id="mu-eq"><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="mu-ctrl">
+          <button class="ghost" id="mu-prev">上一首</button>
+          <button id="mu-toggle">播放</button>
+          <button class="ghost" id="mu-next">下一首</button>
+        </div>
+        <div class="mu-ctrl" style="margin-top:8px">
+          <button id="mu-share" style="background:rgba(255,255,255,.92)">分享给 TA</button>
+        </div>
+      </div>
+      <div class="mu-sec">最近常听</div>
+      <div class="list-card" id="mu-list"></div>
+      <div class="mu-sec">TA 最近在听</div>
+      <div class="list-card" id="mu-char-list"></div>
+    </div>
+  </section>
+
+  <!-- ============ SETTINGS ============ -->
+  <section class="app" id="app-services">
+    <div class="app-header" style="background:linear-gradient(135deg,#0ea5e9,#2563eb)">
+      <button class="hbtn" id="services-back-btn" type="button">←</button>
+      <div class="title">生活 · 服务</div>
+      <button class="hbtn" style="opacity:0">·</button>
+    </div>
+    <div class="app-body" style="background:#f2f4f7;padding:0 0 40px">
+      <div class="svc-tabs">
+        <button class="sel" data-svctab="food">🍜 外卖</button>
+        <button data-svctab="rides">🚕 打车</button>
+        <button data-svctab="map">🗺️ 地图</button>
+        <button data-svctab="city">👫 搭子</button>
+      </div>
+      <div id="svc-food-page"></div>
+      <div id="svc-rides-page" class="hidden"></div>
+      <div id="svc-map-page" class="hidden"></div>
+      <div id="svc-city-page" class="hidden"></div>
+    </div>
+  </section>
+
+  <section class="app" id="app-store">
+    <div class="app-header" style="background:linear-gradient(135deg,#2563eb,#1d4ed8)">
+      <button class="hbtn" data-close>←</button>
+      <div class="title">应用商店</div>
+      <button class="hbtn" style="opacity:0">·</button>
+    </div>
+    <div class="app-body" style="background:#f2f4f7;padding:14px 14px 40px">
+      <div style="font-size:13px;color:#64748b;margin-bottom:10px">给这台手机添点新东西</div>
+      <div id="store-list"></div>
+      <div style="font-size:11.5px;color:#9aa0a6;text-align:center;margin-top:10px">卸载后图标会从桌面消失，数据会保留</div>
+    </div>
+  </section>
+
+  <section class="app" id="app-calc">
+    <div class="app-header" style="background:#111827">
+      <button class="hbtn" data-close>←</button>
+      <div class="title">计算器</div>
+      <button class="hbtn" style="opacity:0">·</button>
+    </div>
+    <div class="app-body" style="padding:0;background:#111827">
+      <div class="calc-wrap">
+        <div class="calc-screen"><div class="calc-expr" id="calc-expr"></div><div class="calc-val" id="calc-val">0</div></div>
+        <div class="calc-grid" id="calc-grid">
+          <button class="fn" data-calc="AC">AC</button><button class="fn" data-calc="+/-">±</button><button class="fn" data-calc="%">%</button><button class="op" data-calc="÷">÷</button>
+          <button data-calc="7">7</button><button data-calc="8">8</button><button data-calc="9">9</button><button class="op" data-calc="×">×</button>
+          <button data-calc="4">4</button><button data-calc="5">5</button><button data-calc="6">6</button><button class="op" data-calc="-">−</button>
+          <button data-calc="1">1</button><button data-calc="2">2</button><button data-calc="3">3</button><button class="op" data-calc="+">+</button>
+          <button class="zero" data-calc="0">0</button><button data-calc=".">.</button><button class="op" data-calc="=">=</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="app" id="app-podcast">
+    <div class="app-header" style="background:linear-gradient(135deg,#f97316,#ea580c)">
+      <button class="hbtn" data-close>←</button>
+      <div class="title">播客</div>
+      <button class="hbtn" style="opacity:0">·</button>
+    </div>
+    <div class="app-body" style="background:#f7f4f1;padding:14px 14px 40px">
+      <div id="pod-now" class="svc-card" style="margin:0 0 12px;background:linear-gradient(135deg,#fff7ed,#ffedd5)"></div>
+      <div id="pod-list"></div>
+    </div>
+  </section>
+
+  <section class="app" id="app-recorder">
+    <div class="app-header" style="background:linear-gradient(135deg,#7f1d1d,#dc2626)">
+      <button class="hbtn" data-close>←</button>
+      <div class="title">录音机</div>
+      <button class="hbtn" style="opacity:0">·</button>
+    </div>
+    <div class="app-body" style="background:#17181d;color:#fff;padding:16px 14px 36px" id="recorder-body">
+      <div id="recorder-main"></div>
+    </div>
+  </section>
+
+  <section class="app" id="app-files">
+    <div class="app-header" style="background:linear-gradient(135deg,#b45309,#f59e0b)">
+      <button class="hbtn" data-close>←</button>
+      <div class="title">文件</div>
+      <button class="hbtn" id="files-back-btn" style="opacity:0;width:34px">‹</button>
+    </div>
+    <div class="app-body" style="background:#f5f6f8;padding:14px 14px 40px">
+      <div id="files-list-view">
+        <div class="files-usage-card">
+          <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:13px;font-weight:800;color:#1f2937">本机文件</span><span id="files-usage" style="font-size:11px;color:#6b7280">0 KB</span></div>
+          <div class="bar" style="background:#fff;margin-top:8px"><i id="files-usage-bar" style="background:linear-gradient(90deg,#fbbf24,#f59e0b);width:6%"></i></div>
+          <div style="font-size:10.5px;color:#9aa0a6;margin-top:6px">下载的文章、缓存视频和相册照片都会出现在这里</div>
+        </div>
+        <div class="files-cache-card" id="files-cache-card">
+          <div class="fc-head"><span>🧹 缓存与空间</span><span id="files-cache-txt" style="font-weight:600;color:#6b7280;font-size:11px">—</span></div>
+          <div class="fc-bar"><i id="files-bar-file" class="fc-file" style="width:10%"></i><i id="files-bar-cache" class="fc-cache" style="width:20%"></i></div>
+          <div class="fc-sub" id="files-cache-sub">清掉微信缓存后，之前聊天里的图片会显示已过期；相册里的原图不受影响。</div>
+          <button type="button" id="files-cache-clear" data-file-cache-clear="1">清理缓存</button>
+        </div>
+        <div class="files-cats" id="files-cats"></div>
+        <div id="files-list"></div>
+      </div>
+      <div id="files-detail-view" class="hidden"></div>
+    </div>
+  </section>
+
+  <section class="app" id="app-browser">
+    <div class="br-shell">
+      <div class="br-top">
+        <button class="hbtn" data-close style="background:rgba(255,255,255,.14);color:#fff">←</button>
+        <div class="br-urlwrap"><span id="br-lock">🔒</span><input id="br-url" type="text" autocomplete="off" placeholder="搜索或输入网址"></div>
+        <button id="br-go" class="br-topbtn">前往</button>
+        <button id="br-tabs-btn" class="br-topbtn br-tabcount">1</button>
+        <button id="br-menu-btn" class="br-topbtn">⋮</button>
+      </div>
+      <div class="br-progress" id="br-progress"></div>
+      <div class="br-incog hidden" id="br-incog">🕶 无痕模式 · 不记录浏览历史</div>
+      <div class="br-view" id="br-view"></div>
+      <div class="br-panel hidden" id="br-tabpanel">
+        <div class="br-panel-head"><span>标签页</span><button id="br-new-tab">＋ 新建</button></div>
+        <div id="br-tab-list"></div>
+      </div>
+      <div class="br-panel hidden" id="br-menupanel">
+        <div class="br-panel-head"><span>浏览器菜单</span><button data-br-close-panel="1">✕</button></div>
+        <div id="br-menu-body"></div>
+      </div>
+      <div class="br-bottom">
+        <button id="br-back">‹</button>
+        <button id="br-fwd">›</button>
+        <button id="br-refresh">↻</button>
+        <button id="br-home">⌂</button>
+        <button id="br-star">☆</button>
+        <button id="br-share">↗</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="app" id="app-mail">
+    <div class="app-header" style="background:linear-gradient(135deg,#1d4ed8,#3b82f6)">
+      <button class="hbtn" data-close>←</button>
+      <div class="title">邮箱</div>
+      <button class="hbtn" id="mail-read-all" style="font-size:11px;width:44px;padding:0">已读</button>
+    </div>
+    <div class="app-body" style="background:#f2f4f8;padding:14px">
+      <div id="mail-list"></div>
+    </div>
+  </section>
+
+  <section class="app" id="app-read">
+    <div class="app-header" style="background:linear-gradient(135deg,#312e81,#6366f1)">
+      <button class="hbtn" data-close>←</button>
+      <div class="title">夜读</div>
+      <button class="hbtn" style="opacity:0">·</button>
+    </div>
+    <div class="app-body" style="background:#f6f5fb;padding:14px 14px 40px" id="read-body"></div>
+  </section>
+
+  <section class="app" id="app-noise">
+    <div class="app-header" style="background:linear-gradient(135deg,#0f766e,#14b8a6)">
+      <button class="hbtn" data-close>←</button>
+      <div class="title">白噪音</div>
+      <button class="hbtn" style="opacity:0">·</button>
+    </div>
+    <div class="app-body" style="background:#f3fbf9;padding:14px 14px 40px">
+      <div id="noise-now"></div>
+      <div class="noise-grid" id="noise-list"></div>
+      <div class="noise-timers" id="noise-timers"></div>
+      <div class="set-note" style="text-align:center;margin-top:12px">切到别的 App 也会继续播，倒计时结束会自动停。</div>
+    </div>
+  </section>
+
+  <section class="app" id="app-steps">
+    <div class="app-header" style="background:linear-gradient(135deg,#166534,#22c55e)">
+      <button class="hbtn" data-close>←</button>
+      <div class="title">计步</div>
+      <button class="hbtn" style="opacity:0">·</button>
+    </div>
+    <div class="app-body" style="background:#f4fbf6;padding:14px 14px 40px">
+      <div id="steps-main"></div>
+    </div>
+  </section>
+  <!-- ============ 银行卡 · 记账与周期 ============ -->
+  <section class="app" id="app-bank">
+    <div class="app-header">
+      <button class="hbtn" data-close>←</button>
+      <div class="title">银行卡</div>
+      <button class="hbtn" id="bank-refresh" style="width:44px;font-size:11px;border-radius:12px">刷新</button>
+    </div>
+    <div class="app-body" id="bank-body"></div>
+  </section>
+
+<!-- ============ 兼职 · 小游戏打工 ============ -->
+  <section class="app" id="app-jobs">
+    <div class="app-header" id="jobs-header">
+      <button class="hbtn" id="jobs-back">←</button>
+      <div class="title" id="jobs-title">兼职</div>
+      <button class="hbtn" id="jobs-quit" style="width:44px;font-size:11px;border-radius:12px">收工</button>
+    </div>
+    <div class="app-body" id="jobs-body"></div>
+    <div id="jb-quit" class="jb-quit hidden">
+      <div class="jb-quit-mask" data-jb-cancel-quit="1"></div>
+      <div class="jb-quit-panel">
+        <div class="jb-quit-title">要提前收工吗？</div>
+        <div class="jb-quit-sub">提前收工只能拿到一半底薪，已完成的订单和小费照算。</div>
+        <div class="jb-quit-actions"><button data-jb-cancel-quit="1">继续上班</button><button data-jb-confirm-quit="1">提前收工</button></div>
+      </div>
+    </div>
+    <div id="jb-slip" class="jb-slip hidden">
+      <div class="jb-slip-mask" data-jb-slip-close="1"></div>
+      <div class="jb-slip-panel">
+        <div class="jb-slip-head"><b id="jb-slip-title">工资条</b><button type="button" data-jb-slip-close="1">关闭</button></div>
+        <div id="jb-slip-body"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 口袋柜柜 · MHA 动物伙伴收集对战 ============ -->
+  <section class="app" id="app-mha"></section>
+
+  <section class="app" id="app-settings">
+    <div class="app-header">
+      <button class="hbtn" data-close>←</button>
+      <div class="title">设置</div>
+      <button class="hbtn" style="opacity:0">·</button>
+    </div>
+    <div class="app-body">
+      <div class="set-tabs" id="set-tabs" role="tablist" aria-label="设置分类">
+        <button type="button" data-set-tab="me" class="active" role="tab">🙋 常用</button>
+        <button type="button" data-set-tab="ai" role="tab">🤖 AI 模型</button>
+        <button type="button" data-set-tab="look" role="tab">🎨 外观</button>
+        <button type="button" data-set-tab="notify" role="tab">🔔 通知权限</button>
+        <button type="button" data-set-tab="system" role="tab">⚙️ 系统数据</button>
+      </div>
+      <div class="set-card" data-set-group="me">
+        <h4>我的身份</h4>
+        <div class="field"><label>名字</label><input id="set-player-name" type="text" maxlength="12"></div>
+        <div class="field" style="display:flex;flex-direction:row;gap:8px">
+          <div style="flex:1"><label>年龄</label><input id="set-player-age" type="number" min="1" max="120"></div>
+          <div style="flex:2"><label>家乡</label><input id="set-player-hometown" type="text" maxlength="20"></div>
+        </div>
+        <div class="field"><label>身份设定</label><input id="set-player-identity" type="text" maxlength="80"></div>
+        <div class="field"><label>生日（格式 03-14，她会记着）</label><input id="set-birthday" type="text" maxlength="5" placeholder="03-14"></div>
+        <div class="field"><label>成长背景（会进入角色记忆）</label><textarea id="set-player-bg" maxlength="800"></textarea></div>
+      </div>
+      <div class="set-card" id="worldbook-card" data-set-group="me">
+        <h4>世界书 · 我的设定</h4>
+        <div class="set-note" style="margin-top:0;margin-bottom:8px">这里写的玩家私设是「世界事实」，默认全世界生效：所有 NPC、群聊、NPC 手机、小红书和 App 都会当成真的，冲突时覆盖原作设定。</div>
+        <button id="open-worldbook-btn" class="set-mini-btn">📖 管理世界书 / 我的私设</button>
+        <div id="worldbook-brief" class="set-note"></div>
+      </div>
+      <div class="set-card" id="personalize-card" data-set-group="look">
+        <h4>桌面个性化</h4>
+        <div class="set-note" style="margin-bottom:8px">壁纸、图标大小和图标形状会立即生效，也会一直记在这台手机里。</div>
+        <div style="display:flex;gap:8px;margin-bottom:10px"><button id="open-wallpaper-btn" class="set-mini-btn">🖼️ 选择壁纸</button><button id="wp-cycle-btn" class="set-mini-btn">切换预设</button></div>
+        <div class="pe-label" style="color:#6b7280;margin-bottom:4px">图标大小</div>
+        <div class="seg-row" id="set-icon-size"><button data-isize="sm">小</button><button data-isize="md">标准</button><button data-isize="lg">大</button></div>
+        <div class="pe-label" style="color:#6b7280;margin:10px 0 4px">图标形状</div>
+        <div class="seg-row" id="set-icon-shape"><button data-ishape="round">圆角</button><button data-ishape="circle">圆形</button></div>
+        <div class="switch-row" style="margin-top:8px"><span>显示图标名称</span><input type="checkbox" id="set-show-labels"></div>
+        <div class="switch-row"><span>状态栏显示电量百分比</span><input type="checkbox" id="set-show-batpct"></div>
+        <div class="switch-row"><span>深色模式（全系统）</span><input type="checkbox" id="set-darkmode"></div>
+        <div class="switch-row"><span>日落后自动切换深色</span><input type="checkbox" id="set-autodark"></div>
+        <div class="pe-label" style="color:#6b7280;margin:10px 0 4px">字体大小</div>
+        <div class="seg-row" id="set-font-size"><button data-fsize="sm">小</button><button data-fsize="md">标准</button><button data-fsize="lg">大</button><button data-fsize="xl">超大</button></div>
+        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+          <button id="open-theme-store-btn" class="set-mini-btn">🎨 主题商店</button>
+          <button id="open-ringtone-btn" class="set-mini-btn">🔔 铃声裁剪</button>
+          <button id="open-widget-editor-btn" class="set-mini-btn">🧩 桌面组件</button>
+        </div>
+        <div id="theme-current-line" class="set-note" style="margin-top:8px"></div>
+      </div>
+      <div class="set-card" id="account-card" data-set-group="system">
+        <h4>账号与安全</h4>
+        <div style="display:flex;align-items:center;gap:10px;font-size:12.5px;color:#6b7280"><div class="avatar" style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700">我</div><div><div style="font-weight:700;color:#111827;font-size:13px">本机号码 186 **** 7788</div><div>已登录小手机账号 · 短信验证码登录</div></div></div>
+        <button id="open-login-btn" class="set-mini-btn" style="margin-top:10px">📩 验证码登录 / 更换账号</button>
+      </div>
+      <div class="set-card" data-set-group="me">
+        <h4>AI 角色</h4>
+        <div class="field"><label>角色名字</label><input id="set-name" type="text" maxlength="16"></div>
+        <div class="field"><label>角色设定</label><textarea id="set-persona" maxlength="600"></textarea></div>
+      </div>
+      <div class="set-card" data-set-group="ai">
+        <h4>模型接入（OpenAI 兼容）</h4>
+        <div class="switch-row"><span>启用 AI 回复</span><input id="set-usellm" type="checkbox"></div>
+        <div class="switch-row"><span>开局生成世界观时联网搜索（参考搜索结果，写得更准）</span><input id="set-websearch" type="checkbox"></div>
+        <div class="field" style="margin-top:10px"><label>API Base URL</label><input id="set-baseurl" type="text" placeholder="https://api.deepseek.com"></div>
+        <div class="field"><label>模型名称</label><input id="set-model" type="text" placeholder="deepseek-chat"></div>
+        <div class="field"><label>API Key（留空则用服务器环境变量）</label><input id="set-apikey" type="password" placeholder="sk-..." autocomplete="off"></div>
+        <div id="health-line">本地代理检测中...</div>
+        <div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap"><button id="llm-test-btn" class="set-mini-btn">🔌 测试连接</button><span id="llm-test-result" style="font-size:12px;color:#6b7280"></span></div>
+        <div style="display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap"><button id="set-key-auto" type="button" class="set-mini-btn">⚡ 一键填入本机 Key</button><button id="set-key-remember" type="button" class="set-mini-btn">💾 记住当前 Key 到本机</button><span id="set-key-msg" style="font-size:12px;color:#6b7280"></span></div>
+        <div style="display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap"><button id="set-key-fix" type="button" class="set-mini-btn">🔧 修复接入（关公益站 · 用本机 Key）</button></div>
+        <div class="set-note">密钥只保存在本机浏览器 localStorage，并通过本机 Node 代理转发给模型服务，不会写进页面源码。开启后，除手机里的角色外，网友私信、网友打招呼和随机新网友人设也会优先由模型生成；若代理离线、接口失败或直接双击打开 HTML，会自动退回本地台词与本地随机网友。</div>
+      </div>
+      <div class="set-card" data-set-group="ai">
+        <h4>公益站 AI（OpenAI 兼容中转）</h4>
+        <div class="switch-row"><span>使用公益站接口（勾选后优先于上面的官方接入）</span><input id="set-welfare-on" type="checkbox"></div>
+        <div class="field" style="margin-top:10px"><label>公益站 Base URL</label><input id="set-welfare-url" type="text" placeholder="https://你的公益站地址/v1" autocomplete="off"></div>
+        <div class="field"><label>模型名称</label><input id="set-welfare-model" type="text" placeholder="留空则用上面的模型" autocomplete="off"></div>
+        <div class="field"><label>API Key（公益站很多免 Key，可留空）</label><input id="set-welfare-key" type="password" placeholder="可留空" autocomplete="off"></div>
+        <div class="set-note">公益站通常是 one-api / new-api 这类中转，Base URL 填到域名（带不带 /v1 都行），接口固定走 /chat/completions。勾选启用后，聊天、开局、群聊、评论区等所有 AI 功能都走这个地址；Key 留空时请求不带 Authorization。</div>
+      </div>
+      <div class="set-card" id="api-preset-card" data-set-group="ai">
+        <h4>API 配置预设</h4>
+        <div class="set-note">把当前接入（官方或公益站）存成一条预设，之后一键切换；也能存到本机服务端，换浏览器/清缓存后恢复。</div>
+        <div id="api-preset-list" style="margin-top:8px;display:flex;flex-direction:column;gap:6px"></div>
+        <div class="field" style="margin-top:10px"><label>预设名称</label><input id="api-preset-name" type="text" placeholder="例如：公益站-快模型" autocomplete="off"></div>
+        <div style="display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap">
+          <button id="api-preset-save" type="button" class="set-mini-btn">💾 保存当前配置为预设</button>
+          <button id="api-preset-sync" type="button" class="set-mini-btn">⬆️ 存到本机服务</button>
+          <button id="api-preset-restore" type="button" class="set-mini-btn">⬇️ 从本机服务恢复</button>
+        </div>
+        <div id="api-preset-status" class="set-note" style="margin-top:6px"></div>
+      </div>
+      <div class="set-card" data-set-group="me">
+        <h4>游戏</h4>
+        <div class="set-note" style="margin-bottom:10px">时间在这台手机里自己往前走，不用你管它。</div>
+        <div class="switch-row"><span>启用恋爱线（开：NPC 可以按关系状态告白、交往、冷战和分手；关：不进入新的恋爱关系，已有记录保留）</span><input id="set-romance-on" type="checkbox"></div>
+        <div class="field"><label>重点对象（可选，只影响 AI 细腻程度，不影响其他人能否发展关系）</label><select id="set-romance-target"><option value="">不指定</option></select></div>
+        <div id="romance-target-info" class="set-note"></div>
+        <div class="set-actions">
+          <button id="save-settings">保存设置</button>
+          <button id="reset-game">重置存档</button>
+        </div>
+      </div>
+      <div class="set-card" data-set-group="notify">
+        <h4>通知管理</h4>
+        <div class="switch-row"><span>微信消息通知</span><input type="checkbox" id="notif-wechat"></div>
+        <div class="switch-row"><span>微博互动通知</span><input type="checkbox" id="notif-weibo"></div>
+        <div class="switch-row"><span>小红书互动通知</span><input type="checkbox" id="notif-xhs"></div>
+        <div class="switch-row"><span>朋友圈动态通知</span><input type="checkbox" id="notif-moments"></div>
+        <div class="set-note" style="margin-top:6px">勿扰/静音会关掉提醒；通知中心下拉里的「专注」会把消息攒到结束后统一提醒，期间来电仍然会响。</div>
+        <div style="display:flex;justify-content:flex-end;margin-top:8px"><button class="primary-btn" id="save-notif" style="background:#6b7280">保存通知设置</button></div>
+      </div>
+      <div class="set-card" id="perm-settings-card" data-set-group="notify">
+        <h4>应用权限</h4>
+        <div id="perm-settings-list"></div>
+        <div class="set-note">关闭后对应 App 的相关功能会受限，可随时在这里重新开启。</div>
+      </div>
+      <div class="set-card" data-set-group="look">
+        <h4>桌面图标整理</h4>
+        <div id="home-order-list"></div>
+        <div class="set-note">用 ↑ ↓ 调整桌面上图标的顺序，Dock 里的四个常用 App 固定不动。也可以长按桌面进入整理模式，把图标移进文件夹或从桌面移除。</div>
+        <div id="home-hidden-list" style="margin-top:8px"></div>
+      </div>
+      <div class="set-card" data-set-group="system">
+        <h4>存储空间</h4>
+        <div style="display:flex;justify-content:space-between;font-size:13px;color:#6b7280;margin-bottom:8px"><span>本机游戏数据</span><span id="storage-size">0 KB</span></div>
+        <div class="bar" style="background:#eef0f3"><i id="storage-bar" style="background:linear-gradient(90deg,#34d399,#10b981);width:12%"></i></div>
+        <div class="set-note" id="storage-detail">所有数据只保存在本机浏览器中。</div>
+        <div class="set-note" id="storage-sim" style="margin-top:4px">手机存储：-- / 64 GB</div>
+        <button id="storage-clean" style="margin-top:8px;border:1px solid #e5e7eb;background:#fff;border-radius:10px;padding:8px 12px;font-size:12px;font-family:inherit;cursor:pointer">清理「最近删除」照片</button>
+      </div>
+      <div class="set-card" data-set-group="system">
+        <h4>NPC 档案</h4>
+        <div class="set-note">查看所有 NPC 的性格、心情、日程、说话风格、关系网与记忆。</div>
+        <button id="npcs-archive-btn" data-npc-archive="1" style="margin-top:8px;border:1px solid #e5e7eb;background:#fff;border-radius:10px;padding:8px 12px;font-size:12px;font-family:inherit;cursor:pointer">📒 打开 NPC 档案</button>
+      </div>
+      <div class="set-card" data-set-group="system">
+        <h4>应用更新</h4>
+        <div class="set-note">从 GitHub 仓库拉取最新代码（手机需能连上 GitHub）。打开页面会自动检查并更新，也可以手动操作。</div>
+        <label style="display:flex;align-items:center;gap:8px;margin-top:8px;font-size:12.5px;color:#374151;cursor:pointer">
+          <input id="auto-update-toggle" type="checkbox" checked style="width:16px;height:16px;accent-color:#10b981">
+          <span>打开页面时自动检查并更新</span>
+        </label>
+        <div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap">
+          <button id="update-check-btn" type="button" style="border:1px solid #e5e7eb;background:#fff;border-radius:10px;padding:8px 12px;font-size:12px;font-family:inherit;cursor:pointer">🔄 检查更新</button>
+          <button id="update-apply-btn" type="button" style="border:1px solid #e5e7eb;background:#fff;border-radius:10px;padding:8px 12px;font-size:12px;font-family:inherit;cursor:pointer">⬇️ 立即更新到最新</button>
+        </div>
+        <div id="update-status" class="set-note" style="margin-top:6px">打开页面会自动检查更新；也可以手动检查。</div>
+      </div>
+      <div class="set-card" data-set-group="system">
+        <h4>关于手机</h4>
+        <div style="font-size:13px;line-height:1.9;color:#444">
+          <div>机型：小手机 X1</div>
+          <div>系统：SimOS 1.0</div>
+          <div>屏幕：6.1 英寸 · 模拟触控</div>
+          <div>当前用户：<span id="about-user">我</span></div>
+          <button id="sys-update-row" class="sys-update-row"><span>系统更新</span><span id="sys-update-state">发现新版本 SimOS 1.1<i class="red-dot"></i></span></button>
+          <div id="about-version-row" style="cursor:pointer;user-select:none">版本：<span id="sys-version">内置版 2026.12</span><span style="font-size:10.5px;color:#b6bcc6"> · 可连点</span></div>
+          <div>电池健康：92% · <span id="about-charge">未充电</span></div>
+          <div>网络：<span id="about-net">Wi-Fi 已连接</span></div>
+          <button id="open-dev-options-btn" class="sys-update-row hidden" style="margin-top:6px"><span>🧑‍💻 开发者选项</span><span>›</span></button>
+        </div>
+      </div>
+      <div class="set-card" data-set-group="system">
+        <h4>存档管理</h4>
+        <div class="set-actions">
+          <button id="export-save" class="primary-btn" style="flex:1;background:#2563eb">导出存档</button>
+          <button id="import-save" class="primary-btn" style="flex:1;background:#059669">导入存档</button>
+          <button id="restore-backup" class="primary-btn" style="flex:1;background:#7c3aed">磁盘备份恢复</button>
+        </div>
+        <input type="file" id="import-file" accept="application/json,.json" class="hidden">
+        <div class="set-note">导出会下载一个 JSON 存档文件；导入会覆盖当前存档并重新载入手机。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 主题商店 ============ -->
+  <section class="app" id="app-themestore">
+    <div class="app-header">
+      <button class="hbtn" data-close>←</button>
+      <div class="title">主题商店</div>
+      <button class="hbtn" style="opacity:0">·</button>
+    </div>
+    <div class="top-tabs" id="ts-tabs">
+      <button data-tstab="theme" class="active">主题</button>
+      <button data-tstab="ring">铃声</button>
+      <button data-tstab="font">字体</button>
+    </div>
+    <div class="app-body">
+      <div id="ts-page-theme"></div>
+      <div id="ts-page-ring" class="hidden"></div>
+      <div id="ts-page-font" class="hidden"></div>
+    </div>
+  </section>
+
+  <!-- ============ NOTIFICATION SHADE ============ -->
+  <div id="shade">
+    <div class="shade-top">
+      <div><div class="shade-time" id="shade-time">08:00</div><div class="shade-date" id="shade-date">12月22日 周一</div><div class="shade-netline" id="shade-netline">5G · Wi-Fi 已连接</div></div>
+      <div class="shade-batt" id="shade-batt-top">🔋 78%</div>
+    </div>
+    <div class="quick-grid">
+      <button data-toggle="wifi" class="on"><span class="qi">📶</span>Wi-Fi</button>
+      <button data-toggle="bt"><span class="qi">🔵</span>蓝牙</button>
+      <button data-toggle="flash"><span class="qi">🔦</span>手电筒</button>
+      <button data-toggle="mute"><span class="qi">🔕</span>静音</button>
+      <button data-toggle="airplane"><span class="qi">✈️</span>飞行</button>
+      <button data-toggle="dnd"><span class="qi">🌙</span>勿扰</button>
+      <button data-toggle="focus"><span class="qi">🎯</span>专注</button>
+      <button data-toggle="lowpower"><span class="qi">🔋</span>低电量</button>
+      <button id="shade-clipboard"><span class="qi">📋</span>剪贴板</button>
+      <button id="shade-wallpaper"><span class="qi">🖼️</span>换壁纸</button>
+      <button id="shade-screenshot"><span class="qi">📸</span>截屏</button>
+      <button id="shade-scan"><span class="qi">📷</span>扫码</button>
+      <button id="shade-dark"><span class="qi">🌙</span>深色</button>
+      <button id="shade-clear-notifs"><span class="qi">🧹</span>清空</button>
+    </div>
+    <div class="shade-bright"><span>☀️</span><input type="range" id="brightness-range" min="35" max="100" value="92"></div>
+    <div id="shade-notifs" style="display:flex;flex-direction:column;gap:10px;overflow-y:auto"></div>
+    <button class="shade-close" id="shade-close">收起</button>
+  </div>
+
+  <!-- ============ ONBOARDING ============ -->
+  <div id="onboard">
+    <div id="ob-step-choice">
+      <div class="ob-title">小手机</div>
+      <div class="ob-sub">先选一个开局吧。开局会决定你在这台小手机里的身份、你和小柚的初始关系，以及最初的朋友圈、微博和聊天记录。</div>
+      <button class="ob-card primary" id="ob-fixed">
+        <div class="t">🏠 固定开局 · 沈知行的杭州生活</div>
+        <div class="d">你是 26 岁的沈知行，绍兴小镇长大，爸爸是历史老师，妈妈开花店，妹妹在杭州读研；如今在西湖区做自由插画师。小柚是同城插画师，你们刚加上微信，还不熟，故事从一句「早安」开始。</div>
+      </button>
+      <button class="ob-card" id="ob-custom">
+        <div class="t">✍️ 自定义开局</div>
+        <div class="d">写下你想要的身份、性格、关系或任何设定，AI 会自动补全角色、关系和开场聊天。</div>
+      </button>
+      <button class="ob-link hidden" id="ob-continue">沿用当前存档继续</button>
+    </div>
+
+    <div id="ob-step-fixed" class="hidden">
+      <div class="ob-title">固定开局</div>
+      <div class="ob-sub">确认一下你的初始设定：</div>
+      <div class="ob-preview">
+        <div><b>你的身份：</b><span id="ob-fixed-player"></span></div>
+        <div><b>家庭与成长：</b><span id="ob-fixed-life"></span></div>
+        <div><b>初始角色：</b><span id="ob-fixed-char"></span></div>
+        <div><b>初始关系：</b><span id="ob-fixed-rel"></span></div>
+      </div>
+      <div class="ob-actions">
+        <button class="ob-btn ghost" id="ob-fixed-back">返回</button>
+        <button class="ob-btn primary" id="ob-fixed-start">开始生活</button>
+      </div>
+    </div>
+
+    <div id="ob-step-custom" class="hidden">
+      <div class="ob-title">自定义开局</div>
+      <div class="ob-sub">比如：「我是刚搬来的插画师，邻居是个夜猫子乐队主唱，我们在电梯里认识，她对我有点好奇。」</div>
+      <textarea id="ob-prompt" class="ob-textarea" maxlength="600" placeholder="写下你想要的开局设定（身份、性格、关系、认识方式、想要的氛围等）"></textarea>
+      <div class="ob-examples" id="ob-examples">
+        <button type="button" data-ob-example="我是刚搬来杭州的插画师，隔壁住着一个夜猫子乐队主唱，我们在电梯里认识，她对我有点好奇。">邻居乐队主唱</button>
+        <button type="button" data-ob-example="我是刚毕业的实习生，公司里有个总爱逗我的前辈，她看起来不太靠谱，其实很细心。">爱逗人的前辈</button>
+        <button type="button" data-ob-example="我是开了家小书店的老板，她是常来买旧书的客人，总在雨天出现，说话轻轻的。">雨天来买书的客人</button>
+        <button type="button" data-ob-example="我和她是大学同学，毕业后在同一个城市合租，平时拌嘴，谁也没捅破什么。">合租的大学同学</button>
+      </div>
+      <div class="ob-lore" id="ob-lore-box">
+        <div class="ob-lore-head"><span>世界 / 角色私设（可选）</span><em>默认全世界生效，可覆盖原作设定</em></div>
+        <div id="ob-lore-list"></div>
+        <button type="button" class="ob-btn ghost" id="ob-lore-add" style="width:100%;padding:7px 10px;font-size:12px">＋ 添加一条私设</button>
+        <div class="ob-lore-tip">例：对象「爆豪胜己」，设定「是女生，性格和胜负欲保持原作」。也可以只写「对象：世界」。</div>
+      </div>
+      <details class="ob-api" id="ob-api-box">
+        <summary>模型接入（可选 · 填了 AI 才能真正生成开局）</summary>
+        <div class="ob-field"><label>API Base URL</label><input id="ob-baseurl" type="text" placeholder="https://api.deepseek.com" autocomplete="off"></div>
+        <div class="ob-field"><label>模型名称</label><input id="ob-model" type="text" placeholder="deepseek-chat" autocomplete="off"></div>
+        <div class="ob-field"><label>API Key</label><input id="ob-apikey" type="password" placeholder="sk-..." autocomplete="off"></div>
+        <div style="display:flex;gap:8px;align-items:center;margin-top:6px"><button type="button" class="ob-btn ghost" id="ob-test">测试连接</button><span id="ob-test-result" style="font-size:12px;opacity:.85"></span></div>
+        <div style="display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap"><button type="button" class="ob-btn ghost" id="ob-key-auto">⚡ 一键填入本机 Key</button><button type="button" class="ob-btn ghost" id="ob-key-remember">💾 记住到本机</button></div>
+        <div style="font-size:11px;opacity:.6;margin-top:4px">只存在本机；开局后会同步到手机「设置 → 模型接入」。</div>
+      </details>
+      <div id="ob-clarify" class="hidden" style="margin-top:10px"></div>
+      <div class="ob-actions">
+        <button class="ob-btn ghost" id="ob-custom-back">返回</button>
+        <button class="ob-btn primary" id="ob-generate">AI 生成开局</button>
+      </div>
+      <div class="ob-loading hidden" id="ob-loading">AI 正在为你补全角色和世界，请稍等...</div>
+      <div class="ob-preview hidden" id="ob-preview"></div>
+      <div class="ob-actions hidden" id="ob-custom-start-row">
+        <button class="ob-btn ghost" id="ob-regenerate">重新生成</button>
+        <button class="ob-btn primary" id="ob-custom-start">用这个开局开始</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="torch-glow"></div>
+  <div id="dim-overlay"></div>
+  <div class="torch-tip">🔦 手电筒开着</div>
+  <!-- ============ POWER OFF ============ -->
+  <div id="power-off-screen" class="hidden">
+    <div class="po-inner">
+      <div class="po-ic">🔋</div>
+      <div class="po-title" id="po-title">电量耗尽，已自动关机</div>
+      <div class="po-batt" id="po-batt">0%</div>
+      <button id="po-charge-btn">🔌 插上充电线</button>
+      <div class="po-hint" id="po-hint">插上充电器后，长按电源键开机</div>
+      <button id="po-power-btn"><span class="po-power-fill" id="po-power-fill"></span><span class="po-power-txt">长按开机</span></button>
+      <div class="po-foot">SimOS · 电源已关闭</div>
+    </div>
+  </div>
+    <div id="wx-verify" class="hidden" style="position:absolute;inset:0;z-index:260;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:24px">
+      <div style="width:100%;max-width:310px;background:#fff;border-radius:16px;padding:20px 18px;box-shadow:0 18px 50px rgba(0,0,0,.25)">
+        <div style="text-align:center">
+          <div class="avatar round" id="wx-verify-av" style="width:60px;height:60px;margin:0 auto 8px;font-size:24px"></div>
+          <div style="font-weight:800;font-size:17px" id="wx-verify-name">对方</div>
+          <div style="font-size:12px;color:#8a8f99;margin-top:4px">发送好友验证申请</div>
+        </div>
+        <div style="font-size:12px;color:#6b7280;margin:14px 0 6px">验证消息（对方通过后你们就是微信好友）</div>
+        <textarea id="wx-verify-note" maxlength="80" rows="3" style="width:100%;box-sizing:border-box;border:1px solid #e5e7eb;border-radius:10px;padding:10px;font-size:13px;font-family:inherit;resize:none;outline:none"></textarea>
+        <div style="display:flex;gap:10px;margin-top:14px">
+          <button type="button" id="wx-verify-cancel" style="flex:1;border:0;border-radius:10px;padding:11px;background:#f1f2f4;color:#374151;font-weight:700;font-family:inherit">取消</button>
+          <button type="button" id="wx-verify-send" style="flex:1;border:0;border-radius:10px;padding:11px;background:#07c160;color:#fff;font-weight:800;font-family:inherit">发送申请</button>
+        </div>
+      </div>
+    </div>
+
+  <!-- ============ 群工具 SHEET ============ -->
+  <div id="gt-sheet" class="hidden">
+    <div class="ss-mask" data-gt-close="1"></div>
+    <div class="ss-panel">
+      <div class="ss-head"><span id="gt-sheet-title">群工具</span><button type="button" data-gt-close="1">✕</button></div>
+      <div id="gt-sheet-body"></div>
+    </div>
+  </div>
+  <!-- ============ SHARE SHEET ============ -->
+  <div id="share-sheet" class="hidden">
+    <div class="ss-mask" data-ss-close="1"></div>
+    <div class="ss-panel">
+      <div class="ss-head"><span>分享到</span><button data-ss-close="1">✕</button></div>
+      <div id="ss-preview"></div>
+      <div class="ss-apps" id="ss-apps"></div>
+      <div class="ss-contacts-title">发给微信好友</div>
+      <div class="ss-contacts" id="ss-contacts"></div>
+      <button class="ss-cancel" data-ss-close="1">取消</button>
+    </div>
+  </div>
+  <!-- ============ LOCKSCREEN ============ -->
+  <div id="lockscreen">
+    <div class="lock-time" id="lock-time">08:00</div>
+    <div class="lock-date" id="lock-date">12月22日 周一</div>
+    <div class="lock-batt" id="lock-batt">🔋 78%</div>
+    <div class="lock-music" id="lock-music"></div>
+    <div id="lock-memory" class="lock-memory hidden"></div>
+    <div id="lock-notifs"></div>
+    <div class="lock-hint">— 点击下方按钮解锁 —</div>
+    <button id="unlock-btn">解锁手机</button>
+  </div>
+
+  <div id="npc-phone-layer" class="hidden"></div>
+
+  <!-- 来电识别 / 接听 / 录音 -->
+  <div id="ic-overlay" class="hidden">
+    <div class="ic-card">
+      <div class="ic-tag" id="ic-tag">来电</div>
+      <div class="ic-avatar" id="ic-avatar">📞</div>
+      <div class="ic-name" id="ic-name">来电</div>
+      <div class="ic-sub" id="ic-sub"></div>
+      <div class="ic-timer" id="ic-timer"></div>
+      <div class="ic-rec" id="ic-rec">● 通话录音中</div>
+      <div class="call-feed" id="ic-feed"></div>
+      <div class="call-input-row" id="ic-input-row">
+        <input id="ic-input" type="text" maxlength="120" placeholder="说点什么…" autocomplete="off">
+        <button id="ic-send">发送</button>
+      </div>
+      <div class="ic-actions" id="ic-actions"><button id="ic-hang">挂断</button><button id="ic-answer">接听</button></div>
+      <div class="ic-actions2 hidden" id="ic-actions2"><button id="ic-mute">🔇 静音</button><button id="ic-rec-btn">🎙 录音</button><button id="ic-end">挂断</button></div>
+    </div>
+  </div>
+  <!-- 验证码登录 -->
+  <div id="login-overlay" class="hidden">
+    <div class="lg-card">
+      <div class="lg-head"><button id="lg-close">✕</button><b>手机号登录</b><span style="width:28px"></span></div>
+      <div class="lg-app" id="lg-app-ico">📱</div>
+      <div class="lg-title" id="lg-app-name">小手机账号</div>
+      <div class="lg-sub">使用本机号码登录，未注册的手机号将自动创建账号</div>
+      <div class="lg-field"><span>+86</span><b id="lg-phone">186 **** 7788</b></div>
+      <div class="lg-field"><input id="lg-code" type="text" inputmode="numeric" maxlength="6" placeholder="请输入 6 位验证码"><button id="lg-send">获取验证码</button></div>
+      <div class="lg-autofill hidden" id="lg-autofill"><span>📩 短信验证码已收到</span><b id="lg-autofill-code">------</b><button id="lg-fill">一键填充</button></div>
+      <button id="lg-submit" class="lg-submit">登录</button>
+      <div class="lg-note">登录即代表同意《用户协议》和《隐私政策》（模拟流程）</div>
+    </div>
+  </div>
+  <!-- 视频播放器 -->
+  <div id="video-viewer" class="hidden">
+    <div class="vv-top"><button id="vv-close">✕</button><span>相册视频</span><span style="width:32px"></span></div>
+    <div class="vv-stage"><img id="vv-img" alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='2' height='2'%3E%3C/svg%3E"></div>
+    <div class="vv-info"><div class="vv-title" id="vv-title"></div><div class="vv-meta" id="vv-meta"></div><div class="vv-bar"><i id="vv-prog"></i></div><div class="vv-ctrl"><button class="vv-play" id="vv-play">⏸</button></div></div>
+  </div>
+  <!-- 算法推荐管理 -->
+  <div id="algo-sheet" class="hidden">
+    <div class="algo-mask" data-algo-close="1"></div>
+    <div class="algo-panel">
+      <div class="algo-head"><span>🧠 个性化推荐</span><button data-algo-close="1">✕</button></div>
+      <div class="algo-intro">首页推荐的顺序，来自你最近的聊天、搜索、点开的笔记和点赞。它不是猜得多准，只是会越来越像你最近在想的事。所有记录都只留在这台手机里。</div>
+      <div id="algo-body"></div>
+      <button id="algo-reset-all">清空全部兴趣画像</button>
+    </div>
+  </div>
+  <!-- 搭子聊天 -->
+  <div id="buddy-sheet" class="hidden">
+    <div class="buddy-mask" data-buddy-close="1"></div>
+    <div class="buddy-panel">
+      <div class="buddy-head"><div class="bh-av" id="buddy-av">🙂</div><div class="bh-t"><div class="bh-n" id="buddy-name">搭子</div><div class="bh-s" id="buddy-sub">同城搭子</div></div><button data-buddy-close="1">✕</button></div>
+      <div class="buddy-msgs" id="buddy-msgs"></div>
+      <div class="buddy-inputbar"><input id="buddy-input" type="text" maxlength="120" placeholder="和搭子说点什么..." autocomplete="off"><button id="buddy-send">发送</button></div>
+    </div>
+  </div>
+  <!-- 到店服务 Sheet -->
+  <div id="place-svc-sheet" class="hidden">
+    <div class="ps-mask" data-psheet-close="1"></div>
+    <div class="ps-panel"><div class="ps-panel-head"><span id="ps-title">到店服务</span><button data-psheet-close="1">✕</button></div><div id="place-svc-body"></div></div>
+  </div>
+  <!-- 离线世界简报 -->
+  <div id="world-brief" class="hidden">
+    <div class="wb-mask" data-brief-close="1"></div>
+    <div class="wb-panel"><div id="wb-hero" class="wb-hero"></div><div class="wb-items" id="wb-items"></div><div class="wb-foot"><button data-brief-close="1">知道了，回到手机</button></div></div>
+  </div>
+  <!-- App 重新加载遮罩 -->
+  <div id="app-reload" class="hidden"><div class="ar-ico" id="ar-ico"></div><div class="ar-name" id="ar-name">正在打开</div><div class="ar-sub" id="ar-sub">应用已从后台重新加载</div><div class="ar-spin"></div></div>
+  <!-- 桌面小组件编辑 -->
+  <div id="widget-editor" class="hidden">
+    <div class="we-mask" data-we-close="1"></div>
+    <div class="we-panel">
+      <div class="we-head"><span>🧩 桌面小组件</span><button data-we-close="1">✕</button></div>
+      <div class="set-note" style="margin-bottom:4px">选第二页桌面显示哪些组件，用 ↑ ↓ 调整顺序，改完立即生效。</div>
+      <div id="we-list"></div>
+      <div class="we-foot"><button id="we-reset">恢复默认</button><button id="we-done">完成</button></div>
+    </div>
+  </div>
+  <!-- 开发者选项 -->
+  <div id="dev-overlay" class="hidden">
+    <div class="dev-head"><button id="dev-close">←</button><b>开发者选项</b><span>SimOS</span></div>
+    <div class="dev-body">
+      <div class="dev-warn">⚠️ 这些开关只影响这台模拟手机。开着玩一玩可以，别指望它提升跑分。</div>
+      <div class="dev-sec">调试</div>
+      <div class="dev-group">
+        <label class="dev-row"><div class="dr-t"><b>显示布局边界</b><small>给界面元素画出粉色边框，方便看布局</small></div><input type="checkbox" id="dev-bounds"></label>
+        <label class="dev-row"><div class="dr-t"><b>显示触摸操作</b><small>点按屏幕时留下一个粉色圆点</small></div><input type="checkbox" id="dev-touch"></label>
+        <label class="dev-row"><div class="dr-t"><b>GPU 渲染条</b><small>在屏幕底部显示模拟的渲染柱状条</small></div><input type="checkbox" id="dev-gpu"></label>
+      </div>
+      <div class="dev-sec">动画时长</div>
+      <div class="seg-row" id="dev-anim">
+        <button data-devanim="off">关闭</button>
+        <button data-devanim="0.5x">0.5x</button>
+        <button data-devanim="1x">1x</button>
+        <button data-devanim="1.5x">1.5x</button>
+      </div>
+      <div class="dev-sec">连接</div>
+      <div class="dev-group">
+        <label class="dev-row"><div class="dr-t"><b>USB 调试</b><small>模拟连接电脑调试，充电时会提示已连接</small></div><input type="checkbox" id="dev-usb"></label>
+      </div>
+      <div class="dev-foot" id="dev-usb-state" style="margin-top:8px">USB 调试：未开启</div>
+      <button id="dev-reset-options" class="dev-btn">恢复默认选项</button>
+      <div class="dev-foot">SimOS 1.0 · 版本号连点 7 次可重新进入这里</div>
+    </div>
+  </div>
+  <div id="dev-touch-layer"></div>
+  <div id="dev-gpu-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div id="dev-gpu-label">GPU · 60fps</div>
+  <div id="sleep-overlay"><div class="z">Z z z</div><div class="t">正在睡觉，时间悄悄流逝...</div></div>
+  <div id="time-lapse" aria-hidden="true"><div class="tl-k">时间往前走了</div><div class="tl-date" id="tl-date"></div><div class="tl-clock" id="tl-clock">08:00</div><div class="tl-passed" id="tl-passed"></div><div class="tl-digest" id="tl-digest"></div><div class="tl-skip">轻点跳过</div></div>
+  <div id="life-event-overlay" class="hidden"></div>
+  <div id="meet-overlay" class="hidden"></div>
+  <div id="cmt-action-overlay" class="hidden"></div>
+  <div id="video-call-overlay" class="hidden">
+    <button class="vc-mini" id="vc-mini">⌄ 小窗</button>
+    <div class="vc-local">🙂</div>
+    <div class="vc-remote" id="vc-remote">柚</div>
+    <div class="vc-name" id="vc-name">小柚</div>
+    <div class="vc-status" id="vc-status">正在接通视频…</div>
+    <div class="vc-sub" id="vc-sub"></div>
+    <div class="vc-feed" id="vc-feed"></div>
+    <div class="vc-input-row" id="vc-input-row">
+      <input id="vc-input" type="text" maxlength="120" placeholder="说点什么…" autocomplete="off">
+      <button id="vc-send">发送</button>
+    </div>
+    <div class="vc-tools" id="vc-tools">
+      <button type="button" id="vc-mute">🎤 麦克风</button>
+      <button type="button" id="vc-filter">✨ 滤镜</button>
+      <button type="button" id="vc-shot">📷 截图</button>
+      <button type="button" id="vc-share">🖥 共享屏幕</button>
+      <button type="button" id="vc-react">❤️ 比心</button>
+      <button type="button" id="vc-rec">⏺ 录屏</button>
+      <button type="button" id="vc-toaudio">📞 转语音</button>
+    </div>
+    <div class="vc-actions"><button id="vc-flip">🔄</button><button class="hang" id="vc-hang">📞</button></div>
+  </div>
+  <div id="clipboard-overlay" class="hidden"></div>
+
+  <!-- 截屏闪光 + 缩略图 -->
+  <div id="screenshot-flash"></div>
+  <div id="screenshot-thumb" class="hidden"><img id="screenshot-thumb-img" alt="截屏" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='2' height='2'%3E%3Crect width='2' height='2' fill='%23111827'/%3E%3C/svg%3E"><span>截屏已保存到相册<br><b style="opacity:.7;font-weight:400">点击查看</b></span></div>
+
+  <!-- 相册编辑器 -->
+  <div id="photo-editor" class="hidden">
+    <div class="pe-head"><button id="pe-cancel">取消</button><b>编辑照片</b><button id="pe-save">完成</button></div>
+    <div class="pe-stage"><div class="pe-frame" id="pe-frame"><img id="pe-img" class="hidden" alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='2' height='2'%3E%3Crect width='2' height='2' fill='%23111827'/%3E%3C/svg%3E"><div id="pe-emoji" class="pe-emoji hidden"></div><div class="pe-stamp hidden" id="pe-stamp"></div></div></div>
+    <div class="pe-scroll">
+      <div class="pe-label">滤镜</div>
+      <div class="pe-filters" id="pe-filters"></div>
+      <div class="pe-label">亮度</div>
+      <input type="range" id="pe-bright" min="60" max="140" value="100" class="pe-range">
+      <div class="pe-label">缩放</div>
+      <input type="range" id="pe-zoom" min="100" max="250" value="100" class="pe-range">
+      <div class="pe-row"><button id="pe-rotate">↻ 旋转 90°</button><button id="pe-stamp-toggle">📍 日期地点水印</button></div>
+      <div class="pe-label">加一句话（可选，会印在照片下方）</div>
+      <input id="pe-caption" type="text" maxlength="24" placeholder="写点什么…" class="pe-input">
+      <div class="pe-actions"><button id="pe-wallpaper">🖼️ 设为壁纸</button><button id="pe-save2">保存为新照片</button></div>
+    </div>
+  </div>
+
+  <!-- 壁纸选择器 -->
+  <div id="wallpaper-picker" class="hidden">
+    <div class="wp-mask" data-wp-close="1"></div>
+    <div class="wp-panel">
+      <h4><span>选择壁纸</span><button data-wp-close="1">✕</button></h4>
+      <div class="wp-grid" id="wp-presets"></div>
+      <div class="pe-label" style="color:#6b7280;margin:12px 0 6px">从相册选一张</div>
+      <div class="wp-photos" id="wp-photos"></div>
+      <div class="set-note" style="margin-top:8px">自定义壁纸会保存在这台手机里，桌面、锁屏和通知栏背景都会同步。</div>
+    </div>
+  </div>
+
+  <!-- 世界书 · 我的设定 -->
+  <div id="worldbook-modal" class="hidden">
+    <div class="wbk-mask" data-wbk-close="1"></div>
+    <div class="wbk-panel">
+      <h4><span>世界书 · 我的设定</span><button type="button" data-wbk-close="1">✕</button></h4>
+      <div class="wbk-tabs">
+        <button type="button" data-wbk-tab="lore" class="active">我的私设</button>
+        <button type="button" data-wbk-tab="relation">关系图谱</button>
+        <button type="button" data-wbk-tab="canon">原作资料</button>
+      </div>
+      <div id="wbk-lore-pane">
+        <div class="wbk-hint">玩家私设 = 世界最高优先级事实，默认全世界生效。冲突时直接替换原作字段（例如把爆豪胜己设为女生，所有人都会用「她」称呼）；只有选「仅指定人知道」时才当秘密。关系私设可直接写「对象：爆豪胜己 / 内容：和绿谷出久在交往」。</div>
+        <div id="wbk-status"></div>
+        <div id="wbk-lore-list"></div>
+        <div class="wbk-form">
+          <div class="wbk-form-title" id="wbk-form-title">＋ 添加一条私设</div>
+          <div class="wbk-row2">
+            <div><label>对象</label><input id="wbk-target" type="text" maxlength="16" placeholder="爆豪胜己 / 世界"></div>
+            <div><label>类型</label><select id="wbk-type">
+              <option value="auto">自动识别</option><option value="gender">性别</option><option value="identity">身份</option><option value="age">年龄</option><option value="appearance">外貌</option><option value="personality">性格</option><option value="experience">经历</option><option value="like">喜好</option><option value="relationship">关系</option><option value="world">世界规则</option><option value="other">其他</option>
+            </select></div>
+          </div>
+          <div><label>设定内容</label><textarea id="wbk-content" maxlength="200" placeholder="例如：是女生，性格和胜负欲保持原作；关系例：和绿谷出久在交往"></textarea></div>
+          <div class="wbk-row2">
+            <div><label>可见范围</label><select id="wbk-scope"><option value="world">全世界（默认）</option><option value="secret">只有指定的人知道</option></select></div>
+            <div id="wbk-knowers-wrap" class="hidden"><label>谁知道（逗号分隔）</label><input id="wbk-knowers" type="text" maxlength="80" placeholder="绿谷出久,轰焦冻"></div>
+          </div>
+          <div id="wbk-conflict" class="wbk-conflict hidden"></div>
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <button type="button" id="wbk-add" class="wbk-primary">保存设定</button>
+            <button type="button" id="wbk-cancel-edit" class="wbk-ghost hidden">取消编辑</button>
+          </div>
+        </div>
+      </div>
+      <div id="wbk-relation-pane" class="hidden"></div>
+      <div id="wbk-canon-pane" class="hidden"></div>
+    </div>
+  </div>
+
+  <!-- 全屏扫码 -->
+  <div id="scanner" class="hidden">
+    <div class="sc-top"><button id="scan-close">✕</button><span>扫一扫</span><button id="scan-torch">🔦</button></div>
+    <div class="sc-view" id="sc-view">
+      <div class="sc-frame"><i class="sc-line"></i><i class="sc-corner tr"></i><i class="sc-corner bl"></i></div>
+      <div class="sc-tip" id="sc-tip">将二维码放入框内，自动识别<br><b>支持付款码、加好友、链接、取件码、餐厅点单</b></div>
+    </div>
+    <div class="sc-bottom"><button id="scan-album">🖼️ 从相册选二维码</button><button id="scan-mycode">📱 我的付款码</button></div>
+    <div id="scan-result" class="hidden"></div>
+    <div id="scan-album-sheet" class="hidden"></div>
+  </div>
+
+  <!-- 骑手/司机联系卡 -->
+  <div id="svc-sheet" class="hidden">
+    <div class="ss-mask" data-svc-close="1"></div>
+    <div class="svc-sheet-panel">
+      <div class="svc-sheet-head"><div class="avatar" id="svc-sheet-av">骑</div><div style="flex:1;min-width:0"><div id="svc-sheet-name" style="font-weight:800;font-size:14px"></div><div id="svc-sheet-sub" style="font-size:11px;color:#6b7280"></div></div><button data-svc-close="1">✕</button></div>
+      <div id="svc-sheet-msgs" class="svc-sheet-msgs"></div>
+      <div id="svc-sheet-quick" class="svc-sheet-quick"></div>
+    </div>
+  </div>
+
+  <!-- 画中画小窗 -->
+  <div id="pip-window" class="hidden">
+    <div id="pip-body"><div id="pip-visual"></div><div id="pip-meta"><div id="pip-title"></div><div id="pip-sub"></div><div class="pip-bar"><i id="pip-prog"></i></div></div></div>
+    <div class="pip-ctrl"><button id="pip-toggle">⏸</button><button id="pip-close">✕</button></div>
+  </div>
+  <div id="alarm-overlay" class="hidden">
+    <div class="alarm-icon">⏰</div>
+    <div class="alarm-time" id="alarm-time">07:30</div>
+    <div class="alarm-label" id="alarm-label">起床</div>
+    <button id="alarm-dismiss">关闭闹钟</button>
+  </div>
+  <div id="net-pane">
+    <div class="net-head">
+      <button class="hbtn" id="net-back">←</button>
+      <span class="net-title" id="net-title">私信</span>
+      <button class="net-addwx" id="net-addwx" disabled style="margin-left:auto">加微信</button>
+      <button class="net-addwx" id="net-meet" style="display:none;margin-left:6px;background:#fff;color:#222;border:1px solid #e3e5e8">约见面</button>
+    </div>
+    <div id="net-profile"></div>
+    <div class="net-msgs" id="net-msgs"></div>
+    <div class="net-tip" id="net-tip">聊得来就加个微信吧，之后可以在微信里找到 TA。</div>
+    <div class="wx-inputbar" style="background:#fff">
+      <input id="net-input" type="text" maxlength="200" placeholder="发条私信..." autocomplete="off">
+      <button id="net-send" style="background:#07c160">发送</button>
+    </div>
+  </div>
+  <div id="dy-comment-sheet">
+    <div class="dy-sheet-mask" data-dy-sheet-close="comment"></div>
+    <div class="dy-sheet">
+      <div class="ds-head"><span id="dy-cmt-title">评论</span><button class="ds-close" data-dy-sheet-close="comment">✕</button></div>
+      <div class="ds-body" id="dy-cmt-list"></div>
+      <div class="ds-input"><input id="dy-cmt-input" type="text" maxlength="100" placeholder="说点什么..."><button id="dy-cmt-send">发送</button></div>
+    </div>
+  </div>
+  <div id="dy-share-sheet">
+    <div class="dy-sheet-mask" data-dy-sheet-close="share"></div>
+    <div class="dy-sheet">
+      <div class="ds-head">分享到<span style="font-weight:400;opacity:.55;font-size:11px;margin-left:6px">@<span id="dy-share-who"></span></span><button class="ds-close" data-dy-sheet-close="share">✕</button></div>
+      <div class="dy-share-grid" id="dy-share-grid"></div>
+    </div>
+  </div>
+  <div id="banner">
+    <div class="bn-ico" id="bn-ico">💬</div>
+    <div class="bn-body">
+      <div class="bn-top"><span id="bn-app">微信</span><span id="bn-time">现在</span></div>
+      <div class="bn-title" id="bn-title"></div>
+      <div class="bn-text" id="bn-text"></div>
+    </div>
+  </div>
+  <div id="msg-sheet"><div class="ms-mask" id="ms-mask"></div><div class="ms-panel" id="ms-panel"></div></div>
+  <div id="recents">
+    <div class="rc-title">最近任务</div>
+    <div class="rc-cards" id="rc-cards"></div>
+    <div class="rc-actions">
+      <button id="rc-clear">清理全部</button>
+      <button class="primary" id="rc-home">回到桌面</button>
+    </div>
+  </div>
+  <div id="gesture-zone"></div>
+  <div id="home-indicator"></div>
+  <div id="folder-overlay" class="hidden">
+    <div class="fo-card">
+      <div class="fo-head"><span id="folder-name">文件夹</span><button id="folder-close">✕</button></div>
+      <div class="fo-grid" id="folder-grid"></div>
+      <div class="fo-tip" id="folder-tip"></div>
+      <button id="folder-dissolve" class="hidden">解散文件夹</button>
+    </div>
+  </div>
+  <div id="home-action-overlay" class="hidden">
+    <div class="ha-mask" data-ha-close="1"></div>
+    <div class="ha-panel">
+      <div class="ha-head"><span style="display:flex;align-items:center;gap:8px;font-weight:800"><span id="ha-ico"></span><span id="ha-name">应用</span></span><button data-ha-close="1">✕</button></div>
+      <div id="ha-body"></div>
+    </div>
+  </div>
+  <div id="global-search" class="hidden">
+    <div class="gs-top">
+      <div class="gs-inputwrap"><span>🔍</span><input id="gs-input" type="text" maxlength="40" placeholder="搜索应用、联系人、聊天、文件、网页" autocomplete="off"></div>
+      <button id="gs-cancel">取消</button>
+    </div>
+    <div class="gs-results" id="gs-results"></div>
+  </div>
+  <div id="notif-sheet" class="hidden">
+    <div class="ns-mask" data-ns-close="1"></div>
+    <div class="ns-panel">
+      <div class="ns-head"><span id="ns-title">通知</span><button data-ns-close="1">✕</button></div>
+      <div id="ns-body"></div>
+      <button class="ns-cancel" data-ns-close="1">取消</button>
+    </div>
+  </div>
+  <div id="perm-overlay" class="hidden">
+    <div class="perm-card">
+      <div class="perm-ico" id="perm-ico">📷</div>
+      <div class="perm-title" id="perm-title">允许使用相机吗？</div>
+      <div class="perm-desc" id="perm-desc">用于拍摄照片和视频</div>
+      <div class="perm-actions">
+        <button id="perm-deny" class="perm-deny">不允许</button>
+        <button id="perm-allow" class="perm-allow">仅使用期间允许</button>
+      </div>
+    </div>
+  </div>
+  <div id="toast"></div>
+</div>
+
+<script src="app.js?v=mha39"></script>
+<script src="mha-data.js?v=mha11"></script>
+<script src="mha.js?v=mha16"></script>
+<script src="ios.js?v=ios1"></script>
+</body>
+</html>

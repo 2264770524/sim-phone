@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="爆炸蛋子 Dynamy · 爆豪胜己">
+<title>爆炸蛋子 Dynamy · 爆豪胜己</title>
+<defs>
+<linearGradient id="dyn-green" x1="0" y1="200" x2="0" y2="456" gradientUnits="userSpaceOnUse">
+  <stop offset="0" stop-color="#68d3ac"/><stop offset="0.5" stop-color="#48b892"/><stop offset="1" stop-color="#2c9476"/>
+</linearGradient>
+<linearGradient id="dyn-hair" x1="0" y1="0" x2="0.15" y2="1">
+  <stop offset="0" stop-color="#f9ecc0"/><stop offset="1" stop-color="#e5c77e"/>
+</linearGradient>
+<linearGradient id="dyn-metal" x1="0" y1="0" x2="0.45" y2="1">
+  <stop offset="0" stop-color="#c6c8d1"/><stop offset="0.5" stop-color="#9699a5"/><stop offset="1" stop-color="#6d707c"/>
+</linearGradient>
+<clipPath id="dyn-body-clip">
+  <path d="M236 196 C286 196 322 216 334 250 C346 280 358 308 358 340 C358 404 310 452 236 452 C162 452 114 404 114 340 C114 308 126 280 138 250 C150 216 186 196 236 196 Z"/>
+</clipPath>
+</defs>
+
+<ellipse cx="236" cy="462" rx="150" ry="16" fill="#203b34" opacity="0.15"/>
+
+<!-- grey pin / lever tail, behind body -->
+<path d="M342 348 C392 364 438 376 454 346 C466 324 458 298 464 276 C470 256 486 232 498 226 C506 224 508 234 502 242 C490 254 486 270 488 288 C490 312 488 336 476 356 C460 386 430 402 400 410 C378 416 354 412 340 402 Z" fill="url(#dyn-metal)" stroke="#2b2430" stroke-width="8.5" stroke-linejoin="round"/>
+<path d="M372 370 C404 380 438 376 454 352 C464 336 464 314 466 296" fill="none" stroke="#eef0f7" stroke-width="6" stroke-linecap="round" opacity="0.65"/>
+<!-- seam line + pin ring on tail -->
+<path d="M426 374 L440 396" fill="none" stroke="#4e5260" stroke-width="5" stroke-linecap="round"/>
+<circle cx="424" cy="388" r="13" fill="url(#dyn-metal)" stroke="#2b2430" stroke-width="5.5"/>
+<circle cx="424" cy="388" r="5" fill="#3a3d48" stroke="#2b2430" stroke-width="3"/>
+
+<!-- grenade body base (dark seams) -->
+<path d="M236 196 C286 196 322 216 334 250 C346 280 358 308 358 340 C358 404 310 452 236 452 C162 452 114 404 114 340 C114 308 126 280 138 250 C150 216 186 196 236 196 Z" fill="#1c4c40" stroke="#2b2430" stroke-width="9" stroke-linejoin="round"/>
+
+<!-- four columns x three rows of puffed cells, clipped by grenade silhouette -->
+<g clip-path="url(#dyn-body-clip)">
+  <g fill="url(#dyn-green)" stroke="#19473c" stroke-width="5">
+    <!-- row 1 -->
+    <rect x="116" y="204" width="58" height="94" rx="15"/>
+    <rect x="180" y="204" width="54" height="94" rx="15"/>
+    <rect x="240" y="204" width="54" height="94" rx="15"/>
+    <rect x="300" y="204" width="58" height="94" rx="15"/>
+    <!-- row 2 -->
+    <rect x="112" y="304" width="60" height="76" rx="16"/>
+    <rect x="178" y="304" width="56" height="76" rx="16"/>
+    <rect x="240" y="304" width="56" height="76" rx="16"/>
+    <rect x="302" y="304" width="60" height="76" rx="16"/>
+    <!-- row 3 -->
+    <rect x="116" y="386" width="56" height="74" rx="16"/>
+    <rect x="178" y="386" width="56" height="74" rx="16"/>
+    <rect x="240" y="386" width="56" height="74" rx="16"/>
+    <rect x="302" y="386" width="56" height="74" rx="16"/>
+  </g>
+  <!-- soft top light and bottom shade -->
+  <ellipse cx="174" cy="242" rx="34" ry="15" transform="rotate(-20 174 242)" fill="#d8f8ea" opacity="0.5"/>
+  <path d="M104 368 C132 424 180 454 236 454 C300 454 350 420 368 356 L372 470 L100 470 Z" fill="#175a4a" opacity="0.35"/>
+</g>
+<!-- outer outline redraw -->
+<path d="M236 196 C286 196 322 216 334 250 C346 280 358 308 358 340 C358 404 310 452 236 452 C162 452 114 404 114 340 C114 308 126 280 138 250 C150 216 186 196 236 196 Z" fill="none" stroke="#2b2430" stroke-width="9" stroke-linejoin="round"/>
+
+<g transform="translate(0 -14)">
+<!-- black spiky mask / hair shadow behind face -->
+<path d="M102 214 L134 196 L146 166 L176 184 L198 162 L236 174 L274 162 L296 184 L326 166 L338 196 L370 214 L342 238 L352 268 L318 252 L294 264 L236 256 L178 264 L154 252 L120 268 L130 238 Z" fill="#25222c" stroke="#2b2430" stroke-width="8" stroke-linejoin="round"/>
+
+<!-- pale face patch -->
+<path d="M164 222 Q236 194 308 222 Q320 256 288 270 Q236 282 184 270 Q152 256 164 222 Z" fill="#f3f0e8" stroke="#2b2430" stroke-width="7.5" stroke-linejoin="round"/>
+<!-- big round white eyes + small inward pupils -->
+<g stroke="#2b2430" stroke-width="7">
+  <circle cx="205" cy="238" r="27" fill="#ffffff"/>
+  <circle cx="267" cy="238" r="27" fill="#ffffff"/>
+</g>
+<circle cx="213" cy="244" r="6.8" fill="#211d26"/>
+<circle cx="259" cy="244" r="6.8" fill="#211d26"/>
+<circle cx="211" cy="242" r="2.2" fill="#ffffff"/>
+<circle cx="257" cy="242" r="2.2" fill="#ffffff"/>
+
+<!-- spiky blonde hair: back star spikes -->
+<path d="M104 206 L122 168 L104 136 L142 146 L152 100 L182 128 L200 76 L224 118 L246 62 L266 116 L294 78 L302 122 L340 96 L336 142 L378 128 L352 166 L390 194 L350 204 L342 232 L314 212 L288 206 L262 196 L236 204 L210 198 L184 210 L154 206 L128 228 Z" fill="url(#dyn-hair)" stroke="#2b2430" stroke-width="8.5" stroke-linejoin="round"/>
+<!-- inner spike creases -->
+<path d="M166 112 L170 140 M228 84 L228 116 M300 116 L292 140 M352 148 L328 162" fill="none" stroke="#cba960" stroke-width="5" stroke-linecap="round" opacity="0.85"/>
+<!-- hair cap and jagged fringe -->
+<path d="M140 204 C138 150 178 108 236 102 C294 108 334 150 332 204 L308 184 L292 208 L270 184 L252 206 L236 182 L218 206 L198 184 L180 206 L164 186 Z" fill="url(#dyn-hair)" stroke="#2b2430" stroke-width="8.5" stroke-linejoin="round"/>
+<path d="M182 152 Q204 134 228 132" fill="none" stroke="#fff5cf" stroke-width="8" stroke-linecap="round" opacity="0.7"/>
+<path d="M206 124 Q212 152 200 180 M266 124 Q258 152 272 180" fill="none" stroke="#cba960" stroke-width="5" stroke-linecap="round" opacity="0.8"/>
+
+</g>
+
+<!-- tiny explosion sparks -->
+<path d="M82 296 l6 -14 l6 14 l14 6 l-14 6 l-6 14 l-6 -14 l-14 -6 Z" fill="#ffd24a" stroke="#2b2430" stroke-width="5" stroke-linejoin="round"/>
+<path d="M406 174 l5 -11 l5 11 l11 5 l-11 5 l-5 11 l-5 -11 l-11 -5 Z" fill="#ffd24a" stroke="#2b2430" stroke-width="5" stroke-linejoin="round"/>
+
+</svg>

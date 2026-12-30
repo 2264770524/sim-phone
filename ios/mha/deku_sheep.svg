@@ -1,0 +1,158 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="绿谷羊 Deku Sheep · 绿谷出久">
+<title>绿谷羊 Deku Sheep · 绿谷出久</title>
+<defs>
+<linearGradient id="deku-wool" x1="0" y1="0" x2="0.2" y2="1">
+  <stop offset="0" stop-color="#6ed8c4"/><stop offset="1" stop-color="#3cae9c"/>
+</linearGradient>
+<linearGradient id="deku-wool-deep" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#4cbca9"/><stop offset="1" stop-color="#2a8f82"/>
+</linearGradient>
+<linearGradient id="deku-hair" x1="0" y1="0" x2="0.15" y2="1">
+  <stop offset="0" stop-color="#6bd6c2"/><stop offset="1" stop-color="#36a696"/>
+</linearGradient>
+<linearGradient id="deku-face" x1="0" y1="0" x2="0.2" y2="1">
+  <stop offset="0" stop-color="#fbf0dd"/><stop offset="1" stop-color="#e8d1a8"/>
+</linearGradient>
+<radialGradient id="deku-iris" cx="42%" cy="38%" r="70%">
+  <stop offset="0" stop-color="#4fc8b1"/><stop offset="1" stop-color="#1d7b6b"/>
+</radialGradient>
+<linearGradient id="deku-red" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#f25a49"/><stop offset="1" stop-color="#c93334"/>
+</linearGradient>
+<linearGradient id="deku-red-dark" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#dc433d"/><stop offset="1" stop-color="#b02c31"/>
+</linearGradient>
+</defs>
+
+<ellipse cx="252" cy="494" rx="166" ry="14" fill="#203b34" opacity="0.14"/>
+
+<!-- back legs -->
+<g fill="#ece5da" stroke="#2b2430" stroke-width="7" stroke-linejoin="round">
+  <rect x="328" y="390" width="22" height="46" rx="11"/>
+  <rect x="378" y="398" width="22" height="46" rx="11"/>
+</g>
+<!-- back sneakers (toe pointing left) -->
+<g transform="translate(298 418) scale(0.86)" stroke="#2b2430" stroke-width="8" stroke-linejoin="round">
+  <path d="M4 30 C0 42 10 50 26 50 L64 50 C76 50 80 40 78 28 L76 10 C74 4 64 4 56 6 L46 18 C30 20 12 18 4 30 Z" fill="url(#deku-red-dark)"/>
+  <path d="M4 30 C10 24 22 24 28 28 C32 38 26 46 18 47 C8 46 2 40 4 30 Z" fill="#f7f2e8" stroke-width="6"/>
+  <path d="M42 20 L60 22 M44 27 L61 29" fill="none" stroke="#fff5ea" stroke-width="5" stroke-linecap="round"/>
+  <path d="M7 46 C18 54 42 54 66 51 C74 50 78 47 79 43" fill="none" stroke="#2b2430" stroke-width="15" stroke-linecap="round"/>
+  <path d="M7 46 C18 54 42 54 66 51 C74 50 78 47 79 43" fill="none" stroke="#f7f2e8" stroke-width="8" stroke-linecap="round"/>
+</g>
+<g transform="translate(352 424) scale(0.86)" stroke="#2b2430" stroke-width="8" stroke-linejoin="round">
+  <path d="M4 30 C0 42 10 50 26 50 L64 50 C76 50 80 40 78 28 L76 10 C74 4 64 4 56 6 L46 18 C30 20 12 18 4 30 Z" fill="url(#deku-red-dark)"/>
+  <path d="M4 30 C10 24 22 24 28 28 C32 38 26 46 18 47 C8 46 2 40 4 30 Z" fill="#f7f2e8" stroke-width="6"/>
+  <path d="M42 20 L60 22 M44 27 L61 29" fill="none" stroke="#fff5ea" stroke-width="5" stroke-linecap="round"/>
+  <path d="M7 46 C18 54 42 54 66 51 C74 50 78 47 79 43" fill="none" stroke="#2b2430" stroke-width="15" stroke-linecap="round"/>
+  <path d="M7 46 C18 54 42 54 66 51 C74 50 78 47 79 43" fill="none" stroke="#f7f2e8" stroke-width="8" stroke-linecap="round"/>
+</g>
+
+<!-- fluffy sheep body (3/4 view, rump to the right) -->
+<path d="M152 330 C148 292 180 264 216 270 C226 238 266 224 300 240 C332 218 382 230 402 262 C438 270 460 306 446 340 C462 374 448 414 412 426 C390 442 354 442 328 430 C298 444 256 442 228 430 C190 440 150 412 158 372 Z" fill="url(#deku-wool)" stroke="#2b2430" stroke-width="8.5" stroke-linejoin="round"/>
+<!-- body wool texture -->
+<g fill="none" stroke="#a5ede0" stroke-width="6" stroke-linecap="round" opacity="0.7">
+  <path d="M338 300 q18 -14 36 -2"/>
+  <path d="M362 356 q20 -14 38 -2"/>
+  <path d="M342 398 q18 -12 34 -2"/>
+  <path d="M404 314 q14 -10 26 -2"/>
+  <path d="M210 372 q16 -12 32 -2"/>
+</g>
+<path d="M356 420 C382 430 416 420 432 394 C440 380 444 362 440 348 C430 390 400 410 356 420 Z" fill="#2a8f82" opacity="0.3"/>
+
+<!-- front legs -->
+<g fill="#ece5da" stroke="#2b2430" stroke-width="7" stroke-linejoin="round">
+  <rect x="170" y="408" width="22" height="48" rx="11"/>
+  <rect x="256" y="412" width="24" height="50" rx="12"/>
+</g>
+<!-- front sneakers -->
+<g transform="translate(138 438) scale(1.06)" stroke="#2b2430" stroke-width="8" stroke-linejoin="round">
+  <path d="M4 30 C0 42 10 50 26 50 L64 50 C76 50 80 40 78 28 L76 10 C74 4 64 4 56 6 L46 18 C30 20 12 18 4 30 Z" fill="url(#deku-red)"/>
+  <path d="M4 30 C10 24 22 24 28 28 C32 38 26 46 18 47 C8 46 2 40 4 30 Z" fill="#f7f2e8" stroke-width="6"/>
+  <path d="M42 20 L60 22 M44 27 L61 29" fill="none" stroke="#fff5ea" stroke-width="5" stroke-linecap="round"/>
+  <path d="M7 46 C18 54 42 54 66 51 C74 50 78 47 79 43" fill="none" stroke="#2b2430" stroke-width="15" stroke-linecap="round"/>
+  <path d="M7 46 C18 54 42 54 66 51 C74 50 78 47 79 43" fill="none" stroke="#f7f2e8" stroke-width="8" stroke-linecap="round"/>
+  <path d="M54 10 Q64 6 72 12" fill="none" stroke="#ff9b8e" stroke-width="5" stroke-linecap="round" opacity="0.7"/>
+</g>
+<g transform="translate(220 446) scale(1.1)" stroke="#2b2430" stroke-width="8" stroke-linejoin="round">
+  <path d="M4 30 C0 42 10 50 26 50 L64 50 C76 50 80 40 78 28 L76 10 C74 4 64 4 56 6 L46 18 C30 20 12 18 4 30 Z" fill="url(#deku-red)"/>
+  <path d="M4 30 C10 24 22 24 28 28 C32 38 26 46 18 47 C8 46 2 40 4 30 Z" fill="#f7f2e8" stroke-width="6"/>
+  <path d="M42 20 L60 22 M44 27 L61 29" fill="none" stroke="#fff5ea" stroke-width="5" stroke-linecap="round"/>
+  <path d="M7 46 C18 54 42 54 66 51 C74 50 78 47 79 43" fill="none" stroke="#2b2430" stroke-width="15" stroke-linecap="round"/>
+  <path d="M7 46 C18 54 42 54 66 51 C74 50 78 47 79 43" fill="none" stroke="#f7f2e8" stroke-width="8" stroke-linecap="round"/>
+  <path d="M54 10 Q64 6 72 12" fill="none" stroke="#ff9b8e" stroke-width="5" stroke-linecap="round" opacity="0.7"/>
+</g>
+
+<!-- droopy sheep ears -->
+<g stroke="#2b2430" stroke-width="8.5" stroke-linejoin="round">
+  <path d="M160 266 C124 250 84 252 52 276 C80 294 122 302 164 288 Z" fill="#e5d0bb"/>
+  <path d="M316 266 C352 250 392 252 424 276 C396 294 354 302 312 288 Z" fill="#e5d0bb"/>
+</g>
+<path d="M148 274 C120 264 90 266 68 278 C92 288 122 292 150 284 Z" fill="#e8a6a4"/>
+<path d="M328 274 C356 264 386 266 408 278 C384 288 354 292 326 284 Z" fill="#e8a6a4"/>
+
+<!-- big wild teal hair mop behind face -->
+<path d="M118 246 C102 228 108 202 134 198 C116 174 134 146 162 156 C160 124 190 106 214 128 C222 94 262 88 274 122 C294 100 334 112 328 144 C358 132 386 160 368 186 C396 192 398 226 374 240 C384 268 352 288 328 272 C314 292 282 294 266 274 C250 294 216 290 206 270 C182 288 148 278 146 254 Z" fill="url(#deku-hair)" stroke="#2b2430" stroke-width="8.5" stroke-linejoin="round"/>
+<!-- messy pointed hair locks on top and sides -->
+<g fill="url(#deku-hair)" stroke="#2b2430" stroke-width="8" stroke-linejoin="round">
+  <path d="M190 172 C176 144 180 116 198 100 C202 124 214 138 232 148 Z"/>
+  <path d="M226 144 C228 112 250 92 274 90 C262 110 262 132 276 150 Z"/>
+  <path d="M286 148 C298 118 322 102 346 106 C328 122 320 144 326 166 Z"/>
+  <path d="M144 214 C126 210 112 200 108 186 C124 188 138 194 152 204 Z"/>
+  <path d="M356 214 C374 210 388 200 392 186 C376 188 362 194 348 204 Z"/>
+</g>
+<path d="M204 134 Q210 118 226 110 M254 122 Q266 110 282 110 M314 142 Q330 132 340 134" fill="none" stroke="#b2f0e5" stroke-width="6" stroke-linecap="round" opacity="0.7"/>
+<!-- hair inner tufts and highlights -->
+<g fill="none" stroke-linecap="round">
+  <path d="M152 176 Q172 144 204 140" stroke="#b2f0e5" stroke-width="7" opacity="0.7"/>
+  <path d="M236 122 Q260 112 280 132" stroke="#b2f0e5" stroke-width="7" opacity="0.7"/>
+  <path d="M312 158 Q338 160 346 182" stroke="#b2f0e5" stroke-width="7" opacity="0.65"/>
+  <path d="M140 228 Q158 208 180 216" stroke="#2a9687" stroke-width="6" opacity="0.85"/>
+  <path d="M356 216 Q372 220 374 236" stroke="#2a9687" stroke-width="6" opacity="0.85"/>
+  <path d="M196 192 Q214 166 236 164" stroke="#2a9687" stroke-width="6" opacity="0.8"/>
+  <path d="M270 168 Q296 170 306 194" stroke="#2a9687" stroke-width="6" opacity="0.8"/>
+</g>
+
+<!-- face -->
+<ellipse cx="236" cy="284" rx="88" ry="72" fill="url(#deku-face)" stroke="#2b2430" stroke-width="8.5"/>
+<!-- blush -->
+<ellipse cx="160" cy="326" rx="16" ry="9" fill="#f2a39c" opacity="0.5"/>
+<ellipse cx="312" cy="326" rx="16" ry="9" fill="#f2a39c" opacity="0.5"/>
+<!-- freckles -->
+<g fill="#c48a55">
+  <circle cx="160" cy="312" r="4.2"/><circle cx="172" cy="319" r="4.2"/><circle cx="184" cy="310" r="4.2"/>
+  <circle cx="312" cy="312" r="4.2"/><circle cx="300" cy="319" r="4.2"/><circle cx="288" cy="310" r="4.2"/>
+</g>
+<!-- huge round white eyes -->
+<g stroke="#2b2430" stroke-width="8">
+  <ellipse cx="200" cy="278" rx="33" ry="41" fill="#fbfaf5"/>
+  <ellipse cx="272" cy="278" rx="33" ry="41" fill="#fbfaf5"/>
+</g>
+<circle cx="207" cy="288" r="14" fill="url(#deku-iris)" stroke="#2b2430" stroke-width="4.5"/>
+<circle cx="265" cy="288" r="14" fill="url(#deku-iris)" stroke="#2b2430" stroke-width="4.5"/>
+<circle cx="207" cy="289" r="6.5" fill="#142f2c"/>
+<circle cx="265" cy="289" r="6.5" fill="#142f2c"/>
+<circle cx="198" cy="276" r="5" fill="#ffffff"/>
+<circle cx="256" cy="276" r="5" fill="#ffffff"/>
+<circle cx="213" cy="297" r="2.8" fill="#ffffff" opacity="0.9"/>
+<circle cx="271" cy="297" r="2.8" fill="#ffffff" opacity="0.9"/>
+<!-- sheep Y mouth -->
+<g fill="none" stroke="#2b2430" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M236 314 L236 327"/>
+  <path d="M236 327 Q224 334 216 328"/>
+  <path d="M236 327 Q248 334 256 328"/>
+</g>
+
+<!-- wavy bangs over forehead -->
+<path d="M146 264 C146 228 176 208 204 224 C206 196 244 186 264 212 C288 192 324 206 330 240 C314 226 296 228 284 244 C268 224 242 224 228 246 C210 228 184 232 170 252 C160 242 152 248 146 264 Z" fill="url(#deku-hair)" stroke="#2b2430" stroke-width="8" stroke-linejoin="round"/>
+<!-- side locks framing face -->
+<path d="M154 244 C128 266 126 302 146 328 C144 300 154 278 176 264 Z" fill="url(#deku-hair)" stroke="#2b2430" stroke-width="7.5" stroke-linejoin="round"/>
+<path d="M318 244 C344 266 346 302 326 328 C328 300 318 278 296 264 Z" fill="url(#deku-hair)" stroke="#2b2430" stroke-width="7.5" stroke-linejoin="round"/>
+<path d="M186 232 Q208 214 232 214" fill="none" stroke="#b2f0e5" stroke-width="6" stroke-linecap="round" opacity="0.65"/>
+
+<!-- fluffy neck ruff under chin -->
+<g transform="translate(0 6)">
+<path d="M148 340 C150 366 174 380 196 368 C208 392 238 398 252 380 C270 394 298 386 306 364 C330 374 346 354 340 334 C320 348 300 340 286 354 C270 338 242 340 228 356 C208 340 176 350 148 340 Z" fill="url(#deku-wool)" stroke="#2b2430" stroke-width="8" stroke-linejoin="round"/>
+<path d="M170 358 q16 -10 30 -2 M272 362 q16 -10 30 -2" fill="none" stroke="#a5ede0" stroke-width="5" stroke-linecap="round" opacity="0.75"/>
+</g>
+
+</svg>

@@ -98,10 +98,11 @@ function parseUpstreamJson(raw) {
   return { ok: false, why: 'not-json', snippet: txt.slice(0, 200) };
 }
 
-function stampHtmlVersions(html) {
+function stampHtmlVersions(html, baseDir) {
   try {
+    const base = baseDir || __dirname;
     const v = f => {
-      const st = fs.statSync(path.join(__dirname, f));
+      const st = fs.statSync(path.join(base, f));
       return Buffer.from(`${f}:${st.size}:${Math.floor(st.mtimeMs)}`).toString('hex').slice(-8);
     };
     return html.replace(/app\.css\?v=[^"']*/g, 'app.css?v=' + v('app.css'))
@@ -514,7 +515,8 @@ const server = http.createServer(async (req, res) => {
   } catch (e) {
     pathname = '/';
   }
-  const rel = pathname === '/' ? 'index.html' : pathname.replace(/^\/+/, '');
+  let rel = pathname === '/' ? 'index.html' : pathname.replace(/^\/+/, '');
+  if (rel.endsWith('/')) rel += 'index.html';
   const filePath = path.normalize(path.join(__dirname, rel));
   if (!filePath.startsWith(__dirname)) {
     res.writeHead(403);
@@ -543,7 +545,7 @@ const server = http.createServer(async (req, res) => {
       'Cache-Control': 'no-cache'
     };
     if (ext === '.html') {
-      const buf = Buffer.from(stampHtmlVersions(fs.readFileSync(filePath, 'utf8')), 'utf8');
+      const buf = Buffer.from(stampHtmlVersions(fs.readFileSync(filePath, 'utf8'), path.dirname(filePath)), 'utf8');
       headers['Cache-Control'] = 'no-store';
       if (compressible && acceptsGzip) {
         headers['Content-Encoding'] = 'gzip';
