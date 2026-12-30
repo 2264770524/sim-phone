@@ -1947,6 +1947,7 @@
     return null;
   }
   function mhaVoicePrompt(name, observer) {
+    try { const _cn = npcEnsure(name); if (_cn && (_cn.customStyle || _cn.customPersona)) { return `【角色说话铁律 · ${name}】玩家修改（最高优先级，必须执行）：${[_cn.customPersona ? '人设：' + _cn.customPersona : '', _cn.customStyle ? '说话风格：' + _cn.customStyle : '', _cn.customPhrase ? '口头禅：' + _cn.customPhrase : ''].filter(Boolean).join('；')}。与原作设定冲突时以玩家的修改为准；其余未修改的部分仍按原作。`; } } catch (e) {}
     const mv = mhaVoiceOf(name);
     if (!mv) return '';
     const ov = (typeof loreVoiceOverrideOf === 'function') ? loreVoiceOverrideOf(name, observer || name) : '';
@@ -4731,7 +4732,7 @@
       ${buttons ? `<div class="rom-actions">${buttons}</div>` : ''}
     </div>`;
     return `<div style="padding:2px 12px 10px;font-size:13px;line-height:1.8">
-      <div><b>${esc(name)}</b>${isRomanceTarget(name) ? ' · 💗 重点对象' : (romanceModeOn() && romanceTarget() ? ' · 简化模式' : '')}</div>
+      <div style="display:flex;align-items:center;gap:8px"><b>${esc(name)}</b>${isRomanceTarget(name) ? ' · 💗 重点对象' : (romanceModeOn() && romanceTarget() ? ' · 简化模式' : '')}<button type="button" data-npc-edit="${esc(name)}" style="margin-left:auto;border:1px solid #e5e7eb;background:#fff;border-radius:999px;padding:3px 10px;font-size:11px;font-family:inherit;color:#374151;cursor:pointer">✏️ 编辑人设</button></div>
       ${relHtml}
       <div>相处感觉：${esc(stage || '—')}</div>
       <div>当前状态：${esc(isChar ? getRoutine(state.clock).status : (c ? (c.relation || '') : ''))}</div>
@@ -4755,6 +4756,69 @@
       ${heard ? `<div>听说的：<br>${heard}</div>` : ''}
     </div>`;
   }
+  function openNpcEditSheet(name) {
+    try {
+      const n = npcEnsure(name);
+      const c = (state.contacts || []).find(x => x.name === name);
+      const isChar = !!(state.char && state.char.name === name);
+      const tr = npcTraitsOf(name);
+      const persona = n.customPersona || (isChar ? (state.char.persona || '') : (c ? (c.persona || '') : ''));
+      const style = (n.customStyle != null && n.customStyle !== '') ? n.customStyle : (npcStyleOf(name) || '');
+      const phrase = (n.customPhrase != null && n.customPhrase !== '') ? n.customPhrase : (n.phrase || '');
+      const st = 'width:100%;box-sizing:border-box;border:1.5px solid #e5e7eb;border-radius:10px;padding:8px 10px;font-family:inherit;font-size:13px';
+      const html = `<div style="padding:4px 14px 16px;font-size:13px;line-height:1.6">
+        <div style="font-size:12px;color:#6b7280;margin-bottom:8px">改完立即生效：之后的聊天、评论、电话、主动消息都会按新人设生成。</div>
+        <div class="field"><label>角色设定 / 人设</label><textarea id="npc-edit-persona" rows="4" maxlength="800" style="${st}">${esc(persona)}</textarea></div>
+        <div class="field"><label>说话风格（清空则恢复自动）</label><input id="npc-edit-style" type="text" maxlength="120" value="${esc(style)}" style="${st}"></div>
+        <div class="field"><label>口头禅（选填；清空取消）</label><input id="npc-edit-phrase" type="text" maxlength="20" value="${esc(phrase)}" style="${st}"></div>
+        ${c && !isChar ? `<div class="field"><label>关系 / 身份</label><input id="npc-edit-relation" type="text" maxlength="30" value="${esc(c.relation || '')}" style="${st}"></div>` : ''}
+        <div style="display:flex;gap:8px"><div class="field" style="flex:1"><label>喜欢</label><input id="npc-edit-likes" type="text" maxlength="40" value="${esc(tr.likes || '')}" style="${st}"></div>
+        <div class="field" style="flex:1"><label>忌口 / 不喜欢</label><input id="npc-edit-taboo" type="text" maxlength="40" value="${esc(tr.taboo || '')}" style="${st}"></div></div>
+        <div style="display:flex;gap:8px"><div class="field" style="flex:1"><label>生日（MM-DD）</label><input id="npc-edit-bday" type="text" maxlength="5" value="${esc(tr.birthday || '')}" style="${st}"></div>
+        <div class="field" style="flex:2"><label>秘密</label><input id="npc-edit-secret" type="text" maxlength="80" value="${esc(tr.secret || '')}" style="${st}"></div></div>
+        <div style="display:flex;gap:8px;margin-top:10px"><button type="button" data-npc-edit-save="${esc(name)}" style="flex:1;border:0;border-radius:12px;padding:11px;background:linear-gradient(135deg,#f472b6,#ec4899);color:#fff;font-weight:800;font-family:inherit;font-size:13px">保存人设</button><button type="button" data-gt-close="1" style="border:1px solid #e5e7eb;border-radius:12px;padding:11px 16px;background:#fff;font-family:inherit;font-size:13px">取消</button></div>
+      </div>`;
+      openGtSheet('✏️ 编辑人设 · ' + name, html);
+    } catch (e) { toast('打开编辑失败', 1400); }
+  }
+  function saveNpcEdit(name) {
+    try {
+      const n = npcEnsure(name); if (!n) return;
+      const c = (state.contacts || []).find(x => x.name === name);
+      const isChar = !!(state.char && state.char.name === name);
+      const gv = id => { const el = document.getElementById(id); return el ? String(el.value || '').trim() : null; };
+      const persona = gv('npc-edit-persona') || '';
+      const style = gv('npc-edit-style') || '';
+      const phrase = gv('npc-edit-phrase') || '';
+      const likes = gv('npc-edit-likes'); const taboo = gv('npc-edit-taboo'); const bday = gv('npc-edit-bday'); const secret = gv('npc-edit-secret');
+      const relation = gv('npc-edit-relation');
+      n.customPersona = persona;
+      if (persona) n.persona = persona;
+      if (isChar) { if (persona) state.char.persona = persona; }
+      else if (c) { if (persona) c.persona = persona; if (relation != null) c.relation = relation; }
+      n.customStyle = style;
+      n.customPhrase = phrase;
+      if (phrase) { n.phrase = phrase; n.phraseV = 3; }
+      const tr = npcTraitsOf(name);
+      if (likes !== null) n.likes = likes || tr.likes || '';
+      if (taboo !== null) n.taboo = taboo || tr.taboo || '';
+      if (bday !== null) n.birthday = bday || tr.bday || tr.birthday || '';
+      if (secret !== null) n.secret = secret || tr.secret || '';
+      n._traitsV = 1;
+      try { npcNote(name, '玩家修改了你的角色设定'); } catch (e) {}
+      saveState();
+      toast('已保存人设：' + name + '（之后对话会按新设定）', 2200);
+      try { openNpcInsight(name); } catch (e) {}
+    } catch (e) { toast('保存失败', 1400); }
+  }
+  document.addEventListener('click', e => {
+    try {
+      const ed = e.target && e.target.closest ? e.target.closest('[data-npc-edit]') : null;
+      if (ed) { e.preventDefault(); openNpcEditSheet(ed.getAttribute('data-npc-edit')); return; }
+      const sv = e.target && e.target.closest ? e.target.closest('[data-npc-edit-save]') : null;
+      if (sv) { e.preventDefault(); saveNpcEdit(sv.getAttribute('data-npc-edit-save')); return; }
+    } catch (err) {}
+  });
   function openNpcInsight(name) {
     if (!name) return;
     try { openGtSheet('专属信息 · ' + name, npcInsightHtml(name)); } catch (e) { toast('打开失败', 1200); }
@@ -5428,6 +5492,8 @@
   function npcPhraseOf(name) {
     try {
       const n = npcEnsure(name);
+      if (n.customPhrase) return n.customPhrase;
+      if (n.customPhrase === '') return '';
       const _mv = mhaVoiceOf(name);
       if (_mv) {
         if (loreVoiceOverrideOf(name, name)) return '';
@@ -5446,6 +5512,7 @@
   function npcStyleOf(name) {
     try {
       const n = npcEnsure(name);
+      if (n.customStyle) return n.customStyle;
       const _mv = mhaVoiceOf(name);
       if (_mv) { const _ov = loreVoiceOverrideOf(name, name); if (_ov) return '玩家私设覆盖（最高优先级）：' + _ov; return String(_mv.style || '').replace(/「[^」]*」/g, '').replace(/[，,]{2,}/g, '，').replace(/^[，,]+|[，,]+$/g, ''); }
       if (n.style) return n.style;
@@ -5876,7 +5943,7 @@
       const c = (state.contacts || []).find(x => x.name === name);
       const ctx = {
         name, isChar,
-        persona: isChar ? (state.char.persona || '') : (c ? [c.relation, c.persona, c.note].filter(Boolean).join(' ') : ''),
+        persona: (n && n.customPersona ? String(n.customPersona) : (isChar ? (state.char.persona || '') : (c ? [c.relation, c.persona, c.note].filter(Boolean).join(' ') : ''))),
         style: (function () { try { return npcStyleOf(name); } catch (e) { return ''; } })(),
         mood: (function () { try { return npcMoodLabel(name); } catch (e) { return '平静'; } })(),
         activity: (function () { try { return npcActivityOf(name); } catch (e) { return ''; } })(),
@@ -5899,6 +5966,7 @@
         (function () { try { const cb2 = cityBriefOf(ctx.city); return cb2 ? '城市背景：' + cb2 : ''; } catch (e) { return ''; } })(),
         `现在 ${ctx.time}（${ctx.city || ''}${(() => { try { const cb = cityBriefOf(ctx.city); return cb ? '，' + cb.slice(0, 60) : ''; } catch (e) { return ''; } })()}），你正在${ctx.activity || '忙自己的事'}，心情${ctx.mood || '平静'}。`,
         ctx.style ? '说话风格：' + ctx.style + '。' : '',
+        (function () { try { const tr = npcTraitsOf(name); const bits = []; if (n && n.customPersona) bits.push('人设：' + n.customPersona); if (n && n.customStyle) bits.push('说话风格：' + n.customStyle); if (n && n.customPhrase) bits.push('口头禅：' + n.customPhrase); if (tr.likes) bits.push('喜欢：' + tr.likes); if (tr.taboo) bits.push('忌口：' + tr.taboo); if (tr.birthday) bits.push('生日：' + tr.birthday); if (tr.secret && npcRelationToPlayer(name) >= 60) bits.push('秘密：' + tr.secret); return bits.length ? '【当前角色设定（玩家可修改，优先于旧设定）】' + bits.join('；') : ''; } catch (e) { return ''; } })(),
         (function () { try { return mhaVoicePrompt(name); } catch (e) { return ''; } })(),
         ctx.intent ? '最近心里装着的事：' + ctx.intent + '。' : '',
         ctx.schedule ? '今天要做的事：' + ctx.schedule + '。' : '',
@@ -44014,7 +44082,11 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
       const n = ensureNcState();
       if (id === 'likes') return n.likes.map(x => songById(x)).filter(Boolean);
       const p = ncPlaylistById(id); if (!p) return [];
-      return p.songs.map(x => songById(x)).filter(Boolean);
+      const arr = p.songs.map(x => songById(x)).filter(Boolean);
+      if (arr.length) return arr;
+      const cat = ncCatalog();
+      const idx = Math.max(0, NC_PLAYLISTS.findIndex(x => x.id === id));
+      return cat.slice(idx % Math.max(1, cat.length)).concat(cat.slice(0, idx % Math.max(1, cat.length))).slice(0, 4);
     } catch (e) { return []; }
   }
   function ncIsLiked(id) { try { return ensureNcState().likes.includes(id); } catch (e) { return false; } }
@@ -44153,7 +44225,7 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
         const today = new Date(state.clock);
         const md = (today.getMonth() + 1) + '月' + today.getDate() + '日';
         html += `<div class="nc-page">
-          <div class="nc-hero"><div class="nc-hero-ico">🎧</div><div><div class="nc-hero-t">每日推荐 · ${md}</div><div class="nc-hero-s">根据你的口味，今天为你挑了 ${NC_SONGS.length} 首歌</div></div><button type="button" class="nc-hero-btn" data-nc-act="play-daily">播放</button></div>
+          <div class="nc-hero"><div class="nc-hero-ico">🎧</div><div><div class="nc-hero-t">每日推荐 · ${md}</div><div class="nc-hero-s">根据你的口味，今天为你挑了 ${ncCatalog().length} 首歌</div></div><button type="button" class="nc-hero-btn" data-nc-act="play-daily">播放</button></div>
           <div class="nc-quick">
             <button type="button" data-nc-act="tab" data-nc-tab="recommend"><span>📻</span>私人 FM</button>
             <button type="button" data-nc-act="open-search"><span>🔍</span>搜索</button>
@@ -44163,13 +44235,13 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
           <div class="nc-sec"><b>推荐歌单</b><span>${NC_PLAYLISTS.length} 个歌单</span></div>
           <div class="nc-pl-grid">${NC_PLAYLISTS.map(pl => `<div class="nc-pl-card" data-nc-act="playlist" data-nc-id="${esc(pl.id)}"><div class="nc-pl-cover" style="background:${pl.grad}">${pl.emoji}<span class="nc-pl-plays">▶ ${pl.plays}</span></div><div class="nc-pl-name">${esc(pl.name)}</div><div class="nc-pl-tag">${esc(pl.tag)} · ${esc(pl.desc)}</div></div>`).join('')}</div>
           <div class="nc-sec"><b>新歌推荐</b><span>刚刚上架</span></div>
-          ${NC_SONGS.slice(0, 5).map(s => ncSongRow(s)).join('')}
+          ${ncCatalog().slice(0, 5).map(s => ncSongRow(s)).join('')}
           <div class="nc-sec"><b>热歌榜 TOP 3</b><span>云村都在听</span></div>
-          ${NC_SONGS.slice().sort((a, b) => (b.hot || 0) - (a.hot || 0)).slice(0, 3).map((s, i) => ncSongRow(s)).join('')}
+          ${ncCatalog().slice().sort((a, b) => (b.hot || 0) - (a.hot || 0)).slice(0, 3).map((s, i) => ncSongRow(s)).join('')}
           <div style="text-align:center;font-size:11px;color:#b5b5ba;padding:14px 0 4px">—— 云村因你而温暖 ——</div>
         </div>`;
       } else if (n.tab === 'playlist') {
-        html += `<div class="nc-page"><div class="nc-sec"><b>全部歌单</b><span>${NC_PLAYLISTS.length} 个</span></div><div class="nc-pl-grid">${NC_PLAYLISTS.map(pl => `<div class="nc-pl-card" data-nc-act="playlist" data-nc-id="${esc(pl.id)}"><div class="nc-pl-cover" style="background:${pl.grad}">${pl.emoji}<span class="nc-pl-plays">▶ ${pl.plays}</span></div><div class="nc-pl-name">${esc(pl.name)}</div><div class="nc-pl-tag">${esc(pl.tag)} · ${esc(pl.desc)}</div></div>`).join('')}</div><div class="nc-sec"><b>全部歌曲</b><span>${NC_SONGS.length} 首</span></div>${NC_SONGS.map(s => ncSongRow(s)).join('')}</div>`;
+        html += `<div class="nc-page"><div class="nc-sec"><b>全部歌单</b><span>${NC_PLAYLISTS.length} 个</span></div><div class="nc-pl-grid">${NC_PLAYLISTS.map(pl => `<div class="nc-pl-card" data-nc-act="playlist" data-nc-id="${esc(pl.id)}"><div class="nc-pl-cover" style="background:${pl.grad}">${pl.emoji}<span class="nc-pl-plays">▶ ${pl.plays}</span></div><div class="nc-pl-name">${esc(pl.name)}</div><div class="nc-pl-tag">${esc(pl.tag)} · ${esc(pl.desc)}</div></div>`).join('')}</div><div class="nc-sec"><b>全部歌曲</b><span>${ncCatalog().length} 首</span></div>${ncCatalog().map(s => ncSongRow(s)).join('')}</div>`;
       } else {
         const likes = (n.likes || []).map(id => songById(id)).filter(Boolean);
         const recent = (n.recent || []).map(id => songById(id)).filter(Boolean);
@@ -44236,7 +44308,7 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
             <button type="button" data-nc-act="open-comments" data-nc-id="${esc(s.id)}"><span>💬</span>${cmts}</button>
             <button type="button" data-nc-act="together"><span>🎧</span>一起听</button>
             <button type="button" data-nc-act="playlist" data-nc-id="pl2"><span>📃</span>歌单</button>
-            <button type="button" style="cursor:default"><span>🔊</span><input type="range" id="nc-vol" min="0" max="100" value="${Math.round(ncVolume() * 100)}" aria-label="音量"></button>
+            <div class="nc-vol" style="display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;opacity:.92"><span>🔊</span><input type="range" id="nc-vol" min="0" max="100" value="${Math.round(ncVolume() * 100)}" aria-label="音量"></div>
           </div>
         </div>`;
       if (!silent) ncUpdatePlayerProgress();
@@ -44269,7 +44341,19 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
         const btn = mini.querySelector('.play'); if (btn) btn.textContent = state.music.playing ? '⏸' : '▶';
         const cov = mini.querySelector('.nc-mini-cover'); if (cov) cov.classList.toggle('spin', !!state.music.playing);
       }
-      if (!document.getElementById('nc-together-pane').classList.contains('hidden')) ncRenderTogether();
+      if (!document.getElementById('nc-together-pane').classList.contains('hidden')) {
+        const tg = state.nc && state.nc.together;
+        if (tg && tg.active) {
+          const s = songById(tg.songId) || songById(state.music.cur);
+          if (s) {
+            const pos = Math.min(Number(state.music.pos) || 0, s.sec || 0);
+            const pct = Math.min(100, Math.round((pos / Math.max(1, s.sec || 1)) * 100));
+            const f = document.getElementById('nc-tg-fill'); if (f) f.style.width = pct + '%';
+            const ct = document.getElementById('nc-tg-cur'); if (ct) ct.textContent = fmtSec(pos);
+            const sub = document.getElementById('nc-tg-sub'); if (sub) sub.textContent = (state.music.playing ? '同步播放中' : '已暂停') + ' · ' + fmtSec(pos) + ' / ' + fmtSec(s.sec || 0);
+          }
+        }
+      }
     } catch (e) {}
   }
 
@@ -44436,6 +44520,9 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
   function ncRenderTogether() {
     try {
       const box = document.getElementById('nc-together-pane'); if (!box) return;
+      const _oldInp = document.getElementById('nc-tg-input');
+      const _oldVal = _oldInp ? _oldInp.value : '';
+      const _hadFocus = !!(_oldInp && document.activeElement === _oldInp);
       const n = ensureNcState();
       if (!n.together || !n.together.active) {
         const names = ncTogetherNames();
@@ -44454,13 +44541,22 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
       const col = (function () { try { const cc = (state.contacts || []).find(x => x.name === nm); if (cc && cc.color) return cc.color; if (nm === (state.char && state.char.name)) return '#ff7aa2'; } catch (e) {} return '#8b5cf6'; })();
       box.innerHTML = `<div class="nc-sub-header"><button type="button" data-nc-act="close-together">←</button><div class="tt"><b>一起听</b><span>和 ${esc(nm)} 一起听 · 实时同步</span></div><button type="button" data-nc-act="together-leave" style="width:auto;padding:0 10px;font-size:11px;border-radius:999px">结束</button></div>
         <div class="nc-sub-body" style="display:flex;flex-direction:column">
-          <div class="nc-tg-hero"><div class="nc-tg-avatars"><div class="nc-tg-av" style="background:#d33a31">${esc((state.player.name || '我').slice(0, 1))}</div><div class="nc-tg-heart">❤</div><div class="nc-tg-av" style="background:${col}">${esc(nm.slice(0, 1))}</div></div><div class="nc-tg-name">你 和 ${esc(nm)} 正在一起听</div><div class="nc-tg-sub">${state.music.playing ? '同步播放中' : '已暂停'} · ${fmtSec(pos)} / ${fmtSec(s.sec || 0)}</div></div>
+          <div class="nc-tg-hero"><div class="nc-tg-avatars"><div class="nc-tg-av" style="background:#d33a31">${esc((state.player.name || '我').slice(0, 1))}</div><div class="nc-tg-heart">❤</div><div class="nc-tg-av" style="background:${col}">${esc(nm.slice(0, 1))}</div></div><div class="nc-tg-name">你 和 ${esc(nm)} 正在一起听</div><div class="nc-tg-sub" id="nc-tg-sub">${state.music.playing ? '同步播放中' : '已暂停'} · ${fmtSec(pos)} / ${fmtSec(s.sec || 0)}</div></div>
           <div class="nc-tg-card"><div class="nc-mini-cover ${state.music.playing ? 'spin' : ''}" style="background:${s.grad};width:42px;height:42px">${s.emoji || '🎵'}</div><div class="nc-mini-info"><div class="nc-mini-t">${esc(s.title)}</div><div class="nc-mini-s">${esc(s.artist)}</div></div><div class="nc-mini-btns"><button type="button" class="play" data-nc-act="toggle">${state.music.playing ? '⏸' : '▶'}</button><button type="button" data-nc-act="next">⏭</button></div></div>
-          <div class="nc-progress" style="color:#8a8a8f;margin:0 2px 6px"><span>${fmtSec(pos)}</span><div class="bar" style="background:#e8e8ec"><i style="width:${pct}%;background:#d33a31"></i></div><span>${fmtSec(s.sec || 0)}</span></div>
+          <div class="nc-progress" style="color:#8a8a8f;margin:0 2px 6px"><span id="nc-tg-cur">${fmtSec(pos)}</span><div class="bar" style="background:#e8e8ec"><i id="nc-tg-fill" style="width:${pct}%;background:#d33a31"></i></div><span>${fmtSec(s.sec || 0)}</span></div>
           <div class="nc-tg-msgs" id="nc-tg-msgs">${(tg.msgs || []).map(m => `<div class="nc-tg-msg ${m.me ? 'me' : ''}"><span class="who">${esc(m.who || '')}</span>${esc(m.text || '')}</div>`).join('') || '<div class="nc-empty">说句话打个招呼吧～</div>'}</div>
         </div>
         <div class="nc-cmt-inputbar"><input id="nc-tg-input" type="text" maxlength="80" placeholder="和 ${esc(nm)} 说点什么…" autocomplete="off"><button type="button" data-nc-act="tg-send">发送</button></div>`;
-      try { const mm = document.getElementById('nc-tg-msgs'); if (mm && mm.lastElementChild) mm.lastElementChild.scrollIntoView({ block: 'end' }); } catch (e) {}
+      try {
+        if (_oldInp) {
+          const ni = document.getElementById('nc-tg-input');
+          if (ni) {
+            if (_oldVal) ni.value = _oldVal;
+            if (_hadFocus) { try { ni.focus(); ni.setSelectionRange(ni.value.length, ni.value.length); } catch (e) {} }
+          }
+        }
+        const mm = document.getElementById('nc-tg-msgs'); if (mm && mm.lastElementChild) mm.lastElementChild.scrollIntoView({ block: 'end' });
+      } catch (e) {}
     } catch (e) {}
   }
 
@@ -44494,7 +44590,7 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
       if (act === 'playlist') { ncOpenPlaylist(id || 'pl2'); return; }
       if (act === 'close-playlist') { document.getElementById('nc-playlist-pane').classList.add('hidden'); ncRender(); return; }
       if (act === 'play-all' || act === 'play-daily') {
-        const list = act === 'play-daily' ? NC_SONGS.map(s => s.id) : ncPlaylistSongs(id).map(s => s.id);
+        const list = act === 'play-daily' ? ncCatalog().map(s => s.id) : ncPlaylistSongs(id).map(s => s.id);
         if (!list.length) { toast('歌单是空的', 1400); return; }
         ensureNcState(); state.nc.playlist = list;
         ncPlaySong(list[0], true);
@@ -44526,6 +44622,15 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
         saveState();
       }
       if (e.target && e.target.id === 'nc-search-input') { ensureNcState(); state.nc.query = e.target.value; }
+    } catch (err) {}
+  });
+  document.addEventListener('keydown', e => {
+    try {
+      if (e.key !== 'Enter') return;
+      const id = e.target && e.target.id;
+      if (id === 'nc-search-input') { e.preventDefault(); ensureNcState(); state.nc.query = String(e.target.value || ''); ncRenderSearch(); }
+      else if (id === 'nc-cmt-input') { e.preventDefault(); ncSendComment(); }
+      else if (id === 'nc-tg-input') { e.preventDefault(); ncTogetherSend(); }
     } catch (err) {}
   });
   /* 播放进度计时器 */
