@@ -18229,62 +18229,10 @@
   }
 
   /* ================= 音乐 ================= */
-  function renderMusic() {
-    if (!state.music || typeof state.music !== 'object') state.music = { cur: null, playing: false, shared: [] };
-    const cur = songById(state.music.cur);
-    const label = $('#mu-now-label'), title = $('#mu-now-title'), sub = $('#mu-now-sub'), eq = $('#mu-eq'), tog = $('#mu-toggle');
-    if (label) label.textContent = cur ? (state.music.playing ? '正在播放' : '已暂停') : '今晚随便听听';
-    if (title) title.textContent = cur ? cur.title : '还没有在放的歌';
-    if (sub) sub.textContent = cur ? `${cur.artist} · ${cur.mood}` : '点一首吧，戴上耳机就不吵到别人了';
-    if (eq) eq.classList.toggle('paused', !(cur && state.music.playing));
-    if (tog) tog.textContent = state.music.playing ? '暂停' : '播放';
-    const list = $('#mu-list');
-    if (list) {
-      const row = s => `
-      <div class="mu-song ${state.music.cur === s.id ? 'on' : ''}" data-song="${s.id}">
-        <div class="cov" style="background:${s.grad}">${s.emoji}</div>
-        <div class="info"><div class="st">${esc(s.title)}</div><div class="sa">${esc(s.artist)}</div></div>
-        <span class="dur">${esc(s.dur)}</span>
-      </div>`;
-      let lh = '';
-      if (xmasMusicOn()) lh += `<div style="font-size:11.5px;color:#be185d;font-weight:800;padding:6px 2px 4px">🎄 圣诞限定歌单 <span style="font-weight:400;color:#9aa0a6">只在平安夜和圣诞节出现</span></div>` + XMAS_SONGS.map(row).join('') + `<div style="font-size:11.5px;color:#9aa0a6;font-weight:800;padding:10px 2px 4px">平时在听</div>`;
-      lh += MUSIC_SONGS.map(row).join('');
-      list.innerHTML = lh;
-    }
-    const cl = $('#mu-char-list');
-    if (cl) {
-      let ch = '';
-      if (xmasMusicOn()) { const xs = XMAS_SONGS[0]; ch += `<div class="mu-song" data-charsong="${xs.id}"><div class="cov" style="background:${xs.grad}">${xs.emoji}</div><div class="info"><div class="st">${esc(xs.title)}</div><div class="sa">${esc(xs.artist)} · ${esc(state.char.name)}今晚在听</div></div><span class="dur">${esc(xs.dur)}</span></div>`; }
-      cl.innerHTML = ch + CHAR_SONG_IDS.map(id => {
-      const s = songById(id);
-      if (!s) return '';
-      return `<div class="mu-song" data-charsong="${s.id}">
-        <div class="cov" style="background:${s.grad}">${s.emoji}</div>
-        <div class="info"><div class="st">${esc(s.title)}</div><div class="sa">${esc(s.artist)} · ${esc(state.char.name)}最近在听</div></div>
-        <span class="dur">${esc(s.dur)}</span>
-      </div>`;
-      }).join('');
-    }
-  }
-  function playSong(id, silent) {
-    const s = songById(id);
-    if (!s) return;
-    state.music.cur = id;
-    state.music.playing = true;
-    state.music.pos = 0;
-    renderMusic(); saveState(); if (typeof renderLockMusic === 'function') renderLockMusic(); renderDynamicIsland();
-    if (!silent && currentApp === 'music') toast(`正在播放 · ${s.title}`, 1600);
-  }
-  function toggleMusic() {
-    if (!state.music.cur) { playSong(MUSIC_SONGS[0].id); return; }
-    state.music.playing = !state.music.playing;
-    renderMusic(); saveState(); if (typeof renderLockMusic === 'function') renderLockMusic(); renderDynamicIsland();
-  }
-  function stepMusic(step) {
-    const catalog = xmasMusicOn() ? XMAS_SONGS.concat(MUSIC_SONGS) : MUSIC_SONGS;
-    const idx = catalog.findIndex(s => s.id === state.music.cur);
-    playSong(catalog[((idx < 0 ? 0 : idx) + step + catalog.length) % catalog.length].id);
-  }
+  function renderMusic() { try { ncRender(); } catch (e) {} }
+  function playSong(id, silent) { ncPlaySong(id, silent); }
+  function toggleMusic() { ncToggle(); }
+  function stepMusic(step) { ncStep(step); }
   async function shareSongToChar() {
     const s = songById(state.music.cur);
     if (!s) return toast('先选一首歌吧');
@@ -20267,19 +20215,21 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
       renderSmsList(); saveState();
     });
     $('#sms-refresh').addEventListener('click', () => { renderSmsList(); toast('已刷新', 1200); });
-    /* music */
-    $('#mu-list').addEventListener('click', e => {
-      const row = e.target.closest('[data-song]');
-      if (row) playSong(row.dataset.song);
-    });
-    $('#mu-char-list').addEventListener('click', e => {
-      const row = e.target.closest('[data-charsong]');
-      if (row) { playSong(row.dataset.charsong); toast(`${state.char.name}最近在听这首`, 1600); }
-    });
-    $('#mu-toggle').addEventListener('click', toggleMusic);
-    $('#mu-prev').addEventListener('click', () => stepMusic(-1));
-    $('#mu-next').addEventListener('click', () => stepMusic(1));
-    $('#mu-share').addEventListener('click', shareSongToChar);
+    /* music（旧版元素已被网易云 App 替换，存在时才绑定） */
+    if ($('#mu-list')) {
+      $('#mu-list').addEventListener('click', e => {
+        const row = e.target.closest('[data-song]');
+        if (row) playSong(row.dataset.song);
+      });
+      $('#mu-char-list').addEventListener('click', e => {
+        const row = e.target.closest('[data-charsong]');
+        if (row) { playSong(row.dataset.charsong); toast(`${state.char.name}最近在听这首`, 1600); }
+      });
+      $('#mu-toggle').addEventListener('click', toggleMusic);
+      $('#mu-prev').addEventListener('click', () => stepMusic(-1));
+      $('#mu-next').addEventListener('click', () => stepMusic(1));
+      $('#mu-share').addEventListener('click', shareSongToChar);
+    }
     $('#wx-plus').addEventListener('click', () => $('#wx-plus-menu').classList.toggle('hidden'));
     $('#wx-menu-addfriend').addEventListener('click', () => {
       $('#wx-plus-menu').classList.add('hidden');
@@ -24194,7 +24144,7 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
   function powerOff() {
     if (state.poweredOff) return;
     state.poweredOff = true; state.powerOffTs = Date.now();
-    if (state.music) state.music.playing = false;
+    if (state.music) { state.music.playing = false; try { ncStopAudio(); } catch (e) {} }
     if (state.podcast) state.podcast.playing = false;
     if (state.browser && state.browser.video) state.browser.video.playing = false;
     if (state.noise) state.noise.on = false;
@@ -26083,7 +26033,7 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
 
   const HOME_APPS = [
     { id: 'sms', name: '短信', icon: '#ic-sms' },
-    { id: 'music', name: '音乐', icon: '#ic-music' },
+    { id: 'music', name: '网易云音乐', icon: '#ic-netease' },
     { id: 'phone', name: '电话', icon: '#ic-phone' },
     { id: 'camera', name: '相机', icon: '#ic-camera' },
     { id: 'clock', name: '时钟', icon: '#ic-clock' },
@@ -27335,6 +27285,7 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
           id: 'wpm' + i, title: m.title || '未命名', artist: m.artist || '原声', dur: '3:' + String(20 + i * 7),
           grad: grads[i % grads.length], emoji: ['🎵', '🎧', '🌙', '☕', '✨', '🌤️'][i % 6], mood: '来自你的歌单'
         }));
+        try { MUSIC_SONGS.forEach(s2 => ncPrepareSong(s2)); } catch (e) {}
       } catch (e) {}
     }
     st.album = [
@@ -27685,7 +27636,7 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
     { id: 'memo', name: '备忘录', icon: '#ic-memo' },
     { id: 'browser', name: '浏览器', icon: '#ic-browser' },
     { id: 'douyin', name: '抖音', icon: '#ic-douyin' },
-    { id: 'music', name: '音乐', icon: '#ic-music' },
+    { id: 'music', name: '网易云音乐', icon: '#ic-netease' },
     { id: 'mha', name: '口袋柜柜', icon: '#ic-mha' }
   ];
   const NPC_PHONE_DOCK = [
@@ -27703,7 +27654,7 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
     memo: { name: '备忘录', icon: '#ic-memo', header: 'linear-gradient(135deg,#fbbf24,#d97706)', bg: '#fffdf5' },
     browser: { name: '浏览器', icon: '#ic-browser', header: 'linear-gradient(135deg,#6366f1,#0ea5e9)', bg: '#f2f5fb' },
     douyin: { name: '抖音', icon: '#ic-douyin', header: '#0b0b0f', bg: '#0b0b0f' },
-    music: { name: '音乐', icon: '#ic-music', header: 'linear-gradient(135deg,#fb7185,#db2777)', bg: '#fff7fa' },
+    music: { name: '网易云音乐', icon: '#ic-netease', header: 'linear-gradient(135deg,#e60026,#d33a31)', bg: '#f5f5f7' },
     sms: { name: '短信', icon: '#ic-sms', header: '#0d9488', bg: '#f1f7f6' },
     phone: { name: '电话', icon: '#ic-phone', header: 'linear-gradient(135deg,#34d399,#059669)', bg: '#f1f7f4' },
     weather: { name: '天气', icon: '#ic-weather', header: 'linear-gradient(135deg,#42a5f5,#1565c0)', bg: 'linear-gradient(180deg,#1e88e5,#64b5f6 45%,#e3f2fd)' },
@@ -42334,6 +42285,7 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
       if (t.id === 'm5') { t.title = '雨落在屋檐'; t.artist = '檐下电台'; }
       MUSIC_SONGS.push(t);
     });
+    try { if (typeof NC_SONGS !== 'undefined') { NC_SONGS.forEach(s2 => { if (!MUSIC_SONGS.some(x => x.id === s2.id)) MUSIC_SONGS.push(s2); }); MUSIC_SONGS.forEach(s2 => ncPrepareSong(s2)); } } catch (e) {}
     DY_LIVE_HOSTS.length = 0;
     JSON.parse(JSON.stringify(DY_LIVE_HOSTS_ORIG)).forEach((h, i) => {
       if (i === 0) { h.name = p ? p.areaName + '夜聊' : '深夜闲聊'; h.tag = '深夜陪你聊聊天，说说今天的小事'; }
@@ -43984,6 +43936,615 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
       return arr.map(x => `${x.day || ''}：${x.text}`).join('；');
     } catch (e) { return ''; }
   }
+  /* ============================================================
+     网易云音乐 App（模拟 · 可实际播放 / 评论 / 一起听）
+     ============================================================ */
+  const NC_SONGS = [
+    { id: 'n1', title: '夏夜来信', artist: '林晚星', album: '夏夜来信', dur: '3:46', emoji: '🌙', grad: 'linear-gradient(135deg,#ff9a9e,#fad0c4)', mood: '适合夜里戴着耳机慢慢听', sec: 226, bpm: 92, seed: 11, root: 261.63, wave: 'triangle', plays: '128万', hot: 2340, tags: ['流行', '治愈'] },
+    { id: 'n2', title: '橘子汽水', artist: '十七号乐队', album: '晴天收藏', dur: '3:12', emoji: '🍊', grad: 'linear-gradient(135deg,#ffb347,#ffcc70)', mood: '夏天的风', sec: 192, bpm: 118, seed: 23, root: 293.66, wave: 'square', plays: '86万', hot: 1120, tags: ['摇滚', '青春'] },
+    { id: 'n3', title: '凌晨三点的便利店', artist: '周小满', album: '城市夜行', dur: '4:05', emoji: '🏪', grad: 'linear-gradient(135deg,#0f2027,#2c5364)', mood: '深夜 emo 专用', sec: 245, bpm: 78, seed: 37, root: 220, wave: 'sine', plays: '203万', hot: 5100, tags: ['民谣', '深夜'] },
+    { id: 'n4', title: '雨停了就去见你', artist: '林晚星', album: '夏夜来信', dur: '3:33', emoji: '🌦️', grad: 'linear-gradient(135deg,#89f7fe,#66a6ff)', mood: '想见一个人的时候', sec: 213, bpm: 88, seed: 41, root: 246.94, wave: 'triangle', plays: '64万', hot: 880, tags: ['流行', '想你'] },
+    { id: 'n5', title: '不回消息的人', artist: '陈屿', album: '已读', dur: '3:58', emoji: '📱', grad: 'linear-gradient(135deg,#c471ed,#12c2e9)', mood: '等回复时听', sec: 238, bpm: 96, seed: 53, root: 233.08, wave: 'sawtooth', plays: '47万', hot: 760, tags: ['流行', 'emo'] },
+    { id: 'n6', title: '好想谈恋爱', artist: '甜筒星球', album: '恋爱脑', dur: '2:58', emoji: '🍦', grad: 'linear-gradient(135deg,#ff9a9e,#fecfef)', mood: '甜到冒泡', sec: 178, bpm: 124, seed: 67, root: 329.63, wave: 'square', plays: '156万', hot: 3300, tags: ['甜歌', '恋爱'] },
+    { id: 'n7', title: '毕业那年的风', artist: '十七号乐队', album: '晴天收藏', dur: '4:22', emoji: '🎓', grad: 'linear-gradient(135deg,#a1c4fd,#c2e9fb)', mood: '回忆杀', sec: 262, bpm: 84, seed: 71, root: 196, wave: 'triangle', plays: '92万', hot: 1900, tags: ['校园', '怀旧'] },
+    { id: 'n8', title: '晚风告白', artist: '周小满', album: '城市夜行', dur: '3:40', emoji: '💗', grad: 'linear-gradient(135deg,#fbc2eb,#a6c1ee)', mood: '适合拿来表白', sec: 220, bpm: 90, seed: 83, root: 261.63, wave: 'sine', plays: '58万', hot: 1400, tags: ['流行', '告白'] }
+  ];
+  const NC_PLAYLISTS = [
+    { id: 'pl1', name: '深夜 emo 专用', desc: '关灯以后才敢听的歌', emoji: '🌙', grad: 'linear-gradient(135deg,#1e3c72,#2a5298)', songs: ['n3', 'n5', 'n4', 'n8'], plays: '231万', tag: '夜晚' },
+    { id: 'pl2', name: '甜到冒泡的恋爱歌', desc: '听完整个人都变甜了', emoji: '🍬', grad: 'linear-gradient(135deg,#ff9a9e,#fecfef)', songs: ['n6', 'n8', 'n4', 'n1'], plays: '187万', tag: '恋爱' },
+    { id: 'pl3', name: '夏天、汽水和你', desc: '晴天午后循环播放', emoji: '🍊', grad: 'linear-gradient(135deg,#ffecd2,#fcb69f)', songs: ['n2', 'n1', 'n7', 'n6'], plays: '96万', tag: '青春' },
+    { id: 'pl4', name: '一个人散步的晚风', desc: '轻轻松松走回家', emoji: '🌿', grad: 'linear-gradient(135deg,#d4fc79,#96e6a1)', songs: ['n1', 'n3', 'n8', 'n2'], plays: '74万', tag: '治愈' }
+  ];
+  const NC_LYRIC_POOL = ['晚风把街灯吹得摇摇晃晃', '我把没说完的话 藏进了歌里', '你上次说的那家店 我还记着', '时间过得好慢 又好像太快', '有些想念 不用说出来', '如果能再见到你 我想先说晚安', '人群散去以后 城市安静下来', '耳机里的鼓点 像我的心跳', '今天的月亮 有一点像你', '别急着回答 先听完这一首', '把烦恼交给晚风 把歌留给你', '明天也要好好生活呀'];
+  function ncHashStr(str) { let h = 2166136261; const x = String(str || ''); for (let i = 0; i < x.length; i++) { h ^= x.charCodeAt(i); h = Math.imul(h, 16777619); } return Math.abs(h); }
+  function ncPrepareSong(s, extra) {
+    const h = ncHashStr(s.id + (s.title || ''));
+    if (!s.sec) { const m = String(s.dur || '3:30').split(':'); s.sec = Math.max(30, (Number(m[0]) || 3) * 60 + (Number(m[1]) || 30)); }
+    if (!s.bpm) s.bpm = 78 + (h % 50);
+    if (!s.seed) s.seed = (h % 9000) + 1;
+    if (!s.root) s.root = [220, 246.94, 261.63, 293.66, 329.63][h % 5];
+    if (!s.wave) s.wave = ['sine', 'triangle', 'square'][h % 3];
+    if (!s.album) s.album = s.title;
+    if (!s.plays) s.plays = (10 + h % 190) + '万';
+    if (!s.hot) s.hot = 300 + (h % 4000);
+    if (!Array.isArray(s.tags)) s.tags = (extra && extra.tags) || ['流行'];
+    if (!Array.isArray(s.lyrics) || !s.lyrics.length) {
+      const lines = []; const n = 9;
+      for (let i = 0; i < n; i++) lines.push({ t: Math.round((i / n) * s.sec) + 4, s: NC_LYRIC_POOL[(h + i * 3) % NC_LYRIC_POOL.length] });
+      s.lyrics = lines;
+    }
+    if (!Array.isArray(s.comments) || !s.comments.length) {
+      const names = ['云村村民', '晚风收藏家', 'emo小怪兽', '不听歌会死星人', '柠檬味汽水', '匿名听友', '耳机长在耳朵上', '睡不着的鱼', '南风知我意', '单曲循环选手'];
+      const texts = ['前奏一响就破防了，单曲循环一晚上。', '这首歌真的很有画面感，像走在夏天的晚风里。', '凌晨两点听到这首，突然有点想给谁发条消息。', '评论区都是故事，我是来听歌的，结果看哭了。', '第一次听就收藏了，希望有一天能唱给一个人听。', '听了一百遍还是不会腻，这大概就是好歌吧。', '跑步的时候听，脚步都变轻了。', '耳机分你一半，这首歌我们一起听。', '谁的青春没有一首循环到凌晨的歌。', '今天也很累，但听完这首好像又能坚持一下了。'];
+      const arr = []; const cn = 5 + (h % 3);
+      for (let i = 0; i < cn; i++) {
+        const hi = (h + i * 37) % names.length, ti = (h + i * 53) % texts.length;
+        arr.push({ id: s.id + '_c' + i, user: names[hi], avatar: names[hi].slice(0, 1), color: ['#ff6a5b', '#f59e0b', '#8b5cf6', '#06b6d4', '#ec4899', '#22c55e'][(h + i) % 6], text: texts[ti], likes: 10 + ((h + i * 97) % 900), liked: false, time: (1 + i * 2) + '天前', ip: ['浙江', '广东', '北京', '上海', '四川', '江苏'][(h + i) % 6] });
+      }
+      s.comments = arr;
+    }
+    return s;
+  }
+  NC_SONGS.forEach(s => ncPrepareSong(s));
+  MUSIC_SONGS.forEach(s => ncPrepareSong(s));
+  XMAS_SONGS.forEach(s => ncPrepareSong(s));
+  NC_SONGS.forEach(s => { if (!MUSIC_SONGS.some(x => x.id === s.id)) MUSIC_SONGS.push(s); });
+
+  function ensureNcState() {
+    if (!state.nc || typeof state.nc !== 'object') state.nc = {};
+    const n = state.nc;
+    if (!Array.isArray(n.likes)) n.likes = [];
+    if (!Array.isArray(n.recent)) n.recent = [];
+    if (typeof n.tab !== 'string') n.tab = 'recommend';
+    if (!n.commentExtra || typeof n.commentExtra !== 'object') n.commentExtra = {};
+    if (!n.commentLiked || typeof n.commentLiked !== 'object') n.commentLiked = {};
+    if (!n.together || typeof n.together !== 'object') n.together = null;
+    if (typeof n.volume !== 'number') n.volume = 0.5;
+    if (typeof n.plCur !== 'string') n.plCur = '';
+    if (typeof n.query !== 'string') n.query = '';
+    if (!state.music || typeof state.music !== 'object') state.music = { cur: null, playing: false, pos: 0, shared: [] };
+    if (typeof state.music.pos !== 'number') state.music.pos = 0;
+    return n;
+  }
+  function ncVolume() { try { const n = ensureNcState(); return Math.max(0, Math.min(1, Number(n.volume) || 0)); } catch (e) { return 0.5; } }
+  function ncCatalog() { return xmasMusicOn() ? XMAS_SONGS.concat(MUSIC_SONGS) : MUSIC_SONGS; }
+  function ncPlaylistById(id) { return NC_PLAYLISTS.find(p => p.id === id) || null; }
+  function ncPlaylistSongs(id) {
+    try {
+      const n = ensureNcState();
+      if (id === 'likes') return n.likes.map(x => songById(x)).filter(Boolean);
+      const p = ncPlaylistById(id); if (!p) return [];
+      return p.songs.map(x => songById(x)).filter(Boolean);
+    } catch (e) { return []; }
+  }
+  function ncIsLiked(id) { try { return ensureNcState().likes.includes(id); } catch (e) { return false; } }
+  function ncAllComments(song) {
+    if (!song) return [];
+    const n = ensureNcState();
+    const base = (song.comments || []).map(c => Object.assign({}, c, { liked: !!n.commentLiked[c.id] }));
+    const extra = (n.commentExtra[song.id] || []).map(c => Object.assign({}, c, { liked: !!n.commentLiked[c.id] }));
+    return extra.concat(base);
+  }
+
+  /* ---------- 真实发声：WebAudio 简易编曲 ---------- */
+  let ncAud = { ctx: null, master: null, timer: null, songId: '' };
+  function ncStopAudio() {
+    try { if (ncAud.timer) { clearInterval(ncAud.timer); ncAud.timer = null; } } catch (e) {}
+    try { if (ncAud.master) { ncAud.master.gain.value = 0; try { ncAud.master.disconnect(); } catch (e) {} ncAud.master = null; } } catch (e) {}
+    ncAud.songId = '';
+  }
+  function ncStartAudio(s) {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC || !s) return;
+      if (!ncAud.ctx || ncAud.ctx.state === 'closed') ncAud.ctx = (window.__iosAudioCtx && window.__iosAudioCtx.state !== 'closed') ? window.__iosAudioCtx : new AC();
+      const ctx = ncAud.ctx;
+      if (ctx.state === 'suspended') { try { ctx.resume(); } catch (e) {} }
+      ncStopAudio();
+      const master = ctx.createGain(); master.gain.value = 0.5 * ncVolume(); master.connect(ctx.destination); ncAud.master = master;
+      const beat = 60 / (s.bpm || 92), stepDur = beat / 2;
+      const scale = [0, 2, 4, 7, 9, 12];
+      let sx = Math.max(1, (s.seed || 7) | 0);
+      const rnd = () => { sx = (sx * 1103515245 + 12345) & 0x7fffffff; return sx / 0x7fffffff; };
+      const pat = [];
+      for (let i = 0; i < 64; i++) pat.push({ note: scale[Math.floor(rnd() * scale.length)] + (rnd() < 0.25 ? 12 : 0), rest: rnd() < 0.26, bass: scale[Math.floor(rnd() * 3)] - 12, pad: rnd() < 0.14 });
+      let step = Math.floor((Number(state.music.pos) || 0) / stepDur) % 64;
+      let nextT = ctx.currentTime + 0.06;
+      const tone = (freq, t0, dur, wave, vol) => {
+        try {
+          const osc = ctx.createOscillator(), g = ctx.createGain();
+          osc.type = wave || 'sine'; osc.frequency.value = freq;
+          g.gain.setValueAtTime(0.0001, t0);
+          g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), t0 + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0001, t0 + Math.max(0.08, dur));
+          osc.connect(g); g.connect(master); osc.start(t0); osc.stop(t0 + dur + 0.06);
+        } catch (e) {}
+      };
+      const schedule = () => {
+        try {
+          if (!state.music || !state.music.playing || state.music.cur !== s.id) { ncStopAudio(); return; }
+          const now = ctx.currentTime;
+          if (nextT < now - 0.5) nextT = now + 0.06;
+          while (nextT < now + 0.28) {
+            const p = pat[step % 64];
+            if (!p.rest) tone((s.root || 261.63) * Math.pow(2, p.note / 12), nextT, stepDur * 1.5, s.wave || 'sine', 0.15);
+            if (step % 2 === 0) tone((s.root || 261.63) * Math.pow(2, p.bass / 12), nextT, stepDur * 2.1, 'sine', 0.11);
+            if (p.pad) [0, 4, 7].forEach(iv => tone((s.root || 261.63) * Math.pow(2, (p.bass + iv) / 12), nextT, stepDur * 6, 'triangle', 0.045));
+            nextT += stepDur; step = (step + 1) % 64;
+          }
+        } catch (e) {}
+      };
+      schedule();
+      ncAud.timer = setInterval(schedule, 120);
+      ncAud.songId = s.id;
+    } catch (e) {}
+  }
+
+  /* ---------- 播放控制 ---------- */
+  function ncPlaySong(id, silent) {
+    try {
+      const s = songById(id); if (!s) return;
+      const n = ensureNcState();
+      const m = state.music;
+      const same = m.cur === id;
+      m.cur = id; m.playing = true; if (!same) m.pos = 0;
+      n.recent = [id].concat((n.recent || []).filter(x => x !== id)).slice(0, 30);
+      ncStartAudio(s);
+      if (n.together && n.together.active) { n.together.songId = id; ncTogetherOnSong(s); }
+      ncRender(); saveState();
+      try { if (typeof renderLockMusic === 'function') renderLockMusic(); if (typeof renderDynamicIsland === 'function') renderDynamicIsland(); } catch (e) {}
+      if (!silent && currentApp === 'music') toast(`正在播放 · ${s.title}`, 1400);
+    } catch (e) {}
+  }
+  function ncToggle() {
+    try {
+      ensureNcState();
+      if (!state.music.cur) { ncPlaySong('n1'); return; }
+      state.music.playing = !state.music.playing;
+      const s = songById(state.music.cur);
+      if (state.music.playing) ncStartAudio(s); else ncStopAudio();
+      ncRender(); saveState();
+      try { if (typeof renderLockMusic === 'function') renderLockMusic(); if (typeof renderDynamicIsland === 'function') renderDynamicIsland(); } catch (e) {}
+    } catch (e) {}
+  }
+  function ncStep(step) {
+    try {
+      const catalog = ncCatalog(); if (!catalog.length) return;
+      const idx = catalog.findIndex(x => x.id === state.music.cur);
+      ncPlaySong(catalog[((idx < 0 ? 0 : idx) + step + catalog.length) % catalog.length].id);
+    } catch (e) {}
+  }
+  function ncSeek(ratio) {
+    try {
+      const s = songById(state.music.cur); if (!s) return;
+      const r = Math.max(0, Math.min(1, Number(ratio) || 0));
+      state.music.pos = Math.floor((s.sec || 200) * r);
+      if (state.music.playing) ncStartAudio(s);
+      ncRenderPlayer(); saveState();
+    } catch (e) {}
+  }
+  function ncLikeSong(id) {
+    try {
+      const n = ensureNcState(); const sid = id || state.music.cur; if (!sid) return;
+      const i = n.likes.indexOf(sid);
+      if (i >= 0) n.likes.splice(i, 1); else { n.likes.unshift(sid); toast('已添加到「我喜欢的音乐」', 1500); }
+      saveState(); ncRender();
+    } catch (e) {}
+  }
+
+  /* ---------- 页面渲染 ---------- */
+  function ncSongRow(s, opts) {
+    if (!s) return '';
+    const on = state.music.cur === s.id;
+    return `<div class="nc-song-row ${on ? 'on' : ''}" data-nc-act="play" data-nc-id="${esc(s.id)}">
+      <div class="nc-song-cov" style="background:${s.grad}">${s.emoji || '🎵'}</div>
+      <div class="nc-song-info"><div class="nc-song-t">${esc(s.title)}${on && state.music.playing ? ' <span style="color:#d33a31">♪</span>' : ''}</div><div class="nc-song-a">${esc(s.artist)} · ${esc(s.album || '')}</div></div>
+      ${s.tags && s.tags[0] ? `<span class="nc-song-tag">${esc(s.tags[0])}</span>` : ''}
+      <span class="nc-song-more" data-nc-act="comments" data-nc-id="${esc(s.id)}">💬</span>
+    </div>`;
+  }
+  function ncRender() {
+    try {
+      const root = document.getElementById('nc-pages'); if (!root) return;
+      ensureNcState();
+      const n = state.nc;
+      $$('#nc-tabbar .nc-tab').forEach(b => b.classList.toggle('active', b.getAttribute('data-nc-tab') === n.tab));
+      let html = '';
+      if (n.tab === 'recommend') {
+        const today = new Date(state.clock);
+        const md = (today.getMonth() + 1) + '月' + today.getDate() + '日';
+        html += `<div class="nc-page">
+          <div class="nc-hero"><div class="nc-hero-ico">🎧</div><div><div class="nc-hero-t">每日推荐 · ${md}</div><div class="nc-hero-s">根据你的口味，今天为你挑了 ${NC_SONGS.length} 首歌</div></div><button type="button" class="nc-hero-btn" data-nc-act="play-daily">播放</button></div>
+          <div class="nc-quick">
+            <button type="button" data-nc-act="tab" data-nc-tab="recommend"><span>📻</span>私人 FM</button>
+            <button type="button" data-nc-act="open-search"><span>🔍</span>搜索</button>
+            <button type="button" data-nc-act="play-all" data-nc-id="pl2"><span>🍬</span>甜歌单</button>
+            <button type="button" data-nc-act="together"><span>🎧</span>一起听</button>
+          </div>
+          <div class="nc-sec"><b>推荐歌单</b><span>${NC_PLAYLISTS.length} 个歌单</span></div>
+          <div class="nc-pl-grid">${NC_PLAYLISTS.map(pl => `<div class="nc-pl-card" data-nc-act="playlist" data-nc-id="${esc(pl.id)}"><div class="nc-pl-cover" style="background:${pl.grad}">${pl.emoji}<span class="nc-pl-plays">▶ ${pl.plays}</span></div><div class="nc-pl-name">${esc(pl.name)}</div><div class="nc-pl-tag">${esc(pl.tag)} · ${esc(pl.desc)}</div></div>`).join('')}</div>
+          <div class="nc-sec"><b>新歌推荐</b><span>刚刚上架</span></div>
+          ${NC_SONGS.slice(0, 5).map(s => ncSongRow(s)).join('')}
+          <div class="nc-sec"><b>热歌榜 TOP 3</b><span>云村都在听</span></div>
+          ${NC_SONGS.slice().sort((a, b) => (b.hot || 0) - (a.hot || 0)).slice(0, 3).map((s, i) => ncSongRow(s)).join('')}
+          <div style="text-align:center;font-size:11px;color:#b5b5ba;padding:14px 0 4px">—— 云村因你而温暖 ——</div>
+        </div>`;
+      } else if (n.tab === 'playlist') {
+        html += `<div class="nc-page"><div class="nc-sec"><b>全部歌单</b><span>${NC_PLAYLISTS.length} 个</span></div><div class="nc-pl-grid">${NC_PLAYLISTS.map(pl => `<div class="nc-pl-card" data-nc-act="playlist" data-nc-id="${esc(pl.id)}"><div class="nc-pl-cover" style="background:${pl.grad}">${pl.emoji}<span class="nc-pl-plays">▶ ${pl.plays}</span></div><div class="nc-pl-name">${esc(pl.name)}</div><div class="nc-pl-tag">${esc(pl.tag)} · ${esc(pl.desc)}</div></div>`).join('')}</div><div class="nc-sec"><b>全部歌曲</b><span>${NC_SONGS.length} 首</span></div>${NC_SONGS.map(s => ncSongRow(s)).join('')}</div>`;
+      } else {
+        const likes = (n.likes || []).map(id => songById(id)).filter(Boolean);
+        const recent = (n.recent || []).map(id => songById(id)).filter(Boolean);
+        html += `<div class="nc-page">
+          <div class="nc-hero" style="background:linear-gradient(135deg,#3a3a4a,#1f1f2e)"><div class="nc-hero-ico" style="background:linear-gradient(135deg,#ff9a9e,#fad0c4);color:#fff;font-weight:900">${esc((state.player.name || '我').slice(0, 1))}</div><div><div class="nc-hero-t">${esc(state.player.name || '我')}</div><div class="nc-hero-s">${esc(worldCity ? (worldCity() || '云村') : '云村')} · 云村村民 · Lv.${6 + Math.min(10, Math.floor((n.recent || []).length / 3))}</div></div></div>
+          <div class="nc-quick">
+            <button type="button" data-nc-act="playlist" data-nc-id="likes"><span>❤️</span>我喜欢的音乐 (${likes.length})</button>
+            <button type="button" data-nc-act="together"><span>🎧</span>一起听</button>
+            <button type="button" data-nc-act="open-search"><span>🔎</span>搜索</button>
+          </div>
+          <div class="nc-sec"><b>我喜欢的音乐</b><span>${likes.length} 首</span></div>
+          ${likes.length ? likes.slice(0, 6).map(s => ncSongRow(s)).join('') : '<div class="nc-empty">还没有喜欢的歌，去听点喜欢的吧～</div>'}
+          <div class="nc-sec"><b>最近播放</b><span>${recent.length} 首</span></div>
+          ${recent.length ? recent.slice(0, 10).map(s => ncSongRow(s)).join('') : '<div class="nc-empty">还没有播放记录</div>'}
+          <div class="nc-sec"><b>一起听记录</b><span></span></div>
+          ${n.together && n.together.name ? `<div class="nc-song-row" data-nc-act="together"><div class="nc-song-cov" style="background:linear-gradient(135deg,#ff9a9e,#a6c1ee)">🎧</div><div class="nc-song-info"><div class="nc-song-t">和 ${esc(n.together.name)} 一起听过</div><div class="nc-song-a">${esc((songById(n.together.songId) || {}).title || '')}</div></div></div>` : '<div class="nc-empty">还没有和谁一起听过歌</div>'}
+        </div>`;
+      }
+      root.innerHTML = html;
+      ncRenderMini();
+      if (!document.getElementById('nc-player').classList.contains('hidden')) ncRenderPlayer(true);
+      if (!document.getElementById('nc-comments-pane').classList.contains('hidden')) ncRenderComments();
+      if (!document.getElementById('nc-together-pane').classList.contains('hidden')) ncRenderTogether();
+      if (!document.getElementById('nc-playlist-pane').classList.contains('hidden')) ncRenderPlaylistPane();
+      if (!document.getElementById('nc-search-pane').classList.contains('hidden')) ncRenderSearch();
+    } catch (e) { console.warn('[nc] render', e); }
+  }
+  function ncRenderMini() {
+    try {
+      const box = document.getElementById('nc-mini'); if (!box) return;
+      const s = state.music && state.music.cur ? songById(state.music.cur) : null;
+      if (!s) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+      box.classList.remove('hidden');
+      box.innerHTML = `<div class="nc-mini-cover ${state.music.playing ? 'spin' : ''}" style="background:${s.grad}">${s.emoji || '🎵'}</div>
+        <div class="nc-mini-info"><div class="nc-mini-t">${esc(s.title)}</div><div class="nc-mini-s">${esc(s.artist)} · ${esc(s.album || '')}</div></div>
+        <div class="nc-mini-btns"><button type="button" class="play" data-nc-act="toggle">${state.music.playing ? '⏸' : '▶'}</button><button type="button" data-nc-act="next">⏭</button></div>`;
+    } catch (e) {}
+  }
+  function ncRenderPlayer(silent) {
+    try {
+      const box = document.getElementById('nc-player'); if (!box) return;
+      const s = state.music && state.music.cur ? songById(state.music.cur) : NC_SONGS[0];
+      if (!s) return;
+      const pos = Math.min(Number(state.music.pos) || 0, s.sec || 0);
+      const pct = Math.min(100, Math.round((pos / Math.max(1, s.sec || 1)) * 100));
+      const liked = ncIsLiked(s.id);
+      const cmts = ncAllComments(s).length;
+      const lyr = (s.lyrics || []).map((l, i) => `<div class="nc-lyr${i === 0 ? ' cur' : ''}" data-lyr="${i}">${esc(l.s)}</div>`).join('');
+      box.innerHTML = `<div class="nc-player-bg" style="background:${s.grad}"></div>
+        <div class="nc-player-inner">
+          <div class="nc-player-top"><button type="button" data-nc-act="close-player">⌄</button><div class="tt"><b>${esc(s.album || s.title)}</b><span>网易云音乐</span></div><button type="button" data-nc-act="share-song">↗</button></div>
+          <div class="nc-disc-wrap"><div class="nc-disc ${state.music.playing ? 'spin' : ''}" style="background:${s.grad}"><span>${s.emoji || '🎵'}</span></div></div>
+          <div class="nc-player-title">${esc(s.title)}</div>
+          <div class="nc-player-artist">${esc(s.artist)} · ${esc(s.album || '')}</div>
+          <div class="nc-lyrics" id="nc-lyrics">${lyr}</div>
+          <div class="nc-progress"><span id="nc-cur-time">${fmtSec(pos)}</span><div class="bar" id="nc-prog" data-nc-act="seek"><i id="nc-prog-fill" style="width:${pct}%"></i></div><span>${fmtSec(s.sec || 0)}</span></div>
+          <div class="nc-ctrls">
+            <button type="button" data-nc-act="prev">⏮</button>
+            <button type="button" class="main" data-nc-act="toggle">${state.music.playing ? '⏸' : '▶'}</button>
+            <button type="button" data-nc-act="next">⏭</button>
+          </div>
+          <div class="nc-actions">
+            <button type="button" class="${liked ? 'liked' : ''}" data-nc-act="like" data-nc-id="${esc(s.id)}"><span>${liked ? '❤️' : '🤍'}</span>${liked ? '已喜欢' : '喜欢'}</button>
+            <button type="button" data-nc-act="open-comments" data-nc-id="${esc(s.id)}"><span>💬</span>${cmts}</button>
+            <button type="button" data-nc-act="together"><span>🎧</span>一起听</button>
+            <button type="button" data-nc-act="playlist" data-nc-id="pl2"><span>📃</span>歌单</button>
+            <button type="button" style="cursor:default"><span>🔊</span><input type="range" id="nc-vol" min="0" max="100" value="${Math.round(ncVolume() * 100)}" aria-label="音量"></button>
+          </div>
+        </div>`;
+      if (!silent) ncUpdatePlayerProgress();
+    } catch (e) {}
+  }
+  function ncUpdatePlayerProgress() {
+    try {
+      const s = state.music && state.music.cur ? songById(state.music.cur) : null; if (!s) return;
+      const pos = Math.min(Number(state.music.pos) || 0, s.sec || 0);
+      const fill = document.getElementById('nc-prog-fill'); if (fill) fill.style.width = Math.min(100, Math.round((pos / Math.max(1, s.sec || 1)) * 100)) + '%';
+      const ct = document.getElementById('nc-cur-time'); if (ct) ct.textContent = fmtSec(pos);
+      const box = document.getElementById('nc-lyrics');
+      if (box) {
+        const lines = s.lyrics || [];
+        let cur = 0; for (let i = 0; i < lines.length; i++) { if (pos >= (lines[i].t || 0)) cur = i; else break; }
+        const nodes = box.querySelectorAll('.nc-lyr');
+        nodes.forEach((el, i) => el.classList.toggle('cur', i === cur));
+        if (box._cur !== cur) {
+          box._cur = cur;
+          const el = nodes[cur]; if (el && el.scrollIntoView) { try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {} }
+        }
+      }
+    } catch (e) {}
+  }
+  function ncTickUI() {
+    try {
+      if (document.getElementById('nc-player').classList.contains('hidden') === false) ncUpdatePlayerProgress();
+      const mini = document.getElementById('nc-mini');
+      if (mini && !mini.classList.contains('hidden')) {
+        const btn = mini.querySelector('.play'); if (btn) btn.textContent = state.music.playing ? '⏸' : '▶';
+        const cov = mini.querySelector('.nc-mini-cover'); if (cov) cov.classList.toggle('spin', !!state.music.playing);
+      }
+      if (!document.getElementById('nc-together-pane').classList.contains('hidden')) ncRenderTogether();
+    } catch (e) {}
+  }
+
+  /* ---------- 评论 ---------- */
+  function ncOpenComments() {
+    try { ensureNcState(); document.getElementById('nc-comments-pane').classList.remove('hidden'); document.getElementById('nc-comments-pane').style.zIndex = 8; ncRenderComments(); } catch (e) {}
+  }
+  function ncRenderComments() {
+    try {
+      const box = document.getElementById('nc-comments-pane'); if (!box) return;
+      const s = songById(state.music && state.music.cur); if (!s) { box.innerHTML = '<div class="nc-empty">先选一首歌吧</div>'; return; }
+      const list = ncAllComments(s);
+      box.innerHTML = `<div class="nc-sub-header"><button type="button" data-nc-act="close-comments">←</button><div class="tt"><b>${esc(s.title)}</b><span>${esc(s.artist)} · ${list.length} 条评论 · 热评</span></div></div>
+        <div class="nc-sub-body" id="nc-cmt-list">${list.map(c => `<div class="nc-cmt"><div class="nc-cmt-av" style="background:${c.color || '#d33a31'}">${esc(c.avatar || (c.user || '云').slice(0, 1))}</div><div class="nc-cmt-body"><div class="nc-cmt-user">${esc(c.user || '云村村民')}</div><div class="nc-cmt-text">${esc(c.text || '')}</div><div class="nc-cmt-foot"><span>${esc(c.time || '刚刚')}${c.ip ? ' · 来自' + esc(c.ip) : ''}</span><button type="button" class="nc-cmt-like ${c.liked ? 'on' : ''}" data-nc-act="cmt-like" data-nc-id="${esc(c.id)}">${c.liked ? '❤️' : '🤍'} ${Number(c.likes || 0) + (c.liked ? 1 : 0)}</button></div></div></div>`).join('') || '<div class="nc-empty">还没有评论，来说两句吧～</div>'}</div>
+        <div class="nc-cmt-inputbar"><input id="nc-cmt-input" type="text" maxlength="120" placeholder="说点什么…（云村因你而温暖）" autocomplete="off"><button type="button" data-nc-act="send-comment">发送</button></div>`;
+    } catch (e) {}
+  }
+  function ncSendComment() {
+    try {
+      const n = ensureNcState();
+      const inp = document.getElementById('nc-cmt-input'); const text = inp ? String(inp.value || '').trim().slice(0, 120) : '';
+      const s = songById(state.music && state.music.cur); if (!s) return;
+      if (!text) { toast('先写点评论吧', 1400); return; }
+      if (!Array.isArray(n.commentExtra[s.id])) n.commentExtra[s.id] = [];
+      const me = state.player.name || '我';
+      const c = { id: 'me_' + Date.now().toString(36), user: me, avatar: me.slice(0, 1), color: '#d33a31', text, likes: 0, liked: false, time: '刚刚', ip: (worldCity ? worldCity() : '') || '本地' };
+      n.commentExtra[s.id].unshift(c);
+      if (inp) inp.value = '';
+      saveState(); ncRenderComments(); toast('评论成功', 1400);
+      /* 角色/联系人 AI 回评（有模型时） */
+      try {
+        if (state.settings && state.settings.useLLM) {
+          const nm = state.char && state.char.name;
+          if (nm) setTimeout(async () => {
+            try {
+              const line = await npcThink(nm, `你在网易云音乐《${s.title}》（${s.artist}）的评论区看到玩家「${me}」发了评论：“${text}”`, { user: '请以你的身份写一条网易云评论区回复（6~25字，口语，符合你的性格；不要客服腔）。只输出这条评论。', maxTokens: 50 });
+              const t = line ? String(line).replace(/^["「]|["」]$/g, '').trim().slice(0, 60) : '';
+              if (!t) return;
+              const arr = n.commentExtra[s.id]; if (!arr) return;
+              arr.unshift({ id: 'ai_' + Date.now().toString(36), user: nm, avatar: nm.slice(0, 1), color: '#ff6a5b', text: t, likes: Math.floor(Math.random() * 6), liked: false, time: '刚刚', ip: (worldCity ? worldCity() : '') || '本地', replyTo: me });
+              saveState();
+              if (!document.getElementById('nc-comments-pane').classList.contains('hidden')) ncRenderComments();
+            } catch (e) {}
+          }, 1400);
+        }
+      } catch (e) {}
+    } catch (e) {}
+  }
+  function ncLikeComment(cid) {
+    try {
+      const n = ensureNcState(); if (!cid) return;
+      n.commentLiked[cid] = !n.commentLiked[cid]; saveState(); ncRenderComments();
+    } catch (e) {}
+  }
+
+  /* ---------- 歌单详情 ---------- */
+  function ncOpenPlaylist(id) {
+    try {
+      const n = ensureNcState(); n.plCur = id || '';
+      const pane = document.getElementById('nc-playlist-pane'); if (!pane) return;
+      pane.classList.remove('hidden'); pane.style.zIndex = 7;
+      ncRenderPlaylistPane();
+    } catch (e) {}
+  }
+  function ncRenderPlaylistPane() {
+    try {
+      const box = document.getElementById('nc-playlist-pane'); if (!box) return;
+      const n = ensureNcState(); const id = n.plCur;
+      let title, desc, emoji, grad, songs;
+      if (id === 'likes') { title = '我喜欢的音乐'; desc = '你点过红心的歌都在这里'; emoji = '❤️'; grad = 'linear-gradient(135deg,#ff9a9e,#fecfef)'; songs = ncPlaylistSongs('likes'); }
+      else { const pl = ncPlaylistById(id); if (!pl) return; title = pl.name; desc = pl.desc; emoji = pl.emoji; grad = pl.grad; songs = ncPlaylistSongs(id); }
+      box.innerHTML = `<div class="nc-sub-header"><button type="button" data-nc-act="close-playlist">←</button><div class="tt"><b>歌单</b><span>${songs.length} 首</span></div></div>
+        <div class="nc-pl-detail-head"><div class="nc-pl-detail-cover" style="background:${grad}">${emoji}</div><div class="nc-pl-detail-info"><b>${esc(title)}</b><span>${esc(desc)}</span></div></div>
+        <div class="nc-plays"><button type="button" data-nc-act="play-all" data-nc-id="${esc(id)}">▶ 播放全部</button></div>
+        <div class="nc-sub-body" style="padding-top:0">${songs.length ? songs.map(s => ncSongRow(s)).join('') : '<div class="nc-empty">这个歌单还没有歌</div>'}</div>`;
+    } catch (e) {}
+  }
+
+  /* ---------- 搜索 ---------- */
+  function ncOpenSearch() {
+    try { ensureNcState(); const pane = document.getElementById('nc-search-pane'); if (!pane) return; pane.classList.remove('hidden'); pane.style.zIndex = 9; ncRenderSearch(); } catch (e) {}
+  }
+  function ncRenderSearch() {
+    try {
+      const box = document.getElementById('nc-search-pane'); if (!box) return;
+      const n = ensureNcState(); const q = String(n.query || '').trim().toLowerCase();
+      const songs = ncCatalog().filter(s => !q || (s.title + ' ' + s.artist + ' ' + (s.album || '') + ' ' + (s.tags || []).join(' ')).toLowerCase().includes(q));
+      const pls = NC_PLAYLISTS.filter(p => !q || (p.name + ' ' + p.desc + ' ' + p.tag).toLowerCase().includes(q));
+      const tags = ['夏夜来信', '晚风告白', '橘子汽水', '深夜 emo', '甜歌', '毕业'];
+      box.innerHTML = `<div class="nc-sub-header"><button type="button" data-nc-act="close-search">←</button><div class="tt"><b>搜索</b><span>网易云音乐</span></div></div>
+        <div class="nc-search-bar"><input id="nc-search-input" type="search" maxlength="24" placeholder="搜索歌曲、歌手、歌单" value="${esc(n.query || '')}" autocomplete="off"><button type="button" data-nc-act="search-go">搜索</button></div>
+        <div class="nc-sub-body" style="padding-top:0">
+          <div class="nc-hot-tags">${tags.map(t => `<button type="button" class="nc-hot-tag" data-nc-act="search-tag" data-nc-name="${esc(t)}">${esc(t)}</button>`).join('')}</div>
+          ${pls.length && q ? `<div class="nc-sec"><b>歌单</b><span>${pls.length} 个</span></div><div class="nc-pl-grid">${pls.map(pl => `<div class="nc-pl-card" data-nc-act="playlist" data-nc-id="${esc(pl.id)}"><div class="nc-pl-cover" style="background:${pl.grad}">${pl.emoji}</div><div class="nc-pl-name">${esc(pl.name)}</div><div class="nc-pl-tag">${esc(pl.tag)}</div></div>`).join('')}</div>` : ''}
+          <div class="nc-sec"><b>${q ? '搜索结果' : '热门歌曲'}</b><span>${songs.length} 首</span></div>
+          ${songs.length ? songs.map(s => ncSongRow(s)).join('') : '<div class="nc-empty">没有找到相关歌曲，换个关键词试试～</div>'}
+        </div>`;
+    } catch (e) {}
+  }
+
+  /* ---------- 一起听 ---------- */
+  function ncTogetherNames() {
+    const arr = []; if (state.char && state.char.name) arr.push(state.char.name);
+    (state.contacts || []).filter(c => !c.isChar && c.group !== '家人').forEach(c => { if (c.name && !arr.includes(c.name)) arr.push(c.name); });
+    return arr.slice(0, 12);
+  }
+  function ncTogetherInvite(name) {
+    try {
+      const n = ensureNcState(); const nm = String(name || '').trim(); if (!nm) return;
+      const sid = (state.music && state.music.cur) || 'n1';
+      n.together = { active: true, name: nm, songId: sid, startAt: state.clock, msgs: [] };
+      saveState();
+      if (state.music.cur !== sid) ncPlaySong(sid, true);
+      document.getElementById('nc-together-pane').classList.remove('hidden');
+      document.getElementById('nc-together-pane').style.zIndex = 10;
+      ncRenderTogether();
+      ncTogetherNpcSay(nm, `你刚邀请好友和你一起听歌《${(songById(sid) || {}).title || ''}》`, '请以你的身份发一条刚加入一起听的消息（6~22字，口语，符合你的性格，不要客服腔）。只输出这句话。', ['嗯？一起听？行吧。', '这首歌啊……可以。']);
+      saveState();
+    } catch (e) {}
+  }
+  async function ncTogetherNpcSay(name, scene, prompt, fb) {
+    try {
+      const n = ensureNcState(); if (!n.together || !n.together.active || n.together.name !== name) return;
+      let line = '';
+      try { if (state.settings && state.settings.useLLM) line = await npcThink(name, scene, { user: prompt, maxTokens: 50 }); } catch (e) {}
+      if (!line && !(state && state.world)) { try { line = (fb && fb.length ? pick(fb) : ''); } catch (e) {} }
+      if (!line) return;
+      const nn = ensureNcState(); if (!nn.together || !nn.together.active) return;
+      nn.together.msgs.push({ who: name, me: false, text: String(line).replace(/^["「]|["」]$/g, '').trim().slice(0, 60) });
+      saveState();
+      if (!document.getElementById('nc-together-pane').classList.contains('hidden')) ncRenderTogether();
+    } catch (e) {}
+  }
+  function ncTogetherOnSong(s) {
+    try {
+      const n = ensureNcState(); if (!n.together || !n.together.active || !s) return;
+      n.together.songId = s.id;
+      setTimeout(() => { ncTogetherNpcSay(n.together.name, `你们正在一起听歌，切到了《${s.title}》（${s.artist}）`, '请以你的身份发一条关于这首歌的一句话（6~22字，口语，符合你的性格）。只输出这句话。', ['这首我喜欢。', '换了这首啊，副歌好听。']); }, 1200);
+    } catch (e) {}
+  }
+  function ncTogetherSend() {
+    try {
+      const n = ensureNcState(); const inp = document.getElementById('nc-tg-input');
+      const text = inp ? String(inp.value || '').trim().slice(0, 80) : '';
+      if (!n.together || !n.together.active) return;
+      if (!text) return;
+      n.together.msgs.push({ who: state.player.name || '我', me: true, text });
+      if (inp) inp.value = '';
+      saveState(); ncRenderTogether();
+      ncTogetherNpcSay(n.together.name, `你们在一起听歌，玩家说：“${text}”`, '请以你的身份回一句（6~22字，口语，符合你的性格）。只输出这句话。', ['嗯。', '哈哈，是嘛。']);
+    } catch (e) {}
+  }
+  function ncTogetherLeave() {
+    try {
+      const n = ensureNcState();
+      if (n.together && n.together.active) {
+        const nm = n.together.name; n.together.active = false;
+        try { toast(`结束了和${nm}的一起听`, 1600); } catch (e) {}
+      }
+      document.getElementById('nc-together-pane').classList.add('hidden');
+      saveState(); ncRender();
+    } catch (e) {}
+  }
+  function ncRenderTogether() {
+    try {
+      const box = document.getElementById('nc-together-pane'); if (!box) return;
+      const n = ensureNcState();
+      if (!n.together || !n.together.active) {
+        const names = ncTogetherNames();
+        box.innerHTML = `<div class="nc-sub-header"><button type="button" data-nc-act="close-together">←</button><div class="tt"><b>一起听</b><span>邀请好友，同步听同一首歌</span></div></div>
+          <div class="nc-sub-body">
+            <div class="nc-tg-hero"><div class="nc-tg-avatars"><div class="nc-tg-av" style="background:#d33a31">${esc((state.player.name || '我').slice(0, 1))}</div><div class="nc-tg-heart">♡</div><div class="nc-tg-av" style="background:#8b5cf6">?</div></div><div class="nc-tg-name">想和谁一起听？</div><div class="nc-tg-sub">当前歌曲：${esc((songById(state.music && state.music.cur) || {}).title || '还没有在放的歌')}</div></div>
+            <div class="nc-tg-invite-list">${names.map(nm => { let col = '#8b5cf6'; try { const cc = (state.contacts || []).find(x => x.name === nm); if (cc && cc.color) col = cc.color; else if (nm === (state.char && state.char.name)) col = '#ff7aa2'; } catch (e) {} return `<button type="button" class="nc-tg-invite" data-nc-act="together-invite" data-nc-name="${esc(nm)}"><span class="av" style="background:${col}">${esc(nm.slice(0, 1))}</span><span class="nm">${esc(nm)}</span><span class="go">邀请 · 一起听</span></button>`; }).join('') || '<div class="nc-empty">还没有可以邀请的人</div>'}</div>
+          </div>`;
+        return;
+      }
+      const tg = n.together;
+      const s = songById(tg.songId) || songById(state.music.cur) || NC_SONGS[0];
+      const pos = Math.min(Number(state.music.pos) || 0, s.sec || 0);
+      const pct = Math.min(100, Math.round((pos / Math.max(1, s.sec || 1)) * 100));
+      const nm = tg.name;
+      const col = (function () { try { const cc = (state.contacts || []).find(x => x.name === nm); if (cc && cc.color) return cc.color; if (nm === (state.char && state.char.name)) return '#ff7aa2'; } catch (e) {} return '#8b5cf6'; })();
+      box.innerHTML = `<div class="nc-sub-header"><button type="button" data-nc-act="close-together">←</button><div class="tt"><b>一起听</b><span>和 ${esc(nm)} 一起听 · 实时同步</span></div><button type="button" data-nc-act="together-leave" style="width:auto;padding:0 10px;font-size:11px;border-radius:999px">结束</button></div>
+        <div class="nc-sub-body" style="display:flex;flex-direction:column">
+          <div class="nc-tg-hero"><div class="nc-tg-avatars"><div class="nc-tg-av" style="background:#d33a31">${esc((state.player.name || '我').slice(0, 1))}</div><div class="nc-tg-heart">❤</div><div class="nc-tg-av" style="background:${col}">${esc(nm.slice(0, 1))}</div></div><div class="nc-tg-name">你 和 ${esc(nm)} 正在一起听</div><div class="nc-tg-sub">${state.music.playing ? '同步播放中' : '已暂停'} · ${fmtSec(pos)} / ${fmtSec(s.sec || 0)}</div></div>
+          <div class="nc-tg-card"><div class="nc-mini-cover ${state.music.playing ? 'spin' : ''}" style="background:${s.grad};width:42px;height:42px">${s.emoji || '🎵'}</div><div class="nc-mini-info"><div class="nc-mini-t">${esc(s.title)}</div><div class="nc-mini-s">${esc(s.artist)}</div></div><div class="nc-mini-btns"><button type="button" class="play" data-nc-act="toggle">${state.music.playing ? '⏸' : '▶'}</button><button type="button" data-nc-act="next">⏭</button></div></div>
+          <div class="nc-progress" style="color:#8a8a8f;margin:0 2px 6px"><span>${fmtSec(pos)}</span><div class="bar" style="background:#e8e8ec"><i style="width:${pct}%;background:#d33a31"></i></div><span>${fmtSec(s.sec || 0)}</span></div>
+          <div class="nc-tg-msgs" id="nc-tg-msgs">${(tg.msgs || []).map(m => `<div class="nc-tg-msg ${m.me ? 'me' : ''}"><span class="who">${esc(m.who || '')}</span>${esc(m.text || '')}</div>`).join('') || '<div class="nc-empty">说句话打个招呼吧～</div>'}</div>
+        </div>
+        <div class="nc-cmt-inputbar"><input id="nc-tg-input" type="text" maxlength="80" placeholder="和 ${esc(nm)} 说点什么…" autocomplete="off"><button type="button" data-nc-act="tg-send">发送</button></div>`;
+      try { const mm = document.getElementById('nc-tg-msgs'); if (mm && mm.lastElementChild) mm.lastElementChild.scrollIntoView({ block: 'end' }); } catch (e) {}
+    } catch (e) {}
+  }
+
+  /* ---------- 事件委托 ---------- */
+  document.addEventListener('click', e => {
+    try {
+      const t = e.target && e.target.closest ? e.target.closest('[data-nc-tab],[data-nc-act],#nc-mini') : null;
+      if (!t) return;
+      const tab = t.getAttribute('data-nc-tab');
+      if (tab && t.closest('#nc-tabbar')) {
+        e.preventDefault(); ensureNcState(); state.nc.tab = tab === 'playlist' || tab === 'me' ? tab : 'recommend';
+        try { document.getElementById('nc-body').scrollTop = 0; } catch (e2) {}
+        ncRender(); saveState(); return;
+      }
+      const act = t.getAttribute('data-nc-act');
+      if (!act) { if (t.id === 'nc-mini') { e.preventDefault(); document.getElementById('nc-player').classList.remove('hidden'); ncRenderPlayer(); } return; }
+      e.preventDefault();
+      const id = t.getAttribute('data-nc-id') || '';
+      const nm = t.getAttribute('data-nc-name') || '';
+      if (act === 'play') { ncPlaySong(id); if (t.closest('#nc-search-pane')) { document.getElementById('nc-search-pane').classList.add('hidden'); } return; }
+      if (act === 'toggle') { ncToggle(); return; }
+      if (act === 'prev') { ncStep(-1); return; }
+      if (act === 'next') { ncStep(1); return; }
+      if (act === 'open-player') { document.getElementById('nc-player').classList.remove('hidden'); ncRenderPlayer(); return; }
+      if (act === 'close-player') { document.getElementById('nc-player').classList.add('hidden'); ncRender(); return; }
+      if (act === 'like') { ncLikeSong(id); ncRenderPlayer(); return; }
+      if (act === 'comments' || act === 'open-comments') { if (id && state.music.cur !== id) ncPlaySong(id, true); ncOpenComments(); return; }
+      if (act === 'close-comments') { document.getElementById('nc-comments-pane').classList.add('hidden'); ncRender(); return; }
+      if (act === 'send-comment') { ncSendComment(); return; }
+      if (act === 'cmt-like') { ncLikeComment(id); return; }
+      if (act === 'playlist') { ncOpenPlaylist(id || 'pl2'); return; }
+      if (act === 'close-playlist') { document.getElementById('nc-playlist-pane').classList.add('hidden'); ncRender(); return; }
+      if (act === 'play-all' || act === 'play-daily') {
+        const list = act === 'play-daily' ? NC_SONGS.map(s => s.id) : ncPlaylistSongs(id).map(s => s.id);
+        if (!list.length) { toast('歌单是空的', 1400); return; }
+        ensureNcState(); state.nc.playlist = list;
+        ncPlaySong(list[0], true);
+        if (act === 'play-all') { document.getElementById('nc-playlist-pane').classList.add('hidden'); document.getElementById('nc-player').classList.remove('hidden'); ncRenderPlayer(); }
+        return;
+      }
+      if (act === 'tab') { ensureNcState(); state.nc.tab = t.getAttribute('data-nc-tab') || 'recommend'; ncRender(); return; }
+      if (act === 'open-search') { ncOpenSearch(); return; }
+      if (act === 'close-search') { document.getElementById('nc-search-pane').classList.add('hidden'); return; }
+      if (act === 'search-go') { const inp = document.getElementById('nc-search-input'); ensureNcState(); state.nc.query = inp ? String(inp.value || '') : ''; ncRenderSearch(); return; }
+      if (act === 'search-tag') { ensureNcState(); state.nc.query = nm; ncRenderSearch(); return; }
+      if (act === 'together') { const pane = document.getElementById('nc-together-pane'); pane.classList.remove('hidden'); pane.style.zIndex = 10; ncRenderTogether(); return; }
+      if (act === 'close-together') { document.getElementById('nc-together-pane').classList.add('hidden'); ncRender(); return; }
+      if (act === 'together-invite') { ncTogetherInvite(nm); return; }
+      if (act === 'together-leave') { ncTogetherLeave(); return; }
+      if (act === 'tg-send') { ncTogetherSend(); return; }
+      if (act === 'seek') {
+        const r = t.getBoundingClientRect(); if (!r.width) return;
+        ncSeek(((e.clientX || (r.left + r.width / 2)) - r.left) / r.width); return;
+      }
+      if (act === 'share-song') { try { shareSongToChar(); } catch (e2) {} return; }
+    } catch (err) { console.warn('[nc] click', err); }
+  });
+  document.addEventListener('input', e => {
+    try {
+      if (e.target && e.target.id === 'nc-vol') {
+        const n = ensureNcState(); n.volume = Math.max(0, Math.min(1, Number(e.target.value) / 100));
+        if (ncAud.master) { try { ncAud.master.gain.value = 0.5 * n.volume; } catch (e2) {} }
+        saveState();
+      }
+      if (e.target && e.target.id === 'nc-search-input') { ensureNcState(); state.nc.query = e.target.value; }
+    } catch (err) {}
+  });
+  /* 播放进度计时器 */
+  setInterval(() => {
+    try {
+      if (!state.music || !state.music.playing) { if (ncAud.timer) ncStopAudio(); return; }
+      const s = songById(state.music.cur); if (!s) return;
+      state.music.pos = (Number(state.music.pos) || 0) + 1;
+      if (state.music.pos >= (s.sec || 200)) {
+        const n = ensureNcState();
+        if (n.loopOne) { state.music.pos = 0; ncStartAudio(s); } else ncStep(1);
+        return;
+      }
+      if (currentApp === 'music') ncTickUI();
+      if (state.music.pos % 5 === 0) { try { saveState(); } catch (e) {} }
+    } catch (e) {}
+  }, 1000);
+
+
   window.__simPhone = {
     autoUpdateBoot: (force) => autoUpdateBoot(force), autoUpdateEnabled: () => autoUpdateEnabled(),
     getState: () => state,

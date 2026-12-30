@@ -11,6 +11,7 @@
 <!-- ============ SVG ICON SYMBOLS ============ -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
+    <linearGradient id="g-netease" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff3b30"/><stop offset="1" stop-color="#c20c0c"/></linearGradient>
     <linearGradient id="g-weibo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb13b"/><stop offset="1" stop-color="#e6162d"/></linearGradient>
     <linearGradient id="g-alipay" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3d9bff"/><stop offset="1" stop-color="#0b5fe6"/></linearGradient>
     <linearGradient id="g-life" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c084fc"/><stop offset="1" stop-color="#6d28d9"/></linearGradient>
@@ -214,6 +215,12 @@
     <path d="M20 44c6-1 9-4 11-8" stroke="#fff" stroke-width="3.4" fill="none" stroke-linecap="round"/>
     <path d="M30 36 44 20a4.2 4.2 0 0 1 6 5.9L35 42z" fill="#fff"/>
     <path d="M17 47c4 0 7 1 10 3-5 1-8 0-10-3z" fill="#fff"/>
+  </symbol>
+  <symbol id="ic-netease" viewBox="0 0 64 64">
+    <rect width="64" height="64" rx="15" fill="url(#g-netease)"/>
+    <circle cx="32" cy="32" r="17" fill="none" stroke="#fff" stroke-width="4"/>
+    <path d="M32 22v18a6 6 0 1 1-4-5.6" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="32" cy="32" r="3" fill="#fff"/>
   </symbol>
   <symbol id="ic-music" viewBox="0 0 64 64">
     <rect width="64" height="64" rx="15" fill="url(#g-music)"/>
@@ -1373,31 +1380,25 @@
 
   <!-- ============ MUSIC ============ -->
   <section class="app" id="app-music">
-    <div class="app-header">
+    <div class="app-header nc-header">
       <button class="hbtn" data-close>←</button>
-      <div class="title">音乐</div>
-      <button class="hbtn" style="opacity:0">·</button>
+      <div class="title" id="nc-header-title">网易云音乐</div>
+      <button class="hbtn" id="nc-search-btn" data-nc-act="open-search">🔍</button>
     </div>
-    <div class="app-body">
-      <div class="mu-hero">
-        <div class="mt" id="mu-now-label">今晚随便听听</div>
-        <div class="mn" id="mu-now-title">还没有在放的歌</div>
-        <div class="ms" id="mu-now-sub">点一首吧，戴上耳机就不吵到别人了</div>
-        <div class="mu-eq paused" id="mu-eq"><i></i><i></i><i></i><i></i><i></i></div>
-        <div class="mu-ctrl">
-          <button class="ghost" id="mu-prev">上一首</button>
-          <button id="mu-toggle">播放</button>
-          <button class="ghost" id="mu-next">下一首</button>
-        </div>
-        <div class="mu-ctrl" style="margin-top:8px">
-          <button id="mu-share" style="background:rgba(255,255,255,.92)">分享给 TA</button>
-        </div>
-      </div>
-      <div class="mu-sec">最近常听</div>
-      <div class="list-card" id="mu-list"></div>
-      <div class="mu-sec">TA 最近在听</div>
-      <div class="list-card" id="mu-char-list"></div>
+    <div class="app-body nc-body" id="nc-body" style="padding:0;background:#f5f5f7">
+      <div id="nc-pages"></div>
     </div>
+    <div class="nc-mini hidden" id="nc-mini"></div>
+    <div class="nc-tabbar" id="nc-tabbar">
+      <button type="button" class="nc-tab active" data-nc-tab="recommend"><span>🎵</span><i>推荐</i></button>
+      <button type="button" class="nc-tab" data-nc-tab="playlist"><span>💿</span><i>歌单</i></button>
+      <button type="button" class="nc-tab" data-nc-tab="me"><span>👤</span><i>我的</i></button>
+    </div>
+    <div class="app-sub hidden" id="nc-player"></div>
+    <div class="app-sub hidden" id="nc-playlist-pane"></div>
+    <div class="app-sub hidden" id="nc-comments-pane"></div>
+    <div class="app-sub hidden" id="nc-together-pane"></div>
+    <div class="app-sub hidden" id="nc-search-pane"></div>
   </section>
 
   <!-- ============ SETTINGS ============ -->
