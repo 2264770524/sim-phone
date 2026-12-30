@@ -17544,7 +17544,7 @@
         <div class="hw-sub" style="margin-top:7px">${pct >= 100 ? '今天的目标达成啦' : '还差 ' + Math.max(0, (stp.goal || 6000) - (stp.today || 0)) + ' 步 · 点开计步'}</div>
       </div>`);
     }
-    cards.push('<div class="home-foot">小手机 · 一段慢慢来的模拟人生</div>');
+    cards.push('<div class="home-foot">simphone · 一段慢慢来的模拟人生</div>');
     const html = cards.join('');
     if (html !== hwLast) { box.innerHTML = html; hwLast = html; }
   }
@@ -22456,7 +22456,7 @@ ${_relBriefG ? `\n群友之间的关系与记忆（可自然参考，绝不要�
     $('#call-status').textContent = '正在呼叫...';
     $('#call-timer').textContent = '';
     const ctag = $('#call-tag');
-    if (ctag) { ctag.style.display = 'block'; ctag.classList.remove('spam'); ctag.textContent = isChar ? '小手机联系人 · ' + (c && c.relation ? c.relation : '常联系') : (c ? (c.relation || '通讯录联系人') + ' · ' + (c.phone || '本机联系人') : '未知号码 · 未在通讯录中'); }
+    if (ctag) { ctag.style.display = 'block'; ctag.classList.remove('spam'); ctag.textContent = isChar ? 'simphone 联系人 · ' + (c && c.relation ? c.relation : '常联系') : (c ? (c.relation || '通讯录联系人') + ' · ' + (c.phone || '本机联系人') : '未知号码 · 未在通讯录中'); }
     const crec0 = $('#call-record'), crech0 = $('#call-rec-hint'); if (crec0) crec0.classList.add('hidden'); if (crech0) crech0.classList.remove('on');
     $('#call-overlay').classList.remove('hidden');
     const cf0 = $('#call-feed'); if (cf0) cf0.innerHTML = '';
@@ -23081,7 +23081,7 @@ ${_relBriefG ? `\n群友之间的关系与记忆（可自然参考，绝不要�
   }
   function svcShare(kind, id) {
     const item = svcFind(kind, id); if (!item) return;
-    const text = kind === 'food' ? `刚在小手机点了「${item.name}」（¥${item.price}），预计马上送到～` : `正在打车去「${item.dest}」，车费 ¥${item.price}，行程可以分享给你～`;
+    const text = kind === 'food' ? `刚在 simphone 点了「${item.name}」（¥${item.price}），预计马上送到～` : `正在打车去「${item.dest}」，车费 ¥${item.price}，行程可以分享给你～`;
     if (typeof openShareSheet === 'function') openShareSheet({ kind: 'text', title: kind === 'food' ? '分享外卖进度' : '分享行程', text });
     else toast(text, 2000);
   }

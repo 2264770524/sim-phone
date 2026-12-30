@@ -1,4 +1,4 @@
-# 模拟手机 · Sim Phone
+# simphone
 
 一个多文件结构的模拟手机网页（`index.html` / `app.js` / `app.css` + 口袋柜柜的 `mha-data.js` / `mha.js` / `mha.css`，可选本地 `server.mjs` 代理）。
 

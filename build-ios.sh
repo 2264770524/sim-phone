@@ -174,7 +174,7 @@ meta_add = """<meta name="viewport" content="width=device-width, initial-scale=1
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="小手机">
+<meta name="apple-mobile-web-app-title" content="simphone">
 <meta name="format-detection" content="telephone=no">
 <meta name="theme-color" content="#101218">
 <script>if (/iP(hone|od|ad)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) { document.documentElement.classList.add('ios'); window.__isIOS = true; }</script>"""
