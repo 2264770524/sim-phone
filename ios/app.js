@@ -484,6 +484,7 @@ const __hjNoop = { addEventListener(){}, removeEventListener(){}, classList:{add
     settings: {
       baseUrl: 'https://api.deepseek.com', model: 'deepseek-chat', apiKey: '', speed: 1, useLLM: true, wallpaper: 0,
       welfare: { enabled: false, baseUrl: '', model: '', apiKey: '' }, romanceTarget: '', romanceEnabled: true, romanceEnabledV2: true, webSearch: true,
+      funMode: 'immersive', funSettings: { cpCore: true, cpObserve: true, cpAlbum: true, cpMatchmake: false, cpMeta: false, cpMatchUp: false, cpVariety: false },
       customWallpaper: null, iconSize: 'md', iconShape: 'round', showLabels: true, showBatPct: true, darkMode: false, autoDark: false,
       theme: 'default', ownedThemes: ['default', 'mint'], ringtone: { id: 'morning', start: 0, end: 100 }, fontScale: 'md',
       homeWidgets: ['weather', 'note', 'todo', 'photo', 'music'],
@@ -1136,6 +1137,9 @@ const __hjNoop = { addEventListener(){}, removeEventListener(){}, classList:{add
       if (typeof merged.settings.romanceTarget !== 'string') merged.settings.romanceTarget = '';
       if (!merged.settings.romanceEnabledV2) { merged.settings.romanceEnabled = true; merged.settings.romanceEnabledV2 = true; }
       if (typeof merged.settings.romanceEnabled !== 'boolean') merged.settings.romanceEnabled = true;
+      if (typeof merged.settings.funMode !== 'string') merged.settings.funMode = 'immersive';
+      if (!merged.settings.funSettings || typeof merged.settings.funSettings !== 'object') merged.settings.funSettings = {};
+      { const _fsd = { cpCore: true, cpObserve: true, cpAlbum: true, cpMatchmake: false, cpMeta: false, cpMatchUp: false, cpVariety: false }; Object.keys(_fsd).forEach(k => { if (typeof merged.settings.funSettings[k] !== 'boolean') merged.settings.funSettings[k] = _fsd[k]; }); }
       if (!merged.relationships || typeof merged.relationships !== 'object') merged.relationships = {};
       if (typeof merged.settings.webSearch !== 'boolean') merged.settings.webSearch = true;
       if (typeof merged.settings.darkMode !== 'boolean') merged.settings.darkMode = false;
@@ -5104,6 +5108,254 @@ const __hjNoop = { addEventListener(){}, removeEventListener(){}, classList:{add
       }
     } catch (e) {}
   }
+  /* ============================================================
+     NPC 恋爱旁观 / 磕 CP 系统
+     ============================================================ */
+  function funSettingsForMode(mode) {
+    const m = String(mode || 'immersive');
+    const base = { cpCore: true, cpObserve: true, cpAlbum: true, cpMatchmake: false, cpMeta: false, cpMatchUp: false, cpVariety: false };
+    if (m === 'light') return Object.assign(base, { cpMatchmake: true });
+    if (m === 'full') return Object.assign(base, { cpMatchmake: true, cpMeta: true, cpMatchUp: true, cpVariety: true });
+    return base;
+  }
+  function funOn(key) {
+    try {
+      const fs = (state.settings && state.settings.funSettings) || {};
+      if (fs[key] === true) return true;
+      if (fs[key] === false) return false;
+      return ['cpCore', 'cpObserve', 'cpAlbum'].includes(key);
+    } catch (e) { return ['cpCore', 'cpObserve', 'cpAlbum'].includes(key); }
+  }
+  function applyFunMode(mode, silent) {
+    try {
+      const m = ['immersive', 'light', 'full'].includes(mode) ? mode : 'immersive';
+      if (!state.settings) state.settings = {};
+      state.settings.funMode = m;
+      state.settings.funSettings = funSettingsForMode(m);
+      saveState();
+      try { renderCpCard(); } catch (e) {}
+      if (!silent) { try { toast('旁观玩法已切换：' + (m === 'immersive' ? '沉浸旁观' : m === 'light' ? '轻红娘' : '吃瓜嗑糖'), 2000); } catch (e) {} }
+    } catch (e) {}
+  }
+  function cpNames() {
+    try {
+      const arr = [];
+      if (state.char && state.char.name) arr.push(state.char.name);
+      (state.contacts || []).filter(c => !c.isChar).forEach(c => { if (c && c.name && !arr.includes(c.name)) arr.push(c.name); });
+      return arr;
+    } catch (e) { return []; }
+  }
+  function cpPairList() {
+    const names = cpNames(); const out = [];
+    for (let i = 0; i < names.length; i++) for (let j = i + 1; j < names.length; j++) {
+      try { const rel = npcRelOf(names[i], names[j]); const sc = Number(rel && rel.score); out.push({ a: names[i], b: names[j], score: isFinite(sc) ? sc : 50 }); } catch (e) {}
+    }
+    return out;
+  }
+  function cpPartnerOf(name) {
+    try {
+      const map = state.relationships || {};
+      for (const k of Object.keys(map)) {
+        const r = map[k]; if (!r || !r.romance) continue;
+        const st = r.romance.stage || 'none';
+        if (!/^(dating|stable|cooling)$/.test(st)) continue;
+        if (r.a === PLAYER_REL_ID || r.b === PLAYER_REL_ID) continue;
+        if (r.a === name) return r.b;
+        if (r.b === name) return r.a;
+      }
+    } catch (e) {}
+    return '';
+  }
+  function cpEventPush(a, b, type, text, extra) {
+    try {
+      if (!funOn('cpCore')) return;
+      if (!Array.isArray(state.cpEvents)) state.cpEvents = [];
+      const ev = Object.assign({ id: 'cp_' + Date.now().toString(36) + Math.floor(Math.random() * 999), ts: state.clock, a: a || '', b: b || '', type: type || 'note', text: text || '' }, extra || {});
+      state.cpEvents.unshift(ev);
+      if (state.cpEvents.length > 80) state.cpEvents.length = 80;
+    } catch (e) {}
+  }
+  function cpMaybeMoment(a, b, stage) {
+    try {
+      if (!funOn('cpObserve')) return;
+      if (Math.random() > 0.38) return;
+      const cap = stage === 'dating' ? pick([`今天的风好像有点甜。`, `有人问我最近怎么总在笑。`, `晚风刚好，想把这句留给你。`]) : pick([`有些话，还没到说的时候。`, `最近总有人问我是不是心情很好。`, `今天的歌单里多了一首循环。`]);
+      const mo = { author: a, avatar: a.slice(0, 1), color: '#f472b6', text: cap, time: fmtHM(state.clock), ts: state.clock, image: { grad: pick(['linear-gradient(135deg,#ffd6a5,#ff9a76)', 'linear-gradient(135deg,#fbc2eb,#a6c1ee)', 'linear-gradient(135deg,#a1c4fd,#c2e9fb)']), emoji: pick(['🌙', '🌇', '☕', '🎧']) }, likes: Math.floor(Math.random() * 6) + 1, liked: false, comments: [] };
+      if (Array.isArray(state.moments)) { state.moments.unshift(mo); state.badges.moments = (state.badges.moments || 0) + 1; try { renderBadges(); if (typeof renderMoments === 'function') renderMoments(); } catch (e) {} }
+    } catch (e) {}
+  }
+  /* 每日推进 NPC↔NPC 恋爱：暗恋→暧昧→交往→稳定/冷战/分手/复合 */
+  function cpRomanceDailyTick() {
+    try {
+      if (!funOn('cpCore') || !state.openingDone) return;
+      const dk = dayKey(state.clock);
+      if (state.cpTickDay === dk) return;
+      state.cpTickDay = dk;
+      const pairs = cpPairList();
+      for (const pr of pairs) {
+        const A = pr.a, B = pr.b; if (!A || !B) continue;
+        let r; try { r = relEnsure(A, B); } catch (e) { continue; }
+        if (!r.romance || typeof r.romance !== 'object') r.romance = { stage: 'none' };
+        let st = r.romance.stage || 'none';
+        if (!r._cpInit) {
+          r._cpInit = 1;
+          r.attraction = Math.max(Number(r.attraction) || 0, Math.min(35, Math.max(0, Math.round((pr.score - 48) * 0.9))));
+        }
+        /* 日常相处：关系分自然变熟（有感情线的成对增长更快） */
+        {
+          const active = !(st === 'none' || st === 'ex');
+          const cap = active ? 92 : 72;
+          const rate = active ? 0.55 : (pr.score >= 46 ? 0.22 : 0.06);
+          if (pr.score < cap && Math.random() < rate) {
+            const ns = Math.min(cap, pr.score + (active ? 2 : 1));
+            try { relWriteBaseBond(A, B, ns); r.bond = ns; } catch (e) {}
+          }
+        }
+        const sc = Math.max(Number(pr.score) || 0, Number(r.bond) || 0);
+        const pa = cpPartnerOf(A), pb = cpPartnerOf(B);
+        const free = !pa && !pb;
+        if (st !== 'none' && st !== 'ex' && sc >= 58 && r.attraction < 65 && Math.random() < 0.45) relAttractionAdd(A, B, 1);
+        if (st === 'none' && free && sc >= 55 && r.attraction >= 12 && Math.random() < 0.12) {
+          r.romance.stage = 'crush'; r.romance.lastTs = state.clock;
+          cpEventPush(A, B, 'crush', `${A}好像对${B}有点特别，看TA的眼神和看别人不太一样`);
+          continue;
+        }
+        if (st === 'crush' && free && r.attraction >= 28 && sc >= 62 && Math.random() < 0.18) {
+          r.romance.stage = 'ambiguous'; r.romance.lastTs = state.clock;
+          cpEventPush(A, B, 'ambiguous', `${A}和${B}最近走得很近，总是凑在一起说话`);
+          cpMaybeMoment(A, B, 'ambiguous');
+          continue;
+        }
+        if (st === 'ambiguous' && free && r.attraction >= 42 && sc >= 64 && Math.random() < 0.18) {
+          r.romance.stage = 'dating'; r.romance.since = state.clock; r.romance.anniv = dayKey(state.clock); r.romance.by = 'cp'; r.romance.lastTs = state.clock;
+          cpEventPush(A, B, 'dating', `${A}和${B}在一起了`);
+          cpMaybeMoment(A, B, 'dating');
+          continue;
+        }
+        if (st === 'dating' || st === 'stable') {
+          const days = r.romance.since ? Math.floor((state.clock - r.romance.since) / 86400000) : 0;
+          const roll = Math.random();
+          if (roll < 0.16) {
+            r.romance.tension = Math.min(100, (Number(r.romance.tension) || 0) + 8);
+            if ((r.romance.tension || 0) >= 60) { r.romance.stage = 'cooling'; cpEventPush(A, B, 'cooling', `${A}和${B}好像吵架了，最近都没见他们一起走`); }
+            else { r.romance.lastTs = state.clock; cpEventPush(A, B, 'quarrel', `${A}和${B}因为一点小事闹了别扭`); }
+          } else if (roll < 0.32 && st === 'dating' && days >= 20 && sc >= 82 && (Number(r.romance.tension) || 0) < 30) {
+            r.romance.stage = 'stable'; r.romance.lastTs = state.clock;
+            cpEventPush(A, B, 'stable', `${A}和${B}感情已经很稳定了，身边的人都看得出来`);
+          } else if (roll < 0.46) {
+            r.romance.lastTs = state.clock;
+            cpEventPush(A, B, 'sweet', pick([`${A}给${B}带了杯热饮`, `${A}和${B}一起在傍晚散步`, `${A}在等${B}下班/下课`, `${A}和${B}被看到在同一家店吃饭`]));
+          } else if (roll < 0.48 && (Number(r.romance.tension) || 0) >= 45 && st === 'dating') {
+            r.romance.stage = 'ex'; r.romance.brokeAt = state.clock; r.romance.tension = 0;
+            cpEventPush(A, B, 'ex', `${A}和${B}分手了`);
+          } else if (roll < 0.54 && st === 'cooling') {
+            const ten = Math.max(0, (Number(r.romance.tension) || 0) - 20); r.romance.tension = ten;
+            if (ten <= 20) { r.romance.stage = 'dating'; cpEventPush(A, B, 'makeup', `${A}和${B}和好了`); }
+          }
+          continue;
+        }
+        if (st === 'cooling') {
+          const ten = Math.max(0, (Number(r.romance.tension) || 0) - 15); r.romance.tension = ten;
+          const roll = Math.random();
+          if (ten <= 20 && roll < 0.35) { r.romance.stage = 'dating'; cpEventPush(A, B, 'makeup', `${A}和${B}把话说开，和好了`); }
+          else if (roll < 0.12) { r.romance.stage = 'ex'; r.romance.brokeAt = state.clock; r.romance.tension = 0; cpEventPush(A, B, 'ex', `${A}和${B}还是分手了`); }
+          continue;
+        }
+        if (st === 'ex' && free && Math.random() < 0.04) {
+          r.romance.stage = 'crush'; r.romance.lastTs = state.clock; cpEventPush(A, B, 'rekindle', `${A}和${B}分手后好像还有点放不下`);
+        }
+      }
+      saveState();
+      try { if (currentApp === 'life') renderCpCard(); } catch (e) {}
+    } catch (e) {}
+  }
+  /* 出门逛逛时撞见 NPC 情侣 */
+  function cpTryEncounter(placeName) {
+    try {
+      if (!funOn('cpObserve')) return false;
+      const names = cpNames(); const pairs = [];
+      for (let i = 0; i < names.length; i++) for (let j = i + 1; j < names.length; j++) {
+        try { const r = relEnsure(names[i], names[j]); const st = r.romance && r.romance.stage; if (st === 'dating' || st === 'stable' || st === 'ambiguous' || st === 'crush') pairs.push({ a: names[i], b: names[j], stage: st }); } catch (e) {}
+      }
+      if (!pairs.length || Math.random() > 0.45) return false;
+      const p = pick(pairs);
+      const scenes = {
+        dating: [`在${placeName}撞见${p.a}和${p.b}坐在一起，${p.b}正把最后一口吃的推给${p.a}`, `在${placeName}看到${p.a}和${p.b}并肩走着，肩膀不时碰到一起`],
+        stable: [`在${placeName}看到${p.a}和${p.b}，两个人什么都没说，但默契得不像普通朋友`],
+        ambiguous: [`在${placeName}看见${p.a}和${p.b}凑在一起小声说话，看到你还赶紧分开了`, `在${placeName}碰到${p.a}和${p.b}，气氛有点说不清的微妙`],
+        crush: [`在${placeName}看到${p.a}偷偷盯着${p.b}看，被发现后立刻移开视线`]
+      };
+      const text = pick(scenes[p.stage] || scenes.ambiguous);
+      cpEventPush(p.a, p.b, 'witness', text, { place: placeName });
+      if (funOn('cpAlbum')) {
+        if (!Array.isArray(state.cpAlbum)) state.cpAlbum = [];
+        state.cpAlbum.unshift({ id: 'alb_' + Date.now().toString(36), ts: state.clock, a: p.a, b: p.b, stage: p.stage, text, place: placeName });
+        if (state.cpAlbum.length > 60) state.cpAlbum.length = 60;
+      }
+      try { lifeLogPush('偶遇：' + text.slice(0, 28)); } catch (e) {}
+      try { toast('👀 ' + text.slice(0, 40), 3200); } catch (e) {}
+      saveState(); return true;
+    } catch (e) { return false; }
+  }
+  function renderCpCard() {
+    try {
+      const card = document.getElementById('cp-card'); if (!card) return;
+      if (!funOn('cpCore')) { card.style.display = 'none'; return; }
+      card.style.display = '';
+      const box = document.getElementById('cp-card-list'); if (!box) return;
+      const pairs = cpPairList();
+      const active = [];
+      pairs.forEach(pr => {
+        try {
+          const r = relEnsure(pr.a, pr.b); const st = r.romance && r.romance.stage;
+          if (st && st !== 'none' && st !== 'ex') active.push({ a: pr.a, b: pr.b, st, score: pr.score });
+        } catch (e) {}
+      });
+      const label = { crush: '暗恋', ambiguous: '暧昧', dating: '交往中', stable: '稳定交往', cooling: '冷战' };
+      const evs = (state.cpEvents || []).slice(0, 3);
+      box.innerHTML = (active.slice(0, 4).map(x => `<div>💞 ${esc(x.a)} × ${esc(x.b)} <span style="color:#ec4899;font-weight:700">${label[x.st] || x.st}</span></div>`).join('') || '<div style="color:#9aa0a6">大家最近都还只是普通朋友。</div>')
+        + (evs.length ? `<div style="margin-top:6px;padding-top:6px;border-top:1px dashed #e5e7eb;color:#6b7280">${evs.map(e => `· ${esc(String(e.text || '').slice(0, 26))}`).join('<br>')}</div>` : '');
+      const sub = document.getElementById('cp-card-sub'); if (sub) sub.textContent = active.length ? `${active.length} 对进行中` : '旁观一下别人谈恋爱';
+      const btn = document.getElementById('cp-album-btn'); if (btn) btn.style.display = funOn('cpAlbum') ? '' : 'none';
+    } catch (e) {}
+  }
+  function openCpAlbumSheet() {
+    try {
+      if (!funOn('cpAlbum')) { toast('CP 纪念册已在玩法偏好里关闭', 1800); return; }
+      const pairs = cpPairList(); const active = [];
+      pairs.forEach(pr => {
+        try { const r = relEnsure(pr.a, pr.b); const st = r.romance && r.romance.stage; if (st && st !== 'none') active.push({ a: pr.a, b: pr.b, st, r }); } catch (e) {}
+      });
+      const label = { crush: '暗恋', ambiguous: '暧昧', dating: '交往中', stable: '稳定交往', cooling: '冷战', ex: '前任' };
+      const alb = (state.cpAlbum || []).slice(0, 20);
+      const evs = (state.cpEvents || []).slice(0, 24);
+      const html = `<div style="padding:4px 14px 16px;font-size:13px;line-height:1.7">
+        <div style="font-size:12px;color:#6b7280;margin-bottom:6px">NPC 之间的感情线，只有你知道的小册子。</div>
+        <div style="font-weight:800;margin:6px 0 4px">💞 进行中的关系</div>
+        ${active.length ? active.map(x => `<div style="background:#fff;border:1px solid #fce7f3;border-radius:10px;padding:7px 10px;margin-bottom:6px"><b>${esc(x.a)} × ${esc(x.b)}</b> · <span style="color:#ec4899">${label[x.st] || x.st}</span><span style="font-size:11px;color:#9aa0a6"> · 关系分 ${Math.round(x.r.bond || x.r.score || 0)}</span></div>`).join('') : '<div style="color:#9aa0a6;font-size:12px">暂时还没有谁和谁在一起。</div>'}
+        <div style="font-weight:800;margin:12px 0 4px">📸 名场面（${alb.length}）</div>
+        ${alb.length ? alb.map(x => `<div style="background:#fff;border-radius:10px;padding:8px 10px;margin-bottom:6px"><div style="font-size:11px;color:#9aa0a6">${esc(x.place || '')} · ${label[x.stage] || ''}</div>${esc(x.text || '')}</div>`).join('') : '<div style="color:#9aa0a6;font-size:12px">出门逛逛时有机会偶遇他们，撞见的名场面会收进这里。</div>'}
+        <div style="font-weight:800;margin:12px 0 4px">🗞 最近动静</div>
+        ${evs.length ? evs.map(e => `<div style="font-size:12.5px;color:#4b5563;padding:2px 0">· ${esc(String(e.text || '').slice(0, 40))}</div>`).join('') : '<div style="color:#9aa0a6;font-size:12px">还没有动静。</div>'}
+        <div style="margin-top:12px;font-size:11.5px;color:#9aa0a6">当前玩法：${state.settings.funMode === 'full' ? '吃瓜嗑糖' : state.settings.funMode === 'light' ? '轻红娘' : '沉浸旁观'}（设置 → 玩法偏好可调）</div>
+      </div>`;
+      openGtSheet('📖 CP 纪念册', html);
+    } catch (e) {}
+  }
+  document.addEventListener('click', e => {
+    try {
+      const t = e.target && e.target.closest ? e.target.closest('#cp-album-btn,[data-cp-open-album]') : null;
+      if (t) { e.preventDefault(); openCpAlbumSheet(); }
+    } catch (err) {}
+  });
+  document.addEventListener('change', e => {
+    try {
+      if (e.target && e.target.id === 'set-fun-mode') {
+        const fs = funSettingsForMode(e.target.value);
+        ['cpObserve', 'cpAlbum', 'cpMatchmake', 'cpMeta', 'cpMatchUp', 'cpVariety'].forEach(k => { const el = document.getElementById('fun-' + k); if (el) el.checked = !!fs[k]; });
+      }
+    } catch (err) {}
+  });
   function romanceBreakupSheet(to) {
     const nm = String(to || ''); if (!nm) return;
     const html = `<div style="padding:10px 14px 18px;font-size:13px;line-height:1.75">
@@ -12605,6 +12857,7 @@ const __hjNoop = { addEventListener(){}, removeEventListener(){}, classList:{add
   }
   function renderLifeLog() {
     try {
+      try { if (typeof renderCpCard === 'function') renderCpCard(); } catch (e) {}
       const tip = $('#life-identity-tip');
       if (tip) {
         try {
@@ -12705,6 +12958,7 @@ const __hjNoop = { addEventListener(){}, removeEventListener(){}, classList:{add
           }
         } catch (e) {}
       }
+      try { if (typeof cpTryEncounter === 'function') cpTryEncounter(pl.name); } catch (e) {}
       saveState(); try { renderLifeLog(); updateStatsUI(); } catch (e) {}
     } catch (e) {}
   }
@@ -17078,6 +17332,11 @@ const __hjNoop = { addEventListener(){}, removeEventListener(){}, classList:{add
     const _wk = $('#set-welfare-key'); if (_wk) _wk.value = _w.apiKey || '';
     try { renderApiPresets(); } catch (e) {}
     const _ro = $('#set-romance-on'); if (_ro) _ro.checked = !!(state.settings && state.settings.romanceEnabled);
+    try {
+      const _fm = $('#set-fun-mode'); if (_fm) _fm.value = (state.settings && state.settings.funMode) || 'immersive';
+      const _fset = (state.settings && state.settings.funSettings) || {};
+      ['cpObserve', 'cpAlbum', 'cpMatchmake', 'cpMeta', 'cpMatchUp', 'cpVariety'].forEach(k => { const el = document.getElementById('fun-' + k); if (el) el.checked = _fset[k] === true || (_fset[k] === undefined && ['cpObserve', 'cpAlbum'].includes(k)); });
+    } catch (e) {}
     const _wso = $('#set-websearch'); if (_wso) _wso.checked = (state.settings && state.settings.webSearch !== false);
     const _rs = $('#set-romance-target');
     if (_rs) {
@@ -17126,6 +17385,15 @@ const __hjNoop = { addEventListener(){}, removeEventListener(){}, classList:{add
     };
     const _rt = $('#set-romance-target'); if (_rt) state.settings.romanceTarget = _rt.value || '';
     const _ron = $('#set-romance-on'); if (_ron) state.settings.romanceEnabled = !!_ron.checked;
+    try {
+      const _fm = $('#set-fun-mode');
+      const mode = _fm ? String(_fm.value || 'immersive') : (state.settings.funMode || 'immersive');
+      const fs = Object.assign({ cpCore: true }, funSettingsForMode(mode));
+      ['cpObserve', 'cpAlbum', 'cpMatchmake', 'cpMeta', 'cpMatchUp', 'cpVariety'].forEach(k => { const el = document.getElementById('fun-' + k); if (el) fs[k] = !!el.checked; });
+      state.settings.funMode = mode;
+      state.settings.funSettings = fs;
+      try { renderCpCard(); } catch (e) {}
+    } catch (e) {}
     const _wso2 = $('#set-websearch'); if (_wso2) state.settings.webSearch = !!_wso2.checked;
     try { renderRomanceTargetInfo(); } catch (e) {}
     saveState(); renderWxList(); renderAlipay(); renderWeibo(); renderXhs(); updateStatsUI();
@@ -27041,6 +27309,7 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
       return out.length ? out : [{ age: '现在', title: '新的开始', text: '你搬到了现在的住处，开始了新的生活。' }];
     };
     pendingOnboarding = {
+      funMode: 'immersive',
       playerName: String(data.playerName || '我').slice(0, 12),
       playerAge: Number(data.playerAge) || '',
       playerIdentity: String(data.playerIdentity || prompt.slice(0, 60)).slice(0, 80),
@@ -27127,6 +27396,7 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
       <div class="ob-field"><label>角色设定</label><textarea id="ob-edit-charpersona" rows="3">${esc(p.charPersona)}</textarea></div>
       <div class="ob-field"><label>说话风格</label><input id="ob-edit-charstyle" value="${esc(p.charStyle || '')}" maxlength="60"></div>
       <div class="ob-field"><label>和你（玩家）的恋爱关系</label><select id="ob-edit-romance">${[['none', '无'], ['crush', '暗恋/心动'], ['ambiguous', '暧昧中'], ['dating', '交往中'], ['stable', '稳定交往'], ['ex', '前任']].map(([k, v]) => `<option value="${k}" ${String(p.charRomance || 'none') === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
+      <div class="ob-field"><label>旁观玩法（NPC 恋爱）</label><select id="ob-edit-funmode">${[['immersive', '沉浸旁观（默认 · 只通过偶遇/日常自然发现，不出戏）'], ['light', '轻红娘（可助攻/组局/传话）'], ['full', '吃瓜嗑糖（开放 CP 超话/打榜/综艺等）']].map(([k, v]) => `<option value="${k}" ${String(p.funMode || 'immersive') === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
       <div class="ob-field"><label>初始关系 · <span id="ob-rel-label">${esc(relTxt(Number(p.relation) || 35))}</span></label><input id="ob-edit-relation" type="range" min="0" max="100" value="${clamp(Number(p.relation) || 35, 0, 100)}"></div>
       <div class="ob-field"><label>开场消息</label><input id="ob-edit-openmsg" value="${esc(p.openingMessage)}" maxlength="120"></div>
       <div class="ob-field"><label>第一条动态</label><input id="ob-edit-charpost" value="${esc(p.charPost)}" maxlength="120"></div>
@@ -27175,6 +27445,7 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
     const cp = v('ob-edit-charpersona'); if (cp !== null && cp.trim()) p.charPersona = cp.trim().slice(0, 600);
     const cs = v('ob-edit-charstyle'); if (cs !== null && cs.trim()) p.charStyle = cs.trim().slice(0, 60);
     const cr = v('ob-edit-romance'); if (cr !== null) p.charRomance = String(cr || 'none');
+    const fm = v('ob-edit-funmode'); if (fm !== null) p.funMode = String(fm || 'immersive');
     const bg = v('ob-edit-background'); if (bg !== null && bg.trim()) p.playerBackground = bg.trim().slice(0, 1000);
     const r = v('ob-edit-relation'); if (r !== null) p.relation = clamp(Number(r) || p.relation, 0, 100);
     const om = v('ob-edit-openmsg'); if (om !== null && om.trim()) p.openingMessage = om.trim().slice(0, 120);
@@ -27632,6 +27903,7 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
     try { applyWorldPackToState(fresh, _wp0, g, colors); } catch (e) {}
     state = fresh;
     seedNpcsFromState();
+    try { if (typeof applyFunMode === 'function' && g && g.funMode) applyFunMode(g.funMode, true); } catch (e) {}
     try {
       if (typeof g !== 'undefined' && g) {
         const _rom = String(g.charRomance || 'none');
@@ -33327,6 +33599,7 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
         }
       } catch (e) {}
       try { if (state.openingDone) romanceDailyTick(); } catch (e) {}
+      try { if (state.openingDone) cpRomanceDailyTick(); } catch (e) {}
       if (_dow === 1 && state.allowanceDay !== _dk) {
         const si = playerStageInfo();
         if (si.minor && si.livesWithParent) {
@@ -44669,7 +44942,7 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
     autoUpdateBoot: (force) => autoUpdateBoot(force), autoUpdateEnabled: () => autoUpdateEnabled(),
     getState: () => state,
     saveState, addBill, addMemoryEvent, llmComplete,
-    relEnsure, romanceConfess, romanceTalk, romanceBreakupDo, romanceEligible, romanceLabelOf, romancePromptFact, romancePartnerOf, romanceObserveChat, buildSystemPrompt, romanceDailyTick, npcAutoLine,
+    relEnsure, romanceConfess, romanceTalk, romanceBreakupDo, romanceEligible, romanceLabelOf, romancePromptFact, romancePartnerOf, romanceObserveChat, buildSystemPrompt, romanceDailyTick, npcAutoLine, cpRomanceDailyTick, cpEventPush, cpPartnerOf, cpTryEncounter, funOn, applyFunMode, renderCpCard, openCpAlbumSheet,
     playerGiftCatalog, giftCompatibility, giftPrefsOf, giveGift, openGiftPane, openGiftPaneTest: (name) => openGiftPane(name), playerGiftReturnTick, openNpcInsight,
     mhaNpcBattleMemory, mhaNpcMemories,
     openNpcPhoneFor, closeNpcPhone, npcPhoneMakeLocal, npcPhoneViewData, npcEnsure, buildNpcContext, npcThink, npcNote, npcOnPlayerRecall, npcRememberInteraction, npcTrainingMem, sportPushWechat, npcRecall, npcMoodOf, npcMoodBump, npcMoodLabel, npcRelationToPlayer, npcBumpRelation, npcRelOf, npcRelBump, addNpcMemory, npcBusyNow, npcScheduleOf, npcActivityOf, npcStatusKey, npcStatusLocal, npcStatusOf, npcStatusEnsure, npcStatusCleanLLM, npcWidgetLineLocal, npcSpeakCandidates, npcSpeakLine, npcPhoneRefreshStatusDom, npcAwakeNow, contactAwake, npcEvent, npcTraitClass, npcIntentOf, parseJsonLoose,
