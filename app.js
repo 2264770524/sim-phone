@@ -738,7 +738,7 @@
     { id: 'g5', name: '一盒热可可粉', emoji: '🍫', price: 39, desc: '天气冷的时候冲一杯正好', line: '刚冲了一杯，很浓。你也来一杯吗——虽然隔着手机。' },
     { id: 'g6', name: '小蛋糕', emoji: '🍰', price: 58, desc: '路过看到就顺手买了', line: '切得不太齐，但很好吃，谢谢你。' }
   ];
-  function giftById(id) { try { const x = playerGiftCatalog().find(g => g.id === id); if (x) return x; } catch (e) {} return GIFT_LIST.find(g => g.id === id) || null; }
+  function giftById(id) { try { const x = playerGiftCatalog().find(g => g.id === id); if (x) return x; } catch (e) {} try { if (String(id || '').indexOf('xhs_') === 0) { const p = xhsMallFind(String(id).slice(4)); if (p) return xhsItemToGift(p); } } catch (e) {} return GIFT_LIST.find(g => g.id === id) || null; }
 
   function seedContacts() {
     return [
@@ -4714,6 +4714,10 @@
       ${partnerLine ? `<div class="rom-warn">${partnerLine}</div>` : ''}
       ${!elig.ok ? `<div class="rom-hint">${esc(elig.reason)}</div>` : ''}
       <div class="rom-gifts"><b>最近收到的礼物</b><br>${recentGifts}</div>
+      <div class="rom-free">
+        <textarea id="rom-free-text" rows="2" maxlength="160" placeholder="自由输入想对 TA 说的话（告白 / 试探 / 道歉哄人 / 普通聊天）"></textarea>
+        <button type="button" id="rom-free-send" data-romance-say="${esc(name)}">发送</button>
+      </div>
       ${buttons ? `<div class="rom-actions">${buttons}</div>` : ''}
     </div>`;
     return `<div style="padding:2px 12px 10px;font-size:13px;line-height:1.8">
@@ -4784,7 +4788,76 @@
     } catch (e) { console.warn('[romance] AI line failed', e); }
     return typeof fallback === 'function' ? fallback() : fallback;
   }
-  async function romanceConfess(to, mode) {
+  function romancePushUserLine(name, text) {
+    try {
+      const t = String(text || '').trim(); if (!t || !name) return;
+      const msg = { role: 'user', text: t, time: fmtHM(state.clock), ts: state.clock };
+      if (name === state.char.name) {
+        if (!Array.isArray(state.chat)) state.chat = [];
+        state.chat.push(msg); if (state.chat.length > 150) state.chat = state.chat.slice(-150);
+        try { renderChat(); renderWxList(); } catch (e) {}
+      } else {
+        const c = (state.contacts || []).find(x => x.name === name);
+        if (c) {
+          if (!state.contactChats) state.contactChats = {};
+          if (!Array.isArray(state.contactChats[c.id])) state.contactChats[c.id] = [];
+          state.contactChats[c.id].push(msg);
+          try { renderWxList(); } catch (e) {}
+        }
+      }
+    } catch (e) {}
+  }
+  async function romanceFreeSay(name) {
+    try {
+      const nm = String(name || '').trim(); if (!nm) return;
+      const el = document.getElementById('rom-free-text');
+      const text = el ? String(el.value || '').trim().slice(0, 160) : '';
+      if (!text) { toast('先写一句想对 TA 说的话', 1600); return; }
+      const r = relEnsure(PLAYER_REL_ID, nm);
+      const stg = r.romance.stage || 'none';
+      const elig = romanceEligible(PLAYER_REL_ID, nm);
+      const isConfess = /(喜欢你|爱你|想和你在一起|在一起吧|做我(的)?(男朋友|女朋友|对象|恋人|老婆|老公)|交往吧|谈恋爱|告白|嫁给我|娶你)/.test(text);
+      const isProbe = /(你(是不是)?(也)?喜欢我|你有没有(一点点)?喜欢|我们算(什么|什么关系)|试探)/.test(text);
+      const isApology = /(对不起|抱歉|我错了|别生气|原谅我|和好|哄哄|别冷战|别不理我)/.test(text);
+      const partner = romancePartnerOf(PLAYER_REL_ID);
+      if (isConfess && elig.ok && !partner) { await romanceConfess(nm, 'confess', text); return; }
+      if (isProbe && elig.ok && !partner) { await romanceConfess(nm, 'probe', text); return; }
+      if (isApology && (r.tension >= 8 || stg === 'cooling')) { await romanceTalk(nm, text); return; }
+      romancePushUserLine(nm, text);
+      try { romanceObserveChat(nm, text); } catch (e) {}
+      try { if (typeof npcMoodBump === 'function') npcMoodBump(nm, 1); } catch (e) {}
+      let line = '';
+      try {
+        if (state.settings && state.settings.useLLM) line = await npcThink(nm, '微信聊天里玩家发来一条消息', { user: text + '\n请以你的身份回一句（8~25字，口语，必须符合你的性格；不要动作旁白）。只输出这句话。', maxTokens: 70 });
+      } catch (e) {}
+      if (!line && !(state && state.world)) {
+        try { line = (nm === state.char.name ? '嗯，我听到了。' : '嗯嗯，我在听。'); } catch (e) {}
+      }
+      if (line) {
+        const out = String(line).replace(/^["「]|["」]$/g, '').trim().slice(0, 80);
+        const msg = { role: 'assistant', text: out, time: fmtHM(state.clock), ts: state.clock };
+        if (nm === state.char.name) {
+          state.chat.push(msg); if (state.chat.length > 150) state.chat = state.chat.slice(-150);
+          try { renderChat(); renderWxList(); } catch (e) {}
+        } else {
+          const c = (state.contacts || []).find(x => x.name === nm);
+          if (c) { if (!state.contactChats) state.contactChats = {}; if (!Array.isArray(state.contactChats[c.id])) state.contactChats[c.id] = []; state.contactChats[c.id].push(msg); try { renderWxList(); } catch (e) {} }
+        }
+      }
+      if (el) el.value = '';
+      saveState();
+      try { openNpcInsight(nm); } catch (e) {}
+    } catch (e) { toast('发送失败', 1400); }
+  }
+  document.addEventListener('click', e => {
+    try {
+      const b = e.target && e.target.closest ? e.target.closest('#rom-free-send') : null;
+      if (!b) return;
+      e.preventDefault();
+      romanceFreeSay(b.getAttribute('data-romance-say'));
+    } catch (err) {}
+  });
+  async function romanceConfess(to, mode, customText) {
     try {
       const nm = String(to || '').trim(); if (!nm) return;
       const elig = romanceEligible(PLAYER_REL_ID, nm);
@@ -4795,6 +4868,8 @@
       if (st === 'cooling') { toast('你们还在冷战，先把矛盾说开吧', 2200); return; }
       const cur = romancePartnerOf(PLAYER_REL_ID);
       if (cur && cur !== nm) { toast(`你已经和${relPersonLabel(cur)}在交往了，先处理好现在的关系`, 2600); return; }
+      const _ct = customText ? String(customText).trim().slice(0, 160) : '';
+      if (_ct) { try { romancePushUserLine(nm, _ct); romanceObserveChat(nm, _ct); } catch (e) {} }
       const eff = romanceScoreOf(r) + (mode === 'confess' ? 4 : 0) + (st === 'ambiguous' ? 10 : 0) + (st === 'ex' ? -8 : 0) - (r.tension >= 50 ? 15 : 0);
       const enough = r.bond >= 45 && r.attraction >= 12;
       let outcome;
@@ -4830,7 +4905,7 @@
       toast(vote + ((outcome !== 'accept' && _lack.length) ? '（' + _lack.join('；') + '）' : ''), outcome !== 'accept' ? 3200 : 2400);
       if (outcome === 'accept') romancePushSystem(nm, `💗 你和${nm}开始交往了 · 纪念日 ${r.romance.anniv}`);
       else if (outcome === 'ambiguous') romancePushSystem(nm, `💗 你和${nm}的关系变得有些暧昧`);
-      const fact = `玩家在微信里向你${mode === 'probe' ? '试探心意' : '认真告白'}；你的决定和结果：${vote}。请按这个结果、你的性格和你们的关系自然回应；不要改口、不要报数值。`;
+      const fact = `玩家在微信里向你${mode === 'probe' ? '试探心意' : '认真告白'}${_ct ? '，原话是：“' + _ct + '”' : ''}；你的决定和结果：${vote}。请按这个结果、你的性格和你们的关系自然回应，可以回应玩家的原话；不要改口、不要报数值。`;
       const fb = outcome === 'accept' ? ['……你认真的？好。那我们试试。', '嗯。那就……在一起吧。']
         : outcome === 'ambiguous' ? ['你这么说……我一时不知道该怎么接。先别急着要答案，行吗？', '……你对谁都这么说话吗。', '再让我想想。']
         : outcome === 'crush' ? ['我还没准备好。给我一点时间，可以吗？', '……现在说这些有点突然，先别逼我回答。']
@@ -4841,16 +4916,18 @@
       saveState();
     } catch (e) { console.warn('[romance] confess failed', e); toast('现在没法进行这段对话', 1600); }
   }
-  async function romanceTalk(to) {
+  async function romanceTalk(to, customText) {
     try {
       const nm = String(to || '').trim(); const r = relEnsure(PLAYER_REL_ID, nm);
-      if (r.tension < 15) { toast('你们最近没什么需要摊开说的', 1800); return; }
+      const _ct = customText ? String(customText).trim().slice(0, 160) : '';
+      if (_ct) { try { romancePushUserLine(nm, _ct); } catch (e) {} }
+      if (r.tension < 15 && !_ct) { toast('你们最近没什么需要摊开说的', 1800); return; }
       const before = r.tension;
       relTensionAdd(PLAYER_REL_ID, nm, -18); relTrustAdd(PLAYER_REL_ID, nm, 2);
       if (r.romance.stage === 'cooling' && r.tension <= 30) { r.romance.stage = 'dating'; relPushMemory(PLAYER_REL_ID, nm, `你和${nm}把话说开，和好了`); }
       else relPushMemory(PLAYER_REL_ID, nm, `你和${nm}认真谈了一次，气氛缓和了一些`);
       saveState(); openNpcInsight(nm);
-      const fact = `玩家认真和你谈了一次，想把最近的不愉快说开；你的紧张从 ${Math.round(before)} 缓和了。按你的性格回应，不要立刻像没事人一样，但可以给台阶。`;
+      const fact = `玩家认真和你谈了一次，想把最近的不愉快说开${_ct ? '，原话是：“' + _ct + '”' : ''}；你的紧张从 ${Math.round(before)} 缓和了。按你的性格回应，可以回应玩家的原话，不要立刻像没事人一样，但可以给台阶。`;
       const line = await romanceAiLine(nm, { scene: '微信聊天', fact }, () => pick(['……行，我也有话没说完。这次就好好说开吧。', '我听着。你继续说。', '嗯。先说说你是怎么想的。']));
       romancePushLine(nm, line); saveState();
     } catch (e) { toast('现在没法进行这段对话', 1600); }
@@ -10838,7 +10915,8 @@
     return (typeof XHS_PRODUCTS !== 'undefined' ? XHS_PRODUCTS : []).find(x => x && x.id === id) || null;
   }
   function renderXhsShop() {
-    const items = xhsMallList().map(xhsProductView).filter(Boolean);
+    const _q = String(state.xhsShopQuery || '').trim().toLowerCase();
+    const items = xhsMallList().map(xhsProductView).filter(Boolean).filter(p => !_q || (String(p.name || '') + ' ' + String(p.desc || '') + ' ' + String(p.seller || '')).toLowerCase().includes(_q));
     const box = $('#xhs-product-list');
     if (box) {
       box.innerHTML = items.map(p => `
@@ -10853,7 +10931,7 @@
     }
     const orders = $('#xhs-order-list');
     if (orders) {
-      orders.innerHTML = (state.orders || []).map(o => `<div class="order-row"><span>${esc(o.name)}</span><span style="color:#9aa0a6">¥${Number(o.price).toFixed(2)}</span><span>${esc(fmtWhen(o.ts, o.time))}</span><span class="ost">${esc(o.status || '待发货')}</span></div>`).join('') || '<div style="padding:10px 0;font-size:12px;color:#9aa0a6">还没有订单</div>';
+      orders.innerHTML = (state.orders || []).map(o => `<div class="order-row"><span>${esc(o.name)}</span><span style="color:#9aa0a6">¥${Number(o.price).toFixed(2)}</span><span>${esc(fmtWhen(o.ts, o.time))}</span><span class="ost">${esc(o.status || '待发货')}</span>${o.productId ? `<button type="button" data-xhs-order-gift="${esc(o.productId)}" style="border:1px solid #ffd0dc;background:#fff5f7;color:#ff2442;border-radius:8px;padding:2px 7px;font-size:11px;font-family:inherit;margin-left:6px">🎁 送人</button>` : ''}</div>`).join('') || '<div style="padding:10px 0;font-size:12px;color:#9aa0a6">还没有订单</div>';
     }
     const st = $('#xhs-shop-status');
     if (st) {
@@ -15168,6 +15246,20 @@
     return m;
   }
 
+  function npcGiftReplyFree(gid, text) {
+    try {
+      const m = npcGiftFindMsg(gid); if (!m || m.status !== 'accepted' || m.replied) return null;
+      const t = String(text || '').trim().slice(0, 100);
+      if (!t) { toast('先写一句想说的话', 1500); return null; }
+      m.replied = true; m.lastReply = t;
+      npcGiftPushToChat(m, { role: 'user', text: t, time: fmtHM(state.clock), ts: state.clock });
+      try { closeGtSheet(); } catch (e) {}
+      try { toast(`已回复${m.from}`, 1500); } catch (e) {}
+      npcGiftScheduleFollowup(m, 'accept');
+      try { saveState(); } catch (e) {}
+      return m;
+    } catch (e) { return null; }
+  }
   function npcGiftFollowPool(m, kind) {
     if (m && m.giftKind === 'xmasApple') {
       if (kind === 'decline') return ['没事，平安果就是个心意，图个平平安安，你别有压力。', '那我自己吃啦，你也节日快乐。', '好，心意到了就行，别多想。'];
@@ -15221,7 +15313,7 @@
       if (m.replied) {
         body += `<div style="font-size:12px;color:#6b7280;margin-top:6px">你回了一句：${esc(m.lastReply || '')}</div><button type="button" data-gt-close="1" style="display:block;width:100%;margin-top:12px;padding:11px;border-radius:12px;border:none;background:#f3f4f6;color:#4b5563;font-size:13px;font-family:inherit">关闭</button>`;
       } else {
-        body += `<div style="font-size:12px;color:#6b7280;margin-top:8px">要回 TA 一句吗？</div><div style="display:flex;flex-direction:column;gap:7px;margin-top:8px">${(m.replies || []).map((r, i) => `<button type="button" data-npc-gift-reply="${esc(gid)}:${i}" style="border:1px solid #fbcfe8;border-radius:11px;padding:10px 12px;background:#fff7fb;color:#9d174d;font-family:inherit;font-size:12.5px;text-align:left">${esc(r)}</button>`).join('')}</div><button type="button" data-gt-close="1" style="border:0;background:none;color:#9ca3af;font-size:12px;font-family:inherit;padding:8px 0 0">先不回，收起来</button>`;
+        body += `<div style="font-size:12px;color:#6b7280;margin-top:8px">要回 TA 一句吗？</div><div style="display:flex;flex-direction:column;gap:7px;margin-top:8px">${(m.replies || []).map((r, i) => `<button type="button" data-npc-gift-reply="${esc(gid)}:${i}" style="border:1px solid #fbcfe8;border-radius:11px;padding:10px 12px;background:#fff7fb;color:#9d174d;font-family:inherit;font-size:12.5px;text-align:left">${esc(r)}</button>`).join('')}</div><div class="npc-gift-free"><input id="npc-gift-free-input" type="text" maxlength="60" placeholder="或者自己写一句回复…" autocomplete="off"><button type="button" data-npc-gift-reply-free="${esc(gid)}">发送</button></div><button type="button" data-gt-close="1" style="border:0;background:none;color:#9ca3af;font-size:12px;font-family:inherit;padding:8px 0 0">先不回，收起来</button>`;
       }
     } else if (declined) {
       body += `<div style="font-size:12px;color:#6b7280;font-weight:700;margin-top:8px">已婉拒 · 心意领了</div><button type="button" data-gt-close="1" style="display:block;width:100%;margin-top:12px;padding:11px;border-radius:12px;border:none;background:#f3f4f6;color:#4b5563;font-size:13px;font-family:inherit">关闭</button>`;
@@ -15232,7 +15324,7 @@
 
   document.addEventListener('click', e => {
     try {
-      const t = e.target && e.target.closest ? e.target.closest('[data-npc-gift],[data-npc-gift-accept],[data-npc-gift-decline],[data-npc-gift-reply],[data-npc-apple-eat]') : null;
+      const t = e.target && e.target.closest ? e.target.closest('[data-npc-gift],[data-npc-gift-accept],[data-npc-gift-decline],[data-npc-gift-reply],[data-npc-gift-reply-free],[data-npc-apple-eat]') : null;
       if (!t) return;
       e.preventDefault();
       if (t.hasAttribute('data-npc-apple-eat')) { npcAppleEat(t.getAttribute('data-npc-apple-eat')); return; }
@@ -15241,6 +15333,10 @@
       if (t.hasAttribute('data-npc-gift-reply')) {
         const v = String(t.getAttribute('data-npc-gift-reply') || ''); const p = v.indexOf(':');
         npcGiftReply(v.slice(0, p), Number(v.slice(p + 1)) || 0); return;
+      }
+      if (t.hasAttribute('data-npc-gift-reply-free')) {
+        const inp = document.getElementById('npc-gift-free-input');
+        npcGiftReplyFree(t.getAttribute('data-npc-gift-reply-free'), inp ? inp.value : ''); return;
       }
       if (t.hasAttribute('data-npc-gift')) { openNpcGiftSheet(t.getAttribute('data-npc-gift')); return; }
     } catch (err) {}
@@ -15665,7 +15761,7 @@
       if (m.replied) {
         body += `<div style="font-size:12px;color:#6b7280;margin-top:8px">你回了一句：${esc(m.lastReply || '')}</div><button type="button" data-gt-close="1" style="display:block;width:100%;margin-top:12px;padding:11px;border-radius:12px;border:none;background:#f3f4f6;color:#4b5563;font-size:13px;font-family:inherit">关闭</button>`;
       } else {
-        body += `<div style="font-size:12px;color:#6b7280;margin-top:10px">要回 TA 一句吗？</div><div style="display:flex;flex-direction:column;gap:7px;margin-top:8px">${(m.replies || []).map((r, i) => `<button type="button" data-npc-gift-reply="${esc(gid)}:${i}" style="border:1px solid #fbcfe8;border-radius:11px;padding:10px 12px;background:#fff;color:#9d174d;font-family:inherit;font-size:12.5px;text-align:left">${esc(r)}</button>`).join('')}</div><button type="button" data-gt-close="1" style="border:0;background:none;color:#9ca3af;font-size:12px;font-family:inherit;padding:8px 0 0">先不回，收起来</button>`;
+        body += `<div style="font-size:12px;color:#6b7280;margin-top:10px">要回 TA 一句吗？</div><div style="display:flex;flex-direction:column;gap:7px;margin-top:8px">${(m.replies || []).map((r, i) => `<button type="button" data-npc-gift-reply="${esc(gid)}:${i}" style="border:1px solid #fbcfe8;border-radius:11px;padding:10px 12px;background:#fff;color:#9d174d;font-family:inherit;font-size:12.5px;text-align:left">${esc(r)}</button>`).join('')}</div><div class="npc-gift-free"><input id="npc-gift-free-input" type="text" maxlength="60" placeholder="或者自己写一句回复…" autocomplete="off"><button type="button" data-npc-gift-reply-free="${esc(gid)}">发送</button></div><button type="button" data-gt-close="1" style="border:0;background:none;color:#9ca3af;font-size:12px;font-family:inherit;padding:8px 0 0">先不回，收起来</button>`;
       }
     } else if (declined) {
       body += `<div style="font-size:12px;color:#6b7280;font-weight:700;margin-top:8px">已婉拒 · 心意领了</div><button type="button" data-gt-close="1" style="display:block;width:100%;margin-top:12px;padding:11px;border-radius:12px;border:none;background:#f3f4f6;color:#4b5563;font-size:13px;font-family:inherit">关闭</button>`;
@@ -18186,6 +18282,120 @@
     }
     return { isChar: true, id: 'char', name: state.char.name || '对方', c: null };
   }
+  /* ===== 小红书商城 × 微信礼物系统 打通 ===== */
+  function xhsItemToGift(p) {
+    try {
+      const price = Number(p.price) || 0;
+      return {
+        id: 'xhs_' + String(p.id),
+        name: String(p.name || '小红书好物').slice(0, 34),
+        emoji: p.emoji || '🛍️',
+        desc: String(p.desc || '').slice(0, 90),
+        price, cost: price,
+        tags: [],
+        tier: price >= 150 ? 3 : price >= 60 ? 2 : 1,
+        fromXhs: true,
+        seller: p.seller || '小红书商城'
+      };
+    } catch (e) { return null; }
+  }
+  function xhsGiftCatalog() {
+    try {
+      const q = String(state.xhsShopQuery || '').trim().toLowerCase();
+      const list = (typeof xhsMallList === 'function' ? xhsMallList() : []).map(xhsProductView).filter(Boolean);
+      return list.filter(p => !q || (String(p.name || '') + ' ' + String(p.desc || '') + ' ' + String(p.seller || '')).toLowerCase().includes(q)).map(xhsItemToGift).filter(Boolean);
+    } catch (e) { return []; }
+  }
+  async function giveGiftItemToName(name, g, note) {
+    try {
+      if (!name || !g) return false;
+      const price = Number(g.price) || 0;
+      if (state.money < price) { toast('余额不够了', 1600); return false; }
+      const fit = giftCompatibility(name, g);
+      state.money -= price;
+      try { addBill(`礼物 · ${g.name}`, -price, g.emoji || '🎁'); } catch (e) {}
+      const rel = relEnsure(PLAYER_REL_ID, name);
+      const d = fit.delta || {};
+      const afterBond = relBondAdd(PLAYER_REL_ID, name, d.bond || 0);
+      if (d.trust) relTrustAdd(PLAYER_REL_ID, name, d.trust);
+      if (d.attraction) relAttractionAdd(PLAYER_REL_ID, name, d.attraction);
+      if (d.tension) relTensionAdd(PLAYER_REL_ID, name, d.tension);
+      const c = (state.contacts || []).find(x => x.name === name);
+      const rec = { giftId: g.id, name: g.name, emoji: g.emoji, price, day: dayKey(state.clock), ts: state.clock, to: name, fit: fit.grade, fitLabel: fit.label, note: note || '', occasion: fit.occasion };
+      if (!Array.isArray(state.gifts)) state.gifts = [];
+      state.gifts.push(rec); rel.gifts.push(rec); if (rel.gifts.length > 40) rel.gifts = rel.gifts.slice(-40);
+      if (name === state.char.name && Array.isArray(state.char.memories)) state.char.memories.push({ text: `玩家送了你${g.name}（${fit.label}）`, ts: state.clock });
+      try { relPushMemory(PLAYER_REL_ID, name, `你送了${name}一份${g.name}（${fit.label}）${note ? '，卡片写着：' + note : ''}`); } catch (e) {}
+      try { npcRememberInteraction(name, 'gift', `玩家送了你一份礼物：${g.emoji || '🎁'}${g.name}，${fit.label}${note ? '，附言：' + note : ''}`); } catch (e) {}
+      if (fit.grade === 'hit' && afterBond >= 60) {
+        try { const w = npcGiftEnsureWallet(name); if (w && !w.returnDue) { w.returnFor = g.name; w.returnForAt = state.clock; w.returnDue = state.clock + 2 * 3600000; } } catch (e) {}
+      }
+      try { renderAlipay(); updateStatsUI(); } catch (e) {}
+      const sysText = `你送给了${name}一份礼物：${g.emoji || '🎁'} ${g.name}${note ? ` · 卡片：“${note}”` : ''}`;
+      const sysMsg = { role: 'system', text: sysText, time: fmtHM(state.clock), ts: state.clock };
+      if (name === state.char.name) {
+        state.chat.push(sysMsg); if (state.chat.length > 150) state.chat = state.chat.slice(-150);
+        try { renderChat(); } catch (e) {}
+      } else if (c) { try { pushContactMsg(c.id, sysMsg); } catch (e) {} }
+      try { addMemoryFact(`你送过${name}${g.name}（${fit.label}）`); } catch (e) {}
+      try { addMemoryEvent(`送${name}一份${g.name}（${fit.label}）`); } catch (e) {}
+      try { renderWxList(); } catch (e) {}
+      saveState();
+      toast(`${name} 收到了你的礼物 · ${fit.label}`, 2200);
+      setTimeout(async () => {
+        try {
+          let line = '';
+          if (state.settings && state.settings.useLLM) {
+            line = await npcThink(name, `玩家送了你一份礼物：${g.emoji || '🎁'}${g.name}（${g.desc || ''}）${note ? '，卡片上写着：' + note : ''}`, {
+              user: '请以你的身份自然回应收到礼物，10~35字，口语化；符合你们的关系与你的性格；不要旁白。只输出消息文字。',
+              rules: `按你的性格和你们真实的关系回应这份礼物，不要写成通用客服感谢。事实：这份礼物对你来说“${fit.label}”（${fit.reason}）${note ? `；对方附言：“${note}”` : ''}。只输出微信文字，不要动作括号、不要报数值。`,
+              maxTokens: 70
+            });
+          }
+          if (!line && !(state && state.world)) line = (typeof giftFallbackLine === 'function' ? giftFallbackLine(fit) : '谢谢你，我收到了。');
+          if (line) {
+            const msg = { role: 'assistant', text: String(line).replace(/^["「]|["」]$/g, '').slice(0, 100), time: fmtHM(state.clock), ts: state.clock };
+            if (name === state.char.name) { state.chat.push(msg); if (state.chat.length > 150) state.chat = state.chat.slice(-150); try { renderChat(); renderWxList(); } catch (e) {} }
+            else if (c) { try { pushContactMsg(c.id, msg, { incoming: true }); renderWxList(); } catch (e) {} }
+          }
+          saveState();
+        } catch (e) {}
+      }, 1400);
+      return true;
+    } catch (e) { return false; }
+  }
+  function openXhsGiftPicker(pidOverride) {
+    try {
+      const pid = pidOverride || currentProductId;
+      const p = xhsMallFind(pid); if (!p) return toast('先选一件商品', 1500);
+      const v = xhsProductView(p);
+      if (state.money < Number(v.price || 0)) return toast('余额不够买这件礼物了', 1800);
+      currentProductId = pid;
+      const names = [state.char && state.char.name].concat((state.contacts || []).filter(c => !c.isChar).map(c => c.name)).filter(Boolean);
+      const item = xhsItemToGift(p);
+      const html = `<div style="padding:4px 14px 16px;font-size:13px"><div style="display:flex;gap:10px;align-items:center;margin-bottom:10px"><div style="width:46px;height:46px;border-radius:12px;background:${v.grad || '#ffe4ea'};display:grid;place-items:center;font-size:22px">${v.emoji || '🛍️'}</div><div style="flex:1;min-width:0"><div style="font-weight:700">${esc(v.name)}</div><div style="font-size:11px;color:#6b7280">¥${v.price} · ${esc(v.seller || '小红书商城')}</div></div></div><div style="font-size:12px;color:#6b7280;margin-bottom:6px">选一位好友，把这条小红书好物送出去（不会重复扣款为订单）：</div><div style="display:flex;flex-direction:column;gap:6px;max-height:40vh;overflow:auto">${names.map(nm => { let fit = ''; try { const f = giftCompatibility(nm, item); fit = f && f.grade === 'hit' ? ' · 💗 合心意' : (f && f.grade === 'mismatch' ? ' · 不太合适' : (f && f.grade === 'pressure' ? ' · 有点贵重' : '')); } catch (e) {} const who = nm === state.char.name ? (nm + ' · 角色') : nm; return `<button type="button" data-xhs-gift-to="${esc(nm)}" style="display:flex;justify-content:space-between;align-items:center;border:1px solid #e5e7eb;background:#fff;border-radius:11px;padding:9px 12px;font-family:inherit;font-size:13px"><span>🎁 ${esc(who)}</span><span style="font-size:11px;color:#9aa0a6">${fit}</span></button>`; }).join('')}</div><div class="field" style="margin-top:8px"><label>小卡片（选填）</label><input id="xhs-gift-note" type="text" maxlength="60" placeholder="写一句附言…" autocomplete="off" style="width:100%;border:1.5px solid #ffd0dc;border-radius:10px;padding:8px 10px;font-family:inherit;font-size:13px"></div><button type="button" data-gt-close="1" style="margin-top:10px;border:0;background:none;color:#6b7280;font-size:12px;font-family:inherit">取消</button></div>`;
+      openGtSheet('🎁 送好友 · 小红书好物', html);
+    } catch (e) {}
+  }
+  async function giveXhsGiftTo(name) {
+    try {
+      const p = xhsMallFind(currentProductId); if (!p) return;
+      const item = xhsItemToGift(p); if (!item) return;
+      const noteEl = document.getElementById('xhs-gift-note'); const note = noteEl ? String(noteEl.value || '').trim().slice(0, 60) : '';
+      const ok = await giveGiftItemToName(name, item, note);
+      if (ok) { try { closeGtSheet(); } catch (e) {} try { closeXhsProduct(); } catch (e) {} try { renderXhsShop(); } catch (e) {} }
+    } catch (e) {}
+  }
+  document.addEventListener('click', e => {
+    try {
+      const t0 = e.target && e.target.closest ? e.target.closest('[data-xhs-gift-to],[data-xhs-order-gift],#xhs-product-gift') : null;
+      if (!t0) return;
+      e.preventDefault();
+      if (t0.id === 'xhs-product-gift') { openXhsGiftPicker(); return; }
+      if (t0.hasAttribute('data-xhs-order-gift')) { openXhsGiftPicker(t0.getAttribute('data-xhs-order-gift')); return; }
+      if (t0.hasAttribute('data-xhs-gift-to')) { giveXhsGiftTo(t0.getAttribute('data-xhs-gift-to')); return; }
+    } catch (err) {}
+  });
   function openGiftPane(target) {
     giftTarget = (target && target !== 'char' && contactById(target)) ? target : 'char';
     giftFilterMode = 'all';
@@ -18201,12 +18411,13 @@
     if (hint) hint.textContent = `余额 ¥${state.money.toFixed(2)} · 送给${t.name}，挑一份合适的吧`;
     const title = $('#wx-gift-title'); if (title) title.textContent = `送给${t.name}的礼物`;
     const traits = $('#wx-gift-traits'); if (traits) traits.innerHTML = giftTraitsLine(t);
-    const all = playerGiftCatalog().map(g => ({ g, fit: giftCompatibility(t.name, g) }));
+    const _baseList = (giftFilterMode === 'xhs') ? xhsGiftCatalog() : playerGiftCatalog();
+    const all = _baseList.map(g => ({ g, fit: giftCompatibility(t.name, g) }));
     const sorted = all.slice().sort((a, b) => {
       const rank = x => x.fit.grade === 'hit' ? 0 : x.fit.grade === 'normal' ? 1 : x.fit.grade === 'pressure' ? 2 : x.fit.grade === 'repeat' ? 3 : 4;
       const d = rank(a) - rank(b); return d || (a.g.price - b.g.price) || (a.g.tier - b.g.tier);
     });
-    const list = sorted.filter(x => giftFilterMode === 'all' ? true : (giftFilterMode === 'budget' ? x.g.price <= 100 : x.fit.grade === 'hit'));
+    const list = sorted.filter(x => (giftFilterMode === 'all' || giftFilterMode === 'xhs') ? true : (giftFilterMode === 'budget' ? x.g.price <= 100 : x.fit.grade === 'hit'));
     grid.innerHTML = list.map(({ g, fit }) => `
       <div class="gift-card" data-gift="${g.id}">
         <div class="g-ico">${g.emoji}</div>
@@ -20974,6 +21185,7 @@ d 分别 0/1/2 代表连续三天；h 为 9~21 的整点；text 15~45字；warm 
     });
     const _xhsShopRefresh = $('#xhs-shop-refresh'); if (_xhsShopRefresh) _xhsShopRefresh.addEventListener('click', () => { xhsMallRefreshLocal(); });
     const _xhsShopAi = $('#xhs-shop-ai'); if (_xhsShopAi) _xhsShopAi.addEventListener('click', () => { xhsMallGenerateAi({ explicit: true }); });
+    const _xhsShopSearch = $('#xhs-shop-search'); if (_xhsShopSearch) { _xhsShopSearch.value = String(state.xhsShopQuery || ''); _xhsShopSearch.addEventListener('input', () => { state.xhsShopQuery = _xhsShopSearch.value || ''; try { renderXhsShop(); } catch (e) {} }); }
     $('#xhs-product-back').addEventListener('click', closeXhsProduct);
     $('#xhs-product-buy').addEventListener('click', buyXhsProduct);
 

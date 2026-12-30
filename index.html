@@ -543,6 +543,7 @@
           <button type="button" class="gift-filter on" data-gift-filter="all">全部</button>
           <button type="button" class="gift-filter" data-gift-filter="fit">合 TA 心意</button>
           <button type="button" class="gift-filter" data-gift-filter="budget">¥100 内</button>
+          <button type="button" class="gift-filter" data-gift-filter="xhs">🛍️ 小红书商城</button>
         </div>
         <div class="gift-grid" id="wx-gift-grid"></div>
       </div>
@@ -710,6 +711,7 @@
           </div>
         </div>
         <div class="xhs-gen-note" id="xhs-shop-status">按世界观推荐</div>
+        <div class="wb-search-wrap" style="padding:0 0 8px"><input class="wb-search-input" id="xhs-shop-search" type="search" maxlength="24" placeholder="🔍 搜索商城好物（名称/描述/店铺）"></div>
         <div id="xhs-product-list"></div>
         <div class="section-title" style="margin-top:14px">我的订单</div>
         <div class="list-card" id="xhs-order-list" style="padding:6px 14px"></div>
@@ -749,6 +751,7 @@
       <div class="app-body" style="padding:0" id="xhs-product-body"></div>
       <div class="xhs-detail-bar">
         <div style="flex:1;font-size:12px;color:#6b7280" id="xhs-product-bar-price">¥0.00</div>
+        <button type="button" id="xhs-product-gift" style="border:1.5px solid #ff2442;background:#fff;color:#ff2442;border-radius:10px;padding:8px 11px;font-size:12px;font-family:inherit;font-weight:700;margin-right:6px">🎁 送好友</button>
         <button class="primary-btn" id="xhs-product-buy" style="background:#ff2442">立即购买</button>
       </div>
     </div>

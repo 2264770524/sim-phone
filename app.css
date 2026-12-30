@@ -5742,3 +5742,15 @@ input:focus, select:focus, textarea:focus { border-color: rgba(99, 102, 241, .55
 #phone.theme-lemon .lock-time { color: #6b4f1d !important; font-weight: 900; letter-spacing: 1px; text-shadow: 0 2px 0 #fff !important; }
 #phone.theme-lemon #lockscreen [class*="lock"], #phone.theme-lemon .lock-date { color: #8a6a1f !important; font-weight: 700; }
 #phone.theme-lemon #lockscreen svg { stroke: #8a6a1f; }
+
+
+/* ===== 自由输入控件（恋爱面板 / NPC 礼物回复） ===== */
+.rom-free { margin-top: 10px; display: flex; gap: 6px; align-items: stretch; }
+.rom-free textarea { flex: 1; min-width: 0; resize: vertical; min-height: 38px; border: 1.5px solid #fbcfe8; border-radius: 10px; padding: 7px 9px; font-family: inherit; font-size: 12.5px; line-height: 1.45; background: #fff; color: #374151; }
+.rom-free textarea:focus { outline: none; border-color: #f472b6; box-shadow: 0 0 0 3px rgba(244, 114, 182, .15); }
+.rom-free button { border: 0; border-radius: 10px; padding: 0 14px; background: linear-gradient(135deg, #f472b6, #ec4899); color: #fff; font-weight: 800; font-family: inherit; font-size: 12.5px; cursor: pointer; white-space: nowrap; }
+.rom-free button:active { transform: scale(.97); }
+.npc-gift-free { display: flex; gap: 6px; margin-top: 8px; }
+.npc-gift-free input { flex: 1; min-width: 0; border: 1.5px solid #fbcfe8; border-radius: 10px; padding: 8px 10px; font-family: inherit; font-size: 12.5px; background: #fff; color: #374151; }
+.npc-gift-free button { border: 0; border-radius: 10px; padding: 8px 12px; background: #ec4899; color: #fff; font-weight: 700; font-family: inherit; font-size: 12px; cursor: pointer; white-space: nowrap; }
+.rom-free + .rom-actions { margin-top: 8px; }
