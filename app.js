@@ -2902,7 +2902,7 @@
       if ((state.clock - p.ts) / DAY_MS >= 2) {
         p.reminded = true;
         const t = String(p.text || '').replace(/^他(说|答应)?：?/, '').slice(0, 30);
-        setTimeout(() => { pushAssistant(`对了，你之前说的「${t}」……还算数吧？我可记着呢。`); }, delayMs(4200, 6200));
+        setTimeout(() => { npcAutoLine({ isChar: true, scene: '你想起玩家之前提过的约定', prompt: `你想起玩家之前说过「${t}」，想顺口问一句还算不算数（10~25字，口语，必须符合你的性格，不要温柔套话）。只输出这句话。`, fb: [`对了，你之前说的「${t}」……还算数吧？我可记着呢。`] }); }, delayMs(4200, 6200));
       }
     });
     if (state.conflict && state.conflict.day !== dk) state.conflict = null;
@@ -3215,7 +3215,7 @@
     const prevAct = prevKey ? prevKey.split('|')[1] : '';
     if (act.mode === 'sleep') {
       if (prevAct !== 'sleep' && prevAct !== '') {
-        pushAssistant('我先睡啦，晚安～明天见。');
+        npcAutoLine({ isChar: true, scene: '你准备睡觉了，想给玩家发一句晚安', prompt: '请以你的身份发一句睡前消息（8~20字，口语，符合你的性格，不要软萌腔）。只输出这句话。', fb: ['我先睡啦，晚安～明天见。'], toast: false });
         toast(`${state.char.name} 睡着了`, 2200);
       }
       return;
@@ -3224,7 +3224,7 @@
     if (wokeUp) {
       if (state.pendingMissedCall) {
         state.pendingMissedCall = false;
-        setTimeout(() => { pushAssistant('昨晚睡着了，没接到你电话……怎么了？'); toast(`${state.char.name} 发来了一条消息`, 2200); }, delayMs(600, 1200));
+        setTimeout(() => { npcAutoLine({ isChar: true, scene: '昨晚你睡着了没接到玩家电话，现在醒来发条消息问一下', prompt: '请以你的身份发一句（8~22字，口语，符合你的性格）。只输出这句话。', fb: ['昨晚睡着了，没接到你电话……怎么了？'], toast: false }); toast(`${state.char.name} 发来了一条消息`, 2200); }, delayMs(600, 1200));
       }
       if (state.pendingReply) {
         flushPendingReply();
@@ -3286,6 +3286,43 @@
     if (t < today) t = new Date(now.getFullYear() + 1, parts[0] - 1, parts[1]).getTime();
     return Math.round((t - today) / 86400000);
   }
+  /* 自动消息统一出口：有模型时按角色人设生成，固定台词只给默认世界/无模型兜底 */
+  function npcAutoLine(opts) {
+    try {
+      const o = opts || {};
+      const name = o.name || (state.char && state.char.name) || '';
+      const isCharScope = !!o.isChar || (!!name && name === (state.char && state.char.name));
+      const customW = !!(state && state.world);
+      const isMha = (function () { try { return !!(name && typeof mhaVoiceOf === 'function' && mhaVoiceOf(name) && !mhaSoftAllowed(name)); } catch (e) { return false; } })();
+      const fb = (Array.isArray(o.fb) && o.fb.length) ? o.fb : (o.fb ? [String(o.fb)] : []);
+      const c = o.contact || (state.contacts || []).find(x => x.name === name || (o.id && x.id === o.id));
+      const deliver = line => {
+        if (!line) return;
+        try {
+          if (isCharScope) {
+            pushAssistant(line);
+            if (o.toast !== false) toast(`${state.char.name} 发来了一条消息`, o.toastMs || 2200);
+          } else if (c) {
+            if (typeof isContactBlocked === 'function' && isContactBlocked(c.id)) return;
+            if (o.toast !== false) notifyContact(c, line, o.delay || 700);
+          }
+        } catch (e) {}
+      };
+      const canFallback = !customW && !isMha;
+      if (state.settings && state.settings.useLLM && name) {
+        (async () => {
+          try {
+            const line = await npcThink(name, o.scene || '', { user: o.prompt || '请用你的口吻发一条微信。', maxTokens: o.maxTokens || 60 });
+            const clean = line ? String(line).replace(/^["「]|["」]$/g, '').trim() : '';
+            if (clean) deliver(clean);
+            else if (canFallback && fb.length) deliver(pick(fb));
+          } catch (e) { if (canFallback && fb.length) deliver(pick(fb)); }
+        })();
+        return;
+      }
+      if (canFallback && fb.length) deliver(pick(fb));
+    } catch (e) {}
+  }
   function askPlayerFact() {
     try {
       const p = state.player || {};
@@ -3330,14 +3367,31 @@
     ['画到一半就画不下去了，脑子里乱糟糟的。', 'linear-gradient(135deg,#ddd6fe,#fbcfe8)', '🎨']
   ];
   function charSulkPost() {
+    const nm = state.char.name;
+    const _customW = !!(state && state.world);
+    const _isMhaS = (function () { try { return !!(typeof mhaVoiceOf === 'function' && mhaVoiceOf(nm) && !mhaSoftAllowed(nm)); } catch (e) { return false; } })();
+    const _emit = (text, grad, emoji) => {
+      if (!text) return;
+      state.moments.unshift({ author: nm, avatar: nm.slice(0, 1), color: '#ff7aa2', text, time: fmtHM(state.clock), ts: state.clock, image: { grad: grad || 'linear-gradient(135deg,#e0e7ff,#c7d2fe)', emoji: emoji || '😶' }, likes: Math.floor(Math.random() * 3), liked: false, comments: [] });
+      state.badges.moments = (state.badges.moments || 0) + 1;
+      renderBadges(); renderMoments();
+      toast(`${nm} 发了一条朋友圈`, 2200);
+      saveState();
+    };
+    if (state.settings && state.settings.useLLM) {
+      (async () => {
+        try {
+          const line = await npcThink(nm, '你心里有点闷/不高兴，想发一条只有自己懂的朋友圈', { user: '请以你的身份写一条朋友圈（12~30字，口语，符合你的性格，不要直说原因，不要画稿等设定外内容）。只输出这一句。', maxTokens: 60 });
+          if (line) _emit(String(line).slice(0, 60));
+          else if (!_customW && !_isMhaS) { const _p = pick(CHAR_SULK_POSTS); _emit(_p[0], _p[1], _p[2]); }
+        } catch (e) {}
+      })();
+      return;
+    }
+    if (_customW || _isMhaS) return;
     const _pool = (state && state.world) ? CHAR_SULK_POSTS.filter(x => !/画/.test(String(x[0] || ''))) : CHAR_SULK_POSTS;
     const t = pick(_pool.length ? _pool : CHAR_SULK_POSTS);
-    const nm = state.char.name;
-    state.moments.unshift({ author: nm, avatar: nm.slice(0, 1), color: '#ff7aa2', text: t[0], time: fmtHM(state.clock), ts: state.clock, image: { grad: t[1], emoji: t[2] }, likes: Math.floor(Math.random() * 3), liked: false, comments: [] });
-    state.badges.moments = (state.badges.moments || 0) + 1;
-    renderBadges(); renderMoments();
-    toast(`${nm} 发了一条朋友圈`, 2200);
-    saveState();
+    _emit(t[0], t[1], t[2]);
   }
   function maybeCharIncome(hour) {
     if (state && state.world) return; /* 默认画师接单/稿费梗不套用到自定义角色 */
@@ -3374,7 +3428,7 @@
     maybeCharIncome(hour);
     if (state.rainDay === day && hour >= 7 && hour <= 10 && state.invited.rainMsg !== day) {
       state.invited.rainMsg = day;
-      setTimeout(() => { if (!activitySleeping()) { pushAssistant('今天下雨，出门记得带伞，别淋着。'); toast(`${state.char.name} 发来了一条消息`, 2200); } }, delayMs(1500, 3500));
+      setTimeout(() => { if (!activitySleeping()) { npcAutoLine({ isChar: true, scene: '外面下雨了，你想发消息提醒玩家', prompt: '请以你的身份发一句下雨相关的提醒（8~22字，口语，符合你的性格，不要温柔套话）。只输出这句话。', fb: ['今天下雨，出门记得带伞，别淋着。'], toast: false }); toast(`${state.char.name} 发来了一条消息`, 2200); } }, delayMs(1500, 3500));
     }
   }
   /* ================= 生活突发事件：会持续几天，有后续 ================= */
@@ -3574,14 +3628,8 @@
     if (state.char.nudgeDay === dk) return;
     if (Math.random() > 0.002) return;
     state.char.nudgeDay = dk;
-    const lines = relStage() >= 4
-      ? ['你在忙吗……还是不想理我。', '有点想你了，你忙完记得回我一句。', '今天还没听你说话，有点不习惯。']
-      : ['在忙吗？忙完记得吃饭。', '今天怎么样呀，好久没听你说话了。'];
-    if (state.char.lastTopicText && (state.clock - (state.char.lastTopicAt || 0)) < 24 * 3600000) {
-      lines.push(`上次你说「${String(state.char.lastTopicText).slice(0, 16)}」……后来怎么样了？`);
-    }
-    pushAssistant(pick(lines));
-    toast(`${state.char.name} 发来了一条消息`, 2400);
+    const _lt = (state.char.lastTopicText && (state.clock - (state.char.lastTopicAt || 0)) < 24 * 3600000) ? String(state.char.lastTopicText).slice(0, 16) : '';
+    npcAutoLine({ isChar: true, scene: '你们有一阵子没聊天了，你想主动给玩家发条消息', prompt: '请以你的身份发一条主动找玩家聊天的微信（8~25字，口语，符合你的性格' + (_lt ? '，可以顺口问起上次玩家说的「' + _lt + '」后来怎么样了' : '') + '，不要温柔套话）。只输出这句话。', fb: relStage() >= 4 ? ['你在忙吗……还是不想理我。', '有点想你了，你忙完记得回我一句。', '今天还没听你说话，有点不习惯。'] : ['在忙吗？忙完记得吃饭。', '今天怎么样呀，好久没听你说话了。'], toastMs: 2400 });
   }
   function tick() {
     const wallNow = Date.now();
@@ -4807,6 +4855,73 @@
       romancePushLine(nm, line); saveState();
     } catch (e) { toast('现在没法进行这段对话', 1600); }
   }
+  /* ===== 恋爱每日推进：稳定交往 / 冷战 / NPC 主动暧昧与告白 ===== */
+  function romanceDailyTick() {
+    try {
+      const dk = dayKey(state.clock);
+      if (state.romanceUpDay === dk) return;
+      state.romanceUpDay = dk;
+      if (!romanceModeOn() || !state.openingDone) return;
+      const partner = romancePartnerOf(PLAYER_REL_ID);
+      if (partner) {
+        const r = relEnsure(PLAYER_REL_ID, partner);
+        const stg = r.romance.stage || 'none';
+        if (stg === 'dating' && r.romance.since && (state.clock - r.romance.since) >= 30 * 86400000 && r.bond >= 85 && r.tension < 30) {
+          r.romance.stage = 'stable';
+          try { relPushMemory(PLAYER_REL_ID, partner, `你和${partner}交往满一个月，关系进入稳定交往`); } catch (e) {}
+          try { romancePushSystem(partner, `💗 你和${partner}的感情稳定下来了（稳定交往）`); } catch (e) {}
+          saveState();
+        } else if ((stg === 'dating' || stg === 'stable') && r.tension >= 75) {
+          r.romance.stage = 'cooling';
+          try { relPushMemory(PLAYER_REL_ID, partner, `你和${partner}矛盾积累，开始冷战`); } catch (e) {}
+          try { romancePushSystem(partner, `💔 你和${partner}开始冷战了，点「💬 认真谈谈」把话说开`); } catch (e) {}
+          saveState();
+        }
+      }
+      if (state.romanceNpcDay === dk) return;
+      if (romancePartnerOf(PLAYER_REL_ID)) return;
+      const names = [state.char && state.char.name].concat((state.contacts || []).filter(c => !c.isChar).map(c => c.name)).filter(Boolean);
+      for (const nm of names) {
+        try {
+          if (!romanceEligible(PLAYER_REL_ID, nm).ok) continue;
+          if (typeof npcAwakeNow === 'function' && !npcAwakeNow(nm)) continue;
+          if (nm !== state.char.name) {
+            const cc = (state.contacts || []).find(x => x.name === nm);
+            if (!cc || (typeof isContactBlocked === 'function' && isContactBlocked(cc.id)) || (typeof isMuted === 'function' && isMuted(cc.id))) continue;
+          } else if (typeof isMuted === 'function' && isMuted('c_char')) continue;
+          const r = relEnsure(PLAYER_REL_ID, nm);
+          const stg = r.romance.stage || 'none';
+          if (stg === 'ex' || stg === 'cooling' || stg === 'dating' || stg === 'stable') continue;
+          const k = (nm === state.char.name ? 1 : 0.55);
+          if ((stg === 'none' || stg === 'crush') && r.bond >= 62 && r.attraction >= 35 && r.tension < 40 && Math.random() < 0.22 * k) {
+            if (stg === 'none') r.romance.stage = 'crush';
+            r.romance.lastTs = state.clock; r.romance.by = 'npc';
+            state.romanceNpcDay = dk;
+            try { relPushMemory(PLAYER_REL_ID, nm, `${nm}对你流露出一点好感`); } catch (e) {}
+            npcAutoLine({ isChar: nm === state.char.name, name: nm, scene: '你对玩家有点心动，想试探着发条消息', prompt: '请以你的身份发一条有点试探/在意的微信（8~25字，口语，必须符合你的性格，不要直接告白，不要通用甜话）。只输出这句话。', fb: ['……在干嘛呢。'], delay: 900, toastMs: 2000 });
+            saveState(); return;
+          }
+          if (stg === 'crush' && r.bond >= 72 && r.attraction >= 48 && r.tension < 40 && Math.random() < 0.18 * k) {
+            r.romance.stage = 'ambiguous'; r.romance.lastTs = state.clock; r.romance.by = 'npc';
+            state.romanceNpcDay = dk;
+            try { relPushMemory(PLAYER_REL_ID, nm, `你和${nm}之间变得有些暧昧`); } catch (e) {}
+            try { romancePushSystem(nm, `💗 你和${nm}的关系变得有些暧昧`); } catch (e) {}
+            npcAutoLine({ isChar: nm === state.char.name, name: nm, scene: '你和玩家之间气氛有点暧昧，你想主动发条消息', prompt: '请以你的身份发一条带点暧昧/别扭的话（8~25字，口语，符合你的性格，不要直接说爱）。只输出这句话。', fb: ['……没什么，就是想跟你说句话。'], delay: 900, toastMs: 2000 });
+            saveState(); return;
+          }
+          if (stg === 'ambiguous' && r.bond >= 78 && r.attraction >= 58 && r.tension < 40 && Math.random() < 0.16 * k) {
+            r.romance.stage = 'dating'; r.romance.since = state.clock; r.romance.anniv = dayKey(state.clock); r.romance.by = 'npc'; r.romance.public = false; r.romance.lastTs = state.clock;
+            try { relAttractionAdd(PLAYER_REL_ID, nm, 5); relTrustAdd(PLAYER_REL_ID, nm, 4); relTensionAdd(PLAYER_REL_ID, nm, -5); relBondAdd(PLAYER_REL_ID, nm, 3); } catch (e) {}
+            state.romanceNpcDay = dk;
+            try { relPushMemory(PLAYER_REL_ID, nm, `${nm}主动向你告白，你们开始交往`); } catch (e) {}
+            try { romancePushSystem(nm, `💗 ${nm}主动向你告白，你们开始交往了 · 纪念日 ${r.romance.anniv}`); } catch (e) {}
+            npcAutoLine({ isChar: nm === state.char.name, name: nm, scene: '你决定不再暧昧，主动向玩家告白', prompt: '请以你的身份发一条告白的微信（10~30字，口语，必须符合你的性格，不要油腻套路）。只输出这句话。', fb: ['……我好像，有点喜欢你。'], delay: 900, toastMs: 2200 });
+            saveState(); return;
+          }
+        } catch (e) {}
+      }
+    } catch (e) {}
+  }
   function romanceBreakupSheet(to) {
     const nm = String(to || ''); if (!nm) return;
     const html = `<div style="padding:10px 14px 18px;font-size:13px;line-height:1.75">
@@ -4967,7 +5082,7 @@
     n.memories.push({ text: `知道了玩家在${NPC_APP_LABEL[app] || app}上的账号（${how || '对方告诉的'}）`, day: dayLabel(state.clock), ts: state.clock });
     if (n.memories.length > 40) n.memories.shift();
     saveState();
-    try { if (name === state.char.name && typeof pushAssistant === 'function') setTimeout(() => { try { pushAssistant(`原来${NPC_APP_LABEL[app] || app}上那个「${state.player.name || '你'}」是你啊。`); toast(`${state.char.name} 发来了一条消息`, 2000); } catch (e) {} }, 1200); } catch (e) {}
+    try { if (name === state.char.name && typeof pushAssistant === 'function') setTimeout(() => { try { npcAutoLine({ isChar: true, scene: `你发现玩家在${NPC_APP_LABEL[app] || app}上关注/联系了你的账号`, prompt: `你发现${NPC_APP_LABEL[app] || app}上那个账号是玩家，请以你的身份发一句反应（8~22字，口语，符合你的性格，不要温柔套话）。只输出这句话。`, fb: [`原来${NPC_APP_LABEL[app] || app}上那个「${state.player.name || '你'}」是你啊。`], toast: false }); toast(`${state.char.name} 发来了一条消息`, 2000); } catch (e) {} }, 1200); } catch (e) {}
   }
   function npcLinkAccount(name, app) {
     try {
@@ -8258,15 +8373,9 @@
     const rival = /晴|前同事|同事|学姐|学妹/.test(String(c.name || '') + String(c.relation || ''));
     if (!rival) return;
     state.otherChat.jealousAt = dk;
-    const lines = relStage() >= 3
-      ? [`你今天好像一直在跟${c.name}说话。我又没问你什么……就是随口提一句。`,
-         `刚看到你在跟${c.name}聊天。（打了半天字又删掉了）`,
-         `你跟她聊得挺开心的嘛，那你先聊吧。`]
-      : [`你今天在忙吗？感觉好像一直在跟别人聊天。`,
-         `刚刚想跟你说件事，看你好像在跟${c.name}说话，就没打扰你。`];
     setTimeout(() => {
       if (activitySleeping()) return;
-      pushAssistant(pick(lines));
+      npcAutoLine({ isChar: true, scene: `你今天看到玩家一直在和「${c.name}」聊天，有点在意`, prompt: `请以你的身份发一条有点在意的消息（10~28字，口语，必须符合你的性格；不要直接质问、不要撒娇，${relStage() >= 3 ? '可以稍微明显地表现出在意' : '收着一点'}）。只输出这句话。`, fb: relStage() >= 3 ? [`你今天好像一直在跟${c.name}说话。我又没问你什么……就是随口提一句。`, `刚看到你在跟${c.name}聊天。`] : [`你今天在忙吗？感觉好像一直在跟别人聊天。`, `刚刚想跟你说件事，看你好像在跟${c.name}说话，就没打扰你。`], toast: false });
       toast(`${state.char.name} 发来了一条消息`, 2200);
     }, delayMs(6000, 14000));
   }
@@ -15828,7 +15937,7 @@
     const day = dayKey(state.clock);
     if (state.battery < 20 && state.battWarnDay !== day && !activitySleeping()) {
       state.battWarnDay = day;
-      setTimeout(() => { if (!activitySleeping()) { pushAssistant(pick(['你手机快没电了吧？先去充电，别聊着聊着就没影了。', '我看你电量好像不多了，记得充电呀。'])); toast(`${state.char.name} 发来了一条消息`, 2200); } }, delayMs(1500, 3500));
+      setTimeout(() => { if (!activitySleeping()) { npcAutoLine({ isChar: true, scene: '你注意到玩家手机电量快没了', prompt: '请以你的身份发一句提醒充电的话（8~22字，口语，符合你的性格，不要温柔套话）。只输出这句话。', fb: ['你手机快没电了吧？先去充电，别聊着聊着就没影了。', '我看你电量好像不多了，记得充电呀。'], toast: false }); toast(`${state.char.name} 发来了一条消息`, 2200); } }, delayMs(1500, 3500));
       saveState();
     }
     if (state.settings && state.settings.quick) {
@@ -18217,50 +18326,39 @@
       const lines = cd === 7 ? ['下周就是我的生日了……你猜我想要什么？', '再过七天就是我生日，我先提醒你一下。']
         : cd === 3 ? ['还有三天就是我生日啦。你不要紧张，我真没准备什么。', '离我生日还有三天，你记得就好。']
         : ['明天就是我生日了。我有点睡不着。'];
-      pushAssistant(pick(lines));
+      npcAutoLine({ isChar: true, scene: `还有 ${cd} 天就是你的生日`, prompt: `请以你的身份发一条生日快到的小暗示（10~25字，口语，符合你的性格，不要软萌腔）。只输出这句话。`, fb: lines, toast: false });
       toast(`${state.char.name} 发来了一条消息`, 2200);
       return;
     }
     const pcd = daysUntilMD(myBd);
     if (pcd === 1 && state.meta.bdayHint !== 'p1') {
       state.meta.bdayHint = 'p1';
-      pushAssistant('明天就是你生日吧？我记着呢，今晚别熬夜。');
+      npcAutoLine({ isChar: true, scene: '明天是玩家生日，你想提醒他别熬夜', prompt: '请以你的身份发一句（8~22字，口语，符合你的性格）。只输出这句话。', fb: ['明天就是你生日吧？我记着呢，今晚别熬夜。'], toast: false });
       toast(`${state.char.name} 发来了一条消息`, 2200);
       return;
     }
     if (ANNIV_DAYS.includes(days) && state.meta.lastAnniv !== md + '#' + days) {
       state.meta.lastAnniv = md + '#' + days;
-      pushAssistant(pick([
-        `原来今天是我们认识第 ${days} 天。我刚刚算了一下，时间过得挺快的。`,
-        `今天是我们认识第 ${days} 天。你大概没记这个，我记着了。`
-      ]));
+      npcAutoLine({ isChar: true, scene: `今天是你和玩家认识第 ${days} 天`, prompt: `请以你的身份发一句关于认识第 ${days} 天的话（10~25字，口语，必须符合你的性格，不要温柔套话）。只输出这句话。`, fb: [`原来今天是我们认识第 ${days} 天。我刚刚算了一下，时间过得挺快的。`, `今天是我们认识第 ${days} 天。你大概没记这个，我记着了。`], toast: false });
       toast(`${state.char.name} 发来了一条消息`, 2200);
       return;
     }
     if (myBd && myBd === md && state.meta.birthdayWish !== 'p' + md) {
       state.meta.birthdayWish = 'p' + md;
-      pushAssistant(pick([
-        `今天是你生日吧，我记得的。生日快乐，${givenName()}。`,
-        `生日快乐。我没什么能送你的，先欠着，等见面补给你。`,
-        `生日快乐呀！今年也要开开心心的，我会记得你的每个生日。`
-      ]));
+      npcAutoLine({ isChar: true, scene: '今天是玩家的生日', prompt: `今天是${state.player.name || '玩家'}的生日，请以你的身份发一句生日快乐（8~25字，口语，必须符合你的性格，不要通用祝福模板）。只输出这句话。`, fb: [`今天是你生日吧，我记得的。生日快乐，${givenName()}。`, `生日快乐。我没什么能送你的，先欠着，等见面补给你。`], toast: false });
       toast(`${state.char.name} 发来了一条消息`, 2200);
       return;
     }
     if (md === charBirthday() && state.meta.birthdayWish !== 'c' + md) {
       state.meta.birthdayWish = 'c' + md;
-      pushAssistant(pick([
-        '今天……是我生日。我没跟别人说，但想告诉你。',
-        '今天我生日。你猜我许了什么愿。',
-        '今天我生日，能收到你的祝福就够了。'
-      ]));
+      npcAutoLine({ isChar: true, scene: '今天是你的生日', prompt: '请以你的身份发一句关于自己生日的话（8~25字，口语，必须符合你的性格，不要软萌套话）。只输出这句话。', fb: ['今天……是我生日。我没跟别人说，但想告诉你。', '今天我生日。你猜我许了什么愿。'], toast: false });
       toast(`${state.char.name} 发来了一条消息`, 2200);
       return;
     }
     /* 关系走到冰点：进入危机 */
     if (!state.crisis && (Number(state.char.relation) || 0) <= 22 && relOf('c_char').upset >= 55) {
       state.crisis = { active: true, d: dayIndex(state.clock), warned: false };
-      pushAssistant('我们……是不是不太合适？');
+      npcAutoLine({ isChar: true, scene: '你和玩家的关系降到冰点，你心里很不是滋味', prompt: '请以你的身份发一句关系紧张时的话（8~25字，口语，必须符合你的性格，不要套用固定台词）。只输出这句话。', fb: ['我们……是不是不太合适？'], toast: false });
       toast(`${state.char.name} 发来了一条消息`, 2400);
       saveState();
       return;
@@ -18268,7 +18366,7 @@
     if (state.crisis && state.crisis.active && !state.crisis.warned && dayIndex(state.clock) - state.crisis.d >= 2) {
       state.crisis.warned = true;
       state.char.relation = clamp((Number(state.char.relation) || 0) - 4, 0, 100);
-      pushAssistant('等了这么久，你好像也不是很在意。');
+      npcAutoLine({ isChar: true, scene: '冷战/关系危机好几天了，玩家一直没怎么理你', prompt: '请以你的身份发一句带着情绪的话（8~25字，口语，必须符合你的性格）。只输出这句话。', fb: ['等了这么久，你好像也不是很在意。'], toast: false });
       toast(`${state.char.name} 发来了一条消息`, 2400);
       saveState();
     }
@@ -25385,7 +25483,7 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
       toast('已转发给' + ((state && state.world && state.char && state.char.name) || '小柚'), 1400);
       setTimeout(() => {
         if (activitySleeping()) return;
-        pushAssistant(pick(['哈哈哈这个我也刷到过！', '这个视频我也喜欢，BGM 好好听。', '你居然会给我分享这个，有点开心。', '看完了，挺有意思的，下次一起刷。']));
+        npcAutoLine({ isChar: true, scene: `玩家给你分享了一个抖音视频：@${p.author}「${String(p.text || '').slice(0, 30)}」`, prompt: '请以你的身份回应这条分享（8~25字，口语，符合你的性格，不要通用捧场话）。只输出这句话。', fb: ['哈哈哈这个我也刷到过！', '这个视频我也喜欢，BGM 好好听。', '看完了，挺有意思的，下次一起刷。'], toast: false });
         toast(`${state.char.name} 发来了一条消息`, 1800);
       }, 1700);
       return;
@@ -30368,7 +30466,7 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
       toast('已回复 ' + c.name, 1300);
       if (typeof bumpRel === 'function') bumpRel(c.id, 1);
       setTimeout(() => {
-        if (typeof notifyContact === 'function') notifyContact(c, pick(['收到，我知道啦。', '好嘞，回头细说。', '嗯嗯，谢谢你回我。', '哈哈好，那就这样说定了。']));
+        if (typeof notifyContact === 'function') npcAutoLine({ name: c.name, contact: c, scene: `玩家在锁屏快速回了你的消息：「${String(text).slice(0, 30)}」`, prompt: '请以你的身份回一句（8~20字，口语，符合你的性格）。只输出这句话。', fb: ['收到，我知道啦。', '好嘞，回头细说。', '嗯嗯，谢谢你回我。'], delay: 400 });
         if (state.openingDone) updateLockNotif();
       }, delayMs(1600, 2800));
     }
@@ -32809,7 +32907,7 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
           const todayMd = pad(_dd.getMonth() + 1) + '-' + pad(_dd.getDate());
           const allNames = [state.char.name].concat((state.contacts || []).filter(c => !c.isChar).map(c => c.name)).filter(Boolean);
           const bd = allNames.filter(nm => { try { return npcTraitsOf(nm).birthday === todayMd; } catch (e) { return false; } });
-          if (bd.length) { const who = bd[0]; setTimeout(() => { try { npcSendPrivate(who, pick(['今天是我生日，差点忘了……', '今天我生日哦，记得跟我说句话就行。', '今天生日，你怎么不问问我在干嘛？'])); } catch (e) {} }, 2500); saveState(); }
+          if (bd.length) { const who = bd[0]; setTimeout(() => { try { npcAutoLine({ isChar: who === state.char.name, name: who, scene: '今天是你的生日，你想告诉玩家', prompt: '请以你的身份发一条关于自己生日的微信（8~22字，口语，符合你的性格，不要软萌套话）。只输出这句话。', fb: ['今天是我生日，差点忘了……', '今天我生日，你怎么不问问我在干嘛？'], delay: 600 }); } catch (e) {} }, 2500); saveState(); }
         }
       } catch (e) {}
       try { if (state.publicityRunDay !== _dk) { state.publicityRunDay = _dk; setTimeout(() => { try { playerPublicityTick(); } catch (e) {} }, 3000); } } catch (e) {}
@@ -32828,6 +32926,7 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
           });
         }
       } catch (e) {}
+      try { if (state.openingDone) romanceDailyTick(); } catch (e) {}
       if (_dow === 1 && state.allowanceDay !== _dk) {
         const si = playerStageInfo();
         if (si.minor && si.livesWithParent) {
@@ -39711,7 +39810,7 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
     if (/[？?]$/.test(t)) return;
     const dueTs = promiseParseDue(t + ' ' + lastText);
     const p = addPromise({ withId: c.id, withName: c.name, title, dueTs, kind: 'chat', note: lastThem ? String(lastThem.text).slice(0, 50) : '' });
-    if (p && p.createdTs === state.clock) { toast(`📝 记下了约定：${title.slice(0, 18)}${title.length > 18 ? '…' : ''}`, 2400); try { notifyContact(c, pick(['那就说好了，我记着呢。', '好，我等你。', '嗯嗯，可别忘了呀。']), 2000); } catch (e) {} }
+    if (p && p.createdTs === state.clock) { toast(`📝 记下了约定：${title.slice(0, 18)}${title.length > 18 ? '…' : ''}`, 2400); try { npcAutoLine({ name: c.name, contact: c, scene: `你和玩家说定了约定：「${String(title).slice(0, 20)}」`, prompt: '请以你的身份回一句确认的话（8~20字，口语，符合你的性格）。只输出这句话。', fb: ['那就说好了，我记着呢。', '好，我等你。'], delay: 2000 }); } catch (e) {} }
   }
   function renderPromiseCard() {
     const box = document.getElementById('promise-card'); if (!box) return;
@@ -39768,7 +39867,7 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
       } else if (!p.reminded && p.dueTs - now <= 24 * 3600000 && p.dueTs - now > 0) {
         p.reminded = true;
         const c = contactById(p.withId) || contactByName(p.withName);
-        if (c) setTimeout(() => { if (activitySleeping && activitySleeping()) return; notifyContact(c, pick([`你还记得今天答应我的事吗？「${String(p.title).slice(0, 16)}」`, `快到你答应我的时间了，别放我鸽子呀。`]), 1500); }, delayMs(3000, 6000));
+        if (c) setTimeout(() => { if (activitySleeping && activitySleeping()) return; npcAutoLine({ name: c.name, contact: c, scene: `玩家答应了你一件事：「${String(p.title).slice(0, 16)}」，今天到期`, prompt: `请以你的身份发一条提醒玩家别忘了约定的话（10~25字，口语，必须符合你的性格，不要通用提醒）。只输出这句话。`, fb: [`你还记得今天答应我的事吗？「${String(p.title).slice(0, 16)}」`, `快到你答应我的时间了，别放我鸽子呀。`], delay: 1500 }); }, delayMs(1200, 2400));
         pushPhoneNotif('life', '约定快到期了', `答应${p.withName || '别人'}的事：「${p.title}」今天到期，别忘了。`, '生活');
       }
     });
@@ -40408,7 +40507,7 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
     const p = addPromise({ withId: c.id, withName: c.name, title, dueTs, kind: 'meet', placeId: place.id, placeName: place.name, note: t.slice(0, 50) });
     if (p && p.createdTs === state.clock) {
       toast(`📍 记下了见面：${promiseTimeLabel(dueTs)} · ${place.name}`, 2800);
-      apptSay(c, r2pick(['好呀，那就这么定了，我会提前到的。', '嗯！那到时候见，别放我鸽子啊。', '行，我记日历里了。']), 1400);
+      apptSaySmart(c, `你和玩家约好在${place.name}见面（${promiseTimeLabel(dueTs)}）`, '请以你的身份答应这个约定（8~22字，口语，必须符合你的性格，不要通用软话）。只输出这句话。', ['好呀，那就这么定了，我会提前到的。', '行，我记下了。'], 1400);
       saveState();
     }
     return true;
@@ -40429,7 +40528,7 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
     if (!p) return;
     if (p.createdTs !== state.clock) { toast('你们已经有一个很像的约定了', 2000); return; }
     toast(`📍 和${c.name}约好了：${promiseTimeLabel(dueTs)} · ${place.name}`, 3000);
-    apptSay(c, r2pick([`好，${promiseTimeLabel(dueTs)}在${place.name}，我会准时到的。`, `收到～那到时候${place.name}见。`, `嗯嗯，我记下了，别让我等太久哦。`]), 1200);
+    apptSaySmart(c, `玩家和你约好 ${promiseTimeLabel(dueTs)} 在${place.name}见面`, '请以你的身份确认这个约定（8~22字，口语，必须符合你的性格）。只输出这句话。', [`好，${promiseTimeLabel(dueTs)}在${place.name}，我会准时到的。`, `嗯，我记下了。`], 1200);
     try { renderPromiseCard(); } catch (e) {}
     saveState();
   }
@@ -40465,12 +40564,13 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
     apptAdjust(c, -32);
     if (late > 15) { addMemoryEvent(`迟到了 ${late} 分钟才见到${withName}，在${p.placeName}`); }
     else { addMemoryEvent(`在${p.placeName}见到了${withName}`); }
-    const lateLine = late > 15 ? r2pick([`你足足晚了 ${late} 分钟，我都打算走了。算了，见到就好。`, `等得我手机都快没电了……下次别这样了。`])
-      : (late < -5 ? r2pick(['你还来早了，站在风里等，有点可爱。', '来这么早？我又不好意思迟到了。'])
-        : r2pick([`今天见到你真好，比在手机里聊天真实多了。`, '嗯……一抬头就看到你了。', '走吧，一起待会儿再回去。']));
+    const lateFb = late > 15 ? [`你足足晚了 ${late} 分钟，我都打算走了。算了，见到就好。`, `等得我手机都快没电了……下次别这样了。`]
+      : (late < -5 ? ['你还来早了，站在风里等，有点可爱。', '来这么早？我又不好意思迟到了。']
+        : [`今天见到你真好，比在手机里聊天真实多了。`, '嗯……一抬头就看到你了。', '走吧，一起待会儿再回去。']);
+    const _meetScene = late > 15 ? `你在${p.placeName}等玩家，玩家迟到了 ${late} 分钟才到` : (late < -5 ? `你到达${p.placeName}时发现玩家比你先到了` : `你在${p.placeName}见到了玩家`);
     try { archivePhoto({ svg: makeMomentSvg(`和${withName}见面`, c && c.isChar ? '💕' : '🤝', '#fbc2eb', '#a6c1ee', p.placeName), title: `和${withName}在${p.placeName}见面`, caption: `在${p.placeName}见到了${withName}`, loc: worldCity() + ' · ' + p.placeName, source: '见面' }); } catch (e) {}
     state.stats.mood = clamp((state.stats.mood || 0) + 9, 0, 100);
-    apptSay(c, lateLine, 500);
+    apptSaySmart(c, _meetScene, '请以你的身份发一句见面时说的话（8~25字，口语，必须符合你的性格；按迟到/早到/正常见面的情境，不要通用甜话）。只输出这句话。', lateFb, 500);
     pushPhoneNotif('life', '见面完成', `你在${p.placeName}见到了${withName}${late > 15 ? '（你迟到了）' : ''}，合照已收进相册。`, '生活');
     toast(`💕 见到${withName}了，一起在${p.placeName}待了一会儿`, 3200);
     updateStatsUI(); try { renderPromiseCard(); } catch (e) {}
@@ -40489,7 +40589,7 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
         toast(`🪑 你在${p.placeName}等了 ${waitMin} 分钟，${p.withName}快到了`, 2600);
       }
       const c = r2contact(p.withId);
-      apptSay(c, r2pick([`我看到你了，靠窗那边！`, '我到了，你在哪儿呢？', '刚下公交，马上到。']), 1300);
+      apptSaySmart(c, `你在${p.placeName}赴约到达了，刚见到或马上见到玩家`, '请以你的身份发一句刚到达/碰面时说的话（8~20字，口语，必须符合你的性格，不要通用甜话）。只输出这句话。', [`我看到你了，靠窗那边！`, '我到了，你在哪儿呢？', '刚下公交，马上到。'], 1300);
       meetNow(p);
     } else if (cmd === 'meet') { meetNow(p); }
     try { if (currentApp === 'services') renderServices(); } catch (e) {}
@@ -40677,8 +40777,8 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
       if ((state.money || 0) < cost) return toast(`余额不够，还这个人情至少要 ¥${cost}`, 1900);
       state.money -= cost; addBill('还人情 · ' + f.withName, -cost, '🤝');
       f.settled = true; f.settledTs = state.clock; f.returned = '还了';
-      const c = r2contact(f.withId); if (c && !c.isChar) { bumpRel(c.id, 2); notifyContact(c, r2pick(['你太客气了，其实不用专门跑一趟。', '行，那我收下了，下次别再提了。']), 600); }
-      else if (c) { state.char.relation = clamp((state.char.relation || 0) + 2, 0, 100); apptSay(c, '这么客气？那下次我请你。', 400); }
+      const c = r2contact(f.withId); if (c && !c.isChar) { bumpRel(c.id, 2); npcAutoLine({ name: c.name, contact: c, scene: `玩家把之前欠你的人情还上了（${f.what || '小事'}）`, prompt: '请以你的身份回一句（8~20字，口语，符合你的性格）。只输出这句话。', fb: ['你太客气了，其实不用专门跑一趟。'], delay: 600 }); }
+      else if (c) { state.char.relation = clamp((state.char.relation || 0) + 2, 0, 100); apptSaySmart(c, `玩家把之前欠你的人情还上了（${f.what || '小事'}）`, '请以你的身份回一句（8~20字，口语，符合你的性格，不要通用客套）。只输出这句话。', ['这么客气？那下次我请你。'], 400); }
       addMemoryEvent(`还了${f.withName}的人情：${f.what}`);
       toast(`🤝 你把${f.withName}的人情还上了`, 2300);
     }
@@ -40699,18 +40799,18 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
           const amt = 12 + Math.floor(Math.random() * 20);
           state.money += amt; addBill(f.withName + ' 还人情', amt, '🤝');
           f.settled = true; f.settledTs = now; f.returned = '转账';
-          if (c && !c.isChar) notifyContact(c, r2pick([`上次你请我/帮我那个，我刚才转你了，别嫌少。`, `一直记着你那份人情，给你转了个小红包。`]), 500); else if (c) apptSay(c, '上次你帮我那个，我给你转了点钱，记得收一下。', 500);
+          if (c && !c.isChar) npcAutoLine({ name: c.name, contact: c, scene: `你欠玩家一份人情，决定转账 ${amt} 元还上`, prompt: '请以你的身份发一句（8~20字，口语，符合你的性格，不要客套模板）。只输出这句话。', fb: [`上次你请我/帮我那个，我刚才转你了，别嫌少。`], delay: 500 }); else if (c) apptSaySmart(c, `你欠玩家一份人情，决定转账 ${amt} 元还上`, '请以你的身份发一句（8~20字，口语，符合你的性格）。只输出这句话。', ['上次你帮我那个，我给你转了点钱，记得收一下。'], 500);
           toast(`🤝 ${f.withName}还了你一份人情：¥${amt}`, 2600);
         } else if (roll < 0.78) {
           f.settled = true; f.settledTs = now; f.returned = '回请';
           addFavor(f.withId, f.withName, 'i_owe', '回请的一顿饭', 20);
-          if (c && !c.isChar) notifyContact(c, r2pick(['别老提那点小事了，这周末我请你吃饭，必须来。', '有空没？我请你吃个饭，上次多亏你。']), 500); else if (c) apptSay(c, '上次多亏你，改天我请你吃饭呀。', 500);
+          if (c && !c.isChar) npcAutoLine({ name: c.name, contact: c, scene: '你想回请玩家吃顿饭还人情', prompt: '请以你的身份发一句约饭的话（8~25字，口语，符合你的性格）。只输出这句话。', fb: ['别老提那点小事了，这周末我请你吃饭，必须来。'], delay: 500 }); else if (c) apptSaySmart(c, '你想回请玩家吃顿饭还人情', '请以你的身份发一句约饭的话（8~25字，口语，符合你的性格）。只输出这句话。', ['上次多亏你，改天我请你吃饭呀。'], 500);
           addMemoryEvent(`收到${f.withName}的回请`);
           toast(`🎁 ${f.withName}说要请你吃饭，又添了一笔人情`, 2800);
         } else {
           f.settled = true; f.settledTs = now; f.returned = '搭把手';
           const h = ensureHomeState(); h.fridge = h.fridge || {}; h.fridge.egg = (h.fridge.egg || 0) + 2;
-          if (c && !c.isChar) notifyContact(c, r2pick(['我多买了点东西，给你放门口了，别客气。', '顺路给你带了点鸡蛋，拿着吃。']), 500); else if (c) apptSay(c, '我顺手给你带了点鸡蛋放门口了。', 500);
+          if (c && !c.isChar) npcAutoLine({ name: c.name, contact: c, scene: '你顺手给玩家带了点吃的放门口', prompt: '请以你的身份发一句（8~20字，口语，符合你的性格）。只输出这句话。', fb: ['我多买了点东西，给你放门口了，别客气。'], delay: 500 }); else if (c) apptSaySmart(c, '你顺手给玩家带了点吃的放门口', '请以你的身份发一句（8~20字，口语，符合你的性格）。只输出这句话。', ['我顺手给你带了点鸡蛋放门口了。'], 500);
           addMemoryEvent(`收到${f.withName}顺路带来的东西`);
           toast(`🥚 ${f.withName}顺路给你带了点吃的，记着这份人情`, 2600);
         }
@@ -40719,7 +40819,7 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
         if (f.asked || now - f.ts < 20 * 3600000 || Math.random() > 0.3) return;
         f.asked = true;
         const c = r2contact(f.withId);
-        if (c && !c.isChar) notifyContact(c, r2pick([`对了，你借我的东西/上次那个……最近方便帮我看一下吗？`, `我最近有点事想请你搭把手，你什么时候有空？`]), 500); else if (c) apptSay(c, '对了，最近有件事想请你帮个忙，你有空吗？', 500);
+        if (c && !c.isChar) npcAutoLine({ name: c.name, contact: c, scene: `你之前帮过玩家（${f.what || '小事'}），现在想请玩家搭把手`, prompt: '请以你的身份委婉提一句（10~25字，口语，符合你的性格）。只输出这句话。', fb: ['对了，你借我的东西/上次那个……最近方便帮我看一下吗？', '我最近有点事想请你搭把手，你什么时候有空？'], delay: 500 }); else if (c) apptSaySmart(c, `你之前帮过玩家（${f.what || '小事'}），现在想请玩家搭把手`, '请以你的身份委婉提一句（10~25字，口语，符合你的性格）。只输出这句话。', ['对了，最近有件事想请你帮个忙，你有空吗？'], 500);
         pushPhoneNotif('life', '对方来提人情了', `${f.withName}委婉地提起了之前帮过你的事。`, '生活');
         toast(`🟠 ${f.withName}提起了之前帮你的那份人情`, 2600);
       }
@@ -41048,7 +41148,7 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
     // 朋友有概率认出你送出去/发出去的作品
     if (w.giftedTo) {
       const c = r2contact(w.giftedTo);
-      if (c && !c.isChar) setTimeout(() => { try { notifyContact(c, r2pick([`你送我的${w.name}，我摆桌上了，来我屋的人都说好看。`, `今天又看到你送我的${w.name}了，越看越喜欢。`]), 300); } catch (e) {} }, 900);
+      if (c && !c.isChar) setTimeout(() => { try { npcAutoLine({ name: c.name, contact: c, scene: `玩家之前送了你「${w.name}」，你现在又看到了它`, prompt: '请以你的身份发一句关于这件礼物的消息（8~22字，口语，符合你的性格，不要通用客套）。只输出这句话。', fb: [`你送我的${w.name}，我一直收着呢。`], delay: 300 }); } catch (e) {} }, 900);
     }
     saveState(); return w;
   }
@@ -42118,20 +42218,10 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
       if (cid === 'c_char') {
         setTimeout(() => {
           if (typeof activitySleeping === 'function' && activitySleeping()) return;
-          const _custom = (function () { try { return isCustomWorld(state); } catch (e) { return false; } })();
-          let _fl = '';
-          if (_custom) {
-            try { if (mhaVoiceOf(state.char.name)) _fl = npcSpeakLine(state.char.name, 'missed_call', ['刚才没接到你电话，看到回我。']); } catch (e) {}
-            if (!_fl) _fl = callLocalLine(state.char.name || '对方', 'missed_msg', true, 'voice');
-          } else _fl = pick([
-            '刚才给你打电话没接，我留了条语音在你语音信箱里。忙完回我一下。',
-            '刚刚想听听你的声音，你没接，我就在语音信箱里说了两句。',
-            '电话没接也没事，记得听一下我的留言就好。'
-          ]);
-          pushAssistant(_fl);
+          npcAutoLine({ isChar: true, scene: '你刚才给玩家打电话没接到', prompt: '请以你的身份发一句（8~22字，口语，符合你的性格，可以有点不爽或别扭）。只输出这句话。', fb: ['刚才给你打电话没接，我留了条语音在你语音信箱里。忙完回我一下。', '刚刚想听听你的声音，你没接，我就在语音信箱里说了两句。'], toast: false });
         }, delayMs(2500, 4500));
       } else if (c) {
-        notifyContact(c, pick(['刚才给你打电话没接，我在语音信箱留了言，你忙完回我。', '刚打你电话没人接，没什么急事，记得听一下留言。']), delayMs(2500, 4500));
+        npcAutoLine({ name: c.name, contact: c, scene: '你刚才给玩家打电话没接到，在语音信箱留了言', prompt: '请以你的身份发一句（10~25字，口语，符合你的性格）。只输出这句话。', fb: ['刚才给你打电话没接，我在语音信箱留了言，你忙完回我。', '刚打你电话没人接，没什么急事，记得听一下留言。'], delay: delayMs(2500, 4500) });
       }
     }
     saveState();
@@ -43532,7 +43622,7 @@ ${mhaBrowserAllowed() ? '【本地常驻 App 常识（搜索词涉及《口袋�
     autoUpdateBoot: (force) => autoUpdateBoot(force), autoUpdateEnabled: () => autoUpdateEnabled(),
     getState: () => state,
     saveState, addBill, addMemoryEvent, llmComplete,
-    relEnsure, romanceConfess, romanceTalk, romanceBreakupDo, romanceEligible, romanceLabelOf, romancePromptFact, romancePartnerOf, romanceObserveChat, buildSystemPrompt,
+    relEnsure, romanceConfess, romanceTalk, romanceBreakupDo, romanceEligible, romanceLabelOf, romancePromptFact, romancePartnerOf, romanceObserveChat, buildSystemPrompt, romanceDailyTick, npcAutoLine,
     playerGiftCatalog, giftCompatibility, giftPrefsOf, giveGift, openGiftPane, openGiftPaneTest: (name) => openGiftPane(name), playerGiftReturnTick, openNpcInsight,
     mhaNpcBattleMemory, mhaNpcMemories,
     openNpcPhoneFor, closeNpcPhone, npcPhoneMakeLocal, npcPhoneViewData, npcEnsure, buildNpcContext, npcThink, npcNote, npcOnPlayerRecall, npcRememberInteraction, npcTrainingMem, sportPushWechat, npcRecall, npcMoodOf, npcMoodBump, npcMoodLabel, npcRelationToPlayer, npcBumpRelation, npcRelOf, npcRelBump, addNpcMemory, npcBusyNow, npcScheduleOf, npcActivityOf, npcStatusKey, npcStatusLocal, npcStatusOf, npcStatusEnsure, npcStatusCleanLLM, npcWidgetLineLocal, npcSpeakCandidates, npcSpeakLine, npcPhoneRefreshStatusDom, npcAwakeNow, contactAwake, npcEvent, npcTraitClass, npcIntentOf, parseJsonLoose,
