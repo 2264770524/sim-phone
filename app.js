@@ -15057,7 +15057,11 @@
       w.giftHistory.unshift(item.name);
       if (w.giftHistory.length > 12) w.giftHistory.length = 12;
       w.cooldownUntil = state.clock + (trigger === 'return' ? (3 + Math.floor(Math.random() * 3)) : (8 + Math.floor(Math.random() * 8))) * DAY_MS;
-      const note = npcGiftIntroLine(nm, item, w, trigger, ratio, after);
+      const _customW = !!(state && state.world);
+      const _isMhaG = (function () { try { return !!(typeof mhaVoiceOf === 'function' && mhaVoiceOf(nm) && !mhaSoftAllowed(nm)); } catch (e) { return false; } })();
+      const _useAI = !!(state.settings && state.settings.useLLM);
+      const _fallbackNote = npcGiftIntroLine(nm, item, w, trigger, ratio, after);
+      const note = _useAI ? '' : ((_customW || _isMhaG) ? '' : _fallbackNote);
       const heft = npcGiftHeft(item, w, ratio);
       const gid = uid('ng');
       const fromId = isChar ? 'c_char' : c.id;
@@ -15067,8 +15071,25 @@
         ratio: Math.round(ratio * 100) / 100, heft, note, status: 'pending', replies: npcGiftReplyOptions(nm, item),
         day: today, time: fmtHM(state.clock), ts: state.clock, text: `[礼物] ${item.name}`
       };
-      npcGiftPushToChat(m, { role: 'assistant', text: note, time: fmtHM(state.clock), ts: state.clock });
+      if (note) npcGiftPushToChat(m, { role: 'assistant', text: note, time: fmtHM(state.clock), ts: state.clock });
       npcGiftPushToChat(m, m);
+      if (_useAI) {
+        (async () => {
+          try {
+            const trigTxt = trigger === 'return' ? (w.returnFor ? `回礼（之前玩家送过你「${w.returnFor}」）` : '回礼') : trigger === 'birthday' ? '生日礼物' : trigger === 'payday' ? '发薪日随手买的礼物' : '随手挑的礼物';
+            const ratioTxt = ratio >= 0.45 ? '这份礼物花掉你不少钱，你有点心疼但觉得值得' : ratio >= 0.2 ? '你认真挑了挺久' : '不算贵的小东西';
+            const line = await npcThink(nm, `你给玩家买了一份礼物：${item.emoji || '🎁'}${item.name}（${item.desc || ''}），${trigTxt}，${ratioTxt}`, { user: '请以你的身份写一句随礼物附上的话（10~32字，口语，必须符合你的性格、年龄和世界观；不要温柔套话，不要客服腔；可以嘴硬、别扭或简短）。只输出这句话。', maxTokens: 60 });
+            let out = line ? String(line).replace(/^["「]|["」]$/g, '').trim().slice(0, 80) : '';
+            if (!out && !_customW && !_isMhaG) out = _fallbackNote;
+            if (out) {
+              m.note = out;
+              npcGiftPushToChat(m, { role: 'assistant', text: out, time: fmtHM(state.clock), ts: state.clock });
+              try { npcGiftRefresh(m); } catch (e) {}
+              saveState();
+            }
+          } catch (e) {}
+        })();
+      }
       try { npcNote(nm, ratio >= 0.45 ? `给玩家送了「${item.name}」，这个月得省着点花了` : `给玩家送了「${item.name}」，希望TA喜欢`); } catch (e) {}
       const g = npcGiftEnsureState();
       g.lastGiftTs = state.clock; g.lastGiftDay = today; g.lastGiver = nm; g.lastDay = today;
@@ -15288,7 +15309,12 @@
             text = await npcThink(m.from, scene, { user, maxTokens: 50 }) || '';
           } catch (e) {}
         }
-        if (!text) text = npcGiftPickFresh(npcGiftFollowPool(m, kind), m.fromId || m.from);
+        if (!text) {
+          const _cw2 = !!(state && state.world);
+          const _mha2 = (function () { try { return !!(typeof mhaVoiceOf === 'function' && mhaVoiceOf(m.from) && !mhaSoftAllowed(m.from)); } catch (e) { return false; } })();
+          if (!_cw2 && !_mha2) text = npcGiftPickFresh(npcGiftFollowPool(m, kind), m.fromId || m.from);
+          else text = kind === 'accept' ? '嗯。' : '……行吧。';
+        }
         npcSendPrivate(m.from, String(text).slice(0, 80));
         npcGiftRefresh(m);
       } catch (e) {}
@@ -15304,7 +15330,7 @@
     body += `<div style="font-size:44px;line-height:1.15">${esc(m.emoji || '🎁')}</div>`;
     body += `<div style="font-size:16px;font-weight:800;margin-top:4px">${esc(m.giftName || '一份礼物')}</div>`;
     body += `<div style="font-size:12px;color:#6b7280;margin-top:2px">来自 ${esc(m.from || '')} 的心意 · ${esc(m.heft || '')}</div>`;
-    body += `<div style="margin-top:10px;background:#f9fafb;border-radius:12px;padding:10px 12px;text-align:left;font-size:12.5px;color:#374151">「${esc(m.note || '')}」</div>`;
+    if (m.note) body += `<div style="margin-top:10px;background:#f9fafb;border-radius:12px;padding:10px 12px;text-align:left;font-size:12.5px;color:#374151">「${esc(m.note)}」</div>`;
     if (pending) {
       body += `<div style="font-size:11.5px;color:#9aa0a6;margin-top:8px">收下会记进房间的收礼清单；不想收也可以婉拒，只是 TA 已经买下来了，可能会有点在意。</div>`;
       body += `<div style="display:flex;gap:8px;margin-top:12px"><button type="button" data-npc-gift-accept="${esc(gid)}" style="flex:1;border:0;border-radius:12px;padding:11px 12px;background:linear-gradient(135deg,#f472b6,#e11d48);color:#fff;font-weight:800;font-family:inherit;font-size:13px">收下</button><button type="button" data-npc-gift-decline="${esc(gid)}" style="flex:1;border:1px solid #e5e7eb;border-radius:12px;padding:11px 12px;background:#fff;color:#6b7280;font-weight:700;font-family:inherit;font-size:13px">婉拒</button></div>`;
